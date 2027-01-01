@@ -6,7 +6,7 @@ uses: [data-representation]
 concepts:
   - Encoding, hashing and encryption
   - Hashes and HMAC
-minutes: 90
+minutes: 130
 status: reviewed
 verified: 2026-10-30
 ---
@@ -429,7 +429,7 @@ HMAC has one limit that sets up *Signatures, key exchange and randomness*: every
 
 ## Try it
 
-This takes about 35 minutes, in your WSL2 Ubuntu terminal or your lab guest, as an ordinary user. Nothing needs root, an install or a network. Run the parts in order in one terminal: each part uses files the earlier parts made, and the folder is `~/m09lab/hash-lab`. Parts 5 and 6 reuse `bits.py` and `tag.py`, which the lesson created in `~/m09lab/hashing`. Every key and passphrase here is a throwaway lab value. Answers are under "Check your answers".
+This takes about 75 minutes, in your WSL2 Ubuntu terminal or your lab guest, as an ordinary user. Nothing needs root, an install or a network. Run the parts in order in one terminal: each part uses files the earlier parts made, and the folder is `~/m09lab/hash-lab`. Parts 5 and 6 reuse `bits.py` and `tag.py`, which the lesson created in `~/m09lab/hashing`. Every key and passphrase here is a throwaway lab value. Answers are under "Check your answers".
 
 **Part 1: Set up the lab folder.**
 

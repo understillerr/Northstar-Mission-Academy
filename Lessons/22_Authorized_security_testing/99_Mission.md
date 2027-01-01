@@ -16,6 +16,8 @@ Plan about two hours. Completion means a correct scope decision for every catalo
 
 ## Before you start
 
+You write Python in this Mission. [Programming fundamentals](../08_Scripting_automation_and_version_control/08-01_programming-basics.md) (Lesson 8.1), [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3) and [Writing reliable tools](../08_Scripting_automation_and_version_control/08-06_reliable-tools.md) (Lesson 8.6) teach what it needs.
+
 - Complete [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1), [Reconnaissance and enumeration](22-02_recon.md) (Lesson 22.2), [Manual and automated testing](22-03_test-methods.md) (Lesson 22.3), [Exploitation fundamentals](22-04_exploitation.md) (Lesson 22.4), and [Proving impact and reporting](22-05_pentest-reporting.md) (Lesson 22.5). Review the authorization matrix in [Broken access control](../21_Web_and_API_security/21-03_broken-access-control.md) (Lesson 21.3).
 - Work in WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, the same system you used for this module's first five lessons. The checker uses Unix-only process controls (Python's `resource` module and process groups), so it can't run under native Windows Python. The code uses nothing newer than Python 3.7, so any Python 3.10 or later should work; the tested run on November 13, 2026 used Ubuntu 24.04's Python 3.12.3. The first run, on November 6, 2026, used a Kali VM with Python 3.13.12.
 - Nothing here needs sudo or changes your system. The checker listens only on `127.0.0.1` ports 22600 to 22609, and it writes only into the state and submission folders you name plus a temporary folder it deletes, so no snapshot is needed.

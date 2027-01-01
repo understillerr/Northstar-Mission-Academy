@@ -1,0 +1,34 @@
+{
+ "wazuh-depth": {
+  "minutes": 150,
+  "reason": "About 30 minutes added for starting the Wazuh server and the Windows VM, agent and manager restarts, the first full file scan and the temporary network adapter."
+ },
+ "wazuh-response": {
+  "minutes": 155,
+  "reason": "About 35 minutes added for two VMs, the osquery install, a VirusTotal account and key, the temporary adapter, restarts and the timed unblock."
+ },
+ "persistence-with-scheduled-tasks": {
+  "minutes": 90,
+  "reason": "The page gives its exercise about 45 minutes; the count sees 20 for Parts 1 and 2. With the page's own time the lesson needs about 86. The optional lab run (Part 3) is not in the number."
+ },
+ "ransomware-precursors-inhibiting-recovery": {
+  "minutes": 70,
+  "reason": "The page gives its exercise about 40 minutes; the count sees 20 for Parts 1 and 2. With the page's own time the lesson needs about 73. The optional lab run (Part 3) is not in the number."
+ },
+ "credential-dumping-from-lsass": {
+  "minutes": 95,
+  "reason": "The page gives its exercise about 45 minutes; the count sees 20 for Parts 1 and 2. With the page's own time the lesson needs about 95. The optional lab run (Part 3) is not in the number."
+ },
+ "data-staging-and-exfiltration": {
+  "minutes": 80,
+  "reason": "The page gives its exercise about 40 minutes; the count sees 21 for Parts 1 and 2. With the page's own time the lesson needs about 79. The optional lab run (Part 3) is not in the number."
+ },
+ "command-and-control-beaconing-over-dns": {
+  "minutes": 80,
+  "reason": "The page gives its exercise about 40 minutes; the count sees 20 for Parts 1 and 2. With the page's own time the lesson needs about 76. The optional lab run (Part 3) is not in the number."
+ },
+ "session-replay-past-mfa": {
+  "minutes": 95,
+  "reason": "The page gives its exercise about 40 minutes; the count sees about 20. With the page's own time the lesson needs about 95."
+ }
+}

@@ -29,6 +29,8 @@ The amount is small. The lesson is not. The decision does not say how the chatbo
 
 The scenario: in April 2027 Northstar pilots NorthDesk (FAKE), an internal help-desk assistant, and Pat Walsh (`pwalsh`) asks Ana Vega (`avega`) and Jordan Lee (`jlee`) to review it before rollout. Every ticket, policy, person and assistant in this lesson is made up and labeled FAKE. The tribunal decision and the sources are real. The scripts are teaching models, not production tools.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Explain training and model inference, and train and test a small classifier on data kept separate for testing.

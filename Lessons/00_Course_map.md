@@ -1,6 +1,6 @@
 # Northstar Mission Academy: course map
 
-The course is organized as Part, then Module, then Lesson. Each module ends with its Mission. 264 of 264 lessons are written so far.
+The course is organized as Part, then Module, then Lesson. Each module ends with its Mission. It prepares for entry-level security work. Some lessons go further, but this is not a specialist course. 264 of 264 lessons are written so far.
 
 [What you can do at the end](00_Abilities.md): the abilities the course aims at, and the work that proves each one, or "none yet".
 

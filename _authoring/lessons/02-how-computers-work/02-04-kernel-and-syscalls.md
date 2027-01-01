@@ -7,7 +7,7 @@ uses:
 concepts:
   - User mode, kernel mode and system calls
   - PATH, environment and dependencies
-minutes: 70
+minutes: 120
 status: reviewed
 verified: 2026-10-29
 ---
@@ -313,7 +313,7 @@ Then clean up the demo with `rm -r /tmp/demo`. `rm -r` deletes a folder and ever
 
 ## Try it
 
-This exercise takes about 35 minutes. Use your WSL2 terminal or a Linux guest in your lab. No part needs administrator rights, and no part changes your real PATH. Keep a notes file open as you go: Part 8 turns your notes into an evidence note.
+This exercise takes about 70 minutes. Use your WSL2 terminal or a Linux guest in your lab. No part needs administrator rights, and no part changes your real PATH. Keep a notes file open as you go: Part 8 turns your notes into an evidence note.
 
 **Part 1: List your PATH in order**
 

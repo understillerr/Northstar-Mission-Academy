@@ -36,6 +36,8 @@ It also uses named snapshots from [Building a safe practice lab](lesson:practice
 
 Run the commands in your WSL2 Ubuntu terminal from Module 1 or in your lab guest; they only read information. The outputs were captured in WSL2 Ubuntu 24.04, where, as you'll see, AppArmor isn't running. The listing of `/var/log/unattended-upgrades/` was captured there on November 12, 2026, and the lab guest steps in Try it were run the same day on an Ubuntu 24.04 Desktop guest in VirtualBox. The last concept adds two rootkit scanners: installing and running them needs `sudo`, and their outputs come from a run as root in WSL2 on December 2, 2026.
 
+**You already patch Ubuntu servers at work?** Read the first two sections. Then answer the Check your understanding questions in "Updates and rollback". If they're easy, skip that section and start again at "Kernel modules and rootkits".
+
 ## What you'll be able to do
 
 - Explain the difference between discretionary and mandatory access control, and what SELinux and AppArmor add.

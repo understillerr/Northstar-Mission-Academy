@@ -8,7 +8,7 @@ concepts:
   - Safe harbor and program rules
   - Writing the report and its states
   - Triage, disputes and disclosure
-minutes: 120
+minutes: 90
 status: reviewed
 verified: 2026-12-04
 ---
@@ -30,6 +30,8 @@ Four days from report to public fix, for a flaw that serious, needed three thing
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl. Nothing needs sudo, extra packages or the network.
 
 The course ran every block on December 4, 2026 in WSL2 Ubuntu 24.04 with Python 3.12.3 and curl 8.5.0. Ridgeline Supply, its program, its accounts and its orders are made up; its names end in `.example`, which RFC 2606 reserves so they can never belong to anyone. The program and its API listen on `127.0.0.1:22601` only and stop at the end of each block. This lesson doesn't use the Northstar authorization from earlier lessons: Ridgeline's published program is the permission here. The scripts judge dates by a fixed scenario date, December 3, 2026, so their verdicts don't change with the day you run them. Nothing in this lesson contacts a real program or platform. Never test a real program until you have read its whole policy, and never test anything outside it.
+
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
 
 ## What you'll be able to do
 

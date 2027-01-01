@@ -1,6 +1,6 @@
 # Lesson 7.4: Processes, services and persistence points
 
-Module 7: Windows · about 100 minutes · status: reviewed · facts checked 2026-11-14
+Module 7: Windows · about 145 minutes · status: reviewed · facts checked 2026-11-14
 
 ## Why this matters
 
@@ -403,7 +403,7 @@ Two things this view doesn't show. The binding's three lines are blank because a
 
 ## Try it
 
-Spend 10 to 30 minutes on your own Windows PC or an authorized Windows VM. Use the read-only commands from the worked examples. Do not use them on an employer's or school's machine without written approval. These commands can expose personal paths and third-party product details. Keep your results private, and redact usernames, network names and third-party identifiers before submitting anything.
+Allow about 85 minutes, on your own Windows PC or an authorized Windows VM. Use the read-only commands from the worked examples. Do not use them on an employer's or school's machine without written approval. These commands can expose personal paths and third-party product details. Keep your results private, and redact usernames, network names and third-party identifiers before submitting anything.
 
 Work through the parts in order and write down what you see. Every part uses a normal (not Administrator) Windows PowerShell window and changes nothing. If a query fails or lacks access, write **not available** and the reason. Don't change anything to make a result look cleaner. If you have no Windows PC or VM, answer each part from the lesson's captured outputs instead.
 

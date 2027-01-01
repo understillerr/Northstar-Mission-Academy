@@ -29,6 +29,8 @@ Storage is where cloud data actually lives, and its access settings are the last
 
 All data is fake and labeled. The teaching object store listens only on `127.0.0.1:23400`, starts in its block and stops when the block ends. The S3 calls run against moto's in-process emulator or a SeaweedFS server on `127.0.0.1:8333` that starts and stops in its block, so no request reaches AWS. The database settings are a JSON description, not a real database.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Explain how object storage is exposed: public policies, ACLs and shared links.

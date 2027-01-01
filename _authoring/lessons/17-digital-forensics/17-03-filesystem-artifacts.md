@@ -42,6 +42,8 @@ If you can't install software, skip it. The teaching timeline tool in the first 
 
 Try it Part 6 also needs Autopsy, a free, open-source forensic suite for Windows from Sleuth Kit Labs (Apache 2.0 license). Install it as the PC & lab setup page "Autopsy" shows; the installer is about 1.3 GB and needs no account. Part 6 ran with Autopsy 4.23.1 on Windows 11, with the image copied from WSL2, in December 2026. Without it, do Part 6 from the outputs in Check your answers.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Read a file's MACB timestamps from a disk image and spot the patterns timestomping leaves.

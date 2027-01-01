@@ -36,4 +36,5 @@ M26-HASH 2026-12-17: this lesson changed after its sign-off (FIXES above); Owner
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 AUDIT REPAIR 2027-01-01 (checkpoint 6): start, copy and clean-up steps follow Lesson 26.8's new VM; the page says that x64dbg's elevated window is labadmin there. x64dbg 2026.05.27 started in the new VM; the debugging itself was not repeated, outputs unchanged.
 Owner's yes for this checkpoint 6 repair on a card, 2027-01-01. Not in a release yet.
+TIMES AND MARKS 2027-01-01 (audit R-16): lesson time 110 to 100 minutes, a line that says the lesson shows Python. Times come from the model in tools/build/minutes.py; nobody was timed. Second reader, two rounds. Owner's yes for all modules on a card, 2027-01-01. Not in a release yet.
 OWNER: yes 2027-01-01

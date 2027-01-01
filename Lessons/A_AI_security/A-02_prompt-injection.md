@@ -19,6 +19,8 @@ Nobody typed anything malicious into the assistant. The attacker's words arrived
 
 Every person, document, pay figure, role and request here is made up and labeled FAKE, and so is NorthDesk. The planted instructions are harmless: they ask a stand-in, or a model on your own machine, to grant a FAKE role or share a FAKE document. The CVE, the papers and the tools are real.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Tell direct from indirect prompt injection and explain why both come from instructions and data sharing one text.

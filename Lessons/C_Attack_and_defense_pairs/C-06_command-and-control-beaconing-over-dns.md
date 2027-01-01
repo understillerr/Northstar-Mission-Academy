@@ -24,6 +24,8 @@ To run the lab yourself you need the lab domain from Mission 11 (the domain cont
 
 If you switched the Windows hypervisor off to speed up VirtualBox, switch it back on and restart before Try it Parts 1 and 2, which run in WSL. The note in [Lateral movement with remote services](C-07_lateral-movement-with-remote-services.md) (Lesson C.7) (Before you start) has the command and what it costs.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Run a DNS beaconing test as an ordinary user and say what the attacker's name server receives and from which address.

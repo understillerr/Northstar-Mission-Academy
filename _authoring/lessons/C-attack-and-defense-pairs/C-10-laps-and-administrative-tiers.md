@@ -38,6 +38,8 @@ To run the lab yourself you need the lab domain from Mission 11 Part 2 (the doma
 
 The domain controller's one-hour limit from [Kerberoasting end to end](lesson:kerberoasting-end-to-end) applies. The whole run below took about 3 minutes once the three VMs were up.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Read which local administrator accounts a machine has, when their passwords were last set, and whether any Windows LAPS policy reaches it.

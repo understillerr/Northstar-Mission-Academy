@@ -19,10 +19,14 @@ This lesson builds on these:
 - The tier model from [Service accounts and administrative tiers](11-04_service-accounts.md) (Lesson 11.4).
 - A terminal: your WSL2 Ubuntu 24.04 shell from Module 1, or the Ubuntu lab guest. You need `python3` only. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3) in November 2026.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 **If you have not read one of these, this is enough to start:**
 
 - [Single sign-on and federation](../10_Identity_and_access/10-05_sso.md) (Lesson 10.5): An identity provider checks the login and sends each app a signed statement saying who the user is. SAML and OpenID Connect carry that statement, OAuth gives an app limited access to data without the password, and federation means an app trusts another organization's identity provider.
 - [Tokens and JWTs](../10_Identity_and_access/10-06_tokens.md) (Lesson 10.6): An access token is a short-lived credential that an app accepts until it expires, often without asking the issuer. A refresh token lasts longer and goes back to the issuer to get new access tokens, which can refuse.
+
+**You already sync AD with Entra ID at work?** Answer the Check your understanding questions in "Entra ID versus AD DS" and "Hybrid synchronization" first. If they're easy, start at "Reading Entra sign-in and audit logs". Try it Parts 1 to 5 use `hybridsync.py` from the skipped part, so still create that file.
 
 ## What you'll be able to do
 

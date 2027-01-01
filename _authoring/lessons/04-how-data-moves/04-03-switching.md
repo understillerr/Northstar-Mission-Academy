@@ -7,7 +7,7 @@ concepts:
   - MAC, ARP and Neighbor Discovery
   - Switching and VLANs
   - Loops and spanning tree
-minutes: 115
+minutes: 160
 status: reviewed
 verified: 2026-10-30
 ---
@@ -30,6 +30,8 @@ This lesson uses ideas from earlier lessons:
 - Every host has an IP address, and hosts on the same subnet, such as 10.20.30.0/24, can reach each other directly. See [IP addressing and subnets](lesson:ip-addressing).
 - A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. No block needs `sudo`, and nothing outside the lesson folder, `~/m4lab/switching`, changes, so no snapshot is needed. The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026. On the Ubuntu lab guest, first turn off Ubuntu's user namespace restriction for the session, as [Layers and encapsulation](lesson:network-layers) explains; WSL2 doesn't need this.
 - For Try it Part 10, Cisco Packet Tracer on Windows. Packet Tracer is free, but Cisco Networking Academy hands out the download through its free, self-paced course Getting Started with Cisco Packet Tracer (about 2 hours), so you need a free Networking Academy account. The PC & lab setup page "Cisco Packet Tracer" walks through it. If you don't have it yet, do Part 10 from the outputs in Check your answers.
+
+**You already run switches at work?** Answer the Check your understanding questions in "MAC, ARP and Neighbor Discovery" first. If they're easy, read "The attack and the defense: ARP spoofing", then start at "Switching and VLANs". Later labs and Try it use `switch-lab.sh`, so still run the first block of "Worked example: watching the workstation find the router".
 
 ## What you'll be able to do
 
@@ -550,7 +552,7 @@ STP trusts BPDUs from any port. A device that sends BPDUs claiming the lowest po
 
 ## Try it
 
-This exercise takes about 60 minutes. Work in `~/m4lab/switching`, where the worked examples created `switch-lab.sh`, `trunk.pcap`, `stp-lab.sh` and `stp-show.sh`. Parts 1 to 9 run as your ordinary user, with no `sudo` and no installs. Part 10 runs in Cisco Packet Tracer on Windows. Write your answers down before you check them under "Check your answers".
+This exercise takes about 90 minutes. Work in `~/m4lab/switching`, where the worked examples created `switch-lab.sh`, `trunk.pcap`, `stp-lab.sh` and `stp-show.sh`. Parts 1 to 9 run as your ordinary user, with no `sudo` and no installs. Part 10 runs in Cisco Packet Tracer on Windows. Write your answers down before you check them under "Check your answers".
 
 **Part 1: Run the experiment.**
 

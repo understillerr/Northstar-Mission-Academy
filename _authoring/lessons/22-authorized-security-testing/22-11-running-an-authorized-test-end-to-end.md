@@ -38,6 +38,8 @@ The course ran every block on December 6, 2026, in WSL2 Ubuntu 24.04 from a fres
 
 Run the blocks in order: each one after the first uses files the earlier ones wrote. Every block is safe to run twice.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Name SP 800-115's four phases and say which lesson's work belongs to each.

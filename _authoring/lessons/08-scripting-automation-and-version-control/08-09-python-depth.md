@@ -7,7 +7,7 @@ concepts:
   - Functions, classes and errors in depth
   - Packages, virtual environments and pytest
   - Building a file integrity checker
-minutes: 170
+minutes: 135
 status: reviewed
 verified: 2026-12-02
 ---

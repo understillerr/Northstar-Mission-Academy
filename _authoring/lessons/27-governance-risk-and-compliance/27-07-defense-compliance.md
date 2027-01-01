@@ -6,7 +6,7 @@ uses: [policies, security-frameworks]
 concepts:
   - CUI, DFARS and CMMC
   - STIGs, POA&Ms and SSPs
-minutes: 240
+minutes: 200
 status: reviewed
 verified: 2026-11-15
 ---
@@ -29,6 +29,8 @@ This lesson builds on these:
 - NIST's frameworks and catalogs, control baselines, authorization to operate, and the first mention of CMMC, from [Security frameworks](lesson:security-frameworks).
 - Your terminal: WSL2 Ubuntu 24.04 from Module 1, or the Ubuntu lab guest, as an ordinary user. No block here needs `sudo`. The outputs shown were captured in WSL2 Ubuntu 24.04 (oscap 1.3.9, Python 3.12.3) on November 15, 2026.
 - For one Try it part: a Windows 11 lab VM you may administer (the PC & lab setup page "Windows 11 lab VM" builds one). The checks only read settings.
+
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
 
 ## What you'll be able to do
 

@@ -7,7 +7,7 @@ concepts:
   - Automated testing with sqlmap
   - Operator injection in a document database
   - Blind NoSQL extraction and what the firewall sees
-minutes: 150
+minutes: 90
 status: reviewed
 verified: 2026-12-03
 ---
@@ -46,6 +46,8 @@ mongomock 4.3.0
 - For the firewall example only: ModSecurity and the Core Rule Set from [Errors, headers and verification](lesson:web-hardening). Without them, skip that one block.
 
 Run sqlmap only against this lab on `127.0.0.1`. Pointing it at a system you don't own or have written permission to test is an attack, and the tool's own notice says so. The accounts and codes are made up and labeled `FAKE`. Each service listens on `127.0.0.1` only and stops at the end of its block.
+
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
 
 ## What you'll be able to do
 

@@ -222,7 +222,7 @@ Renee has worked for six years as a production supervisor at a manufacturer. She
 - Evidence: a risk assessment of a fictional company, a control mapping and a policy she wrote, all in a portfolio.
 - Communication: already a strength. She should say so, with her audit work as proof.
 
-**Step 4: Sequence it.** Months 1 to 6: the foundation modules of this course (Modules 2 to 8) for fundamentals. Months 6 to 9: study for and take Security+. Months 9 to 12: Module 27 and two GRC portfolio pieces, then start applying for GRC analyst roles and SOC roles in parallel.
+**Step 4: Sequence it.** Months 1 to 6: the foundation modules of this course (Modules 2 to 8) for fundamentals. These modules and their Missions hold about 145 hours by the course's own estimates, which is 5 to 6 hours every week. Renee plans 8 to 9, because review and repeats take time too. With fewer hours she would stretch the months, not skip the review. Months 6 to 9: study for and take Security+. Months 9 to 12: Module 27 and two GRC portfolio pieces, then start applying for GRC analyst roles and SOC roles in parallel.
 
 Notice what the plan does: it starts from her real strengths, follows the certification order the vendor itself recommends, and puts evidence alongside the credential instead of after it.
 
@@ -286,12 +286,14 @@ You should finish with five rows and five different families. If two of your row
 3. Tom is in the second year of a computing degree and has never had a technical job.
 4. Grace has two years on a help desk, holds Security+ and has written up four investigations from her home lab.
 
-**Part 4: build your own first-year plan.** The purpose is to produce a plan you can actually follow, using the same four steps as Renee's plan. Write one or two lines for each step.
+**Part 4: build your own first-year plan.** The purpose is to produce a plan you can actually follow, using the same four steps as Renee's plan, after one number. Write one or two lines for each step.
+
+First write down the hours a week you really have for this. Count last week, not a good week.
 
 1. **Closest route.** Which of the four entry routes starts nearest to where you are now, and what in your background makes it the nearest?
 2. **Target and backup.** One target family and one backup family that shares its fundamentals.
 3. **Gaps.** One line each for fundamentals, credential, evidence and communication. For each, write what you have now and what is missing. Be specific: "have never read a Windows log" is useful, "need to learn security" is not.
-4. **Sequence.** Split twelve months into three or four blocks and say what each block is for. Put at least one piece of evidence in the same block as your certification study, not after it.
+4. **Sequence.** Split twelve months into three or four blocks and say what each block is for. Put at least one piece of evidence in the same block as your certification study, not after it. For each block write its hours, and check that your weeks hold them.
 
 If you cannot decide on a route because nothing in your background seems relevant, choose IT first (route 1) with SOC analyst as the target. It is the route with the fewest assumptions about where you start. Your first applications then go to the support titles in family 6. Check your finished plan against the five tests in the answers.
 
@@ -369,7 +371,7 @@ If you named a different route for Sam or Tom and can justify it from their star
 
 1. The route starts from something true about you now, not from the job you want.
 2. The target family is one this lesson said beginners can enter (SOC analyst or GRC analyst, or IT support on the way to a security or administrator job), or you have written down why your case is different.
-3. Every gap is a specific item you could tick off.
+3. Every gap is a specific item you could tick off, and the hours of each block fit the hours a week you wrote down, with time left for review.
 4. The certification is in the vendor's intended order for your experience.
 5. At least one piece of evidence is being built during the certification block, and the plan ends with applying, not with more study.
 

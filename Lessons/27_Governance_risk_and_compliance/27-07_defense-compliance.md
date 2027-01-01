@@ -1,6 +1,6 @@
 # Lesson 27.7: Defense contracts: CUI, CMMC and STIGs
 
-Module 27: Governance, risk and compliance · about 240 minutes · status: reviewed · facts checked 2026-11-15
+Module 27: Governance, risk and compliance · about 200 minutes · status: reviewed · facts checked 2026-11-15
 
 ## Why this matters
 
@@ -18,6 +18,8 @@ This lesson builds on these:
 - NIST's frameworks and catalogs, control baselines, authorization to operate, and the first mention of CMMC, from [Security frameworks](27-04_security-frameworks.md) (Lesson 27.4).
 - Your terminal: WSL2 Ubuntu 24.04 from Module 1, or the Ubuntu lab guest, as an ordinary user. No block here needs `sudo`. The outputs shown were captured in WSL2 Ubuntu 24.04 (oscap 1.3.9, Python 3.12.3) on November 15, 2026.
 - For one Try it part: a Windows 11 lab VM you may administer (the PC & lab setup page "Windows 11 lab VM" builds one). The checks only read settings.
+
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
 
 ## What you'll be able to do
 

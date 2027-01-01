@@ -21,6 +21,8 @@ This lesson builds on these:
 - Windows event IDs and logon types, from [Windows logging and Sysmon](../07_Windows/07-05_windows-logging.md) (Lesson 7.5).
 - A terminal: your WSL2 Ubuntu 24.04 shell from Module 1, or the Ubuntu lab guest. You need `python3` only. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3) in November 2026.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 **If you have not read one of these, this is enough to start:**
 
 - [Active Directory structure](11-01_active-directory.md) (Lesson 11.1): An Active Directory domain is a set of users, computers and groups that share one directory. Domain controllers are servers that hold it. Members of Domain Admins administer the whole domain. A group inside another group gets its rights.

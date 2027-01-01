@@ -1,6 +1,6 @@
 # Lesson 7.1: PowerShell fundamentals
 
-Module 7: Windows · about 80 minutes · status: reviewed · facts checked 2026-10-30
+Module 7: Windows · about 145 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -17,6 +17,8 @@ This lesson uses one idea from earlier:
 - In Bash, a pipe (`|`) sends one command's text output to the next command's input, and tools like `grep` and `cut` work on that text, from [The shell and the filesystem](../03_Linux_fundamentals/03-01_linux-shell.md) (Lesson 3.1). PowerShell has pipes too, but they carry something different.
 
 You need a Windows 11 PC or a Windows 11 evaluation VM. (Windows 10 also has Windows PowerShell 5.1, but Microsoft ended Windows 10 support on October 14, 2025.) Every command in the first section only reads information, so it's safe on your own machine. Open **Windows PowerShell** from the Start menu (a normal window is fine; nothing here needs Administrator).
+
+**You already use PowerShell at work?** Answer the Check your understanding questions in "Cmdlets, objects and the pipeline" first. If they're easy, start at "Execution policy and why it is not a security boundary".
 
 ## What you'll be able to do
 
@@ -430,7 +432,7 @@ One old escape route is now closed. Attackers used to start the PowerShell 2.0 e
 
 ## Try it
 
-This takes about 30 minutes. Every part uses read-only commands in a normal (not Administrator) Windows PowerShell window on your own PC, except parts 8 and 11, which create and then delete one harmless test file in `C:\NorthstarLab`. Write your answers down as you go; they're checked under "Check your answers".
+This takes about 95 minutes. Every part uses read-only commands in a normal (not Administrator) Windows PowerShell window on your own PC, except parts 8 and 11, which create and then delete one harmless test file in `C:\NorthstarLab`. Write your answers down as you go; they're checked under "Check your answers".
 
 **Part 1: Confirm which PowerShell you're running**
 

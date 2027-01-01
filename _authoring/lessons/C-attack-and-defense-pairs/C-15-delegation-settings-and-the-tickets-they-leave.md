@@ -40,6 +40,8 @@ To run the lab you need the lab domain from Mission 11 Part 2: the domain contro
 
 The domain controller's one-hour limit from [Kerberoasting end to end](lesson:kerberoasting-end-to-end) applies.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Name the three delegation settings and the attribute or flag that holds each, and say which of them an account outside Tier 0 can be given the right to write.

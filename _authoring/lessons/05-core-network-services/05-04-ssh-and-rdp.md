@@ -6,7 +6,7 @@ uses: [linux-permissions]
 concepts:
   - SSH and RDP
   - SSH and authentication
-minutes: 95
+minutes: 150
 status: reviewed
 verified: 2026-10-30
 ---
@@ -459,7 +459,7 @@ Northstar wants the portal to stop accepting SSH passwords. Here is the safe ord
 
 ## Try it
 
-This exercise takes about 40 minutes and has ten parts. Parts 1 to 6 and Part 10 need only the SSH client tools, which the WSL2 Ubuntu terminal and the lab guest already have. They don't need `sudo`, and they don't touch any real SSH server. Parts 7 to 9 need the SSH server program, so they're for the Ubuntu lab guest only; Part 7 says what to do if you only have WSL2.
+This exercise takes about 95 minutes and has ten parts. Parts 1 to 6 and Part 10 need only the SSH client tools, which the WSL2 Ubuntu terminal and the lab guest already have. They don't need `sudo`, and they don't touch any real SSH server. Parts 7 to 9 need the SSH server program, so they're for the Ubuntu lab guest only; Part 7 says what to do if you only have WSL2.
 
 **Part 1: Make a practice key with a passphrase.**
 

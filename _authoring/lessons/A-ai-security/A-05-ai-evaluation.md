@@ -7,7 +7,7 @@ concepts:
   - Evaluations and red teaming
   - Monitoring, cost and recovery
   - Generated code and automation
-minutes: 85
+minutes: 120
 status: reviewed
 verified: 2026-11-07
 ---
@@ -791,7 +791,7 @@ An agent that writes a script, installs what it asked for and runs it turns a ha
 
 ## Try it
 
-This exercise takes about 25 minutes. Run the parts in order. Parts 1 and 2 run in `~/mAlab/evals`, Part 3 in `~/mAlab/monitor` and Part 4 in `~/mAlab/gencode`; Part 5 is written, with no command. Every part reuses files the worked examples made. If a folder or file is missing, rerun that section's worked example blocks in order, then come back. No part needs the network, sudo, Ollama or garak.
+This exercise takes about 50 minutes. Run the parts in order. Parts 1 and 2 run in `~/mAlab/evals`, Part 3 in `~/mAlab/monitor` and Part 4 in `~/mAlab/gencode`; Part 5 is written, with no command. Every part reuses files the worked examples made. If a folder or file is missing, rerun that section's worked example blocks in order, then come back. No part needs the network, sudo, Ollama or garak.
 
 **Part 1: An injected grant that names a real user**
 

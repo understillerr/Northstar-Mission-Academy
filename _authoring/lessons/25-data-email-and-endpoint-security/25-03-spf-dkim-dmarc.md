@@ -42,6 +42,8 @@ On the test system every package was already installed. If one is missing, the b
 
 Everything runs on loopback: a teaching DNS server on 127.0.0.1:25300 answers for the made-up zones, and a teaching mail receiver listens on 127.0.0.1:25301. The SMTP auditing section adds two teaching mail servers on 127.0.0.1:25310 and 25311. Loopback addresses such as 127.0.0.77 stand for the lab addresses in `addrmap.json`. The keys, messages and invoice are FAKE. `mailauth.py` implements a stated subset of the standards and prints, beside each verdict, what the reference libraries pyspf and dkimpy say.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Read SPF, DKIM and DMARC records and predict what each checks.

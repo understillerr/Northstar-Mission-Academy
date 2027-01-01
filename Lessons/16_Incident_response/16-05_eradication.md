@@ -1,6 +1,6 @@
 # Lesson 16.5: Eradication and recovery
 
-Module 16: Incident response · about 110 minutes · status: reviewed · facts checked 2026-11-05
+Module 16: Incident response · about 155 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -21,6 +21,8 @@ This lesson builds on these:
 - Dwell time and confidence in the timeline, from [Scoping and building a timeline](16-02_incident-scoping.md) (Lesson 16.2).
 - Footholds and containment, from [Containment decisions](16-03_containment.md) (Lesson 16.3).
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3; nothing in this lesson needs root or the network. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3.
+
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
 
 **If you have not read one of these, this is enough to start:**
 

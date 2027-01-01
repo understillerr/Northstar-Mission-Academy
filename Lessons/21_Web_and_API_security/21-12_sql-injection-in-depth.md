@@ -1,6 +1,6 @@
 # Lesson 21.12: SQL injection in depth
 
-Module 21: Web and API security · about 170 minutes · status: reviewed · facts checked 2026-12-17
+Module 21: Web and API security · about 100 minutes · status: reviewed · facts checked 2026-12-17
 
 ## Why this matters
 
@@ -15,6 +15,8 @@ Notice what was lost: the whole database, not one login. [Injection: when data b
 - For the firewall example only: ModSecurity and the Core Rule Set from [Errors, headers and verification](21-09_web-hardening.md) (Lesson 21.9). Without them, skip that one block.
 
 The datasets, users and tokens are made up, and every secret is labeled `FAKE`. Each service listens on `127.0.0.1` only and stops at the end of its block. Run these techniques only against this lab: against anyone else's system they are attacks, whatever your intent. Work in `~/m21lab/sqli`.
+
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
 
 ## What you'll be able to do
 

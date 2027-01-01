@@ -29,6 +29,8 @@ That's intelligence doing its job. It reached people who had a decision to make 
 
 Everything about the report in this lesson is made up: the Research Sector Exchange (RSX), report RSX-2026-114, its items, sources and the "account-verify campaign" label. The two rating tables come from real public data, MISP's machine-readable taxonomies, downloaded on November 6, 2026.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 **If you have not read one of these, this is enough to start:**
 
 - [Scoping and building a timeline](lesson:incident-scoping): On November 3, 2026, two staff submitted a form on a lookalike of Northstar's portal. Someone at 203.0.113.77 then signed in to their accounts and exported two datasets. Northstar found out on November 4.

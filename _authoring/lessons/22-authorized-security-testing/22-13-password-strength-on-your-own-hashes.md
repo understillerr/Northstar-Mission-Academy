@@ -7,7 +7,7 @@ concepts:
   - What a hash format decides
   - What a wordlist and rules decide
   - The fix and the proof
-minutes: 100
+minutes: 85
 status: reviewed
 verified: 2026-12-06
 ---

@@ -6,7 +6,7 @@ uses: [ot-ics, ids-ips, attack-frameworks, ssh-and-rdp]
 concepts:
   - Securing a fab
   - Detecting Modbus writes
-minutes: 300
+minutes: 225
 status: reviewed
 verified: 2026-11-15
 ---
@@ -24,8 +24,9 @@ Elective B is optional for most learners. If you are aiming at a role in a semic
 ## Before you start
 
 - This lesson builds directly on [OT and industrial control systems](lesson:ot-ics): the Purdue model, zones and conduits, Modbus function codes, passive monitoring, and that lesson's lab files. You need `server.py`, `client.py`, `ns-run.sh` and `cap1.pcapng` in `~/mBlab/ot`. If you removed that folder, run that lesson's first two worked-example blocks again before you start here.
-- Recall Suricata, signatures and signature IDs from [Intrusion detection and prevention](lesson:ids-ips). That lesson ran Suricata as an optional step. Here it is the main tool.
+- Recall Suricata, signatures and signature IDs from [Intrusion detection and prevention](lesson:ids-ips).
 - Recall tactics and techniques in MITRE ATT&CK from [Attack frameworks: kill chain and ATT&CK](lesson:attack-frameworks), and jump hosts from [Remote access: SSH and RDP](lesson:ssh-and-rdp).
+- Recall reading Python from [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts).
 - Your terminal: WSL2 Ubuntu 24.04 from Module 1, or the Ubuntu lab guest. One block needs `sudo`, to install Suricata and `jq` from Ubuntu's archive. Everything after it runs as an ordinary user. On the Ubuntu lab guest, first turn off Ubuntu's user namespace restriction for the session, as [Layers and encapsulation](lesson:network-layers) explains; WSL2 doesn't need this. The outputs shown were captured in WSL2 Ubuntu 24.04 on November 15, 2026, with Suricata 7.0.3 (Ubuntu package 1:7.0.3-1build3), jq 1.7 (what `jq --version` prints; Ubuntu's package is 1.7.1-3ubuntu0.24.04.2), tshark 4.2.2 and python3-pymodbus 3.6.9.
 
 Every site, asset, address and setpoint in the labs is FAKE. The incident, the standards and the tools are real. The simulator runs only on a private loopback. Never point these tools at real industrial equipment.

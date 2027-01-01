@@ -43,6 +43,8 @@ python3 -m venv ~/sigma-venv
 
 All records, snapshots and resources are made up and labeled `EXAMPLE` or `FAKE`, using AWS documentation account IDs and documentation IP ranges. Fake access key IDs are deliberately the wrong length so no scanner mistakes them for real keys. No listener is started and no provider is contacted.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Explain what cloud audit logs and configuration history each record, and why you need both.

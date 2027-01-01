@@ -19,7 +19,7 @@ You'll build the network in your Linux terminal with a setup script, using netwo
 
 ## Before you start
 
-This Mission uses Modules 4 and 5. Reread these if anything below is unfamiliar:
+This Mission uses these lessons, most from Modules 4 and 5. Reread them if anything below is unfamiliar:
 
 - [DNS](lesson:dns): resolvers, record types, reading `dig` output, and the `dnsd.py` teaching server you'll need here.
 - [DHCP, ICMP and NTP](lesson:dhcp-icmp-ntp): the four DHCP messages, lease records and why timestamps need a time zone.

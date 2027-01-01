@@ -7,7 +7,7 @@ uses:
 concepts:
   - IPv4 and IPv6 address scope
   - CIDR and subnet arithmetic
-minutes: 80
+minutes: 120
 status: reviewed
 verified: 2026-10-30
 ---
@@ -444,7 +444,7 @@ The same arithmetic protects you when scoping. A firewall rule allowing 10.20.40
 
 ## Try it
 
-This exercise takes about 35 minutes. Do every calculation by hand first and write your answers down, then check them with Python in Part 6. If you have no terminal, do Parts 1 to 5 and compare with the answers under "Check your answers".
+This exercise takes about 65 minutes. Do every calculation by hand first and write your answers down, then check them with Python in Part 6. If you have no terminal, do Parts 1 to 5 and compare with the answers under "Check your answers".
 
 **Part 1: Shorten and expand IPv6 addresses.**
 

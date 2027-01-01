@@ -1,6 +1,6 @@
 # Lesson 16.1: Preparing for incidents
 
-Module 16: Incident response · about 155 minutes · status: reviewed · facts checked 2026-12-17
+Module 16: Incident response · about 100 minutes · status: reviewed · facts checked 2026-12-17
 
 ## Why this matters
 
@@ -27,6 +27,8 @@ sudo apt install jq
 ```
 
 No jq, or no sudo? That's fine. Every Try it step in this lesson that uses jq also gives a `python3` command that writes the same file.
+
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
 
 ## What you'll be able to do
 

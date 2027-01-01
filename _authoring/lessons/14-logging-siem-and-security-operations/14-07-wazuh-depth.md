@@ -7,7 +7,7 @@ concepts:
   - Decoders and rules you write
   - Watching hosts: files, configuration and vulnerabilities
   - Network, web and Windows sources
-minutes: 200
+minutes: 150
 status: reviewed
 verified: 2026-12-03
 ---

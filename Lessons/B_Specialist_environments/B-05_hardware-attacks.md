@@ -20,6 +20,8 @@ YubiKey firmware cannot be updated, so the fix was a new key, not a patch, and Y
 
 Storyline: in May 2027 Northstar is taking over Northstar Cold Store (FAKE), a sample-storage site run by Polar Facilities (FAKE). Every device, serial number, seal, purchase order, key and image here is made up and labeled FAKE. The advisory, the research and the tools are real.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Explain side-channel attacks, timing attacks, power analysis and fault injection, and say which defenses belong to designers, buyers and operators.

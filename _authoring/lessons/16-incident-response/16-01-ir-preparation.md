@@ -7,7 +7,7 @@ concepts:
   - Roles and authority
   - Events and incidents
   - The incident response lifecycle (NIST SP 800-61)
-minutes: 155
+minutes: 100
 status: reviewed
 verified: 2026-12-17
 ---
@@ -39,6 +39,8 @@ sudo apt install jq
 ```
 
 No jq, or no sudo? That's fine. Every Try it step in this lesson that uses jq also gives a `python3` command that writes the same file.
+
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
 
 ## What you'll be able to do
 

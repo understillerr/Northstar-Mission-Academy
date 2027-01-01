@@ -21,7 +21,7 @@ Plan for three to four hours.
 
 ## Before you start
 
-This Mission uses all of Module 8. Reread these if anything below is unfamiliar:
+This Mission uses Lessons 8.1 to 8.9. Reread these if anything below is unfamiliar:
 
 - [Programming fundamentals](08-01_programming-basics.md) (Lesson 8.1): dictionaries for counting, sets, functions and files.
 - [Bash scripting](08-02_bash-scripting.md) (Lesson 8.2): the one-liner you'll start from, `set -euo pipefail`, quoting, `mktemp` and `trap`, exit codes.

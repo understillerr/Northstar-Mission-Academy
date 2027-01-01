@@ -6,8 +6,12 @@ capstones, in a desktop app that runs from this folder. Everything it teaches us
 You get skills and a portfolio, not a certificate or college credit. No teacher checks your work: scripts, rubrics and
 model answers help you check it yourself. We have no figures on how many people finish or find work.
 
-The whole course is about 484 hours of lessons. Role tracks cut it to the 70 to 84 lessons one entry-level job leans
-on, and the app maps lessons to the Security+, CySA+ and SC-200 exams.
+The whole course is about 482 hours of lessons and about 72 to 105 hours of Missions. These are estimates: nobody has
+been timed. Role tracks cut it to the 70 to 84 lessons one entry-level job leans on. With under about 10 hours a week,
+take a track first and single modules afterward. The app works out the months for your own hours a week.
+
+The course prepares for entry-level security work. Some lessons go further, but this is not a specialist course. The app
+also maps lessons to the Security+, CySA+ and SC-200 exams.
 
 ## Start learning
 

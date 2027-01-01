@@ -13,12 +13,14 @@ Part: Foundations · Level: Beginner
 7. [Lesson 8.7: Git fundamentals](08-07_git.md)
 8. [Lesson 8.8: Documentation and reproducibility](08-08_documentation.md)
 9. [Lesson 8.9: Python in depth: building a tested tool](08-09_python-depth.md)
-10. [Lesson 8.10: Charting security data with Matplotlib](08-10_data-charts.md)
-11. [Lesson 8.11: Building a web app with Django: accounts and per-user data](08-11_django-app.md)
+10. [Lesson 8.10: Charting security data with Matplotlib](08-10_data-charts.md) (optional)
+11. [Lesson 8.11: Building a web app with Django: accounts and per-user data](08-11_django-app.md) (optional)
+
+Optional means extra depth: no Mission, capstone, role track or needed lesson builds on it.
 
 ## Mission 8
 
-Turn repetitive log review into a tested tool. The Mission comes after the last lesson and uses only what the lessons taught.
+Turn repetitive log review into a tested tool. The Mission comes after the last lesson and uses only what the lessons taught. Its required tasks need none of the optional lessons.
 
 [Open Mission 8](99_Mission.md)
 

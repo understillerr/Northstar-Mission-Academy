@@ -31,6 +31,8 @@ This lesson builds on these:
 - KRACK, from [Wireless security](lesson:wireless-security).
 - A terminal: WSL2 Ubuntu 24.04 from Module 1, or the Ubuntu lab guest. Every block runs as an ordinary user in one folder, `~/m09lab/encryption`, which the first block creates. Run the blocks in order in the same terminal: later blocks use keys and files that earlier ones made. You need `openssl`, `xxd` and Python's `cryptography` package, which the AES-GCM example checks for. The outputs shown here were captured in WSL2 Ubuntu 24.04 (OpenSSL 3.0.13, Python 3.12.3) in November 2026; the blocks in "Before computers" and "The math behind RSA" were run the same way on December 10, 2026.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Explain why classical ciphers fall and what Kerckhoffs's principle demands, then the difference between symmetric and asymmetric encryption and when each is used.

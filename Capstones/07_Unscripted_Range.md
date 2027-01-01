@@ -1,6 +1,6 @@
 # The Northstar range: one ticket, no checker
 
-Prerequisites: the whole course. The range comes after Module 28, like the capstones, and it assumes every Mission.
+Prerequisites: every Mission, and every lesson that is not marked optional. The range comes after Module 28, like the capstones, and it assumes every Mission.
 
 Not there yet? Stop here and come back after Module 28. The core tickets lean on Missions 3 to 6 (Linux services, DNS, the firewall, central logs); without them a ticket gives you nothing to start from.
 

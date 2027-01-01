@@ -18,6 +18,8 @@ Northstar has an access control policy too. After the November 2026 portal incid
 
 Every person, document, ticket, exception, campaign and staff ID is made up and labeled FAKE. Only the NIST text, the scanner, its content and your scan are real. The scripts are teaching models.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Tell policies, standards, guidelines and SOPs apart, and check that each traces to the next.

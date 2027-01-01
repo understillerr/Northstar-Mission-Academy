@@ -19,6 +19,8 @@ Northstar is about to rely on those walls. After the cloud design review in Modu
 
 Everything here is made up and labeled. The image names point at `registry.lab.test`, which does not exist, and every secret is marked FAKE. The scenario runs December 14 to 18, 2026 (UTC). Pat owns scope and approvals, Jordan Lee (`jlee`) reviews, Joe operates the services and Dana (`dana`) owns the research data.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Explain what Linux namespaces and control groups each do, and why together they still do not make a virtual machine.

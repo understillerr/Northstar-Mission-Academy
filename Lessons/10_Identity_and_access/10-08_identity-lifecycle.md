@@ -20,6 +20,8 @@ This lesson builds on these:
 - Enrollment binding an account to a person, from [Authentication, authorization and accounting](10-01_aaa.md) (Lesson 10.1). Enrollment is the start of the lifecycle.
 - A Linux terminal: your WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3) in November 2026.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 **If you have not read one of these, this is enough to start:**
 
 - [Sessions and logout](10-03_sessions.md) (Lesson 10.3): A session is the server's record of one login, so a user stays signed in without giving the password again. The browser presents the session's ID with each request. Delete the record, and that ID stops working.

@@ -56,6 +56,8 @@ Every block in this lesson starts with `export PATH="$HOME/sigma-venv/bin:$PATH"
 
 Every host, alert, ticket, request and authorization reference here is made up and labeled FAKE. The "AI-drafted" pack was written by hand for this lesson to show mistakes assistants make; no model produced it, and no model is called. The provider programs, the Sigma tools, Microsoft's table schema and the CVE lookup are real.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Name the SOC tasks assistants help with and the ways their output goes wrong.

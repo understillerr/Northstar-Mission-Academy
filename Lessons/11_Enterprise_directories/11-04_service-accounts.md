@@ -19,6 +19,8 @@ This lesson builds on these:
 - Administrative separation and standing privilege, from [Privileged and conditional access](../10_Identity_and_access/10-07_privileged-access.md) (Lesson 10.7). This lesson applies administrative separation to Active Directory; it doesn't redefine it.
 - A terminal: WSL2 Ubuntu 24.04 from Module 1, or the Ubuntu lab guest from [Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7). You need only `python3`; nothing here needs root or an install. Run the blocks in order in the same terminal: the first one creates the lesson folder, `~/m11lab/service-accounts`, and later blocks work in it. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3) in November 2026.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Explain why a service account running as an ordinary user is risky, and what a gMSA changes.

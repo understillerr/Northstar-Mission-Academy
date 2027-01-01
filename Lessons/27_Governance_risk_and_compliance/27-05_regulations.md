@@ -29,6 +29,8 @@ sudo apt install tzdata
 
 All lab data is made up and labeled FAKE. The scripts compute dates from rules stated in this lesson; they do not interpret law.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - For GDPR, HIPAA, PCI DSS and SOX, state whom each covers in its own words, its security duties, its breach or incident clock and the evidence asked for.

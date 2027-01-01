@@ -1,6 +1,6 @@
 # Lesson 4.2: IP addressing and subnets
 
-Module 4: How data moves · about 80 minutes · status: reviewed · facts checked 2026-10-30
+Module 4: How data moves · about 120 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -432,7 +432,7 @@ The same arithmetic protects you when scoping. A firewall rule allowing 10.20.40
 
 ## Try it
 
-This exercise takes about 35 minutes. Do every calculation by hand first and write your answers down, then check them with Python in Part 6. If you have no terminal, do Parts 1 to 5 and compare with the answers under "Check your answers".
+This exercise takes about 65 minutes. Do every calculation by hand first and write your answers down, then check them with Python in Part 6. If you have no terminal, do Parts 1 to 5 and compare with the answers under "Check your answers".
 
 **Part 1: Shorten and expand IPv6 addresses.**
 

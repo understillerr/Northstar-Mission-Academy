@@ -7,7 +7,7 @@ concepts:
   - IP headers in captured packets
   - Service protocols on the wire: DHCP, DNS and SMTP
   - Slow and failing connections
-minutes: 150
+minutes: 125
 status: reviewed
 verified: 2026-12-02
 ---

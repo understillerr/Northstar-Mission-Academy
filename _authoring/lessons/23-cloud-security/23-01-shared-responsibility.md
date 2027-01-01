@@ -29,6 +29,8 @@ Northstar is about to face the same question. After the Module 22 test, Pat Wals
 
 Everything here is made up and labeled. No cloud account is used, no provider is contacted, and the account IDs are the example IDs from AWS documentation. The scenario runs December 7 to 11, 2026 (UTC). Pat owns scope and risk decisions, Jordan Lee (`jlee`) reviews, Joe Doe (`jdoe`) operates the services and Dana (`dana`) owns the research data.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Explain what a cloud provider is and is not responsible for under IaaS, PaaS and SaaS.

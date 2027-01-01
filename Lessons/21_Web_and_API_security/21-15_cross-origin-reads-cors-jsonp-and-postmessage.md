@@ -1,6 +1,6 @@
 # Lesson 21.15: Cross-origin reads: CORS, JSONP and postMessage
 
-Module 21: Web and API security · about 140 minutes · status: reviewed · facts checked 2026-12-03
+Module 21: Web and API security · about 85 minutes · status: reviewed · facts checked 2026-12-03
 
 ## Why this matters
 
@@ -32,6 +32,8 @@ Selenium 4.52.0
 - For the firewall example only: ModSecurity and the Core Rule Set from [Errors, headers and verification](21-09_web-hardening.md) (Lesson 21.9). Without them, skip that one block.
 
 The course ran every block on December 3, 2026 in WSL2 Ubuntu 24.04 with Python 3.12.3 and the versions above. Session IDs and times differ on every run. The users, records and keys are made up and labeled `FAKE`. Every service listens on `127.0.0.1` only and stops at the end of its block.
+
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
 
 ## What you'll be able to do
 

@@ -24,6 +24,8 @@ To run the lab you need the lab domain controller from Mission 11 Part 2. Take a
 
 The domain controller's one-hour limit from [Kerberoasting end to end](C-04_kerberoasting-end-to-end.md) (Lesson C.4) applies.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Say what the DSRM administrator is, what each value of `DsrmAdminLogonBehavior` allows, and which events record a change to it or to the DSRM password.

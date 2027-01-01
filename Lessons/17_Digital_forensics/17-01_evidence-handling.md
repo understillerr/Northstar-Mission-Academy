@@ -18,6 +18,8 @@ This lesson builds on these:
 - Northstar's portal incident, from [Scoping and building a timeline](../16_Incident_response/16-02_incident-scoping.md) (Lesson 16.2), and need-to-know, from [Incident communication](../16_Incident_response/16-04_incident-communication.md) (Lesson 16.4).
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and GNU coreutils; nothing in this lesson needs root or the network. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Record where each piece of evidence came from and who held it, and find the gaps in a custody record.

@@ -37,6 +37,8 @@ This lesson builds on these:
 - Tipping off, from [Containment decisions](lesson:containment).
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3; nothing in this lesson needs root or the network. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Write a situation report that separates what's known, what's inferred and what's unknown.

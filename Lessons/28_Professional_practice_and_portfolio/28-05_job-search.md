@@ -1,6 +1,6 @@
 # Lesson 28.5: Job search and interviews
 
-Module 28: Professional practice and portfolio · about 75 minutes · status: reviewed · facts checked 2026-11-07
+Module 28: Professional practice and portfolio · about 105 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -18,6 +18,8 @@ This lesson works on both. Sam Example (FAKE), a learner who finished this cours
 - Work as an ordinary user with Python 3 and git. Any Ubuntu 24.04 works: WSL2, a VM or a native install. Tested on Ubuntu 24.04.5 under WSL2 with Python 3.12.3 and git 2.43.0; every output below was confirmed there on November 13, 2026 (kernel 6.18.58.1-microsoft-standard-WSL2), except the third posting's in Part 2, which was run on Ubuntu 24.04.5 with Python 3.12 on January 1, 2027. No network, no installs, no account.
 
 Sam Example (FAKE), every resume, posting, employer, transcript and evidence ID here is made up and labeled FAKE. The scripts are teaching models. Nothing in this lesson is a promise about hiring outcomes.
+
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
 
 ## What you'll be able to do
 
@@ -519,7 +521,7 @@ Some steps around an interview are not scored on a rubric, but they still test y
 
 ## Try it
 
-This exercise takes about 25 minutes. Work in `~/m28lab/job-search`, the folder the worked examples built. Parts 1 to 3 reuse `portfolio/`, `evidence-FAKE.csv`, `resume-FAKE.txt`, `resume-check.py`, `posting-match.py`, `rubric.json` and `score.py`. If any of them is missing, or you want to start again, rerun the worked examples' blocks in order: the first rebuilds the portfolio, the evidence list, the resume and the checker; the second writes the posting matcher; the third writes the rubric and the scorer. Every block runs with your own user rights and changes nothing outside that folder. Parts 4 and 5 are writing only.
+This exercise takes about 55 minutes. Work in `~/m28lab/job-search`, the folder the worked examples built. Parts 1 to 3 reuse `portfolio/`, `evidence-FAKE.csv`, `resume-FAKE.txt`, `resume-check.py`, `posting-match.py`, `rubric.json` and `score.py`. If any of them is missing, or you want to start again, rerun the worked examples' blocks in order: the first rebuilds the portfolio, the evidence list, the resume and the checker; the second writes the posting matcher; the third writes the rubric and the scorer. Every block runs with your own user rights and changes nothing outside that folder. Parts 4 and 5 are writing only.
 
 **Part 1: Fix the resume and run the check again**
 

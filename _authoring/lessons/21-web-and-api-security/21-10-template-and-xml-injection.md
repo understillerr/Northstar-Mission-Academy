@@ -7,7 +7,7 @@ concepts:
   - Server-side template injection
   - XML external entities and XInclude
   - Deserialization formats and signatures
-minutes: 150
+minutes: 100
 status: reviewed
 verified: 2026-12-03
 ---
@@ -45,6 +45,8 @@ python3 -m venv ~/m21-venv
 - For the firewall example only: ModSecurity and the Core Rule Set, installed in [Errors, headers and verification](lesson:web-hardening) (`libapache2-mod-security2` and `modsecurity-crs`). Without them, skip that one block.
 
 The portal, its settings and its users are made up, and secrets are labeled `FAKE`. The "secrets" the attacks reach are files in your own lab folder, and every payload that runs code only prints a marker line or your user name. Each app listens on `127.0.0.1` only and stops at the end of its block. Work in `~/m21lab/inject`.
+
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
 
 ## What you'll be able to do
 

@@ -33,6 +33,8 @@ The course machine installed it with the elective's other tools using `--no-inst
 
 In May 2027 Northstar takes over Northstar Cold Store (FAKE), a sample-storage site run by Polar Facilities (FAKE). Every log, reading, carrier and graph here is made up; the NESO and FCC reports and the NIST controls are real. This lesson teaches reviewing and designing physical controls, not defeating locks or copying badges. Do not test doors or readers you are not responsible for.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Find tailgating, forced doors, held doors and badge-out-without-badge-in in door and badge logs, and say what an access control vestibule fixes and what it does not.

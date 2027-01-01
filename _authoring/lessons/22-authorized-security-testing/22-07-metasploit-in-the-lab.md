@@ -8,7 +8,7 @@ concepts:
   - Choosing, checking and running a module
   - What the run leaves behind
   - The fix and the retest
-minutes: 150
+minutes: 125
 status: reviewed
 verified: 2026-12-05
 ---

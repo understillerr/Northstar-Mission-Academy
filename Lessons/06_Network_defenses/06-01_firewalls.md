@@ -31,6 +31,8 @@ sudo apt install nftables
 
 - For Try it Part 8, VirtualBox with your Kali VM from Module 2 and two small VMs you set up from the PC & lab setup page "OPNsense": the OPNsense firewall and srv01, an Alpine Linux server. OPNsense and Alpine are free. If you don't have them yet, do Part 8 from the outputs in Check your answers.
 
+**You already run firewalls at work?** Answer the Check your understanding questions in "Stateful and stateless filtering" first. If they're easy, start at "Host firewalls in practice". Its labs and Try it use `firewall-lab.sh` from the first part, so still create that file.
+
 ## What you'll be able to do
 
 - Explain what a firewall rule matches on, and how rule order and a default policy decide each packet's fate.

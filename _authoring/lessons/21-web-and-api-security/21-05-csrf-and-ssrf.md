@@ -32,6 +32,8 @@ The request that mattered came from a trusted server, not from the intruder's co
 
 The settings page, import service, internal service, partner site, session and tokens are made up and labeled `FAKE`. The address `outsider@account-verify.example` reuses the lookalike domain from Northstar's phishing incident. The CSRF runs use a real browser: Firefox ESR headless through Selenium and geckodriver. The SSRF runs use Python's `urllib` and curl. Every server listens on `127.0.0.1` only, the "internal" service is a loopback port in your own lab, and every app stops when its block ends. Work in `~/m21lab/forgery`.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Explain how a cross-site request forgery uses the victim's own cookies, and show it in a real browser.

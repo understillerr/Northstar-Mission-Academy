@@ -25,14 +25,14 @@ This lesson explains attack techniques so you can recognize and stop them. Its h
 
 ## Before you start
 
-No earlier lesson is required, but this one recaps these:
+No earlier lesson is required. This one recaps:
 
 - Listening sockets, and why a service bound to `0.0.0.0` accepts connections on every address while one bound to `127.0.0.1` accepts only local ones, from [TCP, UDP and ports](lesson:tcp-udp).
 - The setuid bit, which makes a program run with its owner's privileges, from [Users, groups and permissions](lesson:linux-permissions).
 - Persistence points (services, scheduled tasks, Run keys) and how to baseline them, from [Processes, services and persistence points](lesson:windows-services).
 - Beacons, regular check-ins from malware to its operator, from [Intrusion detection and prevention](lesson:ids-ips).
 - nftables rules and counters, from [Firewalls](lesson:firewalls), and attack paths, from [Attacking and defending Active Directory](lesson:ad-attacks).
-- A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. You need `python3`, `curl`, `ss` and `ip`, which it already has. The outputs shown here were captured in WSL2 Ubuntu 24.04 (iproute2, Python 3.12.3) in November 2026; the flood fingerprint block was run the same way on December 10, 2026. On the lab guest, read the If it differs note after the first worked example before you run the namespace labs.
+- A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. You need `python3`, `curl`, `ss` and `ip`, which it already has. The outputs were captured in WSL2 Ubuntu 24.04 (iproute2, Python 3.12.3) in November 2026, the flood fingerprint block on December 10. On the lab guest, read the If it differs note after the first worked example before you run the namespace labs.
 - nftables (`nft`), for the rate-limit lab in the last part. WSL2 Ubuntu 24.04 doesn't ship it, so install it once with the command below. This one step needs `sudo` and changes your system: run it only in WSL2 or the lab guest. It adds three packages, enables nothing at boot, and the labs load rules only inside private namespaces, never on the real host. If you can't install software, skip the rate-limit run and work from its captured output.
 
 **Linux**
@@ -40,6 +40,8 @@ No earlier lesson is required, but this one recaps these:
 # Install nftables
 sudo apt install nftables
 ```
+
+Python is new? Read [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts).
 
 **If you have not read one of these, this is enough to start:**
 

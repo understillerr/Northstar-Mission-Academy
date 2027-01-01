@@ -49,6 +49,8 @@ This also changes your system: run it in WSL2 or the lab guest only.
 sudo apt install nftables
 ```
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 **If you have not read one of these, this is enough to start:**
 
 - [Remote access: SSH and RDP](lesson:ssh-and-rdp): SSH is an encrypted way to log in to a remote computer and run commands, normally on TCP port 22. A jump host is one hardened server that administrators must go through to reach the others.

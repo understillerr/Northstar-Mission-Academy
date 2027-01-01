@@ -19,6 +19,8 @@ This lesson builds on these:
 - SMB signing, from [File sharing and directory protocols](../05_Core_network_services/05-05_smb-and-ldap.md) (Lesson 5.5), which comes back as a defense against relay.
 - A terminal: your WSL2 Ubuntu 24.04 terminal from Module 1 ([Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7)), or the Ubuntu lab guest. Run the blocks in order in one terminal; the first creates and enters `~/m11lab/kerberos`, and later ones create every script they run. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3, cryptography 41.0.7, OpenSSL 3.0.13) in November 2026.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 **If you have not read one of these, this is enough to start:**
 
 - [File sharing and directory protocols](../05_Core_network_services/05-05_smb-and-ldap.md) (Lesson 5.5): SMB is the protocol Windows uses to share files over a network. SMB signing attaches a cryptographic check to each message, so the receiver can tell whether anyone changed it on the way.

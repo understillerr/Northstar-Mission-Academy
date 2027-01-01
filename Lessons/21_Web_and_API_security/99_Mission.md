@@ -10,6 +10,8 @@ This is a new, seed-generated training case. Every user, group, record, session 
 
 ## Before you start
 
+You write Python in this Mission. [Programming fundamentals](../08_Scripting_automation_and_version_control/08-01_programming-basics.md) (Lesson 8.1), [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3) and [Writing reliable tools](../08_Scripting_automation_and_version_control/08-06_reliable-tools.md) (Lesson 8.6) teach what it needs.
+
 - Work through [The browser security model](21-01_browser-security.md) (Lesson 21.1), [Using an intercepting proxy](21-02_intercepting-proxy.md) (Lesson 21.2), [Broken access control](21-03_broken-access-control.md) (Lesson 21.3), [API inventory and design](21-08_api-design.md) (Lesson 21.8) and [Errors, headers and verification](21-09_web-hardening.md) (Lesson 21.9). The other Module 21 lessons help with the review notes.
 - Allow 60 to 90 minutes. Work in WSL2 Ubuntu 24.04 or a Linux VM with Python 3.10 or later and curl; only the standard library is needed. Nothing here needs `sudo` or changes your system, and the service listens only on `127.0.0.1`, so no snapshot is needed.
 - Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3 (on November 13, 2026 the reference examiner passed seeds 1 to 42 and 124 with this script) and on Kali Rolling with Python 3.13.12 and 3.13.18. The same seed produces the same case. On Windows 11 with Python 3.14.5, the `make` and `check` commands were also run from PowerShell (November 12, 2026); see the last section.

@@ -8,7 +8,7 @@ concepts:
   - Virtual hosts, API versions and parameters
   - Login guessing, lockout and rate limits
   - Proxy extensions and what the firewall sees
-minutes: 130
+minutes: 80
 status: reviewed
 verified: 2026-12-03
 ---
@@ -39,6 +39,8 @@ sudo apt install ffuf
 - For the firewall example only: ModSecurity and the Core Rule Set from [Errors, headers and verification](lesson:web-hardening). Without them, skip that one block.
 
 The course ran every block on December 3, 2026 in WSL2 Ubuntu 24.04 with Python 3.12.3, ffuf 2.1.0 and mitmproxy 12.3.1. Times and counts differ per run. The shop, its users and its passwords are made up. Every service listens on `127.0.0.1` only and stops at the end of its block, and every ffuf run is held to 50 requests a second with 5 threads. Never point these commands at a system you aren't authorized to test.
+
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
 
 ## What you'll be able to do
 

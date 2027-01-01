@@ -20,6 +20,8 @@ This lesson builds on the hashing lesson with three tools. Signatures show which
 
 All keys below are lab keys; all passwords, tokens, accounts and release files are artificial lab values. No real service or credential database is used.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 **If you have not read one of these, this is enough to start:**
 
 - [Encoding, hashing and encryption](09-01_hashing.md) (Lesson 9.1): A hash function such as SHA-256 turns any data into a short, fixed-size digest. The same data always gives the same digest, and any change gives a different one. HMAC adds a shared secret key to the calculation.

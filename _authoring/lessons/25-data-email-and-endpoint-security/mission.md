@@ -12,9 +12,11 @@ An approval counts only if it is active on the review date and, when it was requ
 
 The package's field names follow the admin consoles it came from, not the lesson models: an anyone link is the lessons' anonymous link, `grants.json` holds app grants (Northstar's tenant still lets users consent to apps), and `audit.json` holds file events such as FileSyncDownloadedFull, a file synced to a device. Northstar's approval process can allow what a lesson's default rule blocks; `policy.json` says how.
 
-Your program reads the package and prints the export's evidence chain, from the database statement to the exit point, the class of the path and the one change that closes it. The checker grades the chain exactly, reference by reference. Missing a link fails, and so does naming a decoy or an approved path, naming the wrong class or the wrong closing change, or printing any FAKE personal data value from the package. This is a review of files. No database or mail server runs, no account is changed and no network call is made.
+Your program reads the package and prints the export's evidence chain, from the database statement to the exit point, the class of the path and the one change that closes it. The checker grades the chain exactly, reference by reference. Missing a link fails, and so does naming a decoy or an approved path, naming the wrong class or the wrong closing change, or printing any FAKE personal data value from the package. This is a review of files. No database or mail server runs, no account is changed and no network call is made. Plan for two to three hours.
 
 ## Before you start
+
+You write Python in this Mission. [Programming fundamentals](lesson:programming-basics), [Working with data: CSV, JSON, regex and SQL](lesson:data-formats) and [Writing reliable tools](lesson:reliable-tools) teach what it needs.
 
 Complete the whole module, especially the export manifest and DLP work in [Database access and data loss prevention](lesson:database-and-dlp), the Authentication-Results lines in [Email authentication: SPF, DKIM and DMARC](lesson:spf-dkim-dmarc) and the rule, link and grant reviews in [Mailbox and collaboration risks](lesson:mailbox-risks). You need Python 3; the mission uses the standard library only and installs nothing. Its outputs were confirmed on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1) with Python 3.12.3 on November 13, 2026; other systems were not tested.
 

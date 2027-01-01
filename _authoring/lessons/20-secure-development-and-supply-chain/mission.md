@@ -10,6 +10,8 @@ This is a new, seed-generated training case. Every record is made up: the pipeli
 
 ## Before you start
 
+You write Python in this Mission. [Programming fundamentals](lesson:programming-basics), [Working with data: CSV, JSON, regex and SQL](lesson:data-formats) and [Writing reliable tools](lesson:reliable-tools) teach what it needs.
+
 - Work through [The secure development lifecycle](lesson:secure-sdlc), [Memory safety and memory corruption](lesson:memory-safety), [Security testing tools: SAST, DAST and SCA](lesson:sast-dast-sca), [Dependencies and SBOMs](lesson:sbom), [Secrets in code and pipelines](lesson:secrets-in-code), [Build and release integrity](lesson:build-integrity) and [Releasing safely](lesson:safe-releases). The rules in this mission are the ones those lessons used, written into `policy.json`.
 - Allow 75 to 120 minutes. Work in WSL2 Ubuntu 24.04 or a Linux VM with Python 3.10 or later; only the standard library is needed. Nothing here needs `sudo`, changes your system or uses the network, so no snapshot is needed.
 - Tested on Ubuntu 24.04 with Python 3.12.3 (seeds 1 to 300) and with Python 3.13.18 (seeds 1 to 60). The generator uses Python's seeded random module and builds its archives with Python's `tarfile` and `gzip` modules, so the same seed produces the same case on the same Python version; the seed-8 digests below came out the same on both. The archive bytes also depend on the compression library Python uses: a Python linked against a different one, such as zlib-ng, which some Linux distributions ship in place of zlib, can produce different digests. The checker still works, because it hashes the files in your own `state` folder.

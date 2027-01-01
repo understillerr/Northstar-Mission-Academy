@@ -27,6 +27,8 @@ This lesson builds on these:
 - Least privilege, from [Controls and how defenders think](lesson:security-controls): it applies to who may edit a policy, not just to the settings inside it.
 - A terminal: WSL2 Ubuntu 24.04 from Module 1, or the Ubuntu lab guest from [Building a safe practice lab](lesson:practice-lab). You need only `python3`; nothing here needs root or an install. Run the blocks in order in one terminal: the first one creates and enters the lesson folder, `~/m11lab/group-policy`. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3) in November 2026.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Explain what a GPO is, where it is stored, and how linking gives it a scope.

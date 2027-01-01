@@ -7,7 +7,7 @@ concepts:
   - Stealing the code through a loose redirect check
   - Codes in the wrong session, state and PKCE
   - Subdomain takeover and watching for it
-minutes: 140
+minutes: 95
 status: reviewed
 verified: 2026-12-03
 ---
@@ -47,6 +47,8 @@ curl 8.5.0
 - For the firewall example only: ModSecurity and the Core Rule Set from [Errors, headers and verification](lesson:web-hardening). Without them, skip that one block.
 
 Every name in this lesson ends in `.localhost`, a name reserved for the local machine. In the course's runs both Firefox and curl sent every such name, such as `idp.northstar.localhost`, to `127.0.0.1` with no DNS setup at all, so the identity provider, the portal and a hosting platform can each have a realistic name on one machine. The attacker's site is plain `localhost`. The course ran every block on December 3, 2026 in WSL2 Ubuntu 24.04 with Python 3.12.3 and the versions above. Codes, session IDs and times differ on every run. The users are made up. Every service listens on `127.0.0.1` only and stops at the end of its block.
+
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
 
 ## What you'll be able to do
 

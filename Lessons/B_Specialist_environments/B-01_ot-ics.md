@@ -1,6 +1,6 @@
 # Lesson B.1: OT and industrial control systems
 
-Elective B: Specialist environments · about 90 minutes · status: reviewed · facts checked 2026-11-08
+Elective B: Specialist environments · about 125 minutes · status: reviewed · facts checked 2026-11-08
 
 ## Why this matters
 
@@ -19,6 +19,8 @@ The original CISA malware report (December 18, 2017) draws the defensive lessons
 - Work as an ordinary user. Tested on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) on November 14, 2026, with Python 3.12.3, tshark 4.2.2 (Ubuntu package 4.2.2-1.1build3, which brings dumpcap) and python3-pymodbus 3.6.9 from Ubuntu's archive; the outputs shown were confirmed there. No root needed after the install, and nothing leaves your machine.
 
 Every site, asset, address and person in the labs is FAKE; the case, reports and tools are real. The simulator runs only on a private loopback. Never point these tools at real industrial equipment.
+
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
 
 ## What you'll be able to do
 
@@ -844,7 +846,7 @@ A simulator is not a plant. The Python PLC has no scan cycle, no physics, no saf
 
 ## Try it
 
-This exercise takes about 25 minutes. Every part runs in `~/mBlab/ot` and uses files the worked examples made there (cap1.pcapng, constraints-FAKE.json, ns-run.sh, client.py, proxy.py, monitor.py). If any are missing, for example after you deleted the folder, rerun the worked examples' blocks in order: the map, the write from the wrong zone, the monitor, the constraint table and the relay. Each part says why you do it (Purpose), what to run (Do), what to look for (Expected) and what to try if you see something else (If it differs).
+This exercise takes about 45 minutes. Every part runs in `~/mBlab/ot` and uses files the worked examples made there (cap1.pcapng, constraints-FAKE.json, ns-run.sh, client.py, proxy.py, monitor.py). If any are missing, for example after you deleted the folder, rerun the worked examples' blocks in order: the map, the write from the wrong zone, the monitor, the constraint table and the relay. Each part says why you do it (Purpose), what to run (Do), what to look for (Expected) and what to try if you see something else (If it differs).
 
 **Part 1: List every Modbus write with tshark alone**
 

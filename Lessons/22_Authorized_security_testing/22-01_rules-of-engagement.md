@@ -26,6 +26,8 @@ Read the Local Address:Port column: `127.0.0.1:5432` would mean a program listen
 
 All people, signatures, records and dates in the authorization are fictional. The scenario window is November 30 through December 4, 2026 UTC. The checker uses an explicit scenario clock so this exercise remains reproducible; it is not a production authorization system or a legal document. Run these blocks in order. Keep `~/m22lab/authorization.json` and `scopecheck.py` for later lessons. No network connection is made in this lesson.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Translate permission into exact target, technique, time and data limits.

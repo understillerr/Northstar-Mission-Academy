@@ -30,6 +30,8 @@ This lesson builds on these:
 - Scheduled tasks and how attackers use them for persistence, from [Processes, services and persistence points](lesson:windows-services).
 - Lab isolation and snapshots, from [Building a safe practice lab](lesson:practice-lab).
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Explain adversary emulation, atomic tests and purple teaming, and how they differ from a penetration test.

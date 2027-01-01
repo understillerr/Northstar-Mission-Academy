@@ -29,6 +29,8 @@ This lesson builds on these:
 - The tier model, from [Service accounts and administrative tiers](lesson:service-accounts): certificate authorities are Tier 0.
 - A terminal: WSL2 Ubuntu 24.04 from Module 1, or the Ubuntu lab guest from [Building a safe practice lab](lesson:practice-lab). You need `python3` and `openssl`, both already there; nothing here needs root or an install. Run the blocks in order in the same terminal: the first one creates the lesson folder, `~/m11lab/ad-trusts-and-adcs`, and later blocks work in it. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3, OpenSSL 3.0.13) in November 2026.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Read a trust's direction and transitivity and work out which users can be granted access where.

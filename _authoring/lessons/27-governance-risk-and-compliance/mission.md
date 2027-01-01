@@ -14,7 +14,7 @@ You hand in two files.
 
 The checker also fails a memo that falls for the traps a rushed analyst falls for: a dashboard number from last August, an export from a test tenant, an exception still marked "active" after it expired, a superseded quote, losses from the wrong years or the wrong risk, and an 800-53 control that sounds close but is not this control.
 
-It cannot tell whether your memo would convince anyone. That part is yours, with the rubric in Check your work.
+It cannot tell whether your memo would convince anyone. That part is yours, with the rubric in Check your work. Plan for two to four hours.
 
 ## Before you start
 

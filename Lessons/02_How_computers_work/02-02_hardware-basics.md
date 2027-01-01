@@ -1,6 +1,6 @@
 # Lesson 2.2: CPU, memory and storage
 
-Module 2: How computers work · about 65 minutes · status: reviewed · facts checked 2026-10-29
+Module 2: How computers work · about 100 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -265,7 +265,7 @@ The CPU moves data between RAM and its cache in fixed-size blocks called cache l
 
 ## Try it
 
-This exercise takes about 30 minutes. Use your WSL2 terminal, your own Linux machine, a Linux VM from your lab or a free browser environment from [Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7). If you have none of these yet, use the output shown in this lesson as your supplied data. Every command here only reads information: none changes your system or needs `sudo`. Keep your answers in a notes file, because part 7 turns them into an evidence note.
+This exercise takes about 60 minutes. Use your WSL2 terminal, your own Linux machine, a Linux VM from your lab or a free browser environment from [Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7). If you have none of these yet, use the output shown in this lesson as your supplied data. Every command here only reads information: none changes your system or needs `sudo`. Keep your answers in a notes file, because part 7 turns them into an evidence note.
 
 **Part 1: Identify the processor.**
 

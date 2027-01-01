@@ -129,6 +129,8 @@ Issuer: CN=NSLAB-Lab-CA, DC=ad, DC=lab, DC=test
 
 The CA's certificate is now a trusted root on the workstation and in the enterprise NTAuth store, the list of CAs whose certificates may sign users in. Without that step the run's first request failed with `CERT_E_UNTRUSTEDROOT`.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Name the four parts of ESC1 in a template's attributes: the name flag, the uses (EKUs), the Enroll right for a broad group, and no approval step, on a template a CA publishes.

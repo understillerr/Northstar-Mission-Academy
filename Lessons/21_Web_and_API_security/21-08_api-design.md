@@ -16,6 +16,8 @@ An API that returns 37 million accounts' worth of data over five weeks without a
 
 The API, its documentation, access log, partner service, users and sessions are made up; tokens are labeled `FAKE`. The access log's address `203.0.113.77` reuses the attacker address from Northstar's portal incident as a made-up sample. Each app listens on `127.0.0.1` only and stops at the end of its block. Work in `~/m21lab/api`.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Build an API inventory from code, documentation and traffic, and classify what doesn't match.

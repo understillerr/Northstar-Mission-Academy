@@ -526,7 +526,7 @@ html[data-theme="light"] .card img[src^="data:image/svg"], html[data-theme="sepi
 .nowrap { white-space: nowrap; }
 figure.home-logo { margin: 0 0 .8em; }
 .home-logo figcaption { margin-top: .35em; font-size: .85em; color: var(--muted); }
-.hero .size-note { margin: .7em 0 0; max-width: 46em; }
+.hero .size-note, .hero .level-note { margin: .7em 0 0; max-width: 46em; }
 
 /* phones: Menu button, Jump to list (both hidden on wider screens) */
 .menubtn, details.jumpto { display: none; }
@@ -657,3 +657,4 @@ details.part > .modules { padding: 0 1em 1em; }
 .card > h2 .badge { font-size: .6em; margin-left: .5em; }
 .handin-list { margin: .3em 0 1em; padding-left: 1.6em; }
 .handin-list li { margin: .2em 0; }
+.pace { width: 5em; }

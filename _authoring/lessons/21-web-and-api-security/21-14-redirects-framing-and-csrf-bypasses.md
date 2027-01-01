@@ -7,7 +7,7 @@ concepts:
   - Open redirects and the checks that miss
   - Clickjacking and framing defenses
   - Getting past CSRF defenses
-minutes: 140
+minutes: 90
 status: reviewed
 verified: 2026-12-03
 ---
@@ -43,6 +43,8 @@ Selenium 4.52.0
 - For the firewall example only: ModSecurity and the Core Rule Set from [Errors, headers and verification](lesson:web-hardening). Without them, skip that one block.
 
 The course ran every block on December 3, 2026 in WSL2 Ubuntu 24.04 with Python 3.12.3, curl 8.5.0 and the versions above. Times, tokens and session IDs differ on every run. The users, records and pages are made up. Every service listens on `127.0.0.1` only and stops at the end of its block; the "attacker" pages are lab pages on your own machine.
+
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
 
 ## What you'll be able to do
 

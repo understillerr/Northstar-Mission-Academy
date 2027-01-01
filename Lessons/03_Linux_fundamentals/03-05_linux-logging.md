@@ -1,6 +1,6 @@
 # Lesson 3.5: Linux logging and auditing
 
-Module 3: Linux fundamentals · about 95 minutes · status: reviewed · facts checked 2026-10-29
+Module 3: Linux fundamentals · about 130 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -24,6 +24,8 @@ This lesson uses skills from earlier lessons:
 
 - [Users, groups and permissions](03-02_linux-permissions.md) (Lesson 3.2): Linux knows each account by a number, its user ID (UID). The administrator account, root, is UID 0. `sudo` runs one command as root. A group is a named set of users that can share access to files.
 - [Processes and services](03-04_linux-services.md) (Lesson 3.4): A service is a program that runs in the background. systemd starts and supervises services and calls each thing it manages a unit, such as `rsyslog.service`. Every running program (a process) has a number, its process ID (PID).
+
+**You already search Linux logs at work?** Answer the Check your understanding questions in "Linux logs and the journal" first. If they're easy, read "When the journal itself is the target", then start at "Auditing with auditd". Try it uses `sample-auth.log` from the first part, so still create that file.
 
 ## What you'll be able to do
 
@@ -509,7 +511,7 @@ Logs are evidence, and evidence has limits:
 
 ## Try it
 
-This exercise takes about 35 minutes and has eight parts. Parts 1 to 7 run as an ordinary user in WSL2 Ubuntu 24.04, with no `sudo` and no installs. Part 8 needs the lab guest and says what to do if you only have WSL2. Write down each command and its output as you go. The answers are under "Check your answers", numbered by part.
+This exercise takes about 65 minutes and has eight parts. Parts 1 to 7 run as an ordinary user in WSL2 Ubuntu 24.04, with no `sudo` and no installs. Part 8 needs the lab guest and says what to do if you only have WSL2. Write down each command and its output as you go. The answers are under "Check your answers", numbered by part.
 
 **Part 1: Extend the sample log.**
 

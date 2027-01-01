@@ -1415,7 +1415,7 @@ out.panel = App.displayPanel(App.settingsOf(p));
 const home = App.renderRoute(mk(App.emptyProgress()), '#home').html;
 out.track = home.indexOf('href="#tracks"') >= 0 && home.indexOf('Pick a track') >= 0;
 out.caption = (home.match(/<figcaption>([^<]*)<\/figcaption>/) || [])[1] || '';
-out.size = (home.match(/<p class="small size-note">([^<]*)<\/p>/) || [])[1] || '';
+out.size = (home.match(/<p class="small size-note">([\s\S]*?)<\/p>/) || [])[1] || '';
 out.minutes = idx.lessons.reduce((a, l) => a + (l.minutes || 0), 0);
 out.trackCounts = (C.tracks || []).map(t => t.count);
 out.pills = []; out.jump = [];
@@ -1437,8 +1437,57 @@ for (const l of idx.lessons) {
         self.assertEqual(out['pills'], [], 'lessons still show an authoring status pill')
         self.assertEqual(out['jump'], [], 'phone Jump to list differs from the section chips')
         readme = self.read('Read_Me_First.txt')
-        self.assertIn('about %d hours of lessons before Missions and capstones' % hours, readme, 'Read_Me_First course size is out of date')
+        times = json.loads(self.read('_authoring/build/mission_times.json'))['times'].values()
+        both = 'about %d hours of lessons and about %d to %d hours of Missions' % (hours, round(sum(t['low'] for t in times) / 60), round(sum(t['high'] for t in times) / 60))
+        self.assertIn(both, out['size'])
+        self.assertIn(both, readme, 'Read_Me_First course size is out of date')
         self.assertIn('the %d to %d lessons one entry-level job' % (lo, hi), readme, 'Read_Me_First track size is out of date')
+
+    def test_a2b_hours_and_optional_lessons(self):
+        """R-16 (January 1, 2027): hours a week become a range of months, optional lessons don't hold a module open, and
+        the build refuses a page without its Python line, a Mission without a time, wrong hours and a renamed section."""
+        out = self.run_app(r"""
+const e = App.emptyProgress();
+out.byHand = App.calendar({ lessons: 7350, missions: [560, 890] }, 5);   // the GRC track: 131.8 h / 5 / 4.33 = 6.1, 137.3 h * 1.5 / 5 / 4.33 = 9.5
+out.years = App.calendar({ lessons: 28860, missions: [4295, 6290] }, 3);
+out.clean = [5, 0, 61, 2.5, '5', null].map(x => App.cleanSettings({ pace: x }));
+const at = p => App.renderRoute(mk(p), '#tracks').html, p10 = App.setSetting(e, 'pace', 10);
+out.def = /data-action="pace" value="5"/.test(at(e)) && at(e).indexOf('At 5 hours a week') > 0;
+out.ten = /data-action="pace" value="10"/.test(at(p10)) && at(p10).indexOf('At 10 hours a week') > 0;
+out.kept = App.importProgress(App.exportProgress(p10), idx).progress.settings;
+const m = idx.byModule['15'], optional = m.lessons.filter(l => idx.bySlug[l.slug].optional).map(l => l.slug);
+let p = e; for (const l of m.lessons) if (optional.indexOf(l.slug) < 0) p = App.setRead(p, l.slug, true, '2027-01-01T00:00:00.000Z');
+out.optional = optional; out.done = App.moduleState(idx, p, m).lessonsDone;
+const first = m.lessons.filter(l => optional.indexOf(l.slug) < 0)[0].slug;
+out.open = App.moduleState(idx, App.setRead(p, first, false, '2027-01-01T00:00:00.000Z'), m).lessonsDone;
+out.inTracks = (C.tracks || []).some(t => t.lessons.some(s => idx.bySlug[s].optional));
+out.times = idx.modules.filter(x => x.mission.doc && !x.mission.time).map(x => x.number);
+out.left = App.renderRoute(mk(e), '#progress').html.indexOf('What is left') > 0;
+""")
+        self.assertEqual(out['byHand'], '6 to 10 months')
+        self.assertRegex(out['years'], r'^3\.5 to \d+(\.5)? years$')
+        self.assertEqual(out['clean'], [{'pace': 5}] + [None] * 5)
+        self.assertTrue(out['def'] and out['ten'] and out['left'])
+        self.assertEqual(out['kept'], {'pace': 10})
+        self.assertEqual(out['optional'], ['detection-as-code'])
+        self.assertTrue(out['done'], 'an unread optional lesson holds its module open')
+        self.assertFalse(out['open'], 'an unread needed lesson does not hold its module open')
+        self.assertFalse(out['inTracks'], 'a track holds an optional lesson')
+        self.assertEqual(out['times'], [], 'Missions without a time')
+        import pagemarks as P
+        code = "\n## Before you start\n\nNothing.\n\n## X\n\n```bash\npython3 - <<'EOF'\n" + 'x = 1\n' * 20 + 'EOF\n```\n'
+        mods = [{'number': '8', 'lessons': []}, {'number': '9', 'lessons': [{'slug': 'a'}]}]
+        link = code.replace('Nothing.', '[x](lesson:reading-python-and-bash-scripts)')
+        self.assertEqual(len(P.check_python(mods, {'a': code}, {'20': code})), 2)
+        self.assertEqual(P.check_python(mods, {'a': link}, {'20': link}), [])
+        self.assertEqual(len(P.check_times({'times': {'1': {'low': 5, 'high': 4}}}, {'1': '', '2': ''})), 2)
+        line = '\n## Before you start\n\n**You already run DNS at work?** Start at "%s".\n\n## DNS security\n'
+        self.assertEqual(P.check_start_at({'a': line % 'DNS security'}), [])
+        self.assertEqual(len(P.check_start_at({'a': line % 'Old title'})), 1)
+        times = {'1': {'low': 60, 'high': 120}}
+        good = 'about 10 hours of lessons and about 1 to 2 hours of Missions'
+        self.assertEqual(P.check_hours({'f': good}, 600, times), [])
+        self.assertEqual(len(P.check_hours({'f': good}, 720, times)), 1)
 
     def test_a3_phone_menu_and_display_markup(self):
         page = self.read('Start_Here.html')

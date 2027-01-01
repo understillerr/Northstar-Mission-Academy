@@ -12,7 +12,7 @@ concepts:
   - Kernel callbacks
   - Minifilters, named pipes and network filters
   - Configuring the EDR: device groups, automation and rules
-minutes: 110
+minutes: 100
 status: reviewed
 verified: 2026-12-19
 ---
@@ -35,6 +35,8 @@ It's December 2026, and Pat Walsh (`pwalsh`) has asked Jordan Lee (`jlee`) a dir
 - Recall from [The kernel boundary](lesson:kernel-and-syscalls): user mode and kernel mode, and the system call, the one door a program uses to ask the kernel for anything.
 
 The worked examples run in an Administrator PowerShell on the Windows 11 lab VM that the PC & lab setup page "Windows 11 lab VM" builds, with Sysmon installed as [Windows logging and Sysmon](lesson:windows-logging) shows and the network cable disconnected; take a snapshot first. No block changes a setting that outlives the block: the lab Run value and the lab pipe are removed again, and Notepad is closed. The course's run was on December 5, 2026, on Win11-Eval (Windows 11 Pro build 26300, 1 vCPU) with Microsoft Defender Antivirus (platform 4.18.26100.4, tamper protection on) and Sysmon 15.22 using the lab configuration `C:\NorthstarLab\sysmonconfig-export.xml`. The blocks ran through VirtualBox's guest control as the domain administrator, `NSLAB\Administrator`, at high integrity; times are the VM's clock. Your counts, process IDs and times will differ. If you have no Windows VM, read the outputs here and do Try it, which runs in WSL2 on the run's own data.
+
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
 
 ## What you'll be able to do
 

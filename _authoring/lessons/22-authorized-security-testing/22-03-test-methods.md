@@ -30,6 +30,8 @@ Northstar needs both credible findings and a clear account of coverage. A short 
 
 All records, accounts and tokens are fake. The app uses only `127.0.0.1:22300`. Static tokens and a single fake password simplify the exercise and are not a production login design. The mode review uses a temporary directory in Linux's own `/tmp` because Windows-backed folders (a VM's shared folder, or `/mnt/c` under WSL2) do not reliably represent Unix permission changes. It prints only relative filenames and removes that temporary directory automatically.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Describe an automated checklist's exact coverage and omissions.

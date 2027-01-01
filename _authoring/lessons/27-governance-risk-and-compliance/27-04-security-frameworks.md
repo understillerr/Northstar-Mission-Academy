@@ -31,6 +31,8 @@ Northstar's board audit committee (FAKE) has asked exactly that as part of its Q
 
 Every Northstar control, mapping, vendor, certificate and report in this lesson is made up and labeled FAKE. The NIST text is real: it comes from NIST's own machine-readable catalog. CIS Controls and ISO/IEC 27001 items are cited by number only, because their text is licensed.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Look up an SP 800-53 control, its enhancements, baselines and parameters, and place it under a CSF 2.0 outcome.

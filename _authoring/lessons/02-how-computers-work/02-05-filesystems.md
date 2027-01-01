@@ -6,7 +6,7 @@ uses: []
 concepts:
   - Files, links and metadata
   - Partitions, filesystems and mounts
-minutes: 65
+minutes: 100
 status: reviewed
 verified: 2026-10-29
 ---
@@ -296,7 +296,7 @@ The last line is Windows drive C:, attached at `/mnt/c` through a file-sharing p
 
 ## Try it
 
-This exercise takes about 30 minutes. Run it in your WSL2 terminal or another Linux terminal. If you have no Linux yet, answer parts 1 to 3 and part 6 from the worked examples' output. Each part says why you're doing it, what to type, what you should see and what to do if you see something else. Write your answers down before you check them.
+This exercise takes about 55 minutes. Run it in your WSL2 terminal or another Linux terminal. If you have no Linux yet, answer parts 1 to 3 and part 6 from the worked examples' output. Each part says why you're doing it, what to type, what you should see and what to do if you see something else. Write your answers down before you check them.
 
 **Part 1: Three names, one file.**
 

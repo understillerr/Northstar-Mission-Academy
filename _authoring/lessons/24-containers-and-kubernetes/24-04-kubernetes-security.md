@@ -8,7 +8,7 @@ concepts:
   - Network and admission policy
   - Secrets, images and provenance
   - Auditing, runtime visibility and upgrades
-minutes: 100
+minutes: 150
 status: reviewed
 verified: 2026-11-07
 ---
@@ -50,6 +50,8 @@ python3 -m venv ~/sigma-venv
 ```
 
 Everything here is made up and labeled FAKE, including the audit events, which are hand-written in the documented format. Each evaluator implements a stated subset of the Kubernetes documentation and is not Kubernetes.
+
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
 
 ## What you'll be able to do
 
@@ -761,7 +763,7 @@ The API server runs a supported version, but it enters maintenance mode in Decem
 
 ## Try it
 
-This exercise takes about 40 minutes in six parts. Work in `~/m24lab/policy`, the folder the worked examples filled. The parts reuse `cluster.yaml`, `netpol-research.yaml`, `netpol.py`, `pss.py`, `ns-portal.yaml`, `sign.py`, `trusted.json`, `auditq.py` and `skew.py`. If a block stops with `No such file or directory`, run the worked examples' blocks again in order (the cosign block is optional); they rewrite their own files and are safe to repeat. Part 6 also needs `audit-night2.jsonl` from Part 4 and `~/sigma-venv` (Before you start). Each Try it block writes its own new file with `>`, so running a part twice gives the same result.
+This exercise takes about 75 minutes in six parts. Work in `~/m24lab/policy`, the folder the worked examples filled. The parts reuse `cluster.yaml`, `netpol-research.yaml`, `netpol.py`, `pss.py`, `ns-portal.yaml`, `sign.py`, `trusted.json`, `auditq.py` and `skew.py`. If a block stops with `No such file or directory`, run the worked examples' blocks again in order (the cosign block is optional); they rewrite their own files and are safe to repeat. Part 6 also needs `audit-night2.jsonl` from Part 4 and `~/sigma-venv` (Before you start). Each Try it block writes its own new file with `>`, so running a part twice gives the same result.
 
 **Part 1: Open one path through default deny**
 

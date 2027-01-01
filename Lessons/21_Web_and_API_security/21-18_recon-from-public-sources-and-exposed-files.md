@@ -1,6 +1,6 @@
 # Lesson 21.18: Recon from public sources and exposed files
 
-Module 21: Web and API security · about 120 minutes · status: reviewed · facts checked 2026-12-03
+Module 21: Web and API security · about 80 minutes · status: reviewed · facts checked 2026-12-03
 
 ## Why this matters
 
@@ -18,6 +18,8 @@ Nobody broke in. Every step used something the target published: certificates it
 - A GitHub account of your own is useful for the first worked example but not required: the block runs as printed against `octocat`, the demo account GitHub keeps for examples. Apart from that account, every lookup in this lesson targets your own account or your own lab app, never someone else's.
 
 The course ran every block on December 3, 2026 in WSL2 Ubuntu 24.04 with Python 3.12.3, curl 8.5.0 and Git 2.43.0, except the first worked example, which was run again on December 21, 2026 against `octocat`. Its dates, commit IDs and request count can differ for you, because GitHub's answers change. The site, its users and its secrets are made up. Every lab service listens on `127.0.0.1` only and stops at the end of its block.
+
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
 
 ## What you'll be able to do
 

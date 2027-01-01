@@ -7,7 +7,7 @@ concepts:
   - Reading data with UNION and errors
   - Blind injection by answers and by time
   - Second-order injection and what the defender sees
-minutes: 170
+minutes: 100
 status: reviewed
 verified: 2026-12-17
 ---
@@ -27,6 +27,8 @@ Notice what was lost: the whole database, not one login. [Injection: when data b
 - For the firewall example only: ModSecurity and the Core Rule Set from [Errors, headers and verification](lesson:web-hardening). Without them, skip that one block.
 
 The datasets, users and tokens are made up, and every secret is labeled `FAKE`. Each service listens on `127.0.0.1` only and stops at the end of its block. Run these techniques only against this lab: against anyone else's system they are attacks, whatever your intent. Work in `~/m21lab/sqli`.
+
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
 
 ## What you'll be able to do
 

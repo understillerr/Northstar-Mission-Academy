@@ -26,6 +26,8 @@ File features are where web applications touch the server's own disk and the ser
 
 The file service, settings and token are made up; the token is labeled `FAKE`. The "secret" the traversal reaches is a file in your own lab folder, and the deserialization payload only makes the server print one line. The upload helper uses curl's `--url-query`, which needs curl 7.87 or later. Each app listens on `127.0.0.1` only and stops at the end of its block. Work in `~/m21lab/files`.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Find upload handling that trusts the user's filename or file type, and fix it with generated names, an extension allowlist and safe serving headers.

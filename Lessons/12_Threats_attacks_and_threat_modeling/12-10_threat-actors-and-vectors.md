@@ -20,6 +20,8 @@ No earlier lesson is required, but this one builds on these:
 - [Attack frameworks: kill chain and ATT&CK](12-07_attack-frameworks.md) (Lesson 12.7): ATT&CK's tactics, techniques and groups, and how to query its STIX data with `jq`.
 - A Linux terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. You need `curl`, `jq` and `python3`; nothing here needs `sudo`. The ATT&CK download needs internet access; every other part works offline, and every output is shown, so you can read along without it. The outputs shown here were captured on Ubuntu 22.04 (jq 1.6, Python 3.10.12) in November 2026; the filters avoid anything that differs in WSL2's jq 1.7.1 and Python 3.12.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Name the common threat actor types, their usual motivations and the three attributes that separate them, and classify a group from its description.

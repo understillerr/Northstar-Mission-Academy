@@ -17,6 +17,8 @@ None of that needed an attacker. It took an environment nobody checked, a deploy
 
 The environments, change record format, inventory, detection rule and checker scripts are made-up teaching models, not a real change management tool, SIEM or rule format. Every hostname ends in `.example`, every person and ticket is invented, and the log events are made-up samples that reuse the attacker address from Northstar's portal incident. Git and SQLite are real. Work in `~/m20lab/release`; commit dates are fixed so your commit IDs match these.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Check that non-production environments don't reach production systems, secrets or data, and that the artifact tested is the one released.

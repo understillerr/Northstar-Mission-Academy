@@ -11,11 +11,13 @@ Part: Defensive operations · Level: Intermediate
 5. [Lesson 17.5: Memory forensics](17-05_memory-forensics.md)
 6. [Lesson 17.6: Network forensics](17-06_network-forensics.md)
 7. [Lesson 17.7: Correlating evidence](17-07_evidence-correlation.md)
-8. [Lesson 17.8: Security in captures](17-08_capture-security.md)
+8. [Lesson 17.8: Security in captures](17-08_capture-security.md) (optional)
+
+Optional means extra depth: no Mission, capstone, role track or needed lesson builds on it.
 
 ## Mission 17
 
-Acquire and analyze disk, memory and network evidence you can defend. The Mission comes after the last lesson and uses only what the lessons taught.
+Acquire and analyze disk, memory and network evidence you can defend. The Mission comes after the last lesson and uses only what the lessons taught. Its required tasks need none of the optional lessons.
 
 [Open Mission 17](99_Mission.md)
 

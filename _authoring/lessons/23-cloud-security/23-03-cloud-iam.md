@@ -54,6 +54,8 @@ The pip line downloads moto, boto3 and the packages they depend on, and should e
 
 All policies, accounts and identities are made up. AWS account IDs are documentation examples, Azure GUIDs contain `FAKE`, and bucket names end in `EXAMPLE` or `example`. No cloud account is used and no provider is contacted.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Read an AWS IAM policy and decide whether a request is allowed, explicitly denied or implicitly denied.

@@ -1,6 +1,6 @@
 # Lesson 2.3: Processes, threads and memory
 
-Module 2: How computers work · about 70 minutes · status: reviewed · facts checked 2026-10-29
+Module 2: How computers work · about 115 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -307,7 +307,7 @@ This one file shows all three ideas from this lesson together: a private address
 
 ## Try it
 
-This exercise takes about 30 minutes. Use your WSL2 terminal, a Linux terminal in your lab or a free browser terminal. Do the parts in order in one terminal window, because later parts reuse values that earlier parts save. Every command either reads information or starts a harmless program that just waits. Keep notes in a text file as you go, then compare them with "Try it answers" under Check your answers.
+This exercise takes about 70 minutes. Use your WSL2 terminal, a Linux terminal in your lab or a free browser terminal. Do the parts in order in one terminal window, because later parts reuse values that earlier parts save. Every command either reads information or starts a harmless program that just waits. Keep notes in a text file as you go, then compare them with "Try it answers" under Check your answers.
 
 **Part 1: One program, two processes**
 

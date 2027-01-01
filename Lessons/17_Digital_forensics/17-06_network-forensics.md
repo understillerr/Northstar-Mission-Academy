@@ -49,6 +49,8 @@ All Northstar incident records are made-up training evidence. The kit's PCAP is 
 
 tcpdump's banner and formatting can differ by version. Generating a new capture also changes timestamps, sequence numbers, hashes and maybe packet counts. That's a new dataset, not a failed reproduction of the saved-file analysis.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Read a saved capture and identify the endpoints, direction and timing of observed packets.

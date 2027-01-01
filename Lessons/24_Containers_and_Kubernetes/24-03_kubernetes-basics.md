@@ -28,6 +28,8 @@ sudo apt install python3-yaml curl
 
 The manifests, tokens, users and secrets are made up and labeled FAKE. Kubernetes behavior in this lesson comes from the Kubernetes documentation. The evaluator and the API server here implement a stated subset of it and are not Kubernetes.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Read a Kubernetes manifest and name the objects it creates and how they relate.

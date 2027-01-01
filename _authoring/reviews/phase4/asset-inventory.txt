@@ -40,4 +40,5 @@ RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop
 RELEASED in release 1 refresh (Modules 0 to 28, A, B and C, 208 lessons) to Desktop\Northstar-release-1 on November 28, 2026; status published after Owner's OK in the S6-9 chat.
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 CONTAINMENT REPAIR 2027-01-01 (audit MF-10 to 13, 17, 18): portal01 and db01 have a system owner (Joe), a data owner (Dana) and a support team; archive01 gets a system owner; picture and quiz follow. Blocks with changed input rerun for real. Second reader in two fresh rounds on this group of lessons: 15 and 12 points, repaired or noted on CASE.md. Owner's yes for Modules 17, 18, 19 and Lessons 13.1, 22.2 on a card, 2027-01-01. Not in a release yet.
+TIMES AND MARKS 2027-01-01 (audit R-16): a line that says the lesson shows Python. Times come from the model in tools/build/minutes.py; nobody was timed. Second reader, two rounds. Owner's yes for all modules on a card, 2027-01-01. Not in a release yet.
 OWNER: yes 2027-01-01

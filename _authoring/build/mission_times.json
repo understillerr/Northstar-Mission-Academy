@@ -1,0 +1,165 @@
+{
+ "note": "Minutes for the required parts of each Mission. \"page\": the time the Mission page states. Missions 5, 14, 16 and 18 add up their required parts (5 and 18: Part 2 counts because it is required for everyone with the lab guest; 14: task 9 on the Wazuh server included). Left out as optional: Part 2 of Mission 11 (about three hours more), task 8 of Mission 15 (about 20 minutes). \"estimate\": a model, not a measurement, for pages that state no time: words, blocks, tasks and hand-in items at the quick rate (low) and the middle rate (high) of the audit of December 23, 2026 (report 16), rounded to whole hours. Mission 24 adds an estimate for Part 1 to the hour its page states for Part 2. When a Mission page changes its time, change it here too.",
+ "times": {
+  "0": {
+   "low": 180,
+   "high": 300,
+   "from": "estimate"
+  },
+  "1": {
+   "low": 180,
+   "high": 300,
+   "from": "page"
+  },
+  "2": {
+   "low": 120,
+   "high": 120,
+   "from": "page"
+  },
+  "3": {
+   "low": 120,
+   "high": 180,
+   "from": "page"
+  },
+  "4": {
+   "low": 120,
+   "high": 180,
+   "from": "page"
+  },
+  "5": {
+   "low": 180,
+   "high": 240,
+   "from": "page"
+  },
+  "6": {
+   "low": 120,
+   "high": 180,
+   "from": "page"
+  },
+  "7": {
+   "low": 60,
+   "high": 90,
+   "from": "page"
+  },
+  "8": {
+   "low": 180,
+   "high": 240,
+   "from": "page"
+  },
+  "9": {
+   "low": 120,
+   "high": 180,
+   "from": "page"
+  },
+  "10": {
+   "low": 120,
+   "high": 180,
+   "from": "page"
+  },
+  "11": {
+   "low": 120,
+   "high": 180,
+   "from": "page"
+  },
+  "12": {
+   "low": 120,
+   "high": 180,
+   "from": "page"
+  },
+  "13": {
+   "low": 120,
+   "high": 180,
+   "from": "page"
+  },
+  "14": {
+   "low": 240,
+   "high": 300,
+   "from": "page"
+  },
+  "15": {
+   "low": 120,
+   "high": 180,
+   "from": "page"
+  },
+  "16": {
+   "low": 300,
+   "high": 420,
+   "from": "page"
+  },
+  "17": {
+   "low": 60,
+   "high": 90,
+   "from": "page"
+  },
+  "18": {
+   "low": 140,
+   "high": 170,
+   "from": "page"
+  },
+  "19": {
+   "low": 60,
+   "high": 90,
+   "from": "page"
+  },
+  "20": {
+   "low": 75,
+   "high": 120,
+   "from": "page"
+  },
+  "21": {
+   "low": 60,
+   "high": 90,
+   "from": "page"
+  },
+  "22": {
+   "low": 120,
+   "high": 120,
+   "from": "page"
+  },
+  "23": {
+   "low": 120,
+   "high": 180,
+   "from": "estimate"
+  },
+  "24": {
+   "low": 180,
+   "high": 240,
+   "from": "estimate"
+  },
+  "25": {
+   "low": 120,
+   "high": 180,
+   "from": "estimate"
+  },
+  "26": {
+   "low": 120,
+   "high": 180,
+   "from": "estimate"
+  },
+  "27": {
+   "low": 120,
+   "high": 240,
+   "from": "estimate"
+  },
+  "28": {
+   "low": 180,
+   "high": 300,
+   "from": "estimate"
+  },
+  "A": {
+   "low": 120,
+   "high": 240,
+   "from": "estimate"
+  },
+  "B": {
+   "low": 120,
+   "high": 240,
+   "from": "estimate"
+  },
+  "C": {
+   "low": 180,
+   "high": 180,
+   "from": "page"
+  }
+ }
+}

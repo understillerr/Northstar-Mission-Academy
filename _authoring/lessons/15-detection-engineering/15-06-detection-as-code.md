@@ -11,7 +11,7 @@ concepts:
   - Running the tests on every change
   - Reviewing and shipping a rule change
   - Running the SIEM workspace: roles, workbooks and optimization
-minutes: 125
+minutes: 110
 status: reviewed
 verified: 2026-12-19
 ---
@@ -33,6 +33,8 @@ This lesson builds on these:
 - Northstar's detection list and the scheduled task technique T1053.005, from [Testing detections with adversary emulation](lesson:adversary-emulation).
 
 Work in WSL2 Ubuntu 24.04 or a Linux VM, as an ordinary user: nothing in the worked examples needs `sudo`. One thing needs internet once: the first time `sigma check` meets a rule with tags, pySigma downloads MITRE's ATT&CK data (the `enterprise-attack.json` file from MITRE's GitHub repository) and MITRE's D3FEND data (from `d3fend.mitre.org`) to check that each tag names something real, and keeps both in `~/.cache/pysigma`. After that, the checks run offline. Without that download, `sigma check` stops with `Failed to load MITRE ATT&CK data`. The optional Try it 3 needs internet and a free GitHub account.
+
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
 
 ## What you'll be able to do
 

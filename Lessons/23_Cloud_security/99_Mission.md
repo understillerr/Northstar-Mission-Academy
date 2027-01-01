@@ -20,9 +20,11 @@ Each seed plants four to eight flaws, plus items that look risky but are not fin
 
 Some seeds also carry expired decisions, so an item that was approved last month is a finding today.
 
-Your program reads the package and prints its findings and a report. The checker grades the findings exactly, by file, JSON path and class. Missing a flaw fails, and so does reporting a decoy, reporting an item an active decision covers, or copying a secret value into your output. This is a static review of descriptions. Nothing is deployed, no cloud account is used and no network call is made.
+Your program reads the package and prints its findings and a report. The checker grades the findings exactly, by file, JSON path and class. Missing a flaw fails, and so does reporting a decoy, reporting an item an active decision covers, or copying a secret value into your output. This is a static review of descriptions. Nothing is deployed, no cloud account is used and no network call is made. Plan for two to three hours.
 
 ## Before you start
+
+You write Python in this Mission. [Programming fundamentals](../08_Scripting_automation_and_version_control/08-01_programming-basics.md) (Lesson 8.1), [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3) and [Writing reliable tools](../08_Scripting_automation_and_version_control/08-06_reliable-tools.md) (Lesson 8.6) teach what it needs.
 
 Complete Lessons 23.1 to 23.7, especially the policy reading in [Cloud IAM policies](23-03_cloud-iam.md) (Lesson 23.3) and the posture exceptions in [Cloud logging and posture](23-05_cloud-logging.md) (Lesson 23.5). You need Python 3 and its standard library only; the moto environment from the lessons is not used here. Work in WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, in `~/m23mission`. The mission was first tested on Kali Rolling with Python 3.13.12; the Check your work block below was re-run on Ubuntu 24.04.5 under WSL2 with Python 3.12.3 on November 13, 2026, and matched its captured output. Nothing in this mission needs sudo, installs software, changes the system or listens on a port, so you need no snapshot first.
 

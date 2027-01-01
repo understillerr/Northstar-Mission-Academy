@@ -6,7 +6,7 @@ uses: []
 concepts:
   - Users, groups and SIDs
   - Access tokens
-minutes: 90
+minutes: 120
 status: reviewed
 verified: 2026-10-30
 ---
@@ -30,6 +30,8 @@ The only earlier Windows lesson this one uses is PowerShell fundamentals. It hel
 - You'll type commands into PowerShell, from [PowerShell fundamentals](lesson:powershell). The commands here are simple enough to follow even if you haven't finished that lesson.
 
 All Windows output in this lesson was captured on a Windows 11 Pro test machine in October 2026. The computer's name is replaced with `NSLAB-PC`, the user name with `learner`, and the part of every identifier that's unique to that machine with `1000000001-2000000002-3000000003`. A few outputs, marked as such, come from a clean Windows 11 Pro test VM on November 9, 2026. Where lines are left out, a note after the block starts with "Trimmed" and says what was left out.
+
+**You already manage Windows accounts and groups at work?** Answer the Check your understanding questions in "Users, groups and SIDs" first. If they're easy, start at "Access tokens". Try it Part 6 uses a command from the first part.
 
 ## What you'll be able to do
 
@@ -411,7 +413,7 @@ How Windows turns a token into a yes or no for a particular file, and how the el
 
 ## Try it
 
-This takes about 40 minutes. Parts 1 to 4, 6 and 7 only read information in a normal PowerShell window, so they're safe on your own Windows 11 PC, Home or Pro. Part 5 needs a window opened as Administrator: do it only on your own PC or a Windows VM. Have your notebook ready. If you don't have Windows, or you're on a work or school PC you aren't allowed to experiment on, use the outputs in this lesson as your data and answer each part from them. Your own outputs show your real user name, computer name and SIDs: keep them in your notebook and don't paste them anywhere public.
+This takes about 70 minutes. Parts 1 to 4, 6 and 7 only read information in a normal PowerShell window, so they're safe on your own Windows 11 PC, Home or Pro. Part 5 needs a window opened as Administrator: do it only on your own PC or a Windows VM. Have your notebook ready. If you don't have Windows, or you're on a work or school PC you aren't allowed to experiment on, use the outputs in this lesson as your data and answer each part from them. Your own outputs show your real user name, computer name and SIDs: keep them in your notebook and don't paste them anywhere public.
 
 **Part 1: Take your own SID apart.**
 

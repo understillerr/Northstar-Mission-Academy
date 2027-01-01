@@ -17,6 +17,8 @@ One long-lived key, found in the wrong place, was enough. Cloud incidents often 
 
 The scenario runs December 10 to 11, 2026 (UTC) and is made up. 203.0.113.77 is the lab's attacker address from earlier modules; nothing here claims a link to the portal incident of November 3 to 4. Key IDs in the sample records are fake and deliberately the wrong length; moto's generated keys are never printed. No provider is contacted.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Put cloud containment steps in a safe order, explain why a leaked key is deactivated, not deleted, and use a CASB's discovery, activity log and governance actions for a SaaS account.

@@ -60,6 +60,8 @@ import lessonlib as L
 import quizlib as Q  # noqa: E402
 import tracklib as T  # noqa: E402
 import abilitylib as AB  # noqa: E402
+import minutes  # noqa: E402
+import pagemarks as P  # noqa: E402
 import mdrender  # noqa: E402
 
 ROOT = L.COURSE
@@ -191,6 +193,7 @@ class Build:
                 with open(path, encoding='utf-8') as f:
                     self.missions[m['number']] = f.read().replace('\r\n', '\n')
         # Phase 5: role tracks and the Security+ map, checked against every written lesson before a release drops any
+        self.optional, self.times = set(), {}
         self.tracks, self.secplus, self.marks = self.load_phase5()
         self.exammaps = self.load_exam_maps()
         self.abilities = self.load_abilities()
@@ -244,6 +247,17 @@ class Build:
         p = T.check_marks(marks, self.cur['modules'], fm, bodies, self.missions)
         p = p or T.check(tracks, self.cur['modules'], fm, self.missions, role_text, bodies, marks['marks'], capstones, abilities)
         p += T.check_secplus(secplus, self.cur['modules'], bodies)
+        # R-16 (January 1, 2027): the line about Python, Mission times, hours in the text files, lesson minutes against the model
+        with open(P.TIMES_FILE, encoding='utf-8') as f:
+            times = json.load(f)
+        p += P.check_python(self.cur['modules'], bodies, self.missions) + P.check_times(times, self.missions) + P.check_start_at(bodies)
+        texts = {}
+        for name in P.HOUR_PAGES:
+            with open(os.path.join(ROOT, name), encoding='utf-8') as f:
+                texts[name] = f.read()
+        p = p or P.check_hours(texts, sum(x['minutes'] for x in fm.values()), times['times'])
+        p += ['%s %s: states %d minutes, the model says %d. Correct it, or give the reason in minutes_reasons.json'
+              % (x['number'], x['slug'], x['minutes'], x['estimate']) for x in minutes.without_reason(minutes.rows(), minutes.load_reasons())]
         self.problems += p
         if p:
             return [], {}, {}
@@ -251,6 +265,8 @@ class Build:
 
         def needs(s):
             return T.needs_of(s, fm, bodies, by_number, marks['marks'])
+        self.times = times['times']
+        self.optional = set(P.optional_lessons(self.cur['modules'], tracks['tracks'], self.missions, capstones, fm, bodies, marks['marks']))
         built = [dict(t, **T.computed(t, fm, self.cur['modules'], abilities, needs)) for t in tracks['tracks']]
         return built, dict(secplus, summary=T.secplus_summary(secplus)), marks['marks']
 
@@ -372,11 +388,15 @@ class Build:
         for i, l in enumerate(m['lessons'], 1):
             mark = '' if l['slug'] in self.sources else ' (%s)' % self.not_yet(l['slug'])
             if l['slug'] in self.sources:
-                lines.append('%d. [Lesson %s: %s](lesson:%s)' % (i, l['number'], l['title'], l['slug']))
+                lines.append('%d. [Lesson %s: %s](lesson:%s)%s' % (i, l['number'], l['title'], l['slug'], ' (optional)' if l['slug'] in self.optional else ''))
             else:
                 lines.append('%d. Lesson %s: %s%s' % (i, l['number'], l['title'], mark))
+        extra = any(l['slug'] in self.optional for l in m['lessons'])
+        if extra:
+            lines += ['', 'Optional means extra depth: no Mission, capstone, role track or needed lesson builds on it.']
         lines += ['', '## %s' % m['mission']['title'], '',
-                  m['mission']['assignment'] + ' The Mission comes after the last lesson and uses only what the lessons taught.', '']
+                  m['mission']['assignment'] + ' The Mission comes after the last lesson and uses only what the lessons taught.'
+                  + (' Its required tasks need none of the optional lessons.' if extra else ''), '']
         if m['number'] in self.missions:
             lines += ['[Open %s](99_Mission.md)' % m['mission']['title'], '']
         else:
@@ -456,6 +476,7 @@ class Build:
         word = 'released' if self.release else 'written'
         lines = ['# Northstar Mission Academy: course map', '',
                  'The course is organized as Part, then Module, then Lesson. Each module ends with its Mission. '
+                 'It prepares for entry-level security work. Some lessons go further, but this is not a specialist course. '
                  '%d of %d lessons are %s so far.' % (written, len(self.lessons), word), '',
                  '[What you can do at the end](00_Abilities.md): the abilities the course aims at, and the work that proves each one, or "none yet".', '']
         for part in self.cur['parts']:
@@ -528,6 +549,8 @@ class Build:
                         'status': fm.get('status'), 'minutes': fm.get('minutes'),
                         'concepts': list(fm.get('concepts') or []) if l['slug'] in self.sources else [],
                     })
+                    if l['slug'] in self.optional:
+                        lessons[-1]['optional'] = True
                     if l['slug'] in self.unreleased:   # S6 release only: the app shows "not yet released"
                         lessons[-1]['unreleased'] = True
                 written = m['number'] in self.missions
@@ -536,7 +559,8 @@ class Build:
                     'level': m['level'], 'overview': self.doc_key(L.overview_rel(m)),
                     'mission': {'title': m['mission']['title'], 'assignment': m['mission']['assignment'],
                                 'doc': self.doc_key(L.mission_output_rel(m)) if written else None,
-                                'seeded': written and SEED_MARK in self.missions[m['number']]},
+                                'seeded': written and SEED_MARK in self.missions[m['number']],
+                                'time': [self.times[m['number']][k] for k in ('low', 'high')] if written and m['number'] in self.times else None},
                     'lessons': lessons,
                 })
                 if m['number'] in self.tests:

@@ -19,6 +19,8 @@ This lesson builds on these:
 - Secure random values from a CSPRNG, same lesson. Challenges and secrets depend on it.
 - A terminal: WSL2 Ubuntu 24.04 from Module 1, or the Ubuntu lab guest from [Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7). Every block runs as an ordinary user. The one exception is an optional install of `oathtool` with sudo, for WSL2 or the lab guest only; if you can't install it, compare against the captured output shown instead. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3, OpenSSL 3.0.13) in November 2026; the block in "Biometrics" was run the same way on December 10, 2026.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 **If you have not read one of these, this is enough to start:**
 
 - [Encoding, hashing and encryption](../09_Cryptography_and_PKI/09-01_hashing.md) (Lesson 9.1): A hash function turns any input into a fixed-length value that can't be turned back. An HMAC is a hash computed over a message with a secret key, so nobody without the key can produce a valid one.

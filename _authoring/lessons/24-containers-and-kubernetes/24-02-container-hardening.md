@@ -41,6 +41,8 @@ The labs also need unprivileged user namespaces: every `unshare -r` or `-Ur` com
 
 The run settings, images and names are made up and labeled FAKE. Where this lesson describes Docker's behavior, it comes from Docker's documentation; Docker itself was not run.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Explain why a container should run as a non-root user and with a dropped capability set.

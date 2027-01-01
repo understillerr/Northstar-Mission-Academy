@@ -37,6 +37,8 @@ This lesson builds on these:
 sudo apt install binutils
 ```
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Explain why a memory image needs structure-aware analysis, and what a symbol table gives the analysis tool.

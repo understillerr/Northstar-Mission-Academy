@@ -30,6 +30,8 @@ That's what this lesson is about. Linux decides who can read, change and run eve
 
 Run the commands in your WSL2 Ubuntu terminal from Module 1 or in your lab guest. Everything except the `sudo` steps runs as your ordinary account, in your home folder. The outputs were captured in WSL2 Ubuntu 24.04 under an ordinary account named `learner`; file dates, sizes and the order `find` lists files in depend on the machine and the day you run them. The account-file and shared-folder outputs and Try it parts 1 to 6 were run there on November 12, 2026; Try it part 8 and the `0002` umask were checked the same day on an Ubuntu 24.04 Desktop lab guest in VirtualBox.
 
+**You already manage Linux file permissions at work?** Answer the Check your understanding questions in "Users, groups and ordinary permissions" first. If they're easy, start at "Special permissions". One later `chown` example uses `results.txt` from the first part, so still create that file.
+
 ## What you'll be able to do
 
 - Read the owner, group and permission bits in `ls -l` output, and explain what read, write and execute mean for files and for directories.

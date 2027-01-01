@@ -40,6 +40,8 @@ You need a Windows 11 PC or a Windows 11 VM; Sysmon's download page lists Window
 - [Windows identity: users, SIDs and tokens](lesson:windows-identity): A security identifier (SID) is the permanent value Windows uses to identify an account or group. Its last number is the RID. Accounts people create get RIDs of about 1000 and up. An elevated token means administrator rights.
 - [Processes, services and persistence points](lesson:windows-services): A Windows service is a program Windows runs and manages in the background, often from startup. A process that starts another is its parent. Persistence means software keeps running or keeps access after a restart. Attackers install services to get it.
 
+**You already manage Windows audit policy at work?** Answer the Check your understanding questions in "Event logs and auditing" first. If they're easy, start at "Key security event IDs". The Sysmon steps use the folder `C:\NorthstarLab`, made in the first part.
+
 ## What you'll be able to do
 
 - Name the main Windows event logs and query them with `Get-WinEvent`.

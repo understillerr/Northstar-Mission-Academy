@@ -19,7 +19,7 @@ Fields are only added, and every added field may be missing.
 | the same, `handed` and `undone` | time it was marked handed in, and unmarked | the side with the later mark counts |
 | `answers.<scope>.<question>` | `{ t }` a written answer or `{ v }` another one, `d: true` once submitted | see Answers below |
 | `cards.<slug>.<term>` | `box`, `due`, `on`. Reserved for flashcards (MF-94): no page writes it yet | the later answer |
-| `settings`, `kept` | display (`theme`, `text`), track (`track`) and whether Module 0 is left out of it (`m0`: `out` or `in`); texts kept from another copy | by place |
+| `settings`, `kept` | display (`theme`, `text`), track (`track`) and whether Module 0 is left out of it (`m0`: `out` or `in`), hours a week for the time estimates (`pace`: 1 to 60); texts kept from another copy | by place |
 | `base` | the common state after the last folder save | stays in this browser |
 
 ## Answers

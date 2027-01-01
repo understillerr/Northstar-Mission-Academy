@@ -19,6 +19,8 @@ The metadata step has a documented defense. Sysdig reports that the attacker use
 
 All files are made up and labeled. The handler runs locally in Python; it imitates the Lambda handler signature and an S3-style event but nothing is deployed and no provider is contacted. The first IaC example uses JSON files and describes Terraform from HashiCorp's documentation. The second runs OpenTofu, the open-source fork of Terraform, against a folder on this machine: its one download is the `hashicorp/local` provider from registry.opentofu.org, with no account and no credentials. The AWS-style file that Checkov reads is never applied. The injection proof only echoes a fake marker.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Explain how a serverless function is triggered by events and what its execution role allows.

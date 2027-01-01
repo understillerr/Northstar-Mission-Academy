@@ -40,4 +40,5 @@ VERIFY LATER: none
 HOW: see packet-capture.txt
 RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
-OWNER: yes 2026-12-22
+TIMES AND MARKS 2027-01-01 (audit R-16): lesson time 115 to 160 minutes, a line for people who already do this at work, exercise time raised to fit. Times come from the model in tools/build/minutes.py; nobody was timed. Second reader, two rounds. Owner's yes for all modules on a card, 2027-01-01. Not in a release yet.
+OWNER: yes 2027-01-01

@@ -5,7 +5,7 @@ module: 16
 uses: []
 concepts:
   - Containment tradeoffs
-minutes: 95
+minutes: 130
 status: reviewed
 verified: 2026-11-05
 ---
@@ -38,6 +38,8 @@ To check for jq, run `jq --version`. If it says `command not found` and you can 
 # Install jq
 sudo apt install jq
 ```
+
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
 
 **If you have not read one of these, this is enough to start:**
 
@@ -374,7 +376,7 @@ What that means for the incident team:
 
 ## Try it
 
-This exercise takes about 60 minutes. Every part works in `~/m16lab/containment`. Parts 1 to 5 need `situation.json` and `contain.py` from the first worked example. If the folder or either file is missing, or you've changed them, rerun the first worked example's **Linux** block: it recreates both with `cat >`, so it's safe to run again. Parts 3 and 4 also use `situation-v2.json`, which part 3 makes. Part 6 makes its own two files and needs nothing from the other parts.
+This exercise takes about 75 minutes. Every part works in `~/m16lab/containment`. Parts 1 to 5 need `situation.json` and `contain.py` from the first worked example. If the folder or either file is missing, or you've changed them, rerun the first worked example's **Linux** block: it recreates both with `cat >`, so it's safe to run again. Parts 3 and 4 also use `situation-v2.json`, which part 3 makes. Part 6 makes its own two files and needs nothing from the other parts.
 
 Two mistakes give the same kind of error in every part. A `KeyError` naming an action means you mistyped an action name: the tool only knows the names under "actions" in the situation file, so copy the command again. More `batch` lines than you expected means a space crept in after a comma: a space starts a new batch.
 

@@ -7,7 +7,7 @@ concepts:
   - Charts from log data
   - From CSV, JSON and an API to a chart
   - Charts that tell the truth
-minutes: 140
+minutes: 95
 status: reviewed
 verified: 2026-12-02
 ---

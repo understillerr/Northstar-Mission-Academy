@@ -17,6 +17,8 @@ Nothing about that flaw needed a clever attacker. The server answered "which doc
 
 The record API, users, lab groups, records and session cookies are made up; cookies are labeled `FAKE`. Dana's sharing rule is the policy the lab tests. Each app listens on `127.0.0.1` only and stops at the end of its block. Work in `~/m21lab/access`. Try it Part 6 uses OWASP Juice Shop, a deliberately insecure training shop whose shoppers and baskets are made up too.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Tell object, function and tenant authorization apart, and find a failure of each, in a lab API and in a real deliberately insecure shop (OWASP Juice Shop).

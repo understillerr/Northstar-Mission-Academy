@@ -17,6 +17,8 @@ This lesson builds on these:
 - Thresholds and windows, from [Searching and correlating events](15-01_event-search.md) (Lesson 15.1).
 - Percentiles and firing rates, from [Baselines, anomalies and measurement](15-02_baselines.md) (Lesson 15.2).
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Build a confusion matrix for a detection from labeled data.

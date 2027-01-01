@@ -40,6 +40,8 @@ To run the lab you need the lab domain from Mission 11 Part 2: the domain contro
 
 The domain controller's one-hour limit from [Kerberoasting end to end](lesson:kerberoasting-end-to-end) applies.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Name the three rights that let someone change what Tier 0 runs through Group Policy: edit a GPO that applies there, write its files in SYSVOL, and link a GPO where Tier 0 lives.

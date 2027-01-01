@@ -6,7 +6,7 @@ uses: []
 concepts:
   - Audit evidence and sampling
   - Metrics and reporting
-minutes: 85
+minutes: 125
 status: reviewed
 verified: 2026-11-07
 ---
@@ -29,6 +29,8 @@ Northstar's board audit committee (FAKE) asked two questions for its Q1 2027 rev
 - A Linux shell as an ordinary user with Python 3 (standard library only). No root, no network, no installs. Tested on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) with Python 3.12.3; every output in this lesson was confirmed there on November 13, 2026.
 
 Every account, person, ticket, record and number at Northstar in this lesson is made up and labeled FAKE in file names. The scripts are teaching models. They show the reasoning behind audit sampling and security metrics; they are not an audit methodology.
+
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
 
 ## What you'll be able to do
 
@@ -997,7 +999,7 @@ The committee page above has the same flaw. `metrics.py` computes both revocatio
 
 ## Try it
 
-This exercise takes about 25 minutes. Do it after all the worked examples. Parts 1 and 2 run in `~/m27lab/audit`, Part 3 in `~/m27lab/metrics`; Parts 4 and 5 are short written answers with no command. Each part uses files the worked examples made. If a command reports `No such file or directory`, rerun the worked examples' blocks in order, starting with "Worked example: is the population complete?" for `audit` or "Worked example: the audit committee page" for `metrics`; every block rewrites its files with the same content, so rerunning is safe. Nothing here needs sudo, an install or the network, and every script sets its own time zone. Answers are under Check your answers.
+This exercise takes about 50 minutes. Do it after all the worked examples. Parts 1 and 2 run in `~/m27lab/audit`, Part 3 in `~/m27lab/metrics`; Parts 4 and 5 are short written answers with no command. Each part uses files the worked examples made. If a command reports `No such file or directory`, rerun the worked examples' blocks in order, starting with "Worked example: is the population complete?" for `audit` or "Worked example: the audit committee page" for `metrics`; every block rewrites its files with the same content, so rerunning is safe. Nothing here needs sudo, an install or the network, and every script sets its own time zone. Answers are under Check your answers.
 
 **Part 1: Redraw the sample with other seeds**
 

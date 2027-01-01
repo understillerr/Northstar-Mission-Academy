@@ -39,4 +39,5 @@ RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 GATE REPAIR 2027-01-01 (audit R-10, MF-1339): gate 2 accepts only a user's own exact @lab.test address. All printed blocks match, E04 stays ALLOW. Second reader, two rounds; the last repairs were tested but not read again. Owner's yes for Elective A on a card, 2027-01-01. Not in a release yet.
 THREE TRACKS 2027-01-01 (audit R-15, MF-4): every lesson this page needs is named and, for a role track, in the track; lessons that are only recalled or helpful are marked so, with a short reminder where one is needed. Second reader, two rounds. Owner's yes for the changed lessons on a card, 2027-01-01. Not in a release yet.
+TIMES AND MARKS 2027-01-01 (audit R-16): lesson time 85 to 120 minutes, exercise time raised to fit. Times come from the model in tools/build/minutes.py; nobody was timed. Second reader, two rounds. Owner's yes for all modules on a card, 2027-01-01. Not in a release yet.
 OWNER: yes 2027-01-01

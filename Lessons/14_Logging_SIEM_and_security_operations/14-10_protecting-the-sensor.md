@@ -1,6 +1,6 @@
 # Lesson 14.10: Protecting the sensor
 
-Module 14: Logging, SIEM and security operations · about 95 minutes · status: reviewed · facts checked 2026-12-05
+Module 14: Logging, SIEM and security operations · about 85 minutes · status: reviewed · facts checked 2026-12-05
 
 ## Why this matters
 
@@ -19,6 +19,8 @@ Pat Walsh's (`pwalsh`) question from [How an EDR sees Windows](14-09_how-an-edr-
 - Recall from [Wazuh in depth: detection](14-07_wazuh-depth.md) (Lesson 14.7): writing rules that turn Windows events from the agent into alerts.
 
 The worked examples run in an Administrator PowerShell on the Windows 11 lab VM, with Sysmon installed as [Windows logging and Sysmon](../07_Windows/07-05_windows-logging.md) (Lesson 7.5) shows, the network cable disconnected, and a snapshot taken first. Concept 3 tries to switch off real-time protection while tamper protection is on: the attempt is blocked, which is the point. Don't run it on a machine where tamper protection is off; revert the snapshot at the end either way. The course's run was on December 5, 2026, the same run as [How an EDR sees Windows](14-09_how-an-edr-sees-windows.md) (Lesson 14.9): Win11-Eval (Windows 11 Pro build 26300, 1 vCPU), Microsoft Defender Antivirus platform 4.18.26100.4 with tamper protection on, Sysmon 15.22, as `NSLAB\Administrator` at high integrity through VirtualBox's guest control; times are the VM's clock, which is 8 hours behind UTC. Try it runs in WSL2 on events exported from that run, with their times in UTC, so `08:43:02` here is `16:43:02Z` there.
+
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
 
 ## What you'll be able to do
 

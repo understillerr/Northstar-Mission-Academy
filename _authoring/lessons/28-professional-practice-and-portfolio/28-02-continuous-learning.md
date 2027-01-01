@@ -30,6 +30,8 @@ Security changes faster than any course can. This lesson builds three habits tha
 
 Every person, request, product, version, advisory, learning log and skill level here is made up and labeled FAKE. The ISC2 credit rules, the NICE role IDs and names, and the sources are real. The scripts are teaching models.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Decide whether to handle a request, handle it with review, or escalate it, and state the reason.

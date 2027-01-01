@@ -1,6 +1,6 @@
 # Lesson 15.6: Detection as code
 
-Module 15: Detection engineering · about 125 minutes · status: reviewed · facts checked 2026-12-19
+Module 15: Detection engineering · about 110 minutes · status: reviewed · facts checked 2026-12-19
 
 ## Why this matters
 
@@ -17,6 +17,8 @@ This lesson builds on these:
 - Northstar's detection list and the scheduled task technique T1053.005, from [Testing detections with adversary emulation](15-05_adversary-emulation.md) (Lesson 15.5).
 
 Work in WSL2 Ubuntu 24.04 or a Linux VM, as an ordinary user: nothing in the worked examples needs `sudo`. One thing needs internet once: the first time `sigma check` meets a rule with tags, pySigma downloads MITRE's ATT&CK data (the `enterprise-attack.json` file from MITRE's GitHub repository) and MITRE's D3FEND data (from `d3fend.mitre.org`) to check that each tag names something real, and keeps both in `~/.cache/pysigma`. After that, the checks run offline. Without that download, `sigma check` stops with `Failed to load MITRE ATT&CK data`. The optional Try it 3 needs internet and a free GitHub account.
+
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
 
 ## What you'll be able to do
 

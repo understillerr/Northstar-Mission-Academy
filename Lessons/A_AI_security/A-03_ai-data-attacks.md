@@ -18,6 +18,8 @@ A model file can be a program, so it belongs in your supply chain like any packa
 
 Every ticket, person, source, model file, key and score here is made up and labeled FAKE. The router is a teaching model with about 30 lines of logic; real models are far larger, and the numbers here show mechanisms, not the size of the risk in any real system.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Measure a backdoor in a trained model, and find the training source that planted it from provenance fields.

@@ -31,6 +31,8 @@ Nothing in Northstar's portal incident points at its build system, and this less
 
 The pipeline, build steps, registry and verifier in this lesson are made-up teaching models, not GitHub Actions, a real registry or a real SLSA verifier. Every hostname ends in `.example` and every name is invented. The signing key is generated fresh in the lab and is used only there. OpenSSL, GNU tar and gzip are real. Work in `~/m20lab/build`.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Review pipeline jobs for permissions beyond what they need and for long-lived credentials.

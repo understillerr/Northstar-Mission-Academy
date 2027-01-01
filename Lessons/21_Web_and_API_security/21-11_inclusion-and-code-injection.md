@@ -1,6 +1,6 @@
 # Lesson 21.11: File inclusion, command and code injection
 
-Module 21: Web and API security · about 150 minutes · status: reviewed · facts checked 2026-12-03
+Module 21: Web and API security · about 105 minutes · status: reviewed · facts checked 2026-12-03
 
 ## Why this matters
 
@@ -23,6 +23,8 @@ sudo apt install php-cli
 - For the firewall example only: ModSecurity and the Core Rule Set from [Errors, headers and verification](21-09_web-hardening.md) (Lesson 21.9). Without them, skip that one block.
 
 The help pages, settings, uploads and tokens are made up, and secrets are labeled `FAKE`. Every payload that runs code only prints a marker line or your user name, and the "attacker's server" is a listener on your own loopback. Each service listens on `127.0.0.1` (one also on `::1`, IPv6 loopback) and stops at the end of its block. Work in `~/m21lab/include`.
+
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
 
 ## What you'll be able to do
 

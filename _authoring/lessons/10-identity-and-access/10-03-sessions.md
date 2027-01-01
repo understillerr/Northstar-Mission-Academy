@@ -30,6 +30,8 @@ This lesson builds on these:
 - Secure random values from a CSPRNG, from [Signatures, key exchange and randomness](lesson:signatures): a session ID must be unguessable.
 - A Linux terminal: your WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3) in November 2026.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Explain how a server-side session turns a stateless protocol into a logged-in experience.

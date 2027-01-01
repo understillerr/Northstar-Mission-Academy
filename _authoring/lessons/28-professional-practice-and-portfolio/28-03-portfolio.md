@@ -34,6 +34,8 @@ This lesson builds a portfolio for Sam Example (FAKE), a learner who took this c
 
 Sam Example, every project, log, policy, summary and key here is made up and labeled FAKE. Every commit uses a fixed name and date, so your commit IDs match the ones printed.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Describe what network, automation, cloud, response and risk projects each prove, and the evidence each needs.

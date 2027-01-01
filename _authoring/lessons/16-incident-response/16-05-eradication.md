@@ -10,7 +10,7 @@ concepts:
   - Root cause and contributing factors
   - Trusted restoration
   - Recovery acceptance
-minutes: 110
+minutes: 155
 status: reviewed
 verified: 2026-11-05
 ---
@@ -36,6 +36,8 @@ This lesson builds on these:
 - Dwell time and confidence in the timeline, from [Scoping and building a timeline](lesson:incident-scoping).
 - Footholds and containment, from [Containment decisions](lesson:containment).
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3; nothing in this lesson needs root or the network. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3.
+
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
 
 **If you have not read one of these, this is enough to start:**
 

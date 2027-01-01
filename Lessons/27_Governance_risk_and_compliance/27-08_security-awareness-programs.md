@@ -1,6 +1,6 @@
 # Lesson 27.8: Security awareness programs
 
-Module 27: Governance, risk and compliance · about 85 minutes · status: reviewed · facts checked 2026-11-28
+Module 27: Governance, risk and compliance · about 65 minutes · status: reviewed · facts checked 2026-11-28
 
 ## Why this matters
 
@@ -21,6 +21,8 @@ No earlier lesson is required, but this one builds on these:
 - A Linux shell as an ordinary user with Python 3 (standard library only). No root, no network, no installs. The outputs shown were captured on Ubuntu 22.04 with Python 3.10.12 in November 2026; the scripts use nothing that differs in WSL2's Python 3.12.
 
 Every person, roster, test and number at Northstar in this lesson is made up and labeled FAKE in file names. The scripts are teaching models that show the reasoning; they aren't a product.
+
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
 
 **If you have not read one of these, this is enough to start:**
 

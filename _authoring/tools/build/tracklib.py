@@ -8,7 +8,8 @@ ABILITIES_FILE = os.path.join(os.path.dirname(MARKS_FILE), 'abilities.json')
 PAGE_TEXTS = ('moved', 'start', 'abilities', 'job', 'lacks', 'project', 'extras')     # what a track page says besides its lists
 # Minutes of lessons a track may ask for, without Module 0 (January 1, 2027, Owner: a track is limited by hours and holds
 # every lesson its lessons need). It replaced a limit of 70 lessons, which counted a 65 and a 355 minute lesson alike.
-TRACK_LIMITS = {'soc': 8800, 'sysadmin': 8100, 'grc': 7200}
+# Set again the same day, when 64 lessons got corrected minutes (audit R-16): the lists did not change, the numbers did.
+TRACK_LIMITS = {'soc': 9400, 'sysadmin': 9000, 'grc': 7400}
 MARKS = ('recall', 'helpful')
 BEFORE = re.compile(r'\n## Before you start\n(.*?)(?=\n## |\Z)', re.S)
 LINK = re.compile(r'\]\(lesson:([a-z0-9-]+)(?:#[^)\s]*)?\)')

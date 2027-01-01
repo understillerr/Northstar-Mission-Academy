@@ -19,6 +19,8 @@ This lesson builds on these:
 - Accounting (recording decisions), same lesson. Emergency access depends on it.
 - A Linux terminal: your WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3) in November 2026; the block in "Access control lists and capabilities" was run the same way on December 10, 2026.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Explain role-based access control and build a simple RBAC check.

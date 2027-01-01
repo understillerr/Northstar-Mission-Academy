@@ -31,6 +31,8 @@ On January 6, 2027, Pat Walsh (`pwalsh`) asks which of the team's laptops and ph
 
 The devices, users' phones and requests are made up and labeled FAKE. The compliance evaluator, access rules and wipe model implement stated subsets of the documentation they cite. They are teaching models, not an MDM. One device in the lab is real: the machine you run it on.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Explain what an MDM can see and do on a corporate device, a personal device with a work profile, and a personal device with only managed apps.

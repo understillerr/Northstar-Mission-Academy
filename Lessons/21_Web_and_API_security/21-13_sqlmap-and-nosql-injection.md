@@ -1,6 +1,6 @@
 # Lesson 21.13: sqlmap and NoSQL injection
 
-Module 21: Web and API security · about 150 minutes · status: reviewed · facts checked 2026-12-03
+Module 21: Web and API security · about 90 minutes · status: reviewed · facts checked 2026-12-03
 
 ## Why this matters
 
@@ -34,6 +34,8 @@ mongomock 4.3.0
 - For the firewall example only: ModSecurity and the Core Rule Set from [Errors, headers and verification](21-09_web-hardening.md) (Lesson 21.9). Without them, skip that one block.
 
 Run sqlmap only against this lab on `127.0.0.1`. Pointing it at a system you don't own or have written permission to test is an attack, and the tool's own notice says so. The accounts and codes are made up and labeled `FAKE`. Each service listens on `127.0.0.1` only and stops at the end of its block.
+
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
 
 ## What you'll be able to do
 

@@ -22,7 +22,7 @@ This lesson is design and detection only: you build nothing that attacks, and no
 - Recall adversary emulation and purple teaming from [Testing detections with adversary emulation](../15_Detection_engineering/15-05_adversary-emulation.md) (Lesson 15.5).
 - Recall dwell time from [Scoping and building a timeline](../16_Incident_response/16-02_incident-scoping.md) (Lesson 16.2).
 
-Everything in this lesson runs in your WSL2 Ubuntu 24.04 terminal as an ordinary user, with Python's standard library only. Nothing needs sudo, the network or the lab VMs. The course ran all blocks on January 1, 2027, from a fresh home folder in an Ubuntu 24.04 container, with Python 3.12.3. The operation, the people, the hosts and every log line are made up; the published facts are named in Sources.
+Everything in this lesson runs in your WSL2 Ubuntu 24.04 terminal as an ordinary user, with Python's standard library only ([Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9)). Nothing needs sudo, the network or the lab VMs. All blocks ran on January 1, 2027, from a fresh home folder in an Ubuntu 24.04 container, with Python 3.12.3. The operation, the people, the hosts and every log line are made up; the published facts are named in Sources.
 
 Run the blocks in order: later blocks read earlier files. Every block is safe to run twice.
 

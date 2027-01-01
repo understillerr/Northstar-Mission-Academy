@@ -32,6 +32,8 @@ Each block starts the app and `mitmdump` in the background and stops them on its
 
 Try it Parts 6 and 7 need Windows 10 or 11 with WSL2 and two free Windows programs: ZAP, an open-source proxy from the ZAP project that needs a Java runtime, version 17 or later, and Burp Suite Community Edition from PortSwigger. Install them as the PC & lab setup pages "ZAP" and "Burp Suite Community" show; together the downloads are under 1 GB and need no account. Use only Burp's Community Edition, never a Professional trial. Both parts ran on Windows 11 on December 17, 2026, with ZAP 2.17.1 on the Eclipse Temurin 21 Java runtime and Burp Suite Community Edition 2026.12.4, which PortSwigger's downloads page listed that day as its newest Stable release, dated December 16, 2026. Without them, do Parts 6 and 7 from the outputs in each part and in Check your answers.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Capture an application's requests through an intercepting proxy and read them back.

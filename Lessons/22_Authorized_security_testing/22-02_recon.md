@@ -37,6 +37,8 @@ If you can't install Nmap, you can still follow the lesson. The first worked exa
 
 All services below are original teaching programs with fake content, bound to IPv4 loopback. Only ports 22200, 22201 and 22202 are approved here. No external lookup, subnet scan, operating-system fingerprinting or NSE script is used. Scenario time is the same fixed fictional December 1 timestamp used in 22.1. It is not the actual date of execution.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Separate passive information review from active interaction.

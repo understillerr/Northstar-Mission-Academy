@@ -8,7 +8,7 @@ concepts:
   - Memory corruption and mitigations
   - Memory and concurrency safety
   - Buffer overflow walkthrough in a lab
-minutes: 210
+minutes: 90
 status: reviewed
 verified: 2026-12-17
 ---
@@ -313,7 +313,7 @@ Test both sides of the boundary. A repair that rejects everything would also avo
 
 ## Try it
 
-Allow 35 minutes. Work in `~/m20lab/memory`. Parts 1, 2 and 4 need the files the worked examples made: `observe.py`, `lifetime.c`, the `label` and `label-fixed` programs and the saved `overflow.stderr.txt`. If any is missing, rerun the worked examples' blocks in order; they overwrite their own files, so rerunning is safe. Part 3 needs only Python, and Part 5 is a writing task. Without Clang, read the captured outputs for Parts 1, 2 and 4 and do Parts 3 and 5 in full.
+Allow 50 minutes. Work in `~/m20lab/memory`. Parts 1, 2 and 4 need the files the worked examples made: `observe.py`, `lifetime.c`, the `label` and `label-fixed` programs and the saved `overflow.stderr.txt`. If any is missing, rerun the worked examples' blocks in order; they overwrite their own files, so rerunning is safe. Part 3 needs only Python, and Part 5 is a writing task. Without Clang, read the captured outputs for Parts 1, 2 and 4 and do Parts 3 and 5 in full.
 
 **Part 1: Find the exact boundary**
 

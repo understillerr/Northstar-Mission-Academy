@@ -7,7 +7,7 @@ concepts:
   - Mobile and macOS contexts
   - Sector-specific operations
   - Android app packages
-minutes: 110
+minutes: 145
 status: reviewed
 verified: 2026-11-08
 ---
@@ -30,7 +30,7 @@ You will not stop an attack like that with a configuration file. But on phones y
 - Recall Secure Boot and Chain of trust from [Boot and hardware trust](lesson:boot-trust), Persistence from [Processes, services and persistence points](lesson:windows-services), Sandbox from [Handling samples safely](lesson:sample-handling), and Change control from [Change control and control validation](lesson:change-control).
 - Recall Breach notification and the HIPAA and PCI DSS sections of [Privacy and regulations](lesson:regulations), and Retention schedule from [The data lifecycle](lesson:data-lifecycle).
 - For the Android app packages section: recall Trust store from [Certificates and PKI](lesson:pki) and certificate validation from [TLS](lesson:tls); the proxy from [Using an intercepting proxy](lesson:intercepting-proxy); Decompiler from [Debuggers, decompilers and anti-analysis](lesson:reverse-engineering-tools); Hooking from [Hardening Linux](lesson:linux-hardening); why keys stay out of code from [Secrets in code and pipelines](lesson:secrets-in-code); and written permission to test from [Rules of engagement and safety](lesson:rules-of-engagement).
-- Work as an ordinary user with Python 3. Tested on November 14, 2026 on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) with Python 3.12.3 and file 5.45; every output shown was confirmed there. The whole lesson, with the Android app packages section, was run again on December 4, 2026 on the same system with OpenJDK 21.0.13.1, apktool 2.7.0, aapt, apksigner 0.9, zipalign, dalvik-exchange (dx 1.16), Android's API 23 platform from Ubuntu's packages, and jadx 1.5.7; the earlier outputs were unchanged. The first two sections use only the standard library (`plistlib` for Apple property lists, `xml.etree` for the Android manifest) and the `file` command, with no network and no root. On a fresh Ubuntu without them, the install is one line (the course machine already had both). Each install line changes the system, needs internet and your sudo password, and is for WSL2 or the lab guest only:
+- Work as an ordinary user with Python 3 ([Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts)). Tested on November 14, 2026 on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) with Python 3.12.3 and file 5.45. The whole lesson, with the Android app packages section, was run again on December 4, 2026 on the same system with OpenJDK 21.0.13.1, apktool 2.7.0, aapt, apksigner 0.9, zipalign, dalvik-exchange (dx 1.16), Android's API 23 platform from Ubuntu's packages, and jadx 1.5.7; the earlier outputs were unchanged. The first two sections use only the standard library (`plistlib` for Apple property lists, `xml.etree` for the Android manifest) and the `file` command, with no network and no root. On a fresh Ubuntu without them, the install is one line. Each install line changes the system, needs internet and your sudo password, and is for WSL2 or the lab guest only:
 
 **Linux**
 ```
@@ -1243,7 +1243,7 @@ So pinning protects users from interception on networks they don't control. It d
 
 ## Try it
 
-This exercise takes about 20 minutes. Parts 1, 3 and 4 run in `~/mBlab/mobile`, Part 2 in `~/mBlab/sector`, and Part 5 is written, with no command. The parts use files the worked examples made: the three linters and `ipad-fixed.mobileconfig` in `~/mBlab/mobile`, and `matrix-FAKE.json`, `records-FAKE.json` and `notify.py` in `~/mBlab/sector`. If one is missing (a traceback ending in `No such file or directory`), rerun the worked examples' blocks in order from the first. Each part writes its own new file, so running a part twice gives the same result.
+This exercise takes about 50 minutes. Parts 1, 3 and 4 run in `~/mBlab/mobile`, Part 2 in `~/mBlab/sector`, and Part 5 is written, with no command. The parts use files the worked examples made: the three linters and `ipad-fixed.mobileconfig` in `~/mBlab/mobile`, and `matrix-FAKE.json`, `records-FAKE.json` and `notify.py` in `~/mBlab/sector`. If one is missing (a traceback ending in `No such file or directory`), rerun the worked examples' blocks in order from the first. Each part writes its own new file, so running a part twice gives the same result.
 
 **Part 1: Lint a request to relax auto-lock**
 

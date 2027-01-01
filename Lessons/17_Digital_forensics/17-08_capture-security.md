@@ -1,6 +1,6 @@
 # Lesson 17.8: Security in captures
 
-Module 17: Digital forensics · about 120 minutes · status: reviewed · facts checked 2026-12-02
+Module 17: Digital forensics · about 95 minutes · status: reviewed · facts checked 2026-12-02
 
 ## Why this matters
 
@@ -29,6 +29,8 @@ sudo apt install -y nmap p0f ngrep tcpreplay softflowd nfdump
 Ubuntu's `nfdump` package also starts a collector service of its own (`nfcapd`, listening on UDP port 2055). This lesson runs its own collector and doesn't use it; `sudo systemctl disable --now nfdump` stops it.
 
 Everything below runs inside throwaway namespaces with no route out, so the scans, the forged ARP replies and the replayed traffic never reach a real network. Keep it that way: as [Law, ethics and permission](../01_Security_orientation/01-04_law-and-ethics.md) (Lesson 1.4) explained, scanning or spoofing a network without written permission can be a crime. The outputs shown were captured in WSL2 Ubuntu 24.04 on December 2, 2026, with nmap 7.94SVN, p0f 3.09b, Zeek 8.0.11, tshark 4.2.2, ngrep 1.47, softflowd 1.1.0, nfdump 1.7.3 and tcpreplay 4.4.4.
+
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
 
 ## What you'll be able to do
 

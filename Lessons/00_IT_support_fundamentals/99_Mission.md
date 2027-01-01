@@ -6,7 +6,7 @@ Module 0: IT support fundamentals
 
 It is your first full shift on Northstar Research's help desk. Ana Vega (`avega`) is on leave, and the queue below is yours from 08:00 to 12:00. Your team lead wants three things by the end of the shift: every ticket sorted with a category, a severity and an escalation level; the tickets worked in the right order; and notes good enough that the afternoon technician can pick up anything still open without calling anyone.
 
-The skill is judgment and writing, and it is the work a level 1 technician does every day. A small script makes the queue: give it a seed and it writes a queue of eight tickets and the details for tasks 5 to 11. Seed 0 gives the queue printed on this page. Any other seed from 1 to 999999 changes the people, the times, the ticket numbers and some details, with the same kinds of problem, so the app gives each new attempt its own seed. The same script then checks the parts that have one right decision; you compare the written parts with Check your work yourself.
+The skill is judgment and writing, and it is the work a level 1 technician does every day. A small script makes the queue: give it a seed and it writes a queue of eight tickets and the details for tasks 5 to 11. Seed 0 gives the queue printed on this page. Any other seed from 1 to 999999 changes the people, the times, the ticket numbers and some details, with the same kinds of problem, so the app gives each new attempt its own seed. The same script then checks the parts that have one right decision; you compare the written parts with Check your work yourself. Plan for three to five hours.
 
 ## Before you start
 

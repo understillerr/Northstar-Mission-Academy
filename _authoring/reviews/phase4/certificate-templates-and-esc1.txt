@@ -38,4 +38,5 @@ DEC 21 SPOT-CHECK SIGN-OFF 2026-12-22: Owner's yes for Modules 3, 4, 6, 9, 11, 1
 VERIFY LATER: none
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 TAKEN THINGS REPAIR 2027-01-01 (audit R-12, MF-35): the alternative name is judged first, read from the certificate because the database's UPN column said EMPTY. Run on the lab domain on December 31, 2026; the function San was changed afterward and checked on saved output only, as the page says. Second reader, two rounds; the last repairs were tested but not read again. Owner's yes for Elective C on a card, 2027-01-01. Not in a release yet.
+TIMES AND MARKS 2027-01-01 (audit R-16): a line that says the lesson shows Python. Times come from the model in tools/build/minutes.py; nobody was timed. Second reader, two rounds. Owner's yes for all modules on a card, 2027-01-01. Not in a release yet.
 OWNER: yes 2027-01-01

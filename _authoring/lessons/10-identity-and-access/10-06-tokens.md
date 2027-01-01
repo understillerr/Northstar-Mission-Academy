@@ -31,6 +31,8 @@ This lesson builds on these:
 - Base64 encoding, from [How computers represent data](lesson:data-representation). JWTs use a URL-safe variant, base64url, which this lesson defines where it first needs it.
 - A Linux terminal: your WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3) in November 2026.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Explain what validating a token means: authenticity, expiry, audience, issuer and scope.

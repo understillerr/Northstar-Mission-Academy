@@ -11,7 +11,7 @@ uses:
 concepts:
   - Replaying a copied session cookie and the trail in the identity provider
   - Detecting a session used from two addresses and ending it
-minutes: 105
+minutes: 95
 status: reviewed
 verified: 2026-11-27
 ---
@@ -43,6 +43,8 @@ Single sign-on and the authorization-code flow are [Single sign-on and federatio
 To run the lab yourself you need three machines on one host-only network, with powered-off snapshots of each: a Linux VM for the identity provider, a Windows VM with a browser for the user, and a second Linux machine for the attacker. The run used Keycloak 26.8.2 on OpenJDK 21 in an Ubuntu 24.04 VM, Edge on the Windows 11 VM, and the Kali VM, plus an authenticator app on a phone for the codes. None of it needs the lab domain. If you have no VMs, Try it Parts 1 and 2 use the run's records as supplied data in WSL.
 
 If you switched the Windows hypervisor off to speed up VirtualBox, switch it back on and restart before Try it Parts 1 and 2, which run in WSL. The note in [Lateral movement with remote services](lesson:lateral-movement-with-remote-services) (Before you start) has the command and what it costs.
+
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
 
 ## What you'll be able to do
 

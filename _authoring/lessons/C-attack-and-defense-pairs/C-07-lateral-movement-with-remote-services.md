@@ -53,6 +53,8 @@ Restart-Computer
 
 After the restart, `(Get-CimInstance Win32_ComputerSystem).HypervisorPresent` prints `True` when the hypervisor is running.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Use a credential over SMB and WinRM as an ordinary user, with an Atomic Red Team test, and say what each gave the attacker.

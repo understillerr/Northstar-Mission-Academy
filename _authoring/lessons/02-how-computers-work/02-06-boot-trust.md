@@ -7,7 +7,7 @@ concepts:
   - Boot, UEFI and Secure Boot
   - Firmware and the chain of trust
   - TPM, measured boot and recovery
-minutes: 75
+minutes: 125
 status: reviewed
 verified: 2026-10-29
 ---
@@ -317,7 +317,7 @@ Now combine both worked examples into one finding, written the way Module 1 taug
 
 ## Try it
 
-This exercise takes about 40 minutes and uses only this lesson. You'll check the computer you use for this course (and your lab VM, if you have one), then use what you found to practice every outcome of the lesson. Nothing here changes a setting: every command only reads, and none needs `sudo`. Keep a notes file open and paste each command and its output into it as you go.
+This exercise takes about 75 minutes and uses only this lesson. You'll check the computer you use for this course (and your lab VM, if you have one), then use what you found to practice every outcome of the lesson. Nothing here changes a setting: every command only reads, and none needs `sudo`. Keep a notes file open and paste each command and its output into it as you go.
 
 **Part 1: How did this Linux environment boot?**
 

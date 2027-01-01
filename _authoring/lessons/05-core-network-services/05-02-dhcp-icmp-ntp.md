@@ -7,7 +7,7 @@ concepts:
   - DHCP leases
   - ICMP and ICMPv6
   - NTP and time evidence
-minutes: 95
+minutes: 140
 status: reviewed
 verified: 2026-10-30
 ---
@@ -720,7 +720,7 @@ On a real system running chrony, `chronyc tracking` shows the current offset and
 
 ## Try it
 
-This exercise takes about 40 minutes, in the WSL2 Ubuntu 24.04 terminal from Module 1 (or the Ubuntu lab guest), in the lesson folder with the scripts from this lesson. Nothing here needs `sudo` or an install beyond BusyBox from Before you start. If you can't run a lab, use the output printed under each step as your supplied data and answer the same questions from it.
+This exercise takes about 60 minutes, in the WSL2 Ubuntu 24.04 terminal from Module 1 (or the Ubuntu lab guest), in the lesson folder with the scripts from this lesson. Nothing here needs `sudo` or an install beyond BusyBox from Before you start. If you can't run a lab, use the output printed under each step as your supplied data and answer the same questions from it.
 
 1. **DHCP lease evidence.**
 

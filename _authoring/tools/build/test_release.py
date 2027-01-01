@@ -310,7 +310,7 @@ class Release(unittest.TestCase):
 # A standalone fixture: a copy of only what build.py needs, under a scratch folder in the home folder. build.py run from
 # the copy treats the copy as its course root (lessonlib derives the root from the tool's own path), so every lesson
 # status change happens in the copy only, and the release runs through the real command line.
-FIXTURE_TOOLS = {'build': ['build.py', 'lessonlib.py', 'quizlib.py', 'tracklib.py', 'abilitylib.py'], 'render': ['mdrender.py'],
+FIXTURE_TOOLS = {'build': ['build.py', 'lessonlib.py', 'quizlib.py', 'tracklib.py', 'abilitylib.py', 'pagemarks.py', 'minutes.py'], 'render': ['mdrender.py'],
                  'curriculum': ['curriculum_v3.json']}
 STATUS_LINE = re.compile(r'^status: (draft|reviewed|published)(\r?)$', re.M)
 EM_DASH = '\u2014'
@@ -389,7 +389,7 @@ def make_fixture(top):
     shutil.copytree(L.LESSONS_DIR, os.path.join(root, '_authoring', 'lessons'),
                     ignore=shutil.ignore_patterns('__pycache__'))
     os.makedirs(os.path.join(root, '_authoring', 'build'))
-    for n in ('lab_tools.json', 'lesson_paths.json', 'tracks.json', 'prereq_marks.json', 'secplus_sy0-801.json',   # P5 adds tracks and secplus
+    for n in ('lab_tools.json', 'lesson_paths.json', 'tracks.json', 'prereq_marks.json', 'mission_times.json', 'minutes_reasons.json', 'secplus_sy0-801.json',   # P5 adds tracks and secplus
               'exam_cysa_cs0-004.json', 'exam_sc-200.json', 'release.json', 'abilities.json'):   # Phase G; MF-269
         shutil.copyfile(os.path.join(L.AUTHORING, 'build', n), os.path.join(root, '_authoring', 'build', n))
     shutil.copytree(os.path.join(L.AUTHORING, 'build', 'checkpoints'), os.path.join(root, '_authoring', 'build', 'checkpoints'))   # P5-3

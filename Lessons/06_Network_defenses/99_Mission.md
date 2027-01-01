@@ -35,7 +35,7 @@ Plan for two to three hours.
 
 ## Before you start
 
-This Mission uses Modules 4 to 6. Reread these if anything below is unfamiliar:
+This Mission uses these lessons, most from Modules 4 to 6. Reread them if anything below is unfamiliar:
 
 - [Firewalls](06-01_firewalls.md) (Lesson 6.1): nftables tables, chains, policies, rule order, connection tracking and counters.
 - [Segmentation and zero trust](06-05_zero-trust.md) (Lesson 6.5): zones, deny-by-default between them, and documented allow rules.

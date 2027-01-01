@@ -7,7 +7,7 @@ uses:
 concepts:
   - NTFS and inheritance
   - Share permissions and UAC
-minutes: 100
+minutes: 135
 status: reviewed
 verified: 2026-10-30
 ---
@@ -31,6 +31,8 @@ This lesson builds on these earlier ideas:
 - A share is a folder a server offers over the network, and access over a share is checked twice: once by the share permissions and once by the file-system permissions. From [File sharing and directory protocols](lesson:smb-and-ldap).
 
 You'll need a Windows 11 PC or a Windows 11 evaluation VM to follow along. The output in this lesson comes from a Windows 11 Pro test machine named `NSLAB-PC`, as of October 2026.
+
+**You already manage NTFS permissions at work?** Answer the Check your understanding questions in "NTFS and inheritance" first. If they're easy, start at "Share permissions and UAC". The share example and Try it Part 9 need the folder from the first part. Part 9 needs its Steps 1 to 5 too.
 
 ## What you'll be able to do
 
@@ -449,7 +451,7 @@ Then check with `Get-SmbShare` and `Test-Path C:\NorthstarLab` (it should print 
 
 ## Try it
 
-This exercise takes about 45 minutes. Parts 1 to 8 only read, so run them in a normal PowerShell window on your own Windows 11 PC or VM, or answer them on paper. Part 9 is optional and needs an Administrator window on your own PC or a Windows VM. If you don't have Windows at all, use this lesson's captured output as your data and answer from that. Write your answers down; they're under Check your answers.
+This exercise takes about 80 minutes. Parts 1 to 8 only read, so run them in a normal PowerShell window on your own Windows 11 PC or VM, or answer them on paper. Part 9 is optional and needs an Administrator window on your own PC or a Windows VM. If you don't have Windows at all, use this lesson's captured output as your data and answer from that. Write your answers down; they're under Check your answers.
 
 **Part 1: Read a folder you own**
 

@@ -22,6 +22,8 @@ No earlier lesson is required, but this one recaps three ideas and needs a termi
 - Multi-factor authentication and phishing resistance, from [Passwords, MFA and passkeys](../10_Identity_and_access/10-02_authentication.md) (Lesson 10.2): a fake site can capture a password and a one-time code, but not a passkey's signature. Many phishing kits sold as a service go further: they pass the login through to the real site and keep the session cookie it sends back, so the attacker is logged in without needing the code again. A later lesson in this module, on session theft, covers this adversary-in-the-middle phishing.
 - Threat, vulnerability and risk, from [What security protects](../01_Security_orientation/01-01_cia-and-risk.md) (Lesson 1.1). Here the vulnerability is a human decision.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 **If you have not read one of these, this is enough to start:**
 
 - [Passwords, MFA and passkeys](../10_Identity_and_access/10-02_authentication.md) (Lesson 10.2): Multi-factor authentication (MFA) asks for two different types of proof, such as a password and your phone. A passkey is a key pair used to log in. It signs only for the real site, so a look-alike site gets nothing.

@@ -20,6 +20,8 @@ This lesson builds on these:
 - For Try it Part 6 only: the Kusto emulator and Splunk Free containers and the `kql.sh` and `spl.sh` helpers from [Alert triage and the SOC workflow](../14_Logging_SIEM_and_security_operations/14-04_alert-triage.md) (Lesson 14.4) Try it Part 9; the PC & lab setup pages "Kusto emulator" and "Splunk Free" give their downloads, licenses and limits. Both are free and need no account. Part 6's outputs were captured on December 18, 2026 in Ubuntu 24.04 with rootless Podman 4.9.3, the Kusto emulator image `kustainer-linux:latest` and Splunk 10.6.2.5.
 - For Try it Part 7 only: the lab kit `Lab_Toolkit/Module17/17-04-portal01-evtx.zip` from the course folder, `jq`, and a one-time download of Hayabusa 4.5.2 (program under the Reciprocal Public License 1.5, rules under the Detection Rule License 1.1) and Chainsaw 2.18.1 (GNU GPL 3.0; its bundled Sigma rules under the Detection Rule License 1.1) from GitHub, about 59 MB. Both are free and need no account or root; the PC & lab setup pages "Hayabusa" and "Chainsaw" give their licenses and limits. Part 7's outputs were captured on December 18, 2026 in Ubuntu 24.04 as an ordinary user, with the network off after the download.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 **If you have not read one of these, this is enough to start:**
 
 - [Acquiring disks and memory](17-02_acquisition.md) (Lesson 17.2): Live acquisition collects evidence while a system runs. The order of volatility says to collect first what disappears fastest: running processes and network connections before the disk. A command's output is a snapshot; you can't collect it again later.

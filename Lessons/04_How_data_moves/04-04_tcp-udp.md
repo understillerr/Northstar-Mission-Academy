@@ -1,6 +1,6 @@
 # Lesson 4.4: TCP, UDP and ports
 
-Module 4: How data moves · about 75 minutes · status: reviewed · facts checked 2026-10-30
+Module 4: How data moves · about 125 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -449,7 +449,7 @@ The fix the IT lead wrote up: stop and remove the program on port 9000, confirm 
 
 ## Try it
 
-This takes about 35 minutes in the WSL2 Ubuntu 24.04 terminal from Module 1 (or the Ubuntu lab guest), with no `sudo` and no installs. Parts 1 to 5 and 7 use your real system; parts 6 and 8 use the lab in `~/m4lab/tcp-udp`. Keep notes as you go: the answers are under "Check your answers."
+This takes about 70 minutes in the WSL2 Ubuntu 24.04 terminal from Module 1 (or the Ubuntu lab guest), with no `sudo` and no installs. Parts 1 to 5 and 7 use your real system; parts 6 and 8 use the lab in `~/m4lab/tcp-udp`. Keep notes as you go: the answers are under "Check your answers."
 
 **Part 1: Start a web server that only this machine can reach.**
 

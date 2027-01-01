@@ -6,7 +6,7 @@ uses: [switching, wireshark-depth, ids-ips, session-theft, network-forensics]
 concepts:
   - Scans, spoofing and stolen sessions in a capture
   - Zeek logs, beacons, flows and replay
-minutes: 120
+minutes: 95
 status: reviewed
 verified: 2026-12-02
 ---
@@ -40,6 +40,8 @@ sudo apt install -y nmap p0f ngrep tcpreplay softflowd nfdump
 Ubuntu's `nfdump` package also starts a collector service of its own (`nfcapd`, listening on UDP port 2055). This lesson runs its own collector and doesn't use it; `sudo systemctl disable --now nfdump` stops it.
 
 Everything below runs inside throwaway namespaces with no route out, so the scans, the forged ARP replies and the replayed traffic never reach a real network. Keep it that way: as [Law, ethics and permission](lesson:law-and-ethics) explained, scanning or spoofing a network without written permission can be a crime. The outputs shown were captured in WSL2 Ubuntu 24.04 on December 2, 2026, with nmap 7.94SVN, p0f 3.09b, Zeek 8.0.11, tshark 4.2.2, ngrep 1.47, softflowd 1.1.0, nfdump 1.7.3 and tcpreplay 4.4.4.
+
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
 
 ## What you'll be able to do
 

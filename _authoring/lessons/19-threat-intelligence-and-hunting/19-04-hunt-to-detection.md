@@ -53,6 +53,8 @@ If you can't install anything, you can still do most of the lesson. The rule tes
 
 The samples, task files, rules' owners and Northstar's control status are made up. ATT&CK v20.0 is real public data, the copy pinned in [Indicators and OSINT](lesson:iocs-and-osint). The YARA matching is real: it uses `python3-yara`, the Python binding for libyara, the library behind the `yara` command from [Writing rules: Sigma and YARA](lesson:sigma-and-yara), so a short script can scan each file and print one line per file.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Turn a hunt's evidence into a Sigma rule, with positive and negative samples taken from the hunt and an exact, documented exception for approved activity.

@@ -6,7 +6,7 @@ uses: []
 concepts:
   - "Sending mail: SMTP"
   - "Reading mail: IMAP and POP3"
-minutes: 95
+minutes: 135
 status: reviewed
 verified: 2026-10-30
 ---
@@ -565,7 +565,7 @@ To check a real server rather than a settings file, you'd connect to its implici
 
 ## Try it
 
-This takes about 40 minutes. Parts 1 to 6 use the lab: they need `python3-aiosmtpd` (see Before you start) and the files from the first worked example in `~/m5lab/email-protocols`. Parts 7 and 8 need only this page. Everything runs as you, with no `sudo`.
+This takes about 75 minutes. Parts 1 to 6 use the lab: they need `python3-aiosmtpd` (see Before you start) and the files from the first worked example in `~/m5lab/email-protocols`. Parts 7 and 8 need only this page. Everything runs as you, with no `sudo`.
 
 **Part 1: Open a shell inside the lab.**
 

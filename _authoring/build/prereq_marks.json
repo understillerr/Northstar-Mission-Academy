@@ -425,6 +425,9 @@
   },
   "mission-27": {
    "network-forensics": "helpful"
+  },
+  "exploitation": {
+   "metasploit-in-the-lab": "helpful"
   }
  }
 }

@@ -6,7 +6,7 @@ uses: []
 concepts:
   - Packages and package managers
   - Repository trust
-minutes: 80
+minutes: 130
 status: reviewed
 verified: 2026-10-29
 ---
@@ -24,6 +24,8 @@ Every Linux system you defend runs hundreds of packages written by strangers. Yo
 ## Before you start
 
 The commands run on an Ubuntu system: your WSL2 Ubuntu terminal from Module 1, the Linux guest you built in [Building a safe practice lab](lesson:practice-lab), or the browser lab described there. The outputs were captured in WSL2 Ubuntu 24.04 (code name `noble`); package counts, versions and file lists depend on the release and on when it was last updated. The list dates, the `liblzma5` version, `mozilla.list` and the two key folders were captured there on the evening of November 12, 2026 in Phoenix, which was already November 13 in UTC, as the `date -u` line shows. You'll only run commands that read information, so nothing in this lesson changes your system.
+
+**You already install and update Ubuntu packages at work?** Answer the Check your understanding questions in "Packages and package managers" first. If they're easy, start at "Repository trust".
 
 ## What you'll be able to do
 
@@ -477,7 +479,7 @@ No lines means no program file in the package differs from what dpkg installed. 
 
 ## Try it
 
-This exercise takes about 40 minutes. Use your WSL2 terminal, your Linux lab guest or the browser lab. Every command in a Linux block only reads information and needs no administrator rights. You're producing a one-page software trust report for the machine in front of you, so keep a notes file open and paste each command and its output into it as you go.
+This exercise takes about 70 minutes. Use your WSL2 terminal, your Linux lab guest or the browser lab. Every command in a Linux block only reads information and needs no administrator rights. You're producing a one-page software trust report for the machine in front of you, so keep a notes file open and paste each command and its output into it as you go.
 
 **Part 1: Count what APT installed.**
 

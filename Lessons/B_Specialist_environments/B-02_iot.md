@@ -1,6 +1,6 @@
 # Lesson B.2: IoT and embedded devices
 
-Elective B: Specialist environments · about 80 minutes · status: reviewed · facts checked 2026-11-08
+Elective B: Specialist environments · about 115 minutes · status: reviewed · facts checked 2026-11-08
 
 ## Why this matters
 
@@ -18,6 +18,8 @@ A freezer sensor is the same kind of small computer. You will lock down a real m
 - Work as an ordinary user. Tested on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) with Python 3.12.3, Mosquitto and mosquitto-clients 2.0.18, python3-paho-mqtt 1.6.1, binwalk 2.3.3 (the version the tool prints; Ubuntu's package is 2.3.4+dfsg1-5), squashfs-tools 4.6.1, OpenSSL 3.0.13 and file 5.45; the outputs were confirmed there on November 14, 2026. Every broker listens only on 127.0.0.1 and stops at the end of its block.
 
 Northstar, the Cold Store, Polar Facilities, every device, image, account and password here are made up and labeled FAKE. Never point these tools at devices you do not own or at anything on the internet.
+
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
 
 ## What you'll be able to do
 
@@ -704,7 +706,7 @@ The FCC's U.S. Cyber Trust Mark is a voluntary labeling program for consumer wir
 
 ## Try it
 
-This exercise takes about 25 minutes. Parts 1 and 2 run in `~/mBlab/iot` and need `passwd`, `acl` and `auth.conf` from the second worked-example block. Part 3 runs in `~/mBlab/iot/fw` and needs `mkfw.sh`, `fwaudit.py`, `device-update.sh` and `vendor-FAKE.pub` from the fourth, fifth and sixth blocks. If a file is missing, rerun the worked examples' blocks in order. Each part rebuilds its own files and starts and stops its own broker, so you can run a part again. Part 4 is a written answer.
+This exercise takes about 50 minutes. Parts 1 and 2 run in `~/mBlab/iot` and need `passwd`, `acl` and `auth.conf` from the second worked-example block. Part 3 runs in `~/mBlab/iot/fw` and needs `mkfw.sh`, `fwaudit.py`, `device-update.sh` and `vendor-FAKE.pub` from the fourth, fifth and sixth blocks. If a file is missing, rerun the worked examples' blocks in order. Each part rebuilds its own files and starts and stops its own broker, so you can run a part again. Part 4 is a written answer.
 
 **Part 1: Can one sensor pose as another?**
 

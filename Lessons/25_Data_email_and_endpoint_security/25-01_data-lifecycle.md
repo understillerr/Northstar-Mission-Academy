@@ -28,6 +28,8 @@ sudo apt install python3-openpyxl python3-docx python3-pypdf libimage-exiftool-p
 
 Every name, ID, card number, drive and certificate in this lesson is made up and labeled FAKE where it could be mistaken for real data. The scanner, retention evaluator and media log checker implement stated subsets of the guidance they cite. They are teaching models, not products.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Build an inventory of a file share by scanning for stated patterns, and explain what such a scan misses.

@@ -20,6 +20,8 @@ This lesson builds on these:
 - Short-lived tokens and revocation, from [Tokens and JWTs](10-06_tokens.md) (Lesson 10.6). JIT grants are short-lived by design.
 - A Linux terminal: your WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3) in November 2026, and those of the PIM section on December 12, 2026.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Explain what privileged access management protects and why privileged accounts need separate handling.

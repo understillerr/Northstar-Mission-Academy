@@ -7,7 +7,7 @@ concepts:
   - Risk registers and ownership
   - Risk treatment
   - Exceptions and business impact
-minutes: 90
+minutes: 120
 status: reviewed
 verified: 2026-11-07
 ---
@@ -46,6 +46,8 @@ Without openpyxl, the spreadsheet block and the evidence-record block stop with 
 Each lab block runs in a subshell, `( ... )`, with `set -eu` ([Bash scripting](lesson:bash-scripting)), so an error stops the block without closing your terminal. `cat > file <<'EOF'` writes every line up to `EOF` into the file exactly as typed, and `export LC_ALL=C TZ=UTC` keeps messages from bash and the tools in English and shows times in UTC, so your output matches the captured one. Run the blocks in order in one folder: later blocks read files that earlier ones write.
 
 Every risk, dollar figure, exception, person and record in the labs is made up and labeled FAKE. The scripts are teaching models, not a risk product, and the money figures are estimates chosen for teaching, not industry data.
+
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
 
 ## What you'll be able to do
 
@@ -831,7 +833,7 @@ The printed view replaces the run time, the account that ran it and the .xlsx fi
 
 ## Try it
 
-This exercise takes about 25 minutes. Every part runs in `~/m27lab/register`, the folder the worked examples filled, and uses their files: `register-scored-FAKE.csv`, `score.py`, `exceptions.py`, `exceptions-FAKE.csv`, `treatment.py` and `options-R01-FAKE.json`. If one is missing, rerun the worked examples' blocks in order, from "Score the register" on. No part needs openpyxl, sudo or the network. Every date is passed on the command line and each block sets `TZ=UTC`, so your own time zone does not change the results.
+This exercise takes about 50 minutes. Every part runs in `~/m27lab/register`, the folder the worked examples filled, and uses their files: `register-scored-FAKE.csv`, `score.py`, `exceptions.py`, `exceptions-FAKE.csv`, `treatment.py` and `options-R01-FAKE.json`. If one is missing, rerun the worked examples' blocks in order, from "Score the register" on. No part needs openpyxl, sudo or the network. Every date is passed on the command line and each block sets `TZ=UTC`, so your own time zone does not change the results.
 
 **Part 1: The exceptions two weeks later**
 

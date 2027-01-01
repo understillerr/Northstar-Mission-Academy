@@ -1,6 +1,6 @@
 # Lesson 17.7: Correlating evidence
 
-Module 17: Digital forensics · about 70 minutes · status: reviewed · facts checked 2026-11-08
+Module 17: Digital forensics · about 95 minutes · status: reviewed · facts checked 2026-11-08
 
 ## Why this matters
 
@@ -350,7 +350,7 @@ Our teaching merger starts after extraction, with small normalized JSON records.
 
 ## Try it
 
-This exercise takes about 40 minutes. Work in `~/m17lab/correlation` after the worked examples. If `merge.py`, `records.jsonl` or `timeline.jsonl` is missing, run the worked examples' blocks again first; the first one rewrites the inputs and the timeline. Every part writes derived files under new names with `>`, so you can repeat a part safely, and none of them changes `records.jsonl`, `records.sha256` or `clocks.json`. To start the Try it over, delete the derived files (`rm clocks-zero.json uncorrected* changed* reordered* finding.txt shared-event.jsonl uncertainty.json measure-offset.py order-check.py order-note.txt`); the worked example's files stay. The exact results are in "Try it answers" at the end of the lesson, so run each part before you look.
+This exercise takes about 60 minutes. Work in `~/m17lab/correlation` after the worked examples. If `merge.py`, `records.jsonl` or `timeline.jsonl` is missing, run the worked examples' blocks again first; the first one rewrites the inputs and the timeline. Every part writes derived files under new names with `>`, so you can repeat a part safely, and none of them changes `records.jsonl`, `records.sha256` or `clocks.json`. To start the Try it over, delete the derived files (`rm clocks-zero.json uncorrected* changed* reordered* finding.txt shared-event.jsonl uncertainty.json measure-offset.py order-check.py order-note.txt`); the worked example's files stay. The exact results are in "Try it answers" at the end of the lesson, so run each part before you look.
 
 **Part 1: Remove the clock correction in a derived run**
 

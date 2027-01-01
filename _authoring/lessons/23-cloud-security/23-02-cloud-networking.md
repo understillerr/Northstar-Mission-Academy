@@ -29,6 +29,8 @@ Network rules around Code Spaces' servers did nothing to stop this, because the 
 
 The VPC and NSG files are descriptions, not real networks, and no provider is contacted. The two teaching services listen only on `127.0.0.1:23200` and `127.0.0.1:23201`, start inside their block and stop when it ends. All tokens are fake and labeled `FAKE`.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Describe how a VPC, subnets, route tables and security groups decide whether traffic reaches a workload.

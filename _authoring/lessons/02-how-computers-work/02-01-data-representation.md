@@ -6,7 +6,7 @@ uses: []
 concepts:
   - Binary and hexadecimal
   - Encodings and endianness
-minutes: 70
+minutes: 115
 status: reviewed
 verified: 2026-10-29
 ---
@@ -330,7 +330,7 @@ python3 -c "import urllib.parse; print(urllib.parse.unquote('%2e%2e%2f%2e%2e%2fe
 
 ## Try it
 
-This exercise takes about 35 minutes. Work each part on paper first, then run the command to check yourself. Every command here only reads or prints; none changes your system. If a command prints an error instead of a result, compare it character by character with the one shown: a missing quote is the usual cause.
+This exercise takes about 75 minutes. Work each part on paper first, then run the command to check yourself. Every command here only reads or prints; none changes your system. If a command prints an error instead of a result, compare it character by character with the one shown: a missing quote is the usual cause.
 
 **Part 1: Convert between decimal, binary and hex.**
 

@@ -1,6 +1,6 @@
 # Lesson 5.6: Email protocols
 
-Module 5: Core network services · about 95 minutes · status: reviewed · facts checked 2026-10-30
+Module 5: Core network services · about 135 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -554,7 +554,7 @@ To check a real server rather than a settings file, you'd connect to its implici
 
 ## Try it
 
-This takes about 40 minutes. Parts 1 to 6 use the lab: they need `python3-aiosmtpd` (see Before you start) and the files from the first worked example in `~/m5lab/email-protocols`. Parts 7 and 8 need only this page. Everything runs as you, with no `sudo`.
+This takes about 75 minutes. Parts 1 to 6 use the lab: they need `python3-aiosmtpd` (see Before you start) and the files from the first worked example in `~/m5lab/email-protocols`. Parts 7 and 8 need only this page. Everything runs as you, with no `sudo`.
 
 **Part 1: Open a shell inside the lab.**
 

@@ -96,6 +96,8 @@ The lab script uses the `FIREFOX` and `GECKODRIVER` environment variables when y
 
 The Northstar API, dashboard, record and session cookie in this lesson are made up. The browser is real: Firefox ESR running headless, driven by Selenium with geckodriver. Every server binds to `127.0.0.1` only and stops when the block ends. Work in `~/m21lab/browser`.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Work out whether two URLs share an origin, and say which part differs.

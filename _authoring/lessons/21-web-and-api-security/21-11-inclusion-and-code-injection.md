@@ -7,7 +7,7 @@ concepts:
   - File inclusion in PHP
   - Command and code injection to code execution
   - SSRF filter bypasses
-minutes: 150
+minutes: 105
 status: reviewed
 verified: 2026-12-03
 ---
@@ -35,6 +35,8 @@ sudo apt install php-cli
 - For the firewall example only: ModSecurity and the Core Rule Set from [Errors, headers and verification](lesson:web-hardening). Without them, skip that one block.
 
 The help pages, settings, uploads and tokens are made up, and secrets are labeled `FAKE`. Every payload that runs code only prints a marker line or your user name, and the "attacker's server" is a listener on your own loopback. Each service listens on `127.0.0.1` (one also on `::1`, IPv6 loopback) and stops at the end of its block. Work in `~/m21lab/include`.
+
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
 
 ## What you'll be able to do
 

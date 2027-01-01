@@ -1,6 +1,6 @@
 # Lesson C.8: Session replay past MFA
 
-Elective C: Attack and defense pairs · about 105 minutes · status: reviewed · facts checked 2026-11-27
+Elective C: Attack and defense pairs · about 95 minutes · status: reviewed · facts checked 2026-11-27
 
 ## Why this matters
 
@@ -27,6 +27,8 @@ Single sign-on and the authorization-code flow are [Single sign-on and federatio
 To run the lab yourself you need three machines on one host-only network, with powered-off snapshots of each: a Linux VM for the identity provider, a Windows VM with a browser for the user, and a second Linux machine for the attacker. The run used Keycloak 26.8.2 on OpenJDK 21 in an Ubuntu 24.04 VM, Edge on the Windows 11 VM, and the Kali VM, plus an authenticator app on a phone for the codes. None of it needs the lab domain. If you have no VMs, Try it Parts 1 and 2 use the run's records as supplied data in WSL.
 
 If you switched the Windows hypervisor off to speed up VirtualBox, switch it back on and restart before Try it Parts 1 and 2, which run in WSL. The note in [Lateral movement with remote services](C-07_lateral-movement-with-remote-services.md) (Lesson C.7) (Before you start) has the command and what it costs.
+
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
 
 ## What you'll be able to do
 

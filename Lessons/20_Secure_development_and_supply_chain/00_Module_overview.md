@@ -11,11 +11,13 @@ Part: Building and testing securely · Level: Intermediate
 5. [Lesson 20.5: Secrets in code and pipelines](20-05_secrets-in-code.md)
 6. [Lesson 20.6: Build and release integrity](20-06_build-integrity.md)
 7. [Lesson 20.7: Releasing safely](20-07_safe-releases.md)
-8. [Lesson 20.8: Fuzzing and symbolic execution](20-08_fuzzing-and-symbolic-execution.md)
+8. [Lesson 20.8: Fuzzing and symbolic execution](20-08_fuzzing-and-symbolic-execution.md) (optional)
+
+Optional means extra depth: no Mission, capstone, role track or needed lesson builds on it.
 
 ## Mission 20
 
-Protect Northstar’s release pipeline and make a small change reviewable. The Mission comes after the last lesson and uses only what the lessons taught.
+Protect Northstar’s release pipeline and make a small change reviewable. The Mission comes after the last lesson and uses only what the lessons taught. Its required tasks need none of the optional lessons.
 
 [Open Mission 20](99_Mission.md)
 

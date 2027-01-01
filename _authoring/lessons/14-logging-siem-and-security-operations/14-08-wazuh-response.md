@@ -7,7 +7,7 @@ concepts:
   - Active response: commands the server sends
   - Integrations: sending alerts to other tools
   - Asking endpoints questions: commands and osquery
-minutes: 200
+minutes: 155
 status: reviewed
 verified: 2026-12-03
 ---
@@ -34,6 +34,8 @@ Linux blocks run in the WSL2 terminal as your ordinary account, and commands for
 Two things are new. The lesson installs **osquery 5.24.1** in WSL2 from the osquery project's own package repository (concept 3 has the command). And the VirusTotal part needs a free VirusTotal account, its API key, and a Wazuh server that can reach the internet. A host-only server can't, so the course's run gave the VM a second, temporary network adapter (VirtualBox: Settings > Network > Adapter 2 > NAT, with the VM powered off), as [Wazuh in depth: detection](lesson:wazuh-depth) did for the vulnerability feed, and removed it afterward. If you'd rather not, read that worked example without running it; everything else works host-only.
 
 The course's run was on December 3, 2026 (the server's clock, in UTC, had passed midnight, so its times start with 00): Wazuh 4.14.10 on its prebuilt VM (2 CPU cores, 8 GB of RAM), the WSL2 agent 4.14.10 on Ubuntu 24.04, the Windows 11 VM's agent 4.14.5 and osquery 5.24.1. Times, alert IDs and VirusTotal's engine counts differ on every run; the rule IDs and the order of events don't.
+
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
 
 ## What you'll be able to do
 

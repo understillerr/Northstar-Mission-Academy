@@ -7,7 +7,7 @@ concepts:
   - Meterpreter and how it arrives
   - Working in a session
   - Post modules, loot and credentials
-minutes: 110
+minutes: 95
 status: reviewed
 verified: 2026-12-05
 ---

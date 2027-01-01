@@ -28,6 +28,8 @@ This lesson builds on these:
 - Windows, thresholds and grouping, from [Searching and correlating events](lesson:event-search).
 - Insider data theft, from [Insiders and third parties](lesson:insider-threats).
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Build a behavioral baseline from past events and flag what's new or unusual against it.

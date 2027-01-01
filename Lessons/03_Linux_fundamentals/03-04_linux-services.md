@@ -1,6 +1,6 @@
 # Lesson 3.4: Processes and services
 
-Module 3: Linux fundamentals · about 85 minutes · status: reviewed · facts checked 2026-10-29
+Module 3: Linux fundamentals · about 130 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -577,7 +577,7 @@ Two smaller slips belong with that one.
 
 ## Try it
 
-This exercise takes about 40 minutes. Do it in your WSL2 Ubuntu terminal or in your lab guest. Every part works as an ordinary user, with no `sudo` and nothing to install, and nothing here changes the system. Keep a notes file open, and paste in each command and what it printed. Answers are under "Check your answers".
+This exercise takes about 70 minutes. Do it in your WSL2 Ubuntu terminal or in your lab guest. Every part works as an ordinary user, with no `sudo` and nothing to install, and nothing here changes the system. Keep a notes file open, and paste in each command and what it printed. Answers are under "Check your answers".
 
 **Part 1: Pause, resume and stop a process.**
 

@@ -21,6 +21,8 @@ This lesson builds on these:
 
 Everything runs as your ordinary user in WSL (Python 3, standard library only), in `~/mClab/m365`. No VM, no network, nothing to install. Run the blocks in order: each one uses the files the one before it left.
 
+You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) shows how.
+
 ## What you'll be able to do
 
 - Name the log that records each step of a Microsoft 365 mailbox takeover (sign-in, session replay, inbox rules, mail reading, app consent, forwarding) and the fields that tie them together.

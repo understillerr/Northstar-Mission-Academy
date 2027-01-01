@@ -29,6 +29,8 @@ Northstar has outside companies in the same position. After the November 2026 po
 
 Every vendor, report, answer, contract and number here is made up and labeled FAKE. The scripts are teaching models of a FAKE Northstar standard, not a product and not legal review.
 
+You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
+
 ## What you'll be able to do
 
 - Tier vendors by data, access and dependence, and say what each tier must provide.

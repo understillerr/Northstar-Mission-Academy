@@ -7,7 +7,7 @@ concepts:
   - Projects, apps, models and migrations
   - Views, templates and accounts
   - Per-user data, tested
-minutes: 160
+minutes: 100
 status: reviewed
 verified: 2026-12-02
 ---
