@@ -32,6 +32,11 @@ This lesson builds on these:
 - Windows event IDs and logon types, from [Windows logging and Sysmon](lesson:windows-logging).
 - A terminal: your WSL2 Ubuntu 24.04 shell from Module 1, or the Ubuntu lab guest. You need `python3` only. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3) in November 2026.
 
+**If you have not read one of these, this is enough to start:**
+
+- [Active Directory structure](lesson:active-directory): An Active Directory domain is a set of users, computers and groups that share one directory. Domain controllers are servers that hold it. Members of Domain Admins administer the whole domain. A group inside another group gets its rights.
+- [Service accounts and administrative tiers](lesson:service-accounts): Tier 0 is domain controllers and everything that controls them, Tier 1 is servers, and Tier 2 is workstations. A higher-tier admin must never leave a password, hash or ticket on a lower-tier machine, where it could be stolen.
+
 ## What you'll be able to do
 
 - Explain Kerberoasting, AS-REP roasting, pass-the-hash and DCSync: what each abuses and what it gives the attacker.

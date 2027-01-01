@@ -28,7 +28,7 @@ Every security tool you'll use watches processes and memory, and many attacks ar
 - From [CPU, memory and storage](lesson:hardware-basics): the CPU executes instructions one at a time per core, RAM holds the data and instructions in use, and storage keeps files when the power is off.
 - From [How computers represent data](lesson:data-representation): memory addresses in this lesson are written in hexadecimal, such as `7fff4371a000`.
 
-The commands in this lesson run in a Linux terminal: your everyday WSL2 Ubuntu terminal from [Building a safe practice lab](lesson:practice-lab), a Linux guest in that lab, or a free browser terminal. Run the blocks in order in one terminal window, because later blocks reuse a value the first one saves. You'll learn the shell properly in Module 3; here you only need to type each command exactly as shown. The outputs are from WSL2 Ubuntu 24.04; process IDs, addresses and memory sizes differ on every run.
+The commands in this lesson run in a Linux terminal: your everyday WSL2 Ubuntu terminal from [Building a safe practice lab](lesson:practice-lab), a Linux guest in that lab, or a free browser terminal. Run the blocks in order in one terminal window, because later blocks reuse a value the first one saves. Module 3 teaches the shell properly; here you only need to type each command exactly as shown. The outputs are from WSL2 Ubuntu 24.04; process IDs, addresses and memory sizes differ on every run.
 
 ## What you'll be able to do
 

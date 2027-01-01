@@ -19,6 +19,13 @@ This lesson builds on these:
 - SMB signing, from [File sharing and directory protocols](../05_Core_network_services/05-05_smb-and-ldap.md) (Lesson 5.5), which comes back as a defense against relay.
 - A terminal: your WSL2 Ubuntu 24.04 terminal from Module 1 ([Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7)), or the Ubuntu lab guest. Run the blocks in order in one terminal; the first creates and enters `~/m11lab/kerberos`, and later ones create every script they run. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3, cryptography 41.0.7, OpenSSL 3.0.13) in November 2026.
 
+**If you have not read one of these, this is enough to start:**
+
+- [File sharing and directory protocols](../05_Core_network_services/05-05_smb-and-ldap.md) (Lesson 5.5): SMB is the protocol Windows uses to share files over a network. SMB signing attaches a cryptographic check to each message, so the receiver can tell whether anyone changed it on the way.
+- [Encoding, hashing and encryption](../09_Cryptography_and_PKI/09-01_hashing.md) (Lesson 9.1): A hash function turns any input into a fixed-length value that can't be turned back; the same input always gives the same value. An HMAC is a hash made with a secret key, so only key holders can compute it.
+- [Symmetric and asymmetric encryption](../09_Cryptography_and_PKI/09-02_encryption.md) (Lesson 9.2): In symmetric encryption, the same key encrypts and decrypts. So only someone who holds the key that sealed a ticket can open that ticket.
+- [Active Directory structure](11-01_active-directory.md) (Lesson 11.1): An Active Directory domain is a set of users, computers and groups that share one directory database. A domain controller is a server that holds that database and handles logons. Every user and group has a SID, its unique ID.
+
 ## What you'll be able to do
 
 - Trace a Kerberos logon through the AS, TGS and AP exchanges and say what each party can and can't decrypt.

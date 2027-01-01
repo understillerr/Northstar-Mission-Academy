@@ -21,6 +21,12 @@ No earlier lesson is required, but this one recaps these:
 - Querying JSON with `jq`, from [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3) (install it with `sudo apt install jq` if you skipped that lesson).
 - The Northstar intrusion events from this module's earlier lessons: [Credential attacks](12-02_credential-attacks.md) (Lesson 12.2), [Malware types](12-05_malware-types.md) (Lesson 12.5) and [From foothold to impact](12-06_attack-progression.md) (Lesson 12.6).
 
+**If you have not read one of these, this is enough to start:**
+
+- [Credential attacks](12-02_credential-attacks.md) (Lesson 12.2): Credential stuffing tries username and password pairs leaked from other sites. Password spraying tries one or a few common passwords against many accounts. Push bombing sends MFA approval prompts again and again until the user accepts one.
+- [From foothold to impact](12-06_attack-progression.md) (Lesson 12.6): Lateral movement is going from one compromised system to others inside a network. Fan-out is one machine reaching many others in a short time. A beacon is malware checking in with its operator at regular intervals.
+
+
 ## What you'll be able to do
 
 - Name the seven Cyber Kill Chain phases and explain why earlier detection is cheaper.

@@ -34,6 +34,10 @@ This lesson builds on these:
 - Linux file permissions, from [Users, groups and permissions](lesson:linux-permissions).
 - Hybrid encryption from [Symmetric and asymmetric encryption](lesson:encryption), digital signatures from [Signatures, key exchange and randomness](lesson:signatures), and certificates and certificate authorities from [Certificates and PKI](lesson:pki).
 
+**If you have not read one of these, this is enough to start:**
+
+- [Writing reliable tools](lesson:reliable-tools): An environment variable is a named value a program is given when it starts. The process list shows each program's full command line, and other users can read it, so a password typed there leaks.
+
 ## What you'll be able to do
 
 - Describe the stages of a key or secret's lifecycle and what can go wrong at each.

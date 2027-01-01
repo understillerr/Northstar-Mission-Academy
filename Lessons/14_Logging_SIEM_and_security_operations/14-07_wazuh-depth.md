@@ -18,14 +18,29 @@ This lesson builds on:
 - Sysmon and the Windows event channels, from [Windows logging and Sysmon](../07_Windows/07-05_windows-logging.md) (Lesson 7.5); Microsoft Defender and the harmless EICAR test file, from [Endpoint protection and application control](../07_Windows/07-06_endpoint-protection.md) (Lesson 7.6); CIS Benchmarks, from [Security baselines and hardening](../07_Windows/07-07_windows-baselines.md) (Lesson 7.7).
 - Running Apache as your own account, from [Storage, kernel, network and services](../03_Linux_fundamentals/03-08_linux-system.md) (Lesson 3.8).
 
-Every Linux block runs in the WSL2 terminal as your ordinary account. Commands for the Wazuh server go over SSH as `wazuh-user`, the way [SIEM, EDR, NDR and XDR](14-03_siem-and-edr.md) (Lesson 14.3)'s Try it did. Each `ssh` line asks for that account's password, as it did there. To type it less often, set up a key login the way Mission 5 did (`ssh-keygen`, then `ssh-copy-id`). Three blocks need `sudo` in WSL2 (changing the agent's configuration and capturing packets) and two run in an Administrator PowerShell on the Windows VM; each says so. Suricata, Apache and jq are already there from [Intrusion detection and prevention](../06_Network_defenses/06-06_ids-ips.md) (Lesson 6.6), [Storage, kernel, network and services](../03_Linux_fundamentals/03-08_linux-system.md) (Lesson 3.8) and earlier lessons in this module. The web scan also needs **nmap**, a program that finds open ports and identifies the services behind them. WSL2 Ubuntu 24.04 doesn't include it, so install it once. The next block changes the system: it needs internet and your sudo password, and is for WSL2 only.
+Every Linux block runs in the WSL2 terminal as your ordinary account. Commands for the Wazuh server go over SSH as `wazuh-user`, the way [SIEM, EDR, NDR and XDR](14-03_siem-and-edr.md) (Lesson 14.3)'s Try it did. Each `ssh` line asks for that account's password, as it did there. To type it less often, set up a key login the way Mission 5 did (`ssh-keygen`, then `ssh-copy-id`). Three blocks need `sudo` in WSL2 (changing the agent's configuration and capturing packets) and two run in an Administrator PowerShell on the Windows VM; each says so. Suricata and jq are already there from [Intrusion detection and prevention](../06_Network_defenses/06-06_ids-ips.md) (Lesson 6.6) and earlier lessons in this module. The web scan needs two more programs: Apache, the web server you scan, and **nmap**, a program that finds open ports and identifies the services behind them. Install them once. If you already have Apache from [Storage, kernel, network and services](../03_Linux_fundamentals/03-08_linux-system.md) (Lesson 3.8), run both blocks anyway: they do no harm. They change the system, need your sudo password and are for WSL2 only; the first also needs internet.
 
+**Linux**
 ```
-# Install nmap, used once in this lesson to scan your own web server on 127.0.0.1
+# Install Apache, the web server this lesson scans on 127.0.0.1
+sudo apt install -y apache2
+# Install nmap, used once in this lesson to scan that web server
 sudo apt install -y nmap
 ```
 
+Installing `apache2` also starts it as a system service. This lesson runs its own copy as your account, on 127.0.0.1 only, so stop and disable the system one:
+
+**Linux**
+```
+# Stop the system's Apache now and keep it from starting at boot
+sudo systemctl disable --now apache2
+```
+
 The course's run was on December 2 and 3, 2026: Wazuh 4.14.10 on its prebuilt VM (2 CPU cores, 8 GB of RAM, host-only, with a temporary second network adapter for the vulnerability feed, explained in concept 2), the WSL2 agent 4.14.10 on Ubuntu 24.04, and the Windows 11 VM's agent 4.14.5. Alert counts, times and IDs differ on every run; the rule IDs and what fires don't.
+
+**If you have not read one of these, this is enough to start:**
+
+- [Storage, kernel, network and services](../03_Linux_fundamentals/03-08_linux-system.md) (Lesson 3.8): Apache is a web server: it serves files over HTTP and logs every request. Here a private copy runs as your own account, reachable only from your machine. `-f` names its configuration file and `-k start` starts it.
 
 ## What you'll be able to do
 

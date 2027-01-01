@@ -18,6 +18,10 @@ On January 6, 2027, Jordan Lee (`jlee`) reviews Northstar's mailbox and sharing 
 
 Everything here is offline. The admin exports, sharing records, app grants, messages and logs are FAKE files shaped after documented Microsoft 365 settings, written by the blocks; they are models, not real export formats. The reviewers implement a stated subset of the documented rules and are not products.
 
+**If you have not read one of these, this is enough to start:**
+
+- [Single sign-on and federation](../10_Identity_and_access/10-05_sso.md) (Lesson 10.5): OAuth 2.0 lets a user give an app limited access to their data without sharing their password. The app gets an access token instead. Its scope is the named set of permissions that token carries.
+
 ## What you'll be able to do
 
 - Find mail rules and mailbox forwarding that send or hide mail, and delegates whose approval has lapsed.

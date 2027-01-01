@@ -94,13 +94,20 @@
       const cap = /^Capstones\/\d+_[^/]+\.html$/.test(k) ? capstoneOf(k, A.docs[k]) : null;
       if (cap) { capstones.push(cap); byWriteup[cap.number] = cap; }
     });
-    // Role tracks as lookups: lessons in track order, which modules they touch, which Missions the track keeps
+    // Role tracks as lookups: lessons in track order, the modules in the order the track ends them, which Missions it keeps.
+    // light: the same track without Module 0, for someone who already works in IT support (January 1, 2027).
     const tracks = {};
     for (const t of C.tracks || []) {
-      const tr = { id: t.id, title: t.title, minutes: t.minutes, lessons: t.lessons.map(function (s) { return bySlug[s]; }).filter(Boolean), set: {}, modules: {}, kept: {} };
-      tr.lessons.forEach(function (l) { tr.set[l.slug] = true; tr.modules[l.module.number] = true; });
-      t.missions.forEach(function (x) { if (x.keep) tr.kept[x.module] = true; });
-      tracks[t.id] = tr;
+      const all = t.lessons.map(function (s) { return bySlug[s]; }).filter(Boolean);
+      const make = function (ls) {
+        const tr = { id: t.id, title: t.title, minutes: ls.reduce(function (a, l) { return a + (l.minutes || 0); }, 0), lessons: ls, set: {}, modules: {}, kept: {}, last: {}, order: [], light: null };
+        ls.forEach(function (l, i) { tr.set[l.slug] = true; tr.modules[l.module.number] = true; tr.last[l.module.number] = i; });
+        t.missions.forEach(function (x) { if (x.keep && tr.modules[x.module]) tr.kept[x.module] = true; });
+        tr.order = modules.filter(function (m) { return tr.modules[m.number]; }).sort(function (a, b) { return tr.last[a.number] - tr.last[b.number]; });
+        return tr;
+      };
+      tracks[t.id] = make(all);
+      if (tracks[t.id].modules['0']) tracks[t.id].light = make(all.filter(function (l) { return l.module.number !== '0'; }));
     }
     return { C: C, A: A, tracks: tracks, modules: modules, lessons: lessons, byModule: byModule, bySlug: bySlug, docRoutes: docRoutes, terms: terms,
       byCheckpoint: byCheckpoint, checkpointAfter: checkpointAfter, capstones: capstones, byWriteup: byWriteup };
@@ -233,17 +240,20 @@
   // settings.track (December 23, 2026): the role track the learner follows. 'all' is stored when they go back to the whole
   // course, so an older backup or the course-folder copy, merged in later, does not bring the track back.
   const TRACK_RE = /^[a-z0-9-]{1,40}$/;
+  // settings.m0 (January 1, 2027): 'out' leaves Module 0 out of a followed track that holds it, 'in' takes it back. 'in' is
+  // stored for the same reason as 'all' above.
   function cleanSettings(v) {
     if (!isObj(v)) return null;
     const out = {};
     if (THEMES.indexOf(v.theme) > 0) out.theme = v.theme;
     if (TEXT_SIZES.indexOf(v.text) >= 0 && v.text !== 'normal') out.text = v.text;
     if (typeof v.track === 'string' && TRACK_RE.test(v.track)) out.track = v.track;
+    if (v.m0 === 'out' || v.m0 === 'in') out.m0 = v.m0;
     return Object.keys(out).length ? out : null;
   }
   function trackOf(idx, progress) {
-    const id = ((progress && progress.settings) || {}).track;
-    return id && own(idx.tracks || {}, id) ? idx.tracks[id] : null;
+    const st = (progress && progress.settings) || {}, id = st.track, tr = id && own(idx.tracks || {}, id) ? idx.tracks[id] : null;
+    return tr && st.m0 === 'out' && tr.light ? tr.light : tr;
   }
   function settingsOf(progress) { const s = (progress && progress.settings) || {}; return { theme: s.theme || 'dark', text: s.text || 'normal' }; }
   function setSetting(progress, key, value) {
@@ -505,7 +515,7 @@
     Object.keys(out.modules).forEach(function (n) { out.modules[n] = inOrder(out.modules[n], ['test', 'mission', 'tables', 'handin', 'writeup']); });
     if (out.portfolio) out.portfolio = inOrder(out.portfolio, ['name', 'about']);
     if (out.kept) out.kept = inOrder(out.kept, []);
-    if (out.settings) out.settings = inOrder(out.settings, ['theme', 'text', 'track']);
+    if (out.settings) out.settings = inOrder(out.settings, ['theme', 'text', 'track', 'm0']);
     return Object.assign({ progress: topOrder(idx ? fillScores(idx, out) : out) }, news);
   }
   function mergeProgress(a, b, idx) { return mergeCopies(a, b, null, false, idx).progress; }
@@ -1114,7 +1124,7 @@
   // The module before (dir -1) or after (dir 1) this one: in the followed track when it covers this module, else in the course.
   function moduleBeside(idx, progress, n, dir) {
     const tr = trackOf(idx, progress);
-    const list = tr && tr.modules[n] ? idx.modules.filter(function (m) { return tr.modules[m.number]; }) : idx.modules;
+    const list = tr && tr.modules[n] ? tr.order : idx.modules;
     return list[list.indexOf(idx.byModule[n]) + dir] || null;
   }
   // Flashcards open on the module being studied: the one opened last in this visit, else the one of the next lesson.
@@ -1465,6 +1475,7 @@
       const conceptAt = conceptList.indexOf(s.heading);
       if (conceptAt >= 0) { kind = 'concept'; ci++; kicker = 'Concept ' + ci + ' of ' + conceptList.length; }
       let body = (opts && opts.last === i) ? dropBuildNav(s.body) : s.body;
+      if (opts && opts.before && s.heading === 'Before you start') body = opts.before(body);
       if (kind === 'concept' || kind === 'intro' || kind === 'try') body = highlightTerms(body, terms);
       const id = 'sec-' + (i + 1);
       if (kind === 'answers') {
@@ -1528,6 +1539,19 @@
     return '<li class="mission-row"><span class="tick" aria-hidden="true">' + (st.state === 'handed in' ? '✓' : '▶') + '</span>' +
       '<span>' + (m.mission.doc ? link('mission/' + m.number, t) : t + ' ' + badge('not yet written', 'muted')) + (track && !track.kept[m.number] ? ' ' + badge('not in your track', 'muted') : '') + '</span>' +
       (meta ? '<span class="meta">' + meta + '</span>' : '') + '</li>';
+  }
+  // What the "Before you start" section says about a lesson that the followed track does not hold. marks: this page's row
+  // of prereq_marks.json. Only links above the reminders get a note; the reminder itself is the answer to it.
+  const REMINDERS_START = '<strong>If you have not read one of these';
+  function trackNotes(html, tr, page, marks) {
+    if (!tr) return html;
+    const inTrack = page.indexOf('mission-') === 0 ? !!tr.kept[page.slice(8)] : !!tr.set[page], row = (marks || {})[page] || {}, done = {};
+    const cut = html.indexOf(REMINDERS_START), top = cut < 0 ? html : html.slice(0, cut);
+    return top.replace(/<a [^>]*href="#lesson\/([a-z0-9-]+)"[^>]*>[\s\S]*?<\/a>/g, function (a, slug) {
+      if (tr.set[slug] || done[slug]) return a;
+      done[slug] = true;
+      return a + ' <span class="track-skip">(not in your track' + (!inTrack ? '' : row[slug] === 'recall' ? '; the reminder below is enough' : row[slug] === 'helpful' ? '; helpful, not needed' : '') + ')</span>';
+    }) + (cut < 0 ? '' : html.slice(cut));
   }
   function trackButton(id, label, cls) {
     return '<button type="button" class="btn' + (cls ? ' ' + cls : '') + '" data-action="track-set" data-track="' + esc(id) + '">' + esc(label) + '</button>';
@@ -1662,8 +1686,12 @@
     const read = isRead(ctx.progress, slug);
     const tr = trackOf(idx, ctx.progress), mine = !!tr && !!tr.set[slug], at = mine ? tr.lessons.indexOf(l) : -1;
     // In a followed track the pager stays on the track; a lesson outside it keeps the course order and says so.
-    const inModule = mine ? tr.lessons.filter(function (x) { return x.module === m; }) : m.lessons.map(function (x) { return idx.bySlug[x.slug]; });
-    const pos = inModule.indexOf(l), prev = inModule[pos - 1] || null, next = inModule[pos + 1] || null, later = mine ? tr.lessons[at + 1] : null;
+    // A track may put a lesson of a later module first (3.1 before 2.3), so "next" follows the track, and the Mission comes
+    // after the track's last lesson of its module.
+    const ends = function (i) { return tr.last[tr.lessons[i].module.number] === i; };
+    const inModule = m.lessons.map(function (x) { return idx.bySlug[x.slug]; }), pos = inModule.indexOf(l), later = mine ? tr.lessons[at + 1] : null;
+    const prev = (mine ? (at > 0 && (tr.lessons[at - 1].module === m || !ends(at - 1)) ? tr.lessons[at - 1] : null) : inModule[pos - 1]) || null;
+    const next = (mine ? (ends(at) ? null : later) : inModule[pos + 1]) || null;
     const lessonTo = function (x) { return link('lesson/' + x.slug, 'Lesson ' + esc(x.number + ': ' + x.title) + ' →', 'btn primary'); };
     const prevLink = prev && prev.doc ? link('lesson/' + prev.slug, '← Lesson ' + esc(prev.number + ': ' + prev.title), 'btn') : link('module/' + m.number, '← ' + esc(m.label) + ' page', 'btn');
     const nextLink = next && next.doc ? lessonTo(next)
@@ -1704,7 +1732,7 @@
       '<h1>' + esc(l.title) + '</h1><p class="meta-line">' + (l.minutes ? 'About ' + l.minutes + ' minutes' : '') +
       (l.status === 'draft' ? ' · ' + badge('draft', 'draft') : '') + (checked ? ' · <span class="nowrap">facts checked ' + esc(checked[1]) + '</span>' : '') + // Phase A: reviewed / published is authoring status, not shown to learners
       (read ? ' · ' + badge('read' + (ctx.progress.lessons[slug].readOn ? ' ' + dayOf(ctx.progress.lessons[slug].readOn) : ''), 'ok') : '') + '</p>' + trackNote + sectionChips(split.sections) + '</header>' +
-      '<article class="lesson">' + sectionCards(split.sections, l.concepts, idx.terms[slug], { last: split.sections.length - 1, extra: extra }) + '</article>' + quizNote + lostCard +
+      '<article class="lesson">' + sectionCards(split.sections, l.concepts, idx.terms[slug], { last: split.sections.length - 1, extra: extra, before: function (b) { return trackNotes(b, tr, slug, idx.C.marks); } }) + '</article>' + quizNote + lostCard +
       '<section class="mynotes"><h2>My notes</h2><label class="small" for="notes-' + esc(slug) + '">Kept with your progress in this browser (up to ' + MAX_NOTE + ' characters), saved as you type, and included in backups and the course-folder save. Never put passwords or other secrets here.</label>' +
       '<textarea id="notes-' + esc(slug) + '" data-notes="' + esc(slug) + '" maxlength="' + MAX_NOTE + '" rows="5">' + esc(notesOf(ctx.progress, slug)) + '</textarea></section>' +
       (blocks.length ? '<p class="small checks-line">Check blocks submitted: ' + submitted + ' of ' + blocks.length + '.</p>' : '') +
@@ -1720,7 +1748,7 @@
       '<header class="page-head"><p class="kicker">' + esc(m.label + ': ' + m.title) + ' · Mission</p><h1>' + esc(m.mission.title + ': ' + m.mission.assignment.replace(/\.$/, '')) + '</h1>' +
       '<p class="meta-line">Hands-on work, not auto-graded. Your hand-in goes to your portfolio.' + (m.mission.seeded ? ' ' + badge('fresh data each attempt', 'ok') : '') + '</p>' +
       sectionChips(split.sections) + '</header>' +
-      '<article class="lesson mission">' + sectionCards(split.sections, [], null, { last: split.sections.length - 1, extra: function (heading) {
+      '<article class="lesson mission">' + sectionCards(split.sections, [], null, { last: split.sections.length - 1, before: function (b) { return trackNotes(b, trackOf(idx, ctx.progress), 'mission-' + n, idx.C.marks); }, extra: function (heading) {
         return heading === 'What to hand in' ? { after: handinCard(ctx, m) } : null;
       } }) + '</article>' + attemptsCard(ctx, m) + publishCard(ctx, m) +
       '<nav class="pager" aria-label="Mission navigation">' + (last && last.doc ? link('lesson/' + last.slug, '← Lesson ' + esc(last.number), 'btn') : '') +
@@ -2115,45 +2143,71 @@
     const t = 'Lesson ' + l.number + ': ' + l.title + (extra ? ', ' + extra : '');
     return l.doc ? link('lesson/' + l.slug, esc(t)) : esc(t) + ' ' + badge(l.unreleased ? 'not yet released' : 'not yet written', 'muted');
   }
+  function listHtml(items) { return '<ul>' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; }
+  // A "moved", "project" or "extras" entry of tracks.json: its lessons as links
+  function lessonRefs(idx, slugs) { return slugs.map(function (s) { return lessonRef(idx, s); }).join(', '); }
+  function m0Button(full, progress) { // full: the track with Module 0, if it has one
+    if (!full.light) return '';
+    const out = trackIs(progress, 'out');
+    return '<button type="button" class="btn" data-action="track-m0" data-m0="' + (out ? 'in' : 'out') + '">' + (out ? 'Put Module 0 back' : 'Leave Module 0 out') + '</button>';
+  }
+  function trackIs(progress, v) { return ((progress && progress.settings) || {}).m0 === v; }
   views.tracks = function (ctx, id) {
     const idx = ctx.idx, list = idx.C.tracks || [], p = ctx.progress;
     const t = list.filter(function (x) { return x.id === id; })[0], mine = trackOf(idx, p), next = nextLesson(idx, p);
     if (!t) {
       return '<header class="page-head"><p class="kicker">Role tracks</p><h1>Choose a track</h1>' +
-        '<p>A track is a shorter route through the same lessons, chosen for one kind of entry-level job. It keeps the lessons and Missions that job leans on and says plainly what it leaves out. It covers what it lists; it is not a qualification, and the whole course still teaches more.</p>' +
+        '<p>A track is a shorter route through the same lessons, chosen for one kind of entry-level job. It holds every lesson that its lessons and its Missions need, and says plainly what it leaves out. It covers what it lists; it is not a qualification, and the whole course still teaches more.</p>' +
         '<p>Follow a track and Continue, the next buttons and your lesson count stay on it. You can switch to the whole course at any time, and nothing you have done is lost.</p>' +
         '<p class="actions">' + (mine ? trackButton('all', 'Switch to the whole course') : '') + examLinks(idx, null) + '</p></header>' +
         list.map(function (x) {
-          const read = x.lessons.filter(function (s) { return isRead(p, s); }).length;
-          return '<section class="card"><h2>' + link('tracks/' + x.id, esc(x.title)) + (mine && mine.id === x.id ? ' ' + badge('you follow this track', 'ok') : '') + '</h2><p>' + esc(x.summary) + '</p>' +
-            '<p class="meta-line">' + x.count + ' lessons · about ' + hours(x.minutes) + ' hours · ' +
-            plural(x.missions.filter(function (m) { return m.keep; }).length, 'Mission') + ' · NICE work roles: ' +
+          const own = mine && mine.id === x.id, tr = own ? mine : idx.tracks[x.id], read = tr.lessons.filter(function (l) { return isRead(p, l.slug); }).length, total = tr.lessons.length;
+          return '<section class="card"><h2>' + link('tracks/' + x.id, esc(x.title)) + (own ? ' ' + badge('you follow this track', 'ok') : '') + '</h2><p>' + esc(x.summary) + '</p>' +
+            '<p class="meta-line">' + total + ' lessons · about ' + hours(tr.minutes) + ' hours · ' +
+            plural(Object.keys(tr.kept).length, 'Mission') + ' · NICE work roles: ' +
             x.roles.map(function (r) { return esc(r.name + ' (' + r.id + ')'); }).join(', ') + '</p>' +
-            bar({ read: read, total: x.count, pct: Math.round(100 * read / x.count) }, read + ' of ' + x.count + ' track lessons read') +
-            '<p class="actions">' + link('tracks/' + x.id, 'Open this track', 'btn primary') + (mine && mine.id === x.id ? '' : trackButton(x.id, 'Follow this track')) + '</p></section>';
+            '<p><b>First job:</b> ' + esc(x.job) + '</p>' +
+            bar({ read: read, total: total, pct: Math.round(100 * read / total) }, read + ' of ' + total + ' track lessons read') +
+            '<p class="actions">' + link('tracks/' + x.id, 'Open this track', 'btn primary') + (own ? '' : trackButton(x.id, 'Follow this track')) + '</p></section>';
         }).join('');
     }
-    const inset = {}, kept = {};
-    t.lessons.forEach(function (s) { inset[s] = true; });
-    t.missions.forEach(function (m) { if (m.keep) kept[m.module] = true; });
-    const read = t.lessons.filter(function (s) { return isRead(p, s); }).length;
+    const own = !!mine && mine.id === t.id, tr = own ? mine : idx.tracks[t.id], total = tr.lessons.length, noM0 = own && !tr.light && trackIs(p, 'out') && !!idx.tracks[t.id].light;
+    const read = tr.lessons.filter(function (l) { return isRead(p, l.slug); }).length, pr = t.project;
     let h = crumbs([['Role tracks', 'tracks'], [t.title, null]]) +
       '<header class="page-head"><p class="kicker">Role track</p><h1>' + esc(t.title) + '</h1><p>' + esc(t.summary) + '</p>' +
-      '<p class="meta-line">' + t.count + ' lessons · about ' + hours(t.minutes) + ' hours of reading and labs (the lessons\' own estimates added up) · aimed at the NICE work roles ' +
+      '<p class="meta-line">' + total + ' lessons · about ' + hours(tr.minutes) + ' hours of reading and labs (the lessons\' own estimates added up; Missions come on top)' + (noM0 ? ' · without Module 0' : '') + ' · aimed at the NICE work roles ' +
       t.roles.map(function (r) { return esc(r.name + ' (' + r.id + ')'); }).join(' and ') + ', named in Lesson 1.2.</p>' +
-      bar({ read: read, total: t.count, pct: Math.round(100 * read / t.count) }, read + ' of ' + t.count + ' track lessons read') +
-      '<p class="actions">' + (mine && mine.id === t.id ? (next ? link('lesson/' + next.slug, esc((read ? 'Continue: Lesson ' : 'Start: Lesson ') + next.number + ' ' + next.title), 'btn primary') : '') + trackButton('all', 'Switch to the whole course') + badge('you follow this track', 'ok')
+      bar({ read: read, total: total, pct: Math.round(100 * read / total) }, read + ' of ' + total + ' track lessons read') +
+      '<p class="actions">' + (own ? (next ? link('lesson/' + next.slug, esc((read ? 'Continue: Lesson ' : 'Start: Lesson ') + next.number + ' ' + next.title), 'btn primary') : '') + trackButton('all', 'Switch to the whole course') + m0Button(idx.tracks[t.id], p) + badge('you follow this track', 'ok')
         : trackButton(t.id, 'Follow this track', 'primary') + '<span class="small">Continue, the next buttons and your lesson count then stay on this track.</span>') + '</p></header>';
-    h += '<section class="card"><h2>Lessons and Missions, in order</h2><p class="small">Every lesson a lesson builds on comes earlier in the track. A Mission is kept only when every lesson it needs is in the track.</p>';
-    for (const m of idx.modules) {
-      const ls = m.lessons.filter(function (l) { return inset[l.slug]; });
-      if (!ls.length) continue;
-      h += '<h3>' + link('module/' + m.number, esc(m.label + ': ' + m.title)) + ' <span class="meta">' + ls.length + ' of ' + m.lessons.length + ' lessons</span></h3>' +
-        '<ol class="lessons">' + ls.map(function (l) { return lessonRow(idx.bySlug[l.slug], p, mine && mine.id === t.id && next ? { next: next.slug } : null); }).join('') + (kept[m.number] ? missionRow(m, p) : '') + '</ol>';
+    h += '<section class="card"><h2>Is this track for you?</h2>' + listHtml(t.start.map(esc)) +
+      '<p><b>What you can do after it.</b> A Mission of this track lets you show each of these, and under it stands what that Mission does not show:</p>' + listHtml(t.abilities.filter(function (x) { return tr.kept[x.mission]; }).map(function (x) { const m = idx.byModule[x.mission]; return esc(x.can) + ' ' + (m && m.mission.doc ? link('mission/' + x.mission, 'Mission&nbsp;' + esc(x.mission)) : 'Mission ' + esc(x.mission)) + '<br><span class="small">' + esc(x.limits) + '</span>'; })) +
+      '<p><b>First job.</b> ' + esc(t.job) + '</p><p><b>What this track does not teach.</b> ' + esc(t.lacks) + '</p></section>';
+    h += '<section class="card"><h2>Lessons and Missions, in order</h2><p class="small">What a lesson needs from another lesson comes earlier in this track. Where a lesson only needs a fact from a lesson you skip, its "Before you start" gives you that fact. A Mission is kept only when the track holds every lesson it needs.</p>' +
+      t.moved.filter(function (x) { return x.lessons.some(function (s) { return tr.set[s]; }); }).map(function (x) { return '<p class="small">' + esc(x.note) + '</p>'; }).join('');
+    // Runs of lessons of one module, in track order. A module that a moved lesson interrupts shows up twice.
+    const seen = {};
+    for (let i = 0; i < total;) {
+      const m = tr.lessons[i].module, run = [];
+      while (i < total && tr.lessons[i].module === m) run.push(tr.lessons[i++]);
+      const all = tr.lessons.filter(function (l) { return l.module === m; }).length, ends = tr.last[m.number] === i - 1;
+      h += '<h3>' + link('module/' + m.number, esc(m.label + ': ' + m.title)) + (seen[m.number] ? ', continued' : '') + ' <span class="meta">' + (run.length < all ? run.length + ' here, ' : '') + all + ' of ' + m.lessons.length + ' lessons in this track</span></h3>' +
+        '<ol class="lessons">' + run.map(function (l) { return lessonRow(l, p, own && next ? { next: next.slug } : null); }).join('') + (ends && tr.kept[m.number] ? missionRow(m, p) : '') + '</ol>';
+      seen[m.number] = true;
     }
-    h += '</section><section class="card"><h2>Missions</h2><ul class="doclist">' + t.missions.map(function (x) {
-      const m = idx.byModule[x.module];
-      return '<li>' + badge(x.keep ? 'kept' : 'not in this track', x.keep ? 'ok' : 'muted') + ' ' + esc(m ? m.mission.title : 'Mission ' + x.module) + '<p class="small">' + esc(x.note) + '</p></li>';
+    h += '</section><section class="card"><h2>A project at the end</h2><p>' + esc(pr.note) + '</p>';
+    if (pr.capstone) {
+      const cap = idx.capstones.filter(function (c) { return c.number === 'c' + pr.capstone; })[0];
+      h += '<p>' + (cap ? link(docRoute(cap.doc), esc(cap.title)) : 'Capstone ' + esc(pr.capstone)) + (pr.lessons.length ? '. It also needs ' + lessonRefs(idx, pr.lessons) + ' (about ' + hours(pr.minutes) + ' hours), which is not counted in the track.' : '. The track holds every lesson it needs.') + '</p>';
+    } else h += '<p>' + pr.missions.map(function (n) { const m = idx.byModule[n]; return m && m.mission.doc ? link('mission/' + n, esc(m.mission.title)) : 'Mission ' + esc(n); }).join(', ') + '</p>';
+    h += '</section><section class="card"><h2>Extras</h2><p class="small">Not counted in the track and not needed for it.</p><ul class="doclist">' + t.extras.map(function (x) {
+      const m = x.mission && idx.byModule[x.mission];
+      return '<li>' + lessonRefs(idx, x.lessons) + (m && m.mission.doc ? ', then ' + link('mission/' + x.mission, esc(m.mission.title)) : '') + ' <span class="meta">about ' + hours(x.minutes) + ' hours</span><p class="small">' + esc(x.note) +
+        (x.exam && (idx.C.exammaps || {})[x.exam] ? ' ' + link('exam/' + x.exam, 'The ' + esc(idx.C.exammaps[x.exam].exam) + ' map') + ' names more lessons outside this track.' : '') + '</p>' + (x.needs.length ? '<p class="small">Read first: ' + lessonRefs(idx, x.needs) + '. Outside this track too, and not in the hours above. What they build on stands under "Before you start" on each.</p>' : '') + '</li>';
+    }).join('') + '</ul></section>';
+    h += '<section class="card"><h2>Missions</h2><ul class="doclist">' + t.missions.map(function (x) {
+      const m = idx.byModule[x.module], keep = x.keep && !!tr.kept[x.module];
+      return '<li>' + badge(keep ? 'kept' : 'not in this track', keep ? 'ok' : 'muted') + ' ' + esc(m ? m.mission.title : 'Mission ' + x.module) + '<p class="small">' + (x.keep && !keep ? 'You left Module 0 out.' : esc(x.note)) + '</p></li>';
     }).join('') + '</ul></section>';
     h += '<section class="card"><h2>What this track skips</h2><ul class="doclist">' + t.skipped.map(function (x) {
       const m = idx.byModule[x.module];
@@ -2161,6 +2215,17 @@
     }).join('') + '</ul><p class="small">Modules the track keeps only part of show "k of n lessons" above; the rest of each is still there to read.</p></section>';
     return h;
   };
+  // MF-228: the lessons an exam map names that the track aiming at that exam leaves out, the track's own extra first
+  function examTrackCard(idx, key, S) {
+    let t = null, first = [], needs = [];
+    (idx.C.tracks || []).forEach(function (x) { x.extras.forEach(function (e) { if (e.exam === key) { t = x; first = e.lessons; needs = e.needs; } }); });
+    if (!t) return '';
+    const named = {}, tr = idx.tracks[t.id];
+    S.objectives.forEach(function (o) { o.items.forEach(function (it) { it.sections.forEach(function (s) { named[s.lesson] = true; }); }); });
+    const out = first.map(function (s) { return idx.bySlug[s]; }).concat(idx.lessons.filter(function (l) { return named[l.slug] && first.indexOf(l.slug) < 0; })).filter(function (l) { return l && !tr.set[l.slug]; });
+    return '<section class="card" id="beyond-track"><h2>Aiming at ' + esc(S.exam) + '?</h2><p>The ' + link('tracks/' + t.id, esc(t.title) + ' track') + ' is the closest track, but ' + plural(out.length, 'lesson') + ' that this map names lie outside it, about ' +
+      hours(out.reduce(function (a, l) { return a + (l.minutes || 0); }, 0)) + ' hours. Lessons ' + first.map(function (s) { return idx.bySlug[s].number; }).join(' and ') + ' come first. They build on ' + needs.map(function (s) { return idx.bySlug[s].number; }).join(', ') + ', so read those first; they are not in the hours above. Every lesson names what it builds on under "Before you start".</p><ol>' + out.map(function (l) { return '<li>' + lessonRef(idx, l.slug) + (l.minutes ? ' <span class="meta">' + l.minutes + ' min</span>' : '') + '</li>'; }).join('') + '</ol></section>';
+  }
   const COVERAGE_BADGE = { full: 'ok', partial: 'draft', none: 'muted' };
   // Phase G: the CySA+ CS0-004 and SC-200 maps (course-v3.js exammaps, from _authoring/build/exam_*.json) use the
   // same page as the Security+ map. A map's own title, column heading and source label come from its file.
@@ -2188,6 +2253,7 @@
     h += '<section class="card"><h2>Summary</h2><p>' + sum.items + ' items under ' + sum.objectives + ' objectives: <b>' + sum.full + '</b> full, <b>' + sum.partial + '</b> partial, <b>' + sum.none + '</b> not covered.</p>' +
       '<table class="progress"><thead><tr><th>Domain</th><th>Exam weight</th><th>Full</th><th>Partial</th><th>None</th></tr></thead><tbody>' +
       S.domains.map(function (d) { const c = sum.domains[d.number]; return '<tr><td>' + esc(d.number + ' ' + d.title) + '</td><td>' + weightText(d.weight) + '</td><td>' + c.full + '</td><td>' + c.partial + '</td><td>' + c.none + '</td></tr>'; }).join('') + '</tbody></table></section>';
+    h += o.beyond || '';
     const gaps = items.filter(function (it) { return it.coverage === 'none'; }).concat(items.filter(function (it) { return it.coverage === 'partial'; }));
     h += '<section class="card"><h2>Gaps</h2><p class="small">Items the course does not cover, then items it covers in part. Study these from another source until the course adds them.</p>' +
       '<table class="progress secplus">' + head + '<tbody>' + gaps.map(row).join('') + '</tbody></table></section>';
@@ -2207,7 +2273,7 @@
   views.exam = function (ctx, id) {
     const S = (ctx.idx.C.exammaps || {})[id];
     return examMapPage(ctx.idx, S, { name: 'Exam map', title: S.title, heading: S.headingLabel, sourceLabel: S.sourceLabel,
-      more: examLinks(ctx.idx, id) });
+      more: examLinks(ctx.idx, id), beyond: examTrackCard(ctx.idx, id, S) });
   };
 
   views.notfound = function (ctx, arg) {
@@ -3480,6 +3546,12 @@
           progress = setSetting(progress, 'track', act.getAttribute('data-track')); ui.road = {};
           const tr = trackOf(idx, progress);
           if (store()) say(tr ? 'You follow the ' + tr.title + ' track. Continue and the next buttons stay on it.' : 'Back to the whole course. Your progress is unchanged.');
+          render(true); return;
+        }
+        if (a === 'track-m0') {
+          const way = act.getAttribute('data-m0');
+          progress = setSetting(progress, 'm0', way); ui.road = {};
+          if (store()) say(way === 'out' ? 'Module 0 is left out of your track. Nothing you did in it is lost.' : 'Module 0 is back in your track.');
           render(true); return;
         }
         if (a === 'quiz-submit') { submitQuiz(act.getAttribute('data-quiz')); return; }

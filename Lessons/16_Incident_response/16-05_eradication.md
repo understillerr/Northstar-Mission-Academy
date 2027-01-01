@@ -22,6 +22,10 @@ This lesson builds on these:
 - Footholds and containment, from [Containment decisions](16-03_containment.md) (Lesson 16.3).
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3; nothing in this lesson needs root or the network. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3.
 
+**If you have not read one of these, this is enough to start:**
+
+- [Scoping and building a timeline](16-02_incident-scoping.md) (Lesson 16.2): Dwell time is how long an attacker was present before being detected. The earliest attacker activity found is 08:43 UTC on November 3. Confidence that the attack began then is low, because only some logs were searched.
+
 ## What you'll be able to do
 
 - Find exposed credentials that are still usable, including sessions that outlived a password change.

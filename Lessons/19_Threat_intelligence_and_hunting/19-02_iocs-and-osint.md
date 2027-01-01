@@ -13,7 +13,7 @@ Think about what that does to a list of bad IP addresses. Each address belonged 
 - Work through [Intelligence that drives decisions](19-01_threat-intelligence.md) (Lesson 19.1) first. This lesson continues with report RSX-2026-114 and its technical items.
 - Recall lookalike domains from [Social engineering and phishing](../12_Threats_attacks_and_threat_modeling/12-01_phishing.md) (Lesson 12.1), enrichment from [Automation and SOAR](../14_Logging_SIEM_and_security_operations/14-06_soar.md) (Lesson 14.6), and MITRE ATT&CK from [Attack frameworks: kill chain and ATT&CK](../12_Threats_attacks_and_threat_modeling/12-07_attack-frameworks.md) (Lesson 12.7).
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3. Two download blocks need the network: the RDAP and TLP block, and the ATT&CK and TAXII block. The reputation lookups need it too, and two free API keys; that section says how to get them. The STIX blocks need the `stix2` and `stix2-patterns` libraries, which Ubuntu doesn't package, so install them once in their own virtual environment, as shown below the list. The blocks that use them run that environment's own Python, `~/stix2-venv/bin/python3`. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3, stix2 3.0.2 and stix2-patterns 2.1.2; the indicator and STIX bundle blocks were run again on January 1, 2027.
-- For Try it Part 6 only: an internet connection once, about 8 GB of free disk space, about 3 GB of free memory, and Podman, which [Single sign-on and federation](../10_Identity_and_access/10-05_sso.md) (Lesson 10.5) Part 7 installs. Part 6 runs a MISP server and has one more sudo step of its own. Its setup outputs were captured on December 13, 2026 in WSL2 Ubuntu 24.04.5 with Podman 4.9.3, podman-compose 1.6.0 and MISP 3.0.0, and MISP's answers on January 1, 2027 with the same MISP version.
+- For Try it Part 6 only: an internet connection once, about 8 GB of free disk space, about 3 GB of free memory, and Podman, a program that runs containers (`sudo apt-get update && sudo apt-get -y install podman`). Part 6 runs a MISP server and has one more sudo step. Its setup outputs were captured on December 13, 2026 in WSL2 Ubuntu 24.04.5 with Podman 4.9.3, podman-compose 1.6.0 and MISP 3.0.0, and MISP's answers on January 1, 2027 with the same MISP version.
 
 This command changes the system, so run it only in WSL2 or the lab guest. It asks for your sudo password and needs internet.
 
@@ -36,6 +36,7 @@ python3 -m venv ~/stix2-venv
 If you can't install, read the captured outputs of the STIX bundle block (`mkstix.py`), Try it Part 3 and Part 6; everything else still runs.
 
 The case data is made up. Every address is from the documentation ranges and every domain ends in `.example`, so none points at anyone real. The RDAP answers, the TLP taxonomy, MITRE's TAXII responses and ATT&CK v20.0 are real public data, downloaded on November 6, 2026. The course pins ATT&CK v20.0; v20.1 is newer. Without network access, the two download blocks fail, and so do the blocks that read what they save: read their captured outputs instead. The two indicator policy blocks, the passive DNS block and Try it Part 1 need nothing downloaded.
+
 
 ## What you'll be able to do
 

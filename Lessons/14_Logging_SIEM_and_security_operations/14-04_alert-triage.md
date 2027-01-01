@@ -30,6 +30,10 @@ sudo apt install jq
 - For Try it Part 8, Security Onion, a free platform for network security monitoring from Security Onion Solutions, installed in a VirtualBox VM as the PC & lab setup page "Security Onion" shows. It needs no account or subscription; it's under the Elastic License 2.0, which Setup asks you to accept, and the third-party tools in it keep their own open-source licenses. The installer is about 12.8 GB. Its smallest install type, Import, needs at least 2 CPUs, 4 GB of RAM and a 100 GB disk; the course's VM had 4 CPUs and 8 GB, and the install took about 25 minutes plus about 70 for Setup. Part 8 ran with Security Onion 3.5.0 in VirtualBox 7.2 on Windows 11 in December 2026. Without it, do Part 8 from the outputs in Check your answers.
 - For Try it Part 9 (optional), Podman in WSL2 Ubuntu as the PC & lab setup page "Podman" shows, then two free container images: Microsoft's Kusto emulator, which runs Kusto Query Language (KQL), and Splunk Enterprise under its Free license, which runs Splunk's Search Processing Language (SPL). Neither needs an account or a card, and both work offline once downloaded; the setup pages "Kusto emulator" and "Splunk Free" give their licenses and sizes (about 3.5 GB and 5.5 GB of images). Part 9 ran with Podman 4.9.3 on Ubuntu 24.04.5 in December 2026. Without them, read Part 9 and compare with the outputs in Check your answers.
 
+**If you have not read one of these, this is enough to start:**
+
+- [Change control and control validation](../13_Security_architecture_and_resilience/13-06_change-control.md) (Lesson 13.6): A change record, with an ID such as CHG-1043, says what will change on a live system, why, and who approved it, often with a time window. An emergency change gets faster approval but is still recorded.
+
 ## What you'll be able to do
 
 - Triage an alert, from a queue or in a real IDS console such as Security Onion: decide whether it's real, what it affects, and how urgent it is.

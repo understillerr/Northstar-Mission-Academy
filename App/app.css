@@ -623,6 +623,7 @@ figure.home-logo { margin: 0 0 .8em; }
 .track-line { margin: .8em 0 0; }
 .track-line .btn { font-size: .86em; margin-left: .3em; }
 .track-note { margin: .2em 0 .5em; }
+.track-skip { font-size: .86em; font-style: italic; }
 .hero .stats .small { color: var(--muted); }
 
 .partstrip { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .5em; margin: 0 0 1.4em; }

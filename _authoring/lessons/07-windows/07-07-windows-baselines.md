@@ -31,6 +31,11 @@ This lesson uses ideas from earlier modules:
 - Hardening reduces attack surface, and updates on Linux, from [Hardening Linux](lesson:linux-hardening).
 - SMB, SMBv1 and SMB signing, from [File sharing and directory protocols](lesson:smb-and-ldap), and RDP with Network Level Authentication, from [Remote access: SSH and RDP](lesson:ssh-and-rdp).
 
+**If you have not read one of these, this is enough to start:**
+
+- [File sharing and directory protocols](lesson:smb-and-ldap): SMB is the protocol Windows uses to share files over a network. SMB signing adds a cryptographic check to each message, so the receiver can tell if someone changed it on the way. It doesn't hide the contents.
+- [PowerShell fundamentals](lesson:powershell): PowerShell commands output objects with named fields called properties. The pipe `|` passes the objects to the next command. `Select-Object` keeps only the properties you name.
+
 ## What you'll be able to do
 
 - Explain how Microsoft ships Windows updates, including Patch Tuesday, cumulative updates and optional preview updates.

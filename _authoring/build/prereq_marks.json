@@ -1,0 +1,430 @@
+{
+ "version": 1,
+ "note": "How much a lesson or Mission needs each lesson it names under \"Before you start\". Not listed here: needed, so a role track must hold it, and earlier. recall: the page prints a sentence that is enough to start. helpful: the page works without it. First judged by two raters in December 2026 (report 29 of the audit) for the lessons that a track skips; add a line when a track skips another one.",
+ "marks": {
+  "pc-hardware-handling": {
+   "hardware-basics": "recall"
+  },
+  "cia-and-risk": {
+   "help-desk-tickets": "helpful"
+  },
+  "linux-shell": {
+   "filesystems": "helpful"
+  },
+  "linux-logging": {
+   "linux-permissions": "recall",
+   "linux-services": "recall"
+  },
+  "linux-hardening": {
+   "kernel-and-syscalls": "helpful"
+  },
+  "linux-ops": {
+   "kernel-and-syscalls": "recall"
+  },
+  "reading-python-and-bash-scripts": {
+   "linux-services": "recall",
+   "linux-ops": "recall"
+  },
+  "network-layers": {
+   "linux-hardening": "helpful"
+  },
+  "tcp-udp": {
+   "processes-and-memory": "helpful",
+   "linux-shell": "helpful"
+  },
+  "dhcp-icmp-ntp": {
+   "routing-and-nat": "recall"
+  },
+  "http": {
+   "routing-and-nat": "helpful"
+  },
+  "firewalls": {
+   "linux-permissions": "helpful",
+   "routing-and-nat": "helpful"
+  },
+  "zero-trust": {
+   "routing-and-nat": "helpful"
+  },
+  "ids-ips": {
+   "routing-and-nat": "recall"
+  },
+  "windows-services": {
+   "linux-services": "helpful",
+   "windows-identity": "helpful"
+  },
+  "windows-logging": {
+   "powershell": "recall",
+   "windows-identity": "recall",
+   "windows-services": "recall"
+  },
+  "windows-baselines": {
+   "linux-hardening": "helpful",
+   "ssh-and-rdp": "helpful",
+   "smb-and-ldap": "recall",
+   "powershell": "recall",
+   "windows-identity": "helpful"
+  },
+  "data-formats": {
+   "linux-shell": "helpful",
+   "programming-basics": "recall"
+  },
+  "git": {
+   "kernel-and-syscalls": "helpful",
+   "bash-scripting": "helpful",
+   "reliable-tools": "helpful"
+  },
+  "hashing": {
+   "documentation": "helpful"
+  },
+  "signatures": {
+   "ssh-and-rdp": "helpful",
+   "wireless-security": "helpful",
+   "hashing": "recall",
+   "encryption": "recall"
+  },
+  "pki": {
+   "service-identification": "helpful",
+   "encryption": "recall",
+   "signatures": "recall"
+  },
+  "tls": {
+   "encryption": "recall"
+  },
+  "key-management": {
+   "linux-permissions": "helpful",
+   "ssh-and-rdp": "helpful",
+   "reliable-tools": "recall",
+   "git": "helpful",
+   "encryption": "helpful",
+   "signatures": "helpful"
+  },
+  "data-encryption": {
+   "encryption": "recall",
+   "tls": "helpful"
+  },
+  "authentication": {
+   "hashing": "recall"
+  },
+  "sessions": {
+   "aaa": "helpful"
+  },
+  "authorization": {
+   "aaa": "helpful"
+  },
+  "privileged-access": {
+   "tokens": "helpful"
+  },
+  "identity-lifecycle": {
+   "aaa": "helpful",
+   "sessions": "recall",
+   "tokens": "recall"
+  },
+  "kerberos": {
+   "smb-and-ldap": "recall",
+   "hashing": "recall",
+   "encryption": "recall",
+   "active-directory": "recall"
+  },
+  "entra-id": {
+   "sessions": "helpful",
+   "sso": "recall",
+   "tokens": "recall"
+  },
+  "ad-attacks": {
+   "active-directory": "recall",
+   "service-accounts": "recall",
+   "ad-trusts-and-adcs": "helpful"
+  },
+  "phishing": {
+   "email-protocols": "helpful",
+   "authentication": "recall"
+  },
+  "credential-attacks": {
+   "aaa": "helpful"
+  },
+  "session-theft": {
+   "apis": "helpful",
+   "tls": "recall"
+  },
+  "insider-threats": {
+   "privileged-access": "recall"
+  },
+  "malware-types": {
+   "boot-trust": "helpful",
+   "windows-services": "helpful",
+   "endpoint-protection": "helpful",
+   "encryption": "helpful"
+  },
+  "attack-progression": {
+   "linux-permissions": "recall"
+  },
+  "attack-frameworks": {
+   "linux-packages": "helpful",
+   "injection": "helpful",
+   "authorization": "helpful",
+   "credential-attacks": "recall",
+   "malware-types": "helpful",
+   "attack-progression": "recall"
+  },
+  "threat-modeling": {
+   "ad-attacks": "helpful",
+   "credential-attacks": "helpful",
+   "session-theft": "recall",
+   "attack-progression": "helpful"
+  },
+  "control-design": {
+   "firewalls": "helpful",
+   "ids-ips": "recall"
+  },
+  "trust-zones": {
+   "switching": "helpful",
+   "routing-and-nat": "helpful",
+   "ssh-and-rdp": "recall",
+   "firewalls": "recall",
+   "vpns": "helpful",
+   "zero-trust": "recall",
+   "authentication": "recall",
+   "sso": "helpful",
+   "privileged-access": "recall",
+   "service-accounts": "helpful"
+  },
+  "third-party-integrations": {
+   "apis": "helpful",
+   "encryption": "recall",
+   "sso": "recall"
+  },
+  "availability": {
+   "proxies": "recall",
+   "ids-ips": "helpful",
+   "data-formats": "helpful",
+   "apis": "recall",
+   "attack-progression": "helpful",
+   "control-design": "helpful",
+   "security-architecture": "helpful"
+  },
+  "backups": {
+   "linux-packages": "helpful",
+   "data-formats": "helpful",
+   "documentation": "helpful",
+   "encryption": "helpful",
+   "active-directory": "recall",
+   "malware-types": "helpful",
+   "security-architecture": "helpful",
+   "third-party-integrations": "recall",
+   "availability": "recall"
+  },
+  "change-control": {
+   "linux-services": "helpful",
+   "ids-ips": "helpful",
+   "data-formats": "helpful",
+   "reliable-tools": "helpful",
+   "control-design": "helpful",
+   "trust-zones": "recall"
+  },
+  "log-sources": {
+   "security-architecture": "helpful",
+   "third-party-integrations": "helpful"
+  },
+  "log-pipeline": {
+   "apis": "helpful",
+   "change-control": "helpful"
+  },
+  "siem-and-edr": {
+   "endpoint-protection": "helpful",
+   "trust-zones": "helpful"
+  },
+  "alert-triage": {
+   "insider-threats": "helpful",
+   "change-control": "recall"
+  },
+  "soar": {
+   "apis": "recall",
+   "reliable-tools": "helpful",
+   "control-design": "helpful",
+   "availability": "helpful",
+   "change-control": "helpful"
+  },
+  "wazuh-depth": {
+   "linux-system": "recall",
+   "endpoint-protection": "helpful",
+   "windows-baselines": "helpful"
+  },
+  "baselines": {
+   "insider-threats": "helpful"
+  },
+  "sigma-and-yara": {
+   "reliable-tools": "helpful"
+  },
+  "ir-preparation": {
+   "change-control": "helpful",
+   "alert-triage": "helpful",
+   "precision-and-recall": "helpful"
+  },
+  "incident-scoping": {
+   "sso": "recall"
+  },
+  "containment": {
+   "sessions": "recall",
+   "siem-and-edr": "helpful",
+   "soar": "helpful",
+   "incident-scoping": "helpful"
+  },
+  "incident-communication": {
+   "containment": "helpful"
+  },
+  "eradication": {
+   "sessions": "helpful",
+   "incident-scoping": "recall"
+  },
+  "post-incident": {
+   "eradication": "recall"
+  },
+  "evidence-handling": {
+   "incident-scoping": "helpful"
+  },
+  "windows-artifacts": {
+   "acquisition": "recall",
+   "filesystem-artifacts": "recall"
+  },
+  "network-forensics": {
+   "filesystem-artifacts": "helpful",
+   "windows-artifacts": "helpful"
+  },
+  "asset-inventory": {
+   "attack-progression": "helpful",
+   "security-architecture": "helpful",
+   "trust-zones": "helpful"
+  },
+  "cve-and-cvss": {
+   "linux-packages": "recall",
+   "ids-ips": "helpful",
+   "vulnerability-scanning": "helpful"
+  },
+  "patching": {
+   "linux-hardening": "helpful",
+   "ad-attacks": "helpful"
+  },
+  "remediation-closure": {
+   "security-architecture": "helpful",
+   "alert-triage": "helpful"
+  },
+  "threat-intelligence": {
+   "incident-scoping": "recall",
+   "patching": "helpful"
+  },
+  "secure-sdlc": {
+   "reliable-tools": "helpful",
+   "git": "helpful"
+  },
+  "sast-dast-sca": {
+   "data-formats": "helpful",
+   "injection": "helpful",
+   "precision-and-recall": "helpful",
+   "secure-sdlc": "helpful"
+  },
+  "sbom": {
+   "linux-packages": "helpful",
+   "reliable-tools": "helpful",
+   "sast-dast-sca": "recall"
+  },
+  "shared-responsibility": {
+   "availability": "helpful"
+  },
+  "cloud-logging": {
+   "windows-baselines": "helpful",
+   "log-pipeline": "helpful"
+  },
+  "data-lifecycle": {
+   "filesystem-artifacts": "helpful"
+  },
+  "database-and-dlp": {
+   "attack-progression": "helpful",
+   "broken-access-control": "helpful"
+  },
+  "mailbox-risks": {
+   "sso": "recall",
+   "data-lifecycle": "helpful"
+  },
+  "endpoint-management": {
+   "vpns": "helpful",
+   "data-encryption": "helpful",
+   "privileged-access": "helpful",
+   "trust-zones": "helpful",
+   "siem-and-edr": "helpful"
+  },
+  "network-signatures-from-malware-findings": {
+   "reading-compiled-code-in-ghidra": "helpful"
+  },
+  "risk-management": {
+   "bash-scripting": "helpful",
+   "control-design": "helpful",
+   "security-architecture": "helpful"
+  },
+  "policies": {
+   "control-design": "helpful",
+   "phishing-analysis": "helpful",
+   "risk-management": "helpful"
+  },
+  "security-frameworks": {
+   "security-architecture": "helpful",
+   "vendor-risk": "helpful"
+  },
+  "audits": {
+   "control-design": "helpful",
+   "pentest-reporting": "helpful"
+  },
+  "security-awareness-programs": {
+   "threat-actors-and-vectors": "recall"
+  },
+  "runbooks": {
+   "linux-hardening": "helpful",
+   "reliable-tools": "helpful",
+   "availability": "recall",
+   "change-control": "recall",
+   "alert-triage": "helpful",
+   "soar": "helpful",
+   "post-incident": "helpful",
+   "secure-sdlc": "helpful",
+   "policies": "recall"
+  },
+  "continuous-learning": {
+   "alert-triage": "helpful"
+  },
+  "portfolio": {
+   "documentation": "helpful",
+   "evidence-correlation": "helpful",
+   "secrets-in-code": "helpful"
+  },
+  "self-assessment": {
+   "alert-triage": "recall",
+   "security-frameworks": "helpful"
+  },
+  "job-search": {
+   "git": "helpful",
+   "alert-triage": "helpful"
+  },
+  "ai-basics": {
+   "precision-and-recall": "helpful"
+  },
+  "ai-evaluation": {
+   "reliable-tools": "recall",
+   "soar": "recall",
+   "cloud-ir": "helpful",
+   "prompt-injection": "helpful",
+   "ai-agents": "helpful"
+  },
+  "ot-ics": {
+   "switching": "helpful"
+  },
+  "mission-13": {
+   "security-architecture": "helpful",
+   "third-party-integrations": "helpful",
+   "change-control": "helpful",
+   "technical-writing": "helpful",
+   "data-formats": "helpful"
+  },
+  "mission-27": {
+   "network-forensics": "helpful"
+  }
+ }
+}

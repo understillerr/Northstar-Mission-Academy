@@ -22,6 +22,10 @@ This lesson builds on these:
 - Running commands in network namespaces and capturing with `tcpdump`, from [Capturing and reading packets](../04_How_data_moves/04-06_packet-capture.md) (Lesson 4.6).
 - `jq`, from [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3) (install with `sudo apt install jq` if you skipped it).
 
+**If you have not read one of these, this is enough to start:**
+
+- [TLS](../09_Cryptography_and_PKI/09-05_tls.md) (Lesson 9.5): TLS encrypts a connection. The server's certificate, signed by an authority the client trusts, proves the server's name. The client's first message, the ClientHello, usually carries the site's name unencrypted.
+
 ## What you'll be able to do
 
 - Explain why a stolen session cookie or token bypasses passwords and MFA.

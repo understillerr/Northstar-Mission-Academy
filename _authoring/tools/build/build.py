@@ -191,7 +191,7 @@ class Build:
                 with open(path, encoding='utf-8') as f:
                     self.missions[m['number']] = f.read().replace('\r\n', '\n')
         # Phase 5: role tracks and the Security+ map, checked against every written lesson before a release drops any
-        self.tracks, self.secplus = self.load_phase5()
+        self.tracks, self.secplus, self.marks = self.load_phase5()
         self.exammaps = self.load_exam_maps()
         self.abilities = self.load_abilities()
         # S4: section checks + Try it boxes (<lesson>.quiz.json) and module tests (module-test.json); a bad file fails the build
@@ -219,29 +219,40 @@ class Build:
                                 if all(l['slug'] in self.sources for n in c['covers'] for l in mods[n]['lessons'])]
 
     def load_phase5(self):
-        """tracks.json and secplus_sy0-801.json, validated by tracklib; the build adds each track's lesson count, minutes
+        """tracks.json, prereq_marks.json, abilities.json and secplus_sy0-801.json, validated by tracklib; the build adds each track's lesson count, minutes
         (summed from the lessons' front matter, never typed) and per-module counts, and the map's coverage counts."""
         out = []
-        for path in (TRACKS, SECPLUS):
+        for path in (TRACKS, SECPLUS, T.MARKS_FILE, T.ABILITIES_FILE):
             try:
                 with open(path, encoding='utf-8') as f:
                     out.append(json.load(f))
             except (OSError, ValueError) as e:
                 self.problems.append('%s: %s' % (os.path.relpath(path, ROOT), e))
                 out.append(None)
-        tracks, secplus = out
-        if tracks is None or secplus is None:
-            return [], {}
+        tracks, secplus, marks, abilities = out
+        if None in out:
+            return [], {}, {}
+        abilities = {a['id']: a for a in abilities['abilities']}
         fm = {s: v[0] for s, v in self.sources.items()}
         bodies = {s: v[1] for s, v in self.sources.items()}
         role_text = bodies.get(CAREERS_SLUG, '')
-        p = T.check(tracks, self.cur['modules'], fm, self.missions, role_text) + \
-            T.check_secplus(secplus, self.cur['modules'], bodies)
+        capstones = {}
+        for name in os.listdir(os.path.join(ROOT, 'Capstones')):
+            if re.match(r'0[1-9]_.*\.md$', name):
+                with open(os.path.join(ROOT, 'Capstones', name), encoding='utf-8') as f:
+                    capstones[name[1]] = f.read().replace('\r\n', '\n')
+        p = T.check_marks(marks, self.cur['modules'], fm, bodies, self.missions)
+        p = p or T.check(tracks, self.cur['modules'], fm, self.missions, role_text, bodies, marks['marks'], capstones, abilities)
+        p += T.check_secplus(secplus, self.cur['modules'], bodies)
         self.problems += p
         if p:
-            return [], {}
-        built = [dict(t, **T.computed(t, fm, self.cur['modules'])) for t in tracks['tracks']]
-        return built, dict(secplus, summary=T.secplus_summary(secplus))
+            return [], {}, {}
+        by_number = {l['number']: l['slug'] for m in self.cur['modules'] for l in m['lessons']}
+
+        def needs(s):
+            return T.needs_of(s, fm, bodies, by_number, marks['marks'])
+        built = [dict(t, **T.computed(t, fm, self.cur['modules'], abilities, needs)) for t in tracks['tracks']]
+        return built, dict(secplus, summary=T.secplus_summary(secplus)), marks['marks']
 
     def load_exam_maps(self):
         """Phase G: the CySA+ CS0-004 and SC-200 maps, validated by tracklib.check_exam_map; the build adds the
@@ -534,7 +545,7 @@ class Build:
         data = {'version': 1, 'map_version': self.cur.get('version'), 'course_map': self.doc_key(L.INDEX_REL),
                 'abilities': self.doc_key(AB.PAGE_REL),          # MF-269: the page beside the course map
                 'parts': parts, 'quizzes': self.quizzes, 'glossary': self.glossary(), 'lab': self.lab_tools(),
-                'tracks': self.tracks, 'secplus': self.secplus,   # Phase 5 steps 1 and 2
+                'tracks': self.tracks, 'marks': self.marks, 'secplus': self.secplus,   # Phase 5 steps 1 and 2
                 'exammaps': self.exammaps,   # Phase G
                 'checkpoints': self.checkpoints,                   # Phase 5 step 3
                 'release': release_info()}                          # MF-261: shown in the footer, Progress & backup and exports

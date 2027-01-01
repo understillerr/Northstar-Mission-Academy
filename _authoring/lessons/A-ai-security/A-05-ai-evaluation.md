@@ -32,6 +32,11 @@ Finding that took a repeatable test set with every result counted. This lesson d
 
 Every person, document, request, usage figure, package name and index entry here is made up and labeled FAKE. NorthDesk is a deterministic Python stand-in with printed rules, not a model. The paper, garak, Ollama, OWASP and their figures are real.
 
+**If you have not read one of these, this is enough to start:**
+
+- [Writing reliable tools](lesson:reliable-tools): A pinned dependency is listed with one exact version, such as `examplepkg==1.0.0`, so every install gets the same code. A regression test is written for a bug you fixed, and kept so the bug can't come back unnoticed.
+- [Automation and SOAR](lesson:soar): A kill switch is a single, well-known control that immediately stops an automated system from taking further actions. Use it when automation misbehaves. Nobody should have to find and edit code to stop it.
+
 ## What you'll be able to do
 
 - Build an evaluation set with benign, injected and out-of-scope cases, and report both blocked attacks and completed legitimate requests.

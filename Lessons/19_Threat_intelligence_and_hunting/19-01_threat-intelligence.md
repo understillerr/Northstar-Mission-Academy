@@ -17,6 +17,10 @@ That's intelligence doing its job. It reached people who had a decision to make 
 
 Everything about the report in this lesson is made up: the Research Sector Exchange (RSX), report RSX-2026-114, its items, sources and the "account-verify campaign" label. The two rating tables come from real public data, MISP's machine-readable taxonomies, downloaded on November 6, 2026.
 
+**If you have not read one of these, this is enough to start:**
+
+- [Scoping and building a timeline](../16_Incident_response/16-02_incident-scoping.md) (Lesson 16.2): On November 3, 2026, two staff submitted a form on a lookalike of Northstar's portal. Someone at 203.0.113.77 then signed in to their accounts and exported two datasets. Northstar found out on November 4.
+
 ## What you'll be able to do
 
 - Write intelligence requirements that name a decision, a decider and a deadline, and use them to sort a report.

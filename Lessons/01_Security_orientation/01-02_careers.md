@@ -8,7 +8,7 @@ Search a job board for "cybersecurity" and you'll get thousands of postings with
 
 That confusion costs beginners months. People study for the wrong certification, build projects nobody screens for, or apply for jobs that are really three years beyond where they are.
 
-This lesson gives you a map. You'll learn the five job families most people mean when they say "security," what each one does all day, and the realistic routes into them, including which certifications matter and what they can't do for you. The rest of the course is organized so that each module builds skills one or more of these families use, so knowing the families also tells you why each module is there.
+This lesson gives you a map. You'll learn the five job families most people mean when they say "security," and a sixth, IT support and administration, which is not a security job but a common way in. You'll see what each one does all day and the realistic routes into them, including which certifications matter and what they can't do for you. The rest of the course is organized so that each module builds skills one or more of these families use, so knowing the families also tells you why each module is there.
 
 ## Before you start
 
@@ -36,7 +36,7 @@ The U.S. government publishes a shared vocabulary for this. The **NICE Framework
 
 NIST keeps the framework's lists of roles separate from the publication so they can be updated. As of November 2026, the current list is NICE Framework Components version 2.2.0, announced by NIST on April 28, 2026. Roles are grouped into categories such as Oversight and Governance, Design and Development, Implementation and Operation, Protection and Defense, and Investigation. Each role has an ID like PD-WRL-001.
 
-You don't need to memorize the framework. It's useful because it describes work by tasks, which is exactly how you should read a job posting. In this course, a **job family** means a group of jobs that share the same core tasks, whatever their titles say. Here are the five most common entry points, with the NICE work role closest to each.
+You don't need to memorize the framework. It's useful because it describes work by tasks, which is exactly how you should read a job posting. In this course, a **job family** means a group of jobs that share the same core tasks, whatever their titles say. Here are six families, each with the NICE work roles closest to it. The first five are security work. The sixth, IT support and administration, is where many people start.
 
 Before the families, a few working words. The descriptions below and real job postings use them constantly. Later modules teach each one properly; for now you only need the plain meaning.
 
@@ -103,13 +103,28 @@ This is the role beginners most often want first, and one of the hardest to star
 
 GRC is often the most accessible family for people coming from business, healthcare, finance or quality roles, because it rewards careful documentation and an understanding of how organizations run. It still requires real technical literacy: you can't judge whether a control works if you don't understand the system.
 
+### 6. IT support and administration
+
+This family keeps an organization's computers, accounts and networks working. It is not itself a security job, but it is a common way into one. An **IT support specialist** helps the people who use the systems. A **systems administrator** sets up and maintains the systems themselves.
+
+- **Closest NICE roles:** Technical Support (IO-WRL-007), responsible for helping customers use their hardware and software, and Systems Administration (IO-WRL-005), responsible for setting up and maintaining a system or parts of it.
+- **A typical day in support:** working through a ticket queue, finding out why a laptop will not connect, resetting a password after checking who is asking, and escalating what you can't fix.
+- **A typical day in administration:** installing updates, managing accounts and permissions, checking that backups ran, and fixing servers and networks.
+- **Evidence the job produces:** tickets, step-by-step guides, change records, backup and update records.
+- **First titles to search for:** help desk technician, IT support technician, desktop support technician.
+- **Where this course builds it:** IT support fundamentals (Module 0), operating systems, networking, identity and directories (Modules 2 to 5, 7, 10 and 11).
+
+What is asked differs between the two halves. The U.S. Bureau of Labor Statistics (BLS) says network support workers typically need an associate's degree and user support workers some college courses, though user support jobs don't always need a college degree. It lists no earlier related work experience for them, and says many move on to other IT jobs, such as systems administrator or information security analyst. Administrators typically need a bachelor's degree, BLS says, while some employers ask for a certificate or an associate's degree.
+
+This course's advice: treat support as the usual first job and administration as the job that usually follows after some years. BLS gives no number of years, so read the experience line of each administrator posting before you apply.
+
 ### How the families connect
 
-The families feed each other. A penetration tester's finding becomes an engineer's fix. A SOC analyst's escalation becomes an incident responder's case. The responder's report becomes a GRC analyst's risk entry and an engineer's new control. Knowing the families means knowing who you'll work with, not just what you'll do.
+The families feed each other. A penetration tester's finding becomes an engineer's fix. A SOC analyst's escalation becomes an incident responder's case. The responder's report becomes a GRC analyst's risk entry and an engineer's new control. Administrators put many of those fixes and controls in place, and support staff are often the first to hear that something looks wrong. Knowing the families means knowing who you'll work with, not just what you'll do.
 
 Artificial intelligence (AI) assistants are now part of the work in every family. Analysts and engineers use them to summarize alerts, draft search queries and detection rules, and explain unfamiliar logs or code, and NIST's draft Cyber AI Profile (December 2025) names AI-enabled cyber defense as one of its three focus areas. The assistant doesn't take over the responsibility: you check everything it drafts against the data, a source or a test before it goes into a ticket, and you give it evidence or customer data only where your organization has decided that's allowed. Elective A, at the end of the course, has a lesson on using AI in security operations.
 
-![The five job families and how their work flows: a SOC analyst's escalation becomes an incident responder's case, the responder's report becomes a GRC analyst's risk entry and a security engineer's new control, and a penetration tester's finding becomes an engineer's fix.](assets/01-02-families-connect.svg)
+![The six job families and how their work flows: a SOC analyst's escalation becomes an incident responder's case, the responder's report becomes a GRC analyst's risk entry and a security engineer's new control, a penetration tester's finding becomes an engineer's fix, and IT support and administration puts the fix in place.](assets/01-02-families-connect.svg)
 
 ### Worked example: reading a job posting by its duties
 
@@ -143,7 +158,7 @@ Most entry-level security postings ask for some combination of a degree, experie
 
 ### What the labor data says about entry
 
-The U.S. Bureau of Labor Statistics (BLS) tracks the occupation it calls information security analysts, which covers most of the families above. Its Occupational Outlook Handbook reports, as of the May 2025 data:
+The U.S. Bureau of Labor Statistics (BLS) tracks the occupation it calls information security analysts, which covers most of the five security families above. Its Occupational Outlook Handbook reports, as of the May 2025 data:
 
 - **Pay:** a median annual wage of $129,180. The median is the middle of everyone in the occupation, including people with many years of experience, so it is not a starting salary. BLS does not publish a starting figure, but it reports that the lowest-paid 10 percent earned less than $75,090 and the highest-paid 10 percent more than $199,850. Expect a first role to sit toward the lower end, and expect pay to vary by region and employer.
 - **Size and growth:** about 192,900 jobs in 2025, with employment projected to grow 21 percent from 2025 to 2035, much faster than average, and about 14,100 openings a year.
@@ -156,7 +171,7 @@ Two things stand out. The pay and growth are real. And the path BLS describes of
 
 An **entry route** is the path someone takes from where they are now to their first security role. These are the common ones:
 
-1. **IT first.** Start in help desk, desktop support or systems administration, then move into a SOC or security engineering role after one to two years. This is the route BLS describes when it says many analysts have experience in an IT department first.
+1. **IT first.** Start in the sixth family, usually in help desk or desktop support, then move into a SOC or security engineering role. Plan on one to two years or more. This is the route BLS describes when it says many analysts have experience in an IT department first.
 2. **SOC directly.** Some organizations, especially managed security providers that run SOCs for many clients, hire junior analysts with strong fundamentals, a certification and evidence of hands-on work but little job experience.
 3. **Lateral from another field.** People from compliance, auditing, healthcare, finance or manufacturing quality often move into GRC, bringing knowledge of how their industry is regulated. People from software development often move into application security.
 4. **Degree and internship.** A computing degree with one or more security internships. The internship is often what turns the degree into an offer.
@@ -225,7 +240,7 @@ Notice what the plan does: it starts from her real strengths, follows the certif
 
 **Treating a certification as the finish line.** A credential gets you past a filter. Interviews test whether you can explain your reasoning and do the work. Build evidence while you study, not after.
 
-**Aiming only at penetration testing.** Testing is one of five families and usually not the first job. The defensive families have more entry openings, and their skills transfer directly into testing later. Aim for a family you can enter now, with a path to the one you want.
+**Aiming only at penetration testing.** Testing is one of five security families and usually not the first job. The defensive families have more entry openings, and their skills transfer directly into testing later. Aim for a family you can enter now, with a path to the one you want.
 
 **Ignoring the skills you already have.** Career changers often hide their previous work. Audit experience, writing reports, managing people and working under pressure are all security skills. Put them on the plan and in your applications.
 
@@ -235,7 +250,7 @@ This exercise takes about 45 minutes and uses only what this lesson taught. Writ
 
 Three terms appear in the postings that you have not met. A SIEM (security information and event management) is the tool that collects logs from many systems in one place and raises alerts. EDR (endpoint detection and response) is a tool that watches individual computers for suspicious activity. SOC 2 is a kind of audit report on a company's security controls; in that name SOC stands for System and Organization Controls and has nothing to do with a security operations center.
 
-**Part 1: classify five postings.** The purpose is to practice reading duties instead of titles, across all five families.
+**Part 1: classify five postings.** The purpose is to practice reading duties instead of titles, across the five security families. None of these postings is from the sixth family, IT support and administration.
 
 **Posting A: Junior Security Analyst.** Review vulnerability scan results and track remediation with system owners. Maintain evidence for SOC 2 audits. Update the information security policy annually. Security+ preferred.
 
@@ -278,14 +293,15 @@ You should finish with five rows and five different families. If two of your row
 3. **Gaps.** One line each for fundamentals, credential, evidence and communication. For each, write what you have now and what is missing. Be specific: "have never read a Windows log" is useful, "need to learn security" is not.
 4. **Sequence.** Split twelve months into three or four blocks and say what each block is for. Put at least one piece of evidence in the same block as your certification study, not after it.
 
-If you cannot decide on a route because nothing in your background seems relevant, choose IT first (route 1) with SOC analyst as the target. It is the route with the fewest assumptions about where you start. Check your finished plan against the five tests in the answers.
+If you cannot decide on a route because nothing in your background seems relevant, choose IT first (route 1) with SOC analyst as the target. It is the route with the fewest assumptions about where you start. Your first applications then go to the support titles in family 6. Check your finished plan against the five tests in the answers.
 
 **Optional: a real posting.** Find one entry-level security posting on any public job board and give it a Part 1 row. Real postings are messier than these five. Expect unknown words (add each to your gap list) and duties from more than one family (use the counting rule from Part 1).
 
 ## Summary
 
 - Security job titles are unreliable; the duties tell you the job family.
-- Five common families: SOC analyst (triage alerts), security engineer (build defenses), incident responder (handle compromises), penetration tester (authorized attacks and reports) and GRC analyst (policy, risk and audit).
+- Five security families: SOC analyst (triage alerts), security engineer (build defenses), incident responder (handle compromises), penetration tester (authorized attacks and reports) and GRC analyst (policy, risk and audit).
+- A sixth family, IT support and administration, is not a security job but a common way in. Support is the usual first job; administration usually follows after some years.
 - The NICE Framework describes cybersecurity work as work roles defined by tasks; its components are updated separately from the publication.
 - The BLS reports strong pay and growth, and says many analysts enter after related IT work.
 - Network+, Security+ and CySA+ have an intended order, and CompTIA recommends real experience before each.
@@ -304,6 +320,8 @@ If you cannot decide on a route because nothing in your background seems relevan
 - **Penetration tester:** A person who attacks systems with written permission to find weaknesses, then reports how to fix them.
 - **Governance, risk and compliance (GRC):** The part of security that sets policy, measures risk and proves controls work to auditors and regulators.
 - **GRC analyst:** A person who maintains risk registers, maps controls to frameworks and gathers audit evidence.
+- **IT support specialist:** A person who helps an organization's computer users, fixes what they can and escalates the rest.
+- **Systems administrator:** A person who sets up and maintains an organization's servers, accounts and networks.
 - **Entry route:** The path from someone's current position to their first security role.
 - **Certification:** A credential showing someone passed a vendor's or professional body's exam on a defined body of knowledge.
 - **Performance-based questions:** Exam questions that ask you to complete a task in a simulated environment instead of choosing an answer.
@@ -350,7 +368,7 @@ If you named a different route for Sam or Tom and can justify it from their star
 **Part 4.** Plans differ. Check yours against these five tests, and fix any that fail:
 
 1. The route starts from something true about you now, not from the job you want.
-2. The target family is one this lesson said beginners can enter (SOC analyst or GRC analyst, or an IT role on the way to engineering), or you have written down why your case is different.
+2. The target family is one this lesson said beginners can enter (SOC analyst or GRC analyst, or IT support on the way to a security or administrator job), or you have written down why your case is different.
 3. Every gap is a specific item you could tick off.
 4. The certification is in the vendor's intended order for your experience.
 5. At least one piece of evidence is being built during the certification block, and the plan ends with applying, not with more study.
@@ -358,10 +376,11 @@ If you named a different route for Sam or Tom and can justify it from their star
 ## Sources and further reading
 
 - U.S. Bureau of Labor Statistics, [Occupational Outlook Handbook: Information Security Analysts](https://www.bls.gov/ooh/computer-and-information-technology/information-security-analysts.htm) (pay data May 2025; projections 2025 to 2035), accessed October 29, 2026.
+- U.S. Bureau of Labor Statistics, [Occupational Outlook Handbook: Computer Support Specialists](https://www.bls.gov/ooh/computer-and-information-technology/computer-support-specialists.htm) and [Network and Computer Systems Administrators](https://www.bls.gov/ooh/computer-and-information-technology/network-and-computer-systems-administrators.htm) (duties, education, experience and advancement; both last modified August 27, 2026), accessed January 1, 2027.
 - NIST, [SP 800-181 Rev. 1, Workforce Framework for Cybersecurity (NICE Framework)](https://csrc.nist.gov/pubs/sp/800/181/r1/final) (November 2020).
 - NIST, [NICE Releases NICE Framework Components v2.2.0](https://www.nist.gov/news-events/news/2026/04/nice-releases-nice-framework-components-v220) (April 28, 2026): the release date of Components v2.2.0.
 - NIST, [NICE Framework Current Versions](https://www.nist.gov/itl/applied-cybersecurity/nice/nice-framework-resource-center/nice-framework-current-versions): the current Components files; this page prints the release date as April 28, 2025, which disagrees with the news release ([Staying current and knowing your limits](../28_Professional_practice_and_portfolio/28-02_continuous-learning.md) (Lesson 28.2) looks at why).
-- NIST, [NICE Framework Components v2.2.0 (JSON)](https://csrc.nist.gov/csrc/media/Projects/cprt/documents/nice/v2-2-0_nf_components.json) (role names, IDs and descriptions for PD-WRL-001, PD-WRL-003, PD-WRL-007, IO-WRL-006, DD-WRL-001 and OG-WRL-012), accessed November 20, 2026.
+- NIST, [NICE Framework Components v2.2.0 (JSON)](https://csrc.nist.gov/csrc/media/Projects/cprt/documents/nice/v2-2-0_nf_components.json) (role names, IDs and descriptions for PD-WRL-001, PD-WRL-003, PD-WRL-007, IO-WRL-006, DD-WRL-001 and OG-WRL-012), accessed November 20, 2026; IO-WRL-005 and IO-WRL-007 read January 1, 2027.
 - NIST, [IR 8596 (Initial Preliminary Draft), Cybersecurity Framework Profile for Artificial Intelligence (Cyber AI Profile)](https://csrc.nist.gov/pubs/ir/8596/iprd) (December 16, 2025; still the latest version listed), accessed November 14, 2026.
 - CompTIA, [Network+](https://www.comptia.org/en-us/certifications/network/), [Security+](https://www.comptia.org/en-us/certifications/security/), [Security+ V7](https://www.comptia.org/en-us/certifications/security/v7/), [Security+ V8](https://www.comptia.org/en-us/certifications/security/v8/), [CySA+](https://www.comptia.org/en-us/certifications/cybersecurity-analyst/) and [CySA+ V4](https://www.comptia.org/en-us/certifications/cybersecurity-analyst/v4/) certification pages, accessed October 29, 2026 (the three Security+ pages rechecked November 19, 2026).
 - Further reading: [NICE Framework at CISA NICCS](https://niccs.cisa.gov/workforce-development/nice-framework), where you can browse the work role categories and role descriptions. As of November 20, 2026 it still shows the older Components v1.0.0 and no role IDs, so use NIST's v2.2.0 file above for the IDs.

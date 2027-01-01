@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Chosen by tools/build/tracks_select.py from each lesson's front-matter concepts and uses lines, never from titles; a Mission is kept only when every lesson its \"Before you start\" section names (or the whole module, where it says so) is in the track. Minutes are summed by build.py.",
+  "note": "Written by tools/build/tracks_select.py, which holds the lists and texts. A Mission is kept when every lesson it needs (its \"Before you start\" section, without the marks in prereq_marks.json) is in the track. Minutes are summed by build.py.",
   "tracks": [
     {
       "id": "soc",
@@ -26,10 +26,11 @@
         "practice-lab",
         "data-representation",
         "hardware-basics",
+        "linux-shell",
         "processes-and-memory",
         "filesystems",
-        "linux-shell",
         "linux-logging",
+        "reading-python-and-bash-scripts",
         "network-layers",
         "ip-addressing",
         "switching",
@@ -44,7 +45,9 @@
         "powershell",
         "windows-services",
         "windows-logging",
+        "programming-basics",
         "data-formats",
+        "git",
         "hashing",
         "signatures",
         "authentication",
@@ -65,7 +68,6 @@
         "phishing-analysis",
         "soar",
         "wazuh-depth",
-        "wazuh-response",
         "event-search",
         "baselines",
         "precision-and-recall",
@@ -78,7 +80,9 @@
         "eradication",
         "post-incident",
         "evidence-handling",
+        "windows-artifacts",
         "network-forensics",
+        "cve-and-cvss",
         "threat-intelligence",
         "iocs-and-osint",
         "threat-hunting",
@@ -86,7 +90,69 @@
         "spf-dkim-dmarc",
         "mailbox-risks",
         "runbooks",
+        "portfolio",
+        "self-assessment",
         "job-search"
+      ],
+      "moved": [
+        {
+          "lessons": [
+            "linux-shell"
+          ],
+          "note": "Lesson 3.1 comes before Lesson 2.3: it teaches the terminal commands that later lessons of Module 2 already use."
+        }
+      ],
+      "start": [
+        "New to IT? This track starts from zero. If you have never worked with tickets, hardware or a help desk, Module 0 is a good extra before it.",
+        "Already know Python and Git? Lessons 8.1 and 8.7 may be quick for you; do their Try it parts to check.",
+        "The SIEM labs of Lessons 14.3 and 14.7 want a PC with 16 GB of memory. With less, read them."
+      ],
+      "abilities": [
+        "triage-alerts",
+        "write-detections",
+        "investigate-incidents"
+      ],
+      "job": "The first job this leads to is first-level SOC analyst, often in shifts. Some postings ask for experience, so IT support is a common way in.",
+      "lacks": "Most of cryptography, governance and vulnerability management, and practice in a real cloud tenant.",
+      "project": {
+        "capstone": "4",
+        "lessons": [],
+        "note": "Build a small detection lab and test it on data the rule was not written for."
+      },
+      "extras": [
+        {
+          "lessons": [
+            "acquisition",
+            "filesystem-artifacts",
+            "memory-forensics",
+            "evidence-correlation"
+          ],
+          "mission": "17",
+          "note": "Host forensics: collecting evidence, file times, memory and one timeline. Read Lesson 17.4 again after 17.3."
+        },
+        {
+          "lessons": [
+            "entra-id",
+            "microsoft-365-mailbox-takeover-from-the-logs"
+          ],
+          "exam": "sc200",
+          "note": "Microsoft sign-in logs and a mailbox takeover, for the SC-200 exam."
+        },
+        {
+          "lessons": [
+            "wazuh-response",
+            "detection-as-code"
+          ],
+          "note": "More depth with the tools of Modules 14 and 15."
+        },
+        {
+          "lessons": [
+            "threat-actors-and-vectors",
+            "report-to-detection",
+            "network-signatures-from-malware-findings"
+          ],
+          "note": "Threat intelligence: who attacks, and how a report becomes a detection."
+        }
       ],
       "missions": [
         {
@@ -127,7 +193,7 @@
         {
           "module": "8",
           "keep": false,
-          "note": "Needs Lessons 8.1, 8.2, 8.3, 8.5, 8.6, 8.7, 8.8, 3.5, 8.4, 8.9, 8.10, 8.11; this track leaves out 8.1, 8.2, 8.5, 8.6, 8.7, 8.8, 8.4, 8.9, 8.10, 8.11, so the Mission is not part of it."
+          "note": "Needs Lessons 8.1, 8.2, 8.3, 8.5, 8.6, 8.7, 8.8, 3.5, 8.4, 8.9, 8.10, 8.11; this track leaves out 8.2, 8.5, 8.6, 8.8, 8.4, 8.9, 8.10, 8.11, so the Mission is not part of it."
         },
         {
           "module": "9",
@@ -152,12 +218,12 @@
         {
           "module": "13",
           "keep": false,
-          "note": "Needs Lessons 13.5, 13.4, 13.1, 13.3, 13.6, 1.6, 8.3, 13.2; this track leaves out 13.4, 13.1, 13.3, 13.6, 13.2, so the Mission is not part of it."
+          "note": "Needs Lessons 13.5, 13.4; this track leaves out 13.4, so the Mission is not part of it."
         },
         {
           "module": "14",
           "keep": true,
-          "note": "Needs Lessons 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 8.3, 14.7, 14.8; all are in this track."
+          "note": "Needs Lessons 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 8.1, 8.3; all are in this track."
         },
         {
           "module": "15",
@@ -175,6 +241,11 @@
           "note": "Needs Lessons 17.1, 17.2, 17.3, 17.5, 17.6, 17.7; this track leaves out 17.2, 17.3, 17.5, 17.7, so the Mission is not part of it."
         },
         {
+          "module": "18",
+          "keep": false,
+          "note": "Needs Lessons 18.1, 18.2, 18.3, 18.4, 18.5; this track leaves out 18.1, 18.2, 18.4, 18.5, so the Mission is not part of it."
+        },
+        {
           "module": "19",
           "keep": true,
           "note": "Needs Lessons 19.1, 19.2, 19.3, 19.4; all are in this track."
@@ -187,17 +258,13 @@
         {
           "module": "28",
           "keep": false,
-          "note": "Needs Lessons 28.1, 28.3, 28.4, 28.2, 28.5, 1.6, 1.5, 8.8, 8.7, 20.5, 8.2; this track leaves out 28.3, 28.4, 28.2, 8.8, 8.7, 20.5, 8.2, so the Mission is not part of it."
+          "note": "Needs Lessons 28.1, 28.3, 28.4, 28.2, 28.5, 1.6, 1.5, 8.8, 8.7, 20.5, 8.2; this track leaves out 28.2, 8.8, 20.5, 8.2, so the Mission is not part of it."
         }
       ],
       "skipped": [
         {
           "module": "0",
           "note": "Skips Module 0, IT support fundamentals. You give up the help desk basics (tickets, a troubleshooting method, hardware); start there if you have never worked in IT support."
-        },
-        {
-          "module": "18",
-          "note": "Skips vulnerability management. You give up CVE, CVSS, KEV and EPSS scoring, scanning and patch prioritization, which another team usually owns; Lesson 14.7 still shows how a vulnerability finding reaches the SIEM."
         },
         {
           "module": "20",
@@ -244,20 +311,18 @@
     {
       "id": "sysadmin",
       "title": "IT or systems administrator with security",
-      "summary": "Running systems securely: Linux and Windows administration, the network services an admin operates, identity and Active Directory, certificates and keys, backups and change control, patching and the basics of cloud, containers and endpoint management.",
+      "summary": "Running systems securely: Linux and Windows administration, the network services an admin operates, identity and Active Directory, certificates and keys, backups and change control, patching and the basics of cloud and endpoint management.",
       "roles": [
         {
-          "id": "IO-WRL-006",
-          "name": "Systems Security Analysis"
+          "id": "IO-WRL-007",
+          "name": "Technical Support"
+        },
+        {
+          "id": "IO-WRL-005",
+          "name": "Systems Administration"
         }
       ],
       "lessons": [
-        "help-desk-tickets",
-        "troubleshooting-method",
-        "pc-hardware-handling",
-        "account-support",
-        "windows-support-tools",
-        "help-desk-network",
         "cia-and-risk",
         "careers",
         "security-controls",
@@ -265,17 +330,26 @@
         "evidence-reasoning",
         "technical-writing",
         "practice-lab",
+        "help-desk-tickets",
+        "troubleshooting-method",
+        "pc-hardware-handling",
+        "account-support",
+        "windows-support-tools",
+        "help-desk-network",
         "data-representation",
         "hardware-basics",
+        "linux-shell",
         "processes-and-memory",
         "filesystems",
         "boot-trust",
-        "linux-shell",
         "linux-permissions",
         "linux-packages",
         "linux-services",
         "linux-logging",
         "linux-hardening",
+        "linux-ops",
+        "linux-system",
+        "reading-python-and-bash-scripts",
         "network-layers",
         "ip-addressing",
         "switching",
@@ -290,7 +364,6 @@
         "email-protocols",
         "firewalls",
         "vpns",
-        "wireless-security",
         "zero-trust",
         "powershell",
         "windows-identity",
@@ -305,7 +378,6 @@
         "pki",
         "tls",
         "key-management",
-        "data-encryption",
         "authentication",
         "authorization",
         "privileged-access",
@@ -320,14 +392,83 @@
         "availability",
         "backups",
         "change-control",
-        "log-sources",
+        "ir-preparation",
+        "containment",
+        "eradication",
         "asset-inventory",
         "vulnerability-scanning",
+        "cve-and-cvss",
         "patching",
         "remediation-closure",
         "shared-responsibility",
         "endpoint-management",
-        "runbooks"
+        "policies",
+        "runbooks",
+        "portfolio",
+        "self-assessment",
+        "job-search"
+      ],
+      "moved": [
+        {
+          "lessons": [
+            "help-desk-tickets",
+            "troubleshooting-method",
+            "pc-hardware-handling",
+            "account-support",
+            "windows-support-tools",
+            "help-desk-network"
+          ],
+          "note": "Module 0 comes after Module 1 here: its Mission needs the terminal that Lesson 1.7 sets up."
+        },
+        {
+          "lessons": [
+            "linux-shell"
+          ],
+          "note": "Lesson 3.1 comes before Lesson 2.3: it teaches the terminal commands that later lessons of Module 2 already use."
+        }
+      ],
+      "start": [
+        "For people who want to run systems. It starts from zero.",
+        "Already work in IT support? Follow this track, then press Leave Module 0 out at the top of this page. You can bring it back at any time.",
+        "Already an administrator and want to move into security? Look at the SOC analyst track first. It has less that you know."
+      ],
+      "abilities": [
+        "tickets-and-handover",
+        "run-linux",
+        "control-network-traffic",
+        "plan-recovery"
+      ],
+      "job": "The first job this prepares for is IT support. Administrator jobs usually follow after some years.",
+      "lacks": "Work in a real Microsoft 365 tenant, running a virtualization host, cabling, printers, physical switches (Lesson 4.3 configures a simulated one), and storage beyond a first look.",
+      "project": {
+        "capstone": "2",
+        "lessons": [
+          "ids-ips"
+        ],
+        "note": "Record and explain traffic on your own small network."
+      },
+      "extras": [
+        {
+          "lessons": [
+            "kernel-and-syscalls"
+          ],
+          "mission": "2",
+          "note": "The one lesson Mission 2 still needs."
+        },
+        {
+          "lessons": [
+            "service-identification",
+            "wireless-security",
+            "data-encryption"
+          ],
+          "note": "Finding out what listens on a port, Wi-Fi, and encrypting data on disks and in backups."
+        },
+        {
+          "lessons": [
+            "log-sources"
+          ],
+          "note": "What to log and why, if you run a central log server."
+        }
       ],
       "missions": [
         {
@@ -378,7 +519,7 @@
         {
           "module": "9",
           "keep": false,
-          "note": "Needs Lessons 9.1, 9.3, 9.4, 1.6, 9.2, 9.5, 9.6, 9.7; this track leaves out 9.1, 9.2, so the Mission is not part of it."
+          "note": "Needs Lessons 9.1, 9.3, 9.4, 1.6, 9.2, 9.5, 9.6, 9.7; this track leaves out 9.1, 9.2, 9.7, so the Mission is not part of it."
         },
         {
           "module": "10",
@@ -392,18 +533,18 @@
         },
         {
           "module": "13",
-          "keep": false,
-          "note": "Needs Lessons 13.5, 13.4, 13.1, 13.3, 13.6, 1.6, 8.3, 13.2; this track leaves out 13.1, 13.3, 8.3, 13.2, so the Mission is not part of it."
+          "keep": true,
+          "note": "Needs Lessons 13.5, 13.4; all are in this track."
         },
         {
-          "module": "14",
+          "module": "16",
           "keep": false,
-          "note": "Needs Lessons 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 8.3, 14.7, 14.8; this track leaves out 14.2, 14.3, 14.4, 14.5, 14.6, 8.3, 14.7, 14.8, so the Mission is not part of it."
+          "note": "Needs Lessons 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 1.5, 15.1, 14.3, 14.1, 14.4, 12.7; this track leaves out 16.2, 16.4, 16.6, 15.1, 14.3, 14.1, 14.4, 12.7, so the Mission is not part of it."
         },
         {
           "module": "18",
-          "keep": false,
-          "note": "Needs Lessons 18.1, 18.2, 18.3, 18.4, 18.5; this track leaves out 18.3, so the Mission is not part of it."
+          "keep": true,
+          "note": "Needs Lessons 18.1, 18.2, 18.3, 18.4, 18.5; all are in this track."
         },
         {
           "module": "23",
@@ -416,9 +557,14 @@
           "note": "Needs Lessons 25.2, 25.3, 25.4, 25.1, 25.5; this track leaves out 25.2, 25.3, 25.4, 25.1, so the Mission is not part of it."
         },
         {
+          "module": "27",
+          "keep": false,
+          "note": "Needs Lessons 27.1, 27.2, 27.4, 27.6, 27.3, 27.5; this track leaves out 27.1, 27.4, 27.6, 27.3, 27.5, so the Mission is not part of it."
+        },
+        {
           "module": "28",
           "keep": false,
-          "note": "Needs Lessons 28.1, 28.3, 28.4, 28.2, 28.5, 1.6, 1.5, 8.8, 8.7, 20.5, 8.2; this track leaves out 28.3, 28.4, 28.2, 28.5, 8.8, 20.5, so the Mission is not part of it."
+          "note": "Needs Lessons 28.1, 28.3, 28.4, 28.2, 28.5, 1.6, 1.5, 8.8, 8.7, 20.5, 8.2; this track leaves out 28.2, 8.8, 20.5, so the Mission is not part of it."
         }
       ],
       "skipped": [
@@ -427,12 +573,12 @@
           "note": "Skips threats, attacks and threat modeling as a module. You give up the attack frameworks (Cyber Kill Chain, ATT&CK) and threat modeling; the track keeps the Active Directory attack lesson (11.7) so you see what attackers do to the systems you run."
         },
         {
-          "module": "15",
-          "note": "Skips detection engineering. You give up writing and testing detection rules (Sigma, YARA, KQL), which is SOC work rather than administration."
+          "module": "14",
+          "note": "Skips logging and SIEM work. You give up central collection, alert triage and phishing analysis; the Linux and Windows logging lessons still teach the logs on the machines you run."
         },
         {
-          "module": "16",
-          "note": "Skips incident response. You give up the response lifecycle and containment and recovery decisions; administrators are often pulled into incidents, so add Module 16 if that is part of the job you want."
+          "module": "15",
+          "note": "Skips detection engineering. You give up writing and testing detection rules (Sigma, YARA, KQL), which is SOC work rather than administration."
         },
         {
           "module": "17",
@@ -461,10 +607,6 @@
         {
           "module": "26",
           "note": "Skips malware analysis. You give up sample handling and reverse engineering, which is specialist work."
-        },
-        {
-          "module": "27",
-          "note": "Skips governance, risk and compliance. You give up risk registers, policies, frameworks and audits; you will meet them as the baselines and audit evidence you are asked to produce."
         },
         {
           "module": "A",
@@ -499,15 +641,16 @@
         "technical-writing",
         "practice-lab",
         "data-representation",
+        "linux-shell",
         "boot-trust",
         "linux-logging",
+        "reading-python-and-bash-scripts",
         "network-layers",
         "tcp-udp",
-        "packet-capture",
-        "zero-trust",
         "windows-logging",
         "windows-baselines",
         "data-formats",
+        "git",
         "hashing",
         "pki",
         "key-management",
@@ -532,7 +675,6 @@
         "incident-communication",
         "post-incident",
         "evidence-handling",
-        "network-forensics",
         "asset-inventory",
         "vulnerability-scanning",
         "cve-and-cvss",
@@ -552,15 +694,55 @@
         "security-frameworks",
         "regulations",
         "audits",
-        "defense-compliance",
+        "security-awareness-programs",
         "runbooks",
         "continuous-learning",
+        "portfolio",
         "self-assessment",
         "job-search",
         "ai-basics",
         "ai-evaluation",
-        "ot-ics",
         "physical-security"
+      ],
+      "moved": [
+        {
+          "lessons": [
+            "linux-shell"
+          ],
+          "note": "Lesson 3.1 comes before Lesson 2.6: it teaches the terminal commands that later lessons of Module 2 already use."
+        }
+      ],
+      "start": [
+        "You need good written English and patience with documents. IT experience helps here more than in the other two tracks.",
+        "You read systems more than you build them: a log line, a rule, a short script, and what each one proves."
+      ],
+      "abilities": [
+        "judge-risk",
+        "fix-weaknesses",
+        "plan-recovery"
+      ],
+      "job": "GRC jobs often ask for work experience, and some for a degree. A realistic first aim is junior audit or vendor risk work beside a profession you already have.",
+      "lacks": "Building or running the systems you review. Firewall rules and directories are in the IT administrator track. Web flaws are in Module 21, which no track holds.",
+      "project": {
+        "missions": [
+          "13",
+          "27"
+        ],
+        "note": "No capstone fits this track yet. Its largest pieces of work for a portfolio are Missions 13 and 27."
+      },
+      "extras": [
+        {
+          "lessons": [
+            "ot-ics"
+          ],
+          "note": "For work in industry: the systems that run machines."
+        },
+        {
+          "lessons": [
+            "prompt-injection"
+          ],
+          "note": "For reviewing AI tools: the attack that most of their controls are about."
+        }
       ],
       "missions": [
         {
@@ -576,17 +758,12 @@
         {
           "module": "3",
           "keep": false,
-          "note": "Needs Lessons 3.1, 3.2, 3.4, 3.5, 3.6, 1.3, 1.6; this track leaves out 3.1, 3.2, 3.4, 3.6, so the Mission is not part of it."
+          "note": "Needs Lessons 3.1, 3.2, 3.4, 3.5, 3.6, 1.3, 1.6; this track leaves out 3.2, 3.4, 3.6, so the Mission is not part of it."
         },
         {
           "module": "4",
           "keep": false,
-          "note": "Needs Lessons 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 1.6, 3.6; this track leaves out 4.2, 4.3, 4.5, 3.6, so the Mission is not part of it."
-        },
-        {
-          "module": "6",
-          "keep": false,
-          "note": "Needs Lessons 6.1, 6.5, 4.3, 4.5, 4.4, 1.6, 4.1; this track leaves out 6.1, 4.3, 4.5, so the Mission is not part of it."
+          "note": "Needs Lessons 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 1.6, 3.6; this track leaves out 4.2, 4.3, 4.5, 4.6, 3.6, so the Mission is not part of it."
         },
         {
           "module": "7",
@@ -596,7 +773,7 @@
         {
           "module": "8",
           "keep": false,
-          "note": "Needs Lessons 8.1, 8.2, 8.3, 8.5, 8.6, 8.7, 8.8, 3.5, 8.4, 8.9, 8.10, 8.11; this track leaves out 8.1, 8.2, 8.5, 8.6, 8.7, 8.8, 8.4, 8.9, 8.10, 8.11, so the Mission is not part of it."
+          "note": "Needs Lessons 8.1, 8.2, 8.3, 8.5, 8.6, 8.7, 8.8, 3.5, 8.4, 8.9, 8.10, 8.11; this track leaves out 8.1, 8.2, 8.5, 8.6, 8.8, 8.4, 8.9, 8.10, 8.11, so the Mission is not part of it."
         },
         {
           "module": "9",
@@ -616,12 +793,12 @@
         {
           "module": "13",
           "keep": true,
-          "note": "Needs Lessons 13.5, 13.4, 13.1, 13.3, 13.6, 1.6, 8.3, 13.2; all are in this track."
+          "note": "Needs Lessons 13.5, 13.4; all are in this track."
         },
         {
           "module": "14",
           "keep": false,
-          "note": "Needs Lessons 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 8.3, 14.7, 14.8; this track leaves out 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, so the Mission is not part of it."
+          "note": "Needs Lessons 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 8.1, 8.3; this track leaves out 14.2, 14.3, 14.4, 14.5, 14.6, 8.1, so the Mission is not part of it."
         },
         {
           "module": "16",
@@ -631,7 +808,7 @@
         {
           "module": "17",
           "keep": false,
-          "note": "Needs Lessons 17.1, 17.2, 17.3, 17.5, 17.6, 17.7; this track leaves out 17.2, 17.3, 17.5, 17.7, so the Mission is not part of it."
+          "note": "Needs Lessons 17.1, 17.2, 17.3, 17.5, 17.6, 17.7; this track leaves out 17.2, 17.3, 17.5, 17.6, 17.7, so the Mission is not part of it."
         },
         {
           "module": "18",
@@ -666,12 +843,12 @@
         {
           "module": "27",
           "keep": true,
-          "note": "Needs Lessons 27.1, 27.2, 27.4, 27.6, 17.6, 27.3, 27.5; all are in this track."
+          "note": "Needs Lessons 27.1, 27.2, 27.4, 27.6, 27.3, 27.5; all are in this track."
         },
         {
           "module": "28",
           "keep": false,
-          "note": "Needs Lessons 28.1, 28.3, 28.4, 28.2, 28.5, 1.6, 1.5, 8.8, 8.7, 20.5, 8.2; this track leaves out 28.3, 8.8, 8.7, 20.5, 8.2, so the Mission is not part of it."
+          "note": "Needs Lessons 28.1, 28.3, 28.4, 28.2, 28.5, 1.6, 1.5, 8.8, 8.7, 20.5, 8.2; this track leaves out 8.8, 20.5, 8.2, so the Mission is not part of it."
         },
         {
           "module": "A",
@@ -681,7 +858,7 @@
         {
           "module": "B",
           "keep": false,
-          "note": "Needs Lessons B.1, B.2, B.3, B.4, B.5, 1.3, 6.1, 6.5, 18.2, 13.6, 13.4, 12.9; this track leaves out B.2, B.3, B.5, 6.1, so the Mission is not part of it."
+          "note": "Needs Lessons B.1, B.2, B.3, B.4, B.5, 1.3, 6.1, 6.5, 18.2, 13.6, 13.4, 12.9; this track leaves out B.1, B.2, B.3, B.5, 6.1, 6.5, so the Mission is not part of it."
         }
       ],
       "skipped": [
@@ -692,6 +869,10 @@
         {
           "module": "5",
           "note": "Skips core network services as a module. You give up DNS, DHCP, HTTP, remote access and email protocols in detail, so technical findings about those services will need a colleague's reading."
+        },
+        {
+          "module": "6",
+          "note": "Skips network defenses. You give up firewall rules, VPNs and intrusion detection; Lesson 13.2 still shows how to design zones and test them, which is the part a GRC analyst reviews."
         },
         {
           "module": "11",

@@ -33,6 +33,11 @@ This lesson builds on these:
 - Enrollment binding an account to a person, from [Authentication, authorization and accounting](lesson:aaa). Enrollment is the start of the lifecycle.
 - A Linux terminal: your WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3) in November 2026.
 
+**If you have not read one of these, this is enough to start:**
+
+- [Sessions and logout](lesson:sessions): A session is the server's record of one login, so a user stays signed in without giving the password again. The browser presents the session's ID with each request. Delete the record, and that ID stops working.
+- [Tokens and JWTs](lesson:tokens): An access token is a short-lived credential an app presents to reach data. A refresh token lasts longer, and the app sends it to the issuer to get a new access token. Revoke it, and no new ones come.
+
 ## What you'll be able to do
 
 - Describe the joiner-mover-leaver lifecycle and what clean deprovisioning must revoke.

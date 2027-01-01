@@ -28,6 +28,11 @@ This lesson builds on these:
 sudo apt install jq
 ```
 
+**If you have not read one of these, this is enough to start:**
+
+- [Proxies and load balancers](../06_Network_defenses/06-02_proxies.md) (Lesson 6.2): A load balancer spreads requests across several servers that do the same job. It sends each one a regular test request, called a health check, and stops using any server that fails it.
+- [Talking to APIs](../08_Scripting_automation_and_version_control/08-04_apis.md) (Lesson 8.4): With exponential backoff, a client doubles its longest wait after each failed try. Jitter makes the wait random, so clients don't all retry together. `Retry-After` is a response header that says when to try again.
+
 ## What you'll be able to do
 
 - Convert an availability percentage into expected downtime, relate it to MTBF and MTTR, and set a service level objective for a system.

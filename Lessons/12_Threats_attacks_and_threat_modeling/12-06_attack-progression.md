@@ -28,6 +28,10 @@ No earlier lesson is required, but this one recaps these:
 sudo apt install nftables
 ```
 
+**If you have not read one of these, this is enough to start:**
+
+- [Users, groups and permissions](../03_Linux_fundamentals/03-02_linux-permissions.md) (Lesson 3.2): In mode 4755, 755 lets the owner read, write and run the file and everyone else read and run it. The leading 4 is setuid: the program runs with its owner's rights. A leading 2 is setgid: the program runs with its file's group.
+
 ## What you'll be able to do
 
 - Explain how exposed services and misconfigurations create an attack surface, and find a service listening on every address with `ss`.

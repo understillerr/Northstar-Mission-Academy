@@ -284,7 +284,7 @@
       {
         "type": "self",
         "prompt": "Write one sentence for a 13.2 control and one for a 13.3 control.",
-        "expected": "13.2: run the zone test matrix with matrix.sh and FAIL if any line fails. 13.3: FAIL if any integration in integrations.json has extra scopes or a credential older than a year, using that lesson's jq review.",
+        "expected": "13.2: run the zone test matrix with matrix.sh and FAIL if any line fails. 13.3: FAIL if any integration in integrations.json has extra scopes or a credential older than a year, using that lesson's jq review. If your track skips those lessons, two other controls from this module count the same. 13.4: FAIL if fewer than two portal proxies pass their health check. 13.5: FAIL if the last restore test in catalog.json is older than 90 days or took longer than the 4-hour RTO.",
         "explanation": "Not scored. Each sentence must say what makes it FAIL."
       },
       {

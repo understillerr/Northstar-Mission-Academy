@@ -32,6 +32,10 @@ No earlier lesson is required, but this one recaps these:
 - Querying JSON lines with `jq`, from [Working with data: CSV, JSON, regex and SQL](lesson:data-formats) (install it with `sudo apt install jq` if you skipped it).
 - A Linux terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. You need `python3` and `jq`, and nothing here needs `sudo`. The outputs shown here were captured in WSL2 Ubuntu 24.04 (jq 1.7.1) in November 2026.
 
+**If you have not read one of these, this is enough to start:**
+
+- [Privileged and conditional access](lesson:privileged-access): Standing privilege is access an account holds all the time, whether or not it's being used. Just-in-time access is granted only when it's needed, for one task, and expires by itself.
+
 ## What you'll be able to do
 
 - Define insider threat and distinguish malicious, negligent and compromised insiders.

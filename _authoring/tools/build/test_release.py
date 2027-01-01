@@ -355,7 +355,8 @@ def check_tracks_released(tc, dest, cv3):
     for t in cv3['tracks']:
         h = html[t['id']]
         held = [s for s in t['lessons'] if s in unreleased]
-        tc.assertEqual(h.count('class="badge muted">not yet released<'), len(held), 'track %s badges' % t['id'])
+        shown = t['lessons'] + t['project'].get('lessons', []) + [s for x in t['extras'] for s in x['lessons'] + x['needs']]
+        tc.assertEqual(h.count('class="badge muted">not yet released<'), sum(s in unreleased for s in shown), 'track %s badges' % t['id'])
         tc.assertEqual([s for s in held if 'href="#lesson/%s"' % s in h], [], 'track %s links an unreleased lesson' % t['id'])
         tc.assertEqual([s for s in t['lessons'] if s not in unreleased and 'href="#lesson/%s"' % s not in h], [],
                        'track %s misses a released lesson link' % t['id'])
@@ -388,7 +389,7 @@ def make_fixture(top):
     shutil.copytree(L.LESSONS_DIR, os.path.join(root, '_authoring', 'lessons'),
                     ignore=shutil.ignore_patterns('__pycache__'))
     os.makedirs(os.path.join(root, '_authoring', 'build'))
-    for n in ('lab_tools.json', 'lesson_paths.json', 'tracks.json', 'secplus_sy0-801.json',   # P5 adds tracks and secplus
+    for n in ('lab_tools.json', 'lesson_paths.json', 'tracks.json', 'prereq_marks.json', 'secplus_sy0-801.json',   # P5 adds tracks and secplus
               'exam_cysa_cs0-004.json', 'exam_sc-200.json', 'release.json', 'abilities.json'):   # Phase G; MF-269
         shutil.copyfile(os.path.join(L.AUTHORING, 'build', n), os.path.join(root, '_authoring', 'build', n))
     shutil.copytree(os.path.join(L.AUTHORING, 'build', 'checkpoints'), os.path.join(root, '_authoring', 'build', 'checkpoints'))   # P5-3

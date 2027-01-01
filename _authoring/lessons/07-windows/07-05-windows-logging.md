@@ -34,6 +34,12 @@ This lesson uses ideas from earlier lessons:
 
 You need a Windows 11 PC or a Windows 11 VM; Sysmon's download page lists Windows 11 and later as its supported client versions. Some commands work in a normal PowerShell window. The Security log, `auditpol` and Sysmon need a window opened with **Run as administrator**. A normal window doesn't say "access denied" when it can't read the Security log. On the course's Windows 11 Pro test VM (November 9, 2026), a Security log query in a normal window printed `No events were found that match the specified selection criteria.`, and with `-ErrorAction SilentlyContinue` added it quietly returned a count of 0. Both look like an empty log, and neither is one.
 
+**If you have not read one of these, this is enough to start:**
+
+- [PowerShell fundamentals](lesson:powershell): PowerShell commands output objects with named properties. The pipe `|` passes them on. `Where-Object` keeps the ones that match, and `Select-Object` keeps chosen properties. `@{n="Name";e={...}}` adds a column you define.
+- [Windows identity: users, SIDs and tokens](lesson:windows-identity): A security identifier (SID) is the permanent value Windows uses to identify an account or group. Its last number is the RID. Accounts people create get RIDs of about 1000 and up. An elevated token means administrator rights.
+- [Processes, services and persistence points](lesson:windows-services): A Windows service is a program Windows runs and manages in the background, often from startup. A process that starts another is its parent. Persistence means software keeps running or keeps access after a restart. Attackers install services to get it.
+
 ## What you'll be able to do
 
 - Name the main Windows event logs and query them with `Get-WinEvent`.

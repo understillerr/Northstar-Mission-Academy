@@ -29,6 +29,10 @@ To check for jq, run `jq --version`. If it says `command not found` and you can 
 sudo apt install jq
 ```
 
+**If you have not read one of these, this is enough to start:**
+
+- [Sessions and logout](../10_Identity_and_access/10-03_sessions.md) (Lesson 10.3): After sign-in, the server remembers the visit as a session and gives the browser a token. Whoever holds that token is treated as that user, with no password asked. Revoking the session on the server makes the token worthless.
+
 ## What you'll be able to do
 
 - List an attacker's footholds and match each to the containment action that removes it.

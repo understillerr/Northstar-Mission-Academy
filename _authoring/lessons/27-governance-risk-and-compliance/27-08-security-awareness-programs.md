@@ -33,6 +33,10 @@ No earlier lesson is required, but this one builds on these:
 
 Every person, roster, test and number at Northstar in this lesson is made up and labeled FAKE in file names. The scripts are teaching models that show the reasoning; they aren't a product.
 
+**If you have not read one of these, this is enough to start:**
+
+- [Threat actors and vectors](lesson:threat-actors-and-vectors): Attackers also target people. ATT&CK says the group Scattered Spider impersonates IT and help-desk staff. Chat apps can carry phishing, and a malicious USB device can inject keystrokes, as if someone were typing.
+
 ## What you'll be able to do
 
 - Assign onboarding, ongoing, targeted and corrective training from a roster and a set of written rules.

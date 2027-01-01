@@ -14,7 +14,7 @@ Plan for three to four hours for tasks 1 to 8, and about one more hour for task 
 
 ## Before you start
 
-This Mission uses Lessons 14.1 to 14.8. Reread these if anything below is unfamiliar:
+This Mission uses Lessons 14.1 to 14.6. Reread these if anything below is unfamiliar:
 
 - [What to log and why](lesson:log-sources): sources, coverage and what each one can tell you.
 - [The collection pipeline](lesson:log-pipeline): normalization, event time and ingestion time, at-least-once delivery, duplicates and silent sources.
@@ -22,6 +22,7 @@ This Mission uses Lessons 14.1 to 14.8. Reread these if anything below is unfami
 - [Alert triage and the SOC workflow](lesson:alert-triage): priority, dispositions, escalation with evidence, and shift handoff.
 - [Analyzing a phishing report](lesson:phishing-analysis): reading a credential phish in proxy and sign-in logs.
 - [Automation and SOAR](lesson:soar): which of today's actions a playbook could have taken, and which needed you.
+- [Programming fundamentals](lesson:programming-basics) and [Working with data: CSV, JSON, regex and SQL](lesson:data-formats): in task 4 you write a short Python script that reads JSON lines, parses log lines and writes JSON lines.
 - Your terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. You need `python3` and `jq`; nothing in tasks 1 to 8 needs `sudo`.
 - For task 9 only: the Wazuh 4.14.x server (not 5.0) and the `nslab-wsl` agent from Try it Parts 6 and 7 of [SIEM, EDR, NDR and XDR](lesson:siem-and-edr), running.
 

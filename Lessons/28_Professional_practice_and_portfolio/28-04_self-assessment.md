@@ -20,6 +20,10 @@ Sam Example (FAKE) has finished this course and believes they are good at log tr
 
 Every learner, reviewer, score, evidence item and target profile here is made up and labeled FAKE. The NIST, OPM and research sources are real. The scripts are teaching models, not a validated test.
 
+**If you have not read one of these, this is enough to start:**
+
+- [Alert triage and the SOC workflow](../14_Logging_SIEM_and_security_operations/14-04_alert-triage.md) (Lesson 14.4): Triage is the quick first assessment of an alert: is it real, what does it affect, how urgent is it, and what happens next? You close it with a recorded reason, keep investigating, or escalate it.
+
 ## What you'll be able to do
 
 - Sort the evidence for one skill into explain, perform, debug and document, and name what is missing.

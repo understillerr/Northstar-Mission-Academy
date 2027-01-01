@@ -21,6 +21,10 @@ This lesson builds on these:
 - For Try it Part 7 only: an internet connection once, a few hundred megabytes of free disk space, and Podman, the free container engine that [Single sign-on and federation](../10_Identity_and_access/10-05_sso.md) (Lesson 10.5) Part 7 installs. Velociraptor is free and open source and needs no account. Part 7's outputs were captured in December 2026 in WSL2 Ubuntu 24.04.5 with Podman 4.9.3 and Velociraptor 0.77.4. If you can't install software, do Part 7 from the outputs shown and in Check your answers.
 - For Try it Part 8 only: the Kusto emulator and Splunk Free containers and the `kql.sh` and `spl.sh` helpers from [Alert triage and the SOC workflow](../14_Logging_SIEM_and_security_operations/14-04_alert-triage.md) (Lesson 14.4) Try it Part 9; the PC & lab setup pages "Kusto emulator" and "Splunk Free" give their downloads, licenses and limits. Both are free and need no account. Part 8's outputs were captured on December 18, 2026 in Ubuntu 24.04 with rootless Podman 4.9.3, the Kusto emulator image `kustainer-linux:latest` and Splunk 10.6.2.5.
 
+**If you have not read one of these, this is enough to start:**
+
+- [Single sign-on and federation](../10_Identity_and_access/10-05_sso.md) (Lesson 10.5): Podman is a free container engine: it runs packaged programs, called containers, on your machine. Only Try it Part 7 and Part 8 need it. Install it once in WSL2 with `sudo apt-get update && sudo apt-get -y install podman`.
+
 ## What you'll be able to do
 
 - Expand an incident's scope by pivoting from known indicators across log sources, and check it on the endpoints themselves with a Velociraptor hunt.

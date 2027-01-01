@@ -24,7 +24,7 @@ Security work runs on data: logs, exports from tools, inventories, alerts. Every
 
 This lesson has no required earlier lessons, but it leans on a few:
 
-- Python basics from [Programming fundamentals](lesson:programming-basics): variables, lists, dictionaries, loops, functions, `import` and reading files with `with open(...)`.
+- Python basics from [Programming fundamentals](lesson:programming-basics): variables, lists, dictionaries, loops, functions, `import` and reading files with `with open(...)`. You need that lesson to write the module in Try it Part 8, which is optional without it. For everything else, being able to read the Python is enough: every other script is given to you complete.
 - The SSH authentication log format from [Linux logging and auditing](lesson:linux-logging): each line has a date and time without a year or time zone, the host name, `sshd[PID]`, and the event.
 - Shell pipes and exit status from [The shell and the filesystem](lesson:linux-shell): `$?` holds the last command's exit status, and 0 means success.
 - Time zones from [Writing up your work](lesson:technical-writing): a time zone is a clock's offset from Coordinated Universal Time (UTC).
@@ -38,6 +38,10 @@ You need `python3` (installed by default) and `jq` (`sudo apt install jq` if it'
 # Make the lesson folder and move into it
 mkdir -p ~/m8lab/data-formats && cd ~/m8lab/data-formats
 ```
+
+**If you have not read one of these, this is enough to start:**
+
+- [Programming fundamentals](lesson:programming-basics): A variable is a name for a value. A list holds values in order. A dictionary looks values up by key. A `for` loop repeats steps for each item. A function is a named, reusable block of code.
 
 ## What you'll be able to do
 
@@ -1219,6 +1223,8 @@ If it differs: `diff` shows the lines that moved. Look for output that isn't sor
 **Checkable result:** part 1 reports 6 failures; part 3 prints 3; part 4 shows 5 for 203.0.113.45 and 1 for 198.51.100.23; part 5 prints `admin 2`, `root 2`, `jlee 1`, `test 1` in that order; part 6 exits with 3; part 7 prints `identical`.
 
 **Part 8: write it from blank.**
+
+This part is optional if you haven't read [Programming fundamentals](lesson:programming-basics), because it asks you to write Python yourself. The Python in the rest of this lesson is there to be read and run as given.
 
 Purpose: read JSON, match with a regular expression and write CSV in one small module that you wrote alone, checked by a test file down to the last byte.
 

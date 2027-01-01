@@ -33,6 +33,10 @@ This lesson builds on these:
 - True positives, false positives and false negatives, also from [Intrusion detection and prevention](lesson:ids-ips).
 - The portal's threat model and attack tree, from [Threat modeling](lesson:threat-modeling), and the recovery-interference rule, from [Malware types](lesson:malware-types).
 
+**If you have not read one of these, this is enough to start:**
+
+- [Intrusion detection and prevention](lesson:ids-ips): A true positive is an alert on a real attack. A false positive is an alert on harmless activity. A false negative is an attack that raised no alert. A true negative is harmless activity left alone.
+
 ## What you'll be able to do
 
 - Explain secure-by-default design and find a risky default in configuration code.

@@ -20,6 +20,11 @@ This lesson uses skills from earlier lessons:
 - Writing times with a time zone and separating what you saw from what it means, from [Writing up your work](../01_Security_orientation/01-06_technical-writing.md) (Lesson 1.6).
 - A Linux terminal: your WSL2 Ubuntu terminal from Module 1 or your lab guest. The sample-file commands run anywhere and were captured in WSL2 Ubuntu 24.04; the journal and audit sections say what depends on the machine. The two audit events shown were captured on November 12, 2026 on an Ubuntu 24.04 Desktop lab guest in VirtualBox (auditd 3.1.2), where the test account was made with `adduser`'s non-interactive options.
 
+**If you have not read one of these, this is enough to start:**
+
+- [Users, groups and permissions](03-02_linux-permissions.md) (Lesson 3.2): Linux knows each account by a number, its user ID (UID). The administrator account, root, is UID 0. `sudo` runs one command as root. A group is a named set of users that can share access to files.
+- [Processes and services](03-04_linux-services.md) (Lesson 3.4): A service is a program that runs in the background. systemd starts and supervises services and calls each thing it manages a unit, such as `rsyslog.service`. Every running program (a process) has a number, its process ID (PID).
+
 ## What you'll be able to do
 
 - Name the main Linux log locations and explain what the authentication log records.
@@ -41,9 +46,9 @@ A **log** is a time-stamped record of events written by the system or a program.
 **Text log files in /var/log.** Many distributions, including Ubuntu, run a logging service that writes plain text files under `/var/log`. Ubuntu's documentation describes the important ones:
 
 - `/var/log/syslog`: the general system log, usually the most complete. Check it when you can't find something elsewhere.
-- `/var/log/auth.log`: the **authentication log**. It records activity from login and privilege mechanisms, including SSH logins, `sudo` use and the PAM authentication system. This is the first place to look when someone asks who logged in. Two names in that sentence are new. SSH (Secure Shell) is the standard way to log in to a Linux server over the network and get a shell on it; the program on the server that accepts those logins is called `sshd`. PAM (Pluggable Authentication Modules) is the part of Linux that programs such as `sshd` and `sudo` hand a login to, so it can check the password and open the session. For now you only need to recognize both names in log lines. Modules 5 and 10 cover them properly.
+- `/var/log/auth.log`: the **authentication log**. It records activity from login and privilege mechanisms, including SSH logins, `sudo` use and the PAM authentication system. This is the first place to look when someone asks who logged in. SSH (Secure Shell) is the standard way to log in to a Linux server over the network and get a shell on it; the program on the server that accepts those logins is called `sshd`. PAM (Pluggable Authentication Modules) is the part of Linux that programs such as `sshd` and `sudo` hand a login to, so it can check the password and open the session. Modules 5 and 10 cover both.
 
-Other distributions use different names. Red Hat family systems, for example, write authentication messages to `/var/log/secure`. The idea is the same.
+Other distributions use different names. Red Hat family systems, for example, write authentication messages to `/var/log/secure`.
 
 **The systemd journal.** Modern Linux systems also run `systemd-journald`, which collects messages from services, the kernel and programs into the **systemd journal**: a structured, indexed store rather than a plain text file. You read it with **journalctl**, the command-line tool for querying the journal.
 
@@ -213,9 +218,9 @@ Output:
 2026-10-28T08:02:17.093551-05:00 mpatel 192.0.2.10 publickey
 ```
 
-The account is now field 7, the address field 9 and the method field 5. Counting from the end of the line works in both formats for password lines: `$(NF-3)` is the address in either one, which is why Step 1 used it. It stops working on a real `Accepted publickey` line, where the key details add fields after `ssh2`, so for those lines count from the front. The new timestamp also answers the time zone question by itself: `2026-10-28T02:33:52.418207-05:00` is 07:33:52 UTC, with no need to ask anyone how the server's clock was set.
+The account is now field 7, the address field 9 and the method field 5. Counting from the end of the line works in both formats for password lines: `$(NF-3)` is the address in either one, which is why Step 1 used it. It stops working on a real `Accepted publickey` line, where the key details add fields after `ssh2`, so for those lines count from the front. The new timestamp also answers the time zone question by itself: `2026-10-28T02:33:52.418207-05:00` is 07:33:52 UTC.
 
-This course uses the text file for "who logged in" questions because Ubuntu, including WSL2, still writes `/var/log/auth.log`, and many servers and log exports you'll meet are text files. The journal holds the same login messages; the next part shows how to query it.
+This course uses the text file for "who logged in" questions because Ubuntu, including WSL2, still writes `/var/log/auth.log`. The next part shows how to query the journal.
 
 ### Querying the journal
 
@@ -260,7 +265,7 @@ adm
 50
 ```
 
-The account used for this lesson is in `adm`, so it read all 50. An account outside those groups isn't shut out completely: the manual says every user may read their own private journal, just not the system's or other users'. If there is nothing it may read, `journalctl` prints `No journal files were opened due to insufficient permissions.` instead. That's correct behavior, not a bug: logs reveal who did what, so not everyone may read everyone's. The block counts lines instead of printing them because the real entries name the machine and its users, which is exactly why access is restricted.
+The account used for this lesson is in `adm`, so it read all 50. An account outside those groups isn't shut out completely: the manual says every user may read their own private journal, just not the system's or other users'. If there is nothing it may read, `journalctl` prints `No journal files were opened due to insufficient permissions.` instead. That's correct behavior, not a bug. The block counts lines instead of printing them because the real entries name the machine and its users, which is why access is restricted.
 
 **How far back the journal goes.** Two settings decide this, and both are in the `journald.conf` manual. The first is where the journal is stored. On Ubuntu 24.04 the default is `auto`: if the folder `/var/log/journal` exists, entries are kept on disk there and survive a reboot. If it doesn't, they are kept only in memory, under `/run/log/journal`, and a reboot erases them. The second is size. By default the journal may fill up to 10% of the filesystem it's on, and never more than 4 GB. Once it's full, old entries are removed to make room. So before you tell anyone "the journal shows nothing for that night," check that the journal reaches back that far: plain `journalctl` starts with the oldest entry it still holds.
 

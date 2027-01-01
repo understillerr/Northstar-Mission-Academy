@@ -32,6 +32,11 @@ This lesson builds on:
 
 Run the commands in your WSL2 Ubuntu 24.04 terminal from Module 1, or in your Ubuntu lab guest, as your ordinary account. Nothing here needs `sudo` or installs anything: `bash`, `python3`, `curl`, `grep`, `sed`, `diff`, `ss` and `ip` come with Ubuntu 24.04, and the two test servers listen on 127.0.0.1 only. Everything the lesson writes goes in one folder, `~/reading`. The outputs were captured on December 18, 2026 on Ubuntu 24.04.5 with Bash 5.2.21 and Python 3.12.3, the versions Ubuntu 24.04 ships. Process IDs, times, and the home folder in Python's error messages will differ on your machine.
 
+**If you have not read one of these, this is enough to start:**
+
+- [Processes and services](lesson:linux-services): A process is a running program, and its process ID (PID) is its number. `kill` with that number sends the process a signal, a short message from the system. By default the signal asks it to end cleanly.
+- [Shell environment, scheduling and archives](lesson:linux-ops): `NAME=value` stores text in a variable, and `$NAME` puts it back. PATH is the variable that lists the folders searched for commands. `sed 's/old/new/'` replaces text. `diff` shows the lines that differ between two files.
+
 ## What you'll be able to do
 
 - Read a Bash script and say what it takes in (arguments, defaults, files), what it runs in the background, and what it cleans up when it exits.

@@ -1,38 +1,56 @@
 """Phase 5 step 1: role tracks. Shared by tracks_select.py (writes _authoring/build/tracks.json) and build.py
 (validates it and adds the computed fields to App/course-v3.js). No third-party packages."""
+import os
 import re
 
-TRACK_MIN, TRACK_MAX = 50, 70
+MARKS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'build', 'prereq_marks.json')
+ABILITIES_FILE = os.path.join(os.path.dirname(MARKS_FILE), 'abilities.json')
+PAGE_TEXTS = ('moved', 'start', 'abilities', 'job', 'lacks', 'project', 'extras')     # what a track page says besides its lists
+# Minutes of lessons a track may ask for, without Module 0 (January 1, 2027, Owner: a track is limited by hours and holds
+# every lesson its lessons need). It replaced a limit of 70 lessons, which counted a 65 and a 355 minute lesson alike.
+TRACK_LIMITS = {'soc': 8800, 'sysadmin': 8100, 'grc': 7200}
+MARKS = ('recall', 'helpful')
 BEFORE = re.compile(r'\n## Before you start\n(.*?)(?=\n## |\Z)', re.S)
 LINK = re.compile(r'\]\(lesson:([a-z0-9-]+)(?:#[^)\s]*)?\)')
 WHOLE = re.compile(r'whole module|all of Module|applies what Module [0-9A-B]+ taught', re.I)
 RANGE = re.compile(r'Lessons ([0-9A-B]+)\.([0-9]+) to \1\.([0-9]+)')
+REMINDERS = '**If you have not read one of these, this is enough to start:**'
+REMINDER = re.compile(r'^- \[[^\]]+\]\(lesson:([a-z0-9-]+)\): \S', re.M)
 
 
-def mission_needs(text, module, by_number):
-    """The lessons a Mission says it needs, read from its own "## Before you start" section: every lesson: link
-    there, every "Lessons N.a to N.b" range, and the whole module when the section says the Mission uses the whole
-    module. module: the map's module dict; by_number: lesson number -> slug. Returns slugs, without repeats."""
+def before(text):
     m = BEFORE.search(text.replace('\r\n', '\n'))
-    sec = m.group(1) if m else ''
+    return m.group(1) if m else ''
+
+
+def named_before(text, by_number):
+    """Every lesson a page names in its "## Before you start" section: lesson: links and "Lessons N.a to N.b" ranges."""
+    sec = before(text)
     out = list(LINK.findall(sec))
-    if WHOLE.search(sec):
-        out += [l['slug'] for l in module['lessons']]
     for r in RANGE.finditer(sec):
         out += [by_number[n] for n in ('%s.%d' % (r.group(1), i) for i in range(int(r.group(2)), int(r.group(3)) + 1))
                 if n in by_number]
-    if not m:
-        out += [l['slug'] for l in module['lessons']]   # no section: assume it needs its whole module
     return list(dict.fromkeys(out))
 
 
-def mission_decisions(slugs, modules, missions, by_number, number_of):
+def mission_needs(text, module, by_number, marks=None):
+    """The lessons a Mission needs, read from its own "## Before you start" section: every lesson it names there, and the
+    whole module when the section says the Mission uses the whole module, without those prereq_marks.json marks as recall
+    or helpful for this Mission. module: the map's module dict; by_number: lesson number -> slug."""
+    sec, out = before(text), named_before(text, by_number)
+    if not sec or WHOLE.search(sec):        # no section: assume it needs its whole module
+        out += [l['slug'] for l in module['lessons']]
+    soft = (marks or {}).get('mission-' + module['number'], {})
+    return [s for s in dict.fromkeys(out) if s not in soft]
+
+
+def mission_decisions(slugs, modules, missions, by_number, number_of, marks=None):
     """For every module with at least one lesson in the track: [module number, keep, note]."""
     inset, out = set(slugs), []
     for m in modules:
         if not any(l['slug'] in inset for l in m['lessons']) or m['number'] not in missions:
             continue
-        needs = mission_needs(missions[m['number']], m, by_number)
+        needs = mission_needs(missions[m['number']], m, by_number, marks)
         missing = [s for s in needs if s not in inset]
         nums = ', '.join(number_of[s] for s in needs)
         if missing:
@@ -44,10 +62,92 @@ def mission_decisions(slugs, modules, missions, by_number, number_of):
     return out
 
 
-def check(data, modules, fm, missions, role_text):
+def check_marks(data, modules, fm, bodies, missions):
+    """Problems with prereq_marks.json: {"marks": {lesson slug or "mission-N": {named lesson slug: "recall" | "helpful"}}}.
+    A lesson named under "Before you start" counts as needed unless it is marked here. recall: one or two sentences are
+    enough, and the page prints them under REMINDERS. helpful: the page works without it."""
+    marks = data.get('marks') if isinstance(data, dict) else None
+    if not isinstance(marks, dict):
+        return ['prereq_marks.json: no "marks"']
+    problems = []
+    by_number = {l['number']: l['slug'] for m in modules for l in m['lessons']}
+    pages = dict(bodies, **{'mission-' + n: t for n, t in missions.items()})
+    for page, row in marks.items():
+        if page not in pages:
+            problems.append('prereq_marks.json: unknown page %r' % page)
+            continue
+        text = pages[page]
+        named = set(named_before(text, by_number)) | set((fm.get(page) or {}).get('uses') or [])
+        for other, mark in row.items():
+            w = 'prereq_marks.json %s: %s' % (page, other)
+            if mark not in MARKS:
+                problems.append('%s: mark must be one of %s' % (w, MARKS))
+            if other not in named:
+                problems.append('%s is not named under "Before you start" (an old mark?)' % w)
+    for page, text in pages.items():
+        sec = before(text)
+        told = set(REMINDER.findall(sec.split(REMINDERS, 1)[1])) if REMINDERS in sec else set()
+        recall = {o for o, mark in marks.get(page, {}).items() if mark == 'recall'}
+        for o in sorted(recall - told):
+            problems.append('prereq_marks.json %s: %s is marked recall, but the page has no reminder for it' % (page, o))
+        for o in sorted(told - recall):
+            problems.append('%s: the reminder for %s is not marked recall in prereq_marks.json' % (page, o))
+    return problems
+
+
+def capstone_needs(text, by_number):
+    """What the "Prerequisites:" line of a capstone names: (lesson slugs, Mission numbers)."""
+    line = next((x for x in text.split('\n') if x.startswith('Prerequisites:')), '')
+    nums = ['%s.%d' % (m.lstrip('0') or '0', int(n)) for m, n in re.findall(r'/([0-9A-C]{1,2})-([0-9]{2})_', line)]
+    return [by_number[n] for n in nums if n in by_number], re.findall(r'\[Mission ([0-9A-C]+):', line)
+
+
+def needs_of(slug, fm, bodies, by_number, marks):
+    """The lessons a lesson needs: its uses and what it names under "Before you start", without what the marks soften."""
+    return [u for u in dict.fromkeys((fm[slug].get('uses') or []) + named_before(bodies[slug], by_number))
+            if u != slug and u not in marks.get(slug, {})]
+
+
+def check_page(t, w, pos, kept, by_number, capstones, abilities):
+    """Problems with what a track page says besides its lists: who it is for, the first job, the project, the extras, and what a
+    learner can do after it (ids of abilities.json, each shown in a Mission that the track keeps)."""
+    problems = []
+    for k in ('job', 'lacks'):
+        if len(t.get(k) or '') < 40:
+            problems.append('%s: no %r text' % (w, k))
+    if not t.get('start') or any(len(x) < 30 for x in t['start']):
+        problems.append('%s: "start" must say who starts where' % w)
+    for x in t.get('extras') or []:
+        for s in x['lessons']:
+            if s not in pos or s in t['lessons']:
+                problems.append('%s: extra lesson %r is unknown or already in the track' % (w, s))
+    if len(t.get('abilities') or []) < 3:
+        problems.append('%s: name at least three abilities' % w)
+    for a in t.get('abilities') or []:
+        x = abilities.get(a) or {}
+        proof = x.get('proof') or {}
+        if t['id'] not in (x.get('tracks') or []) or proof.get('kind') != 'mission' or proof.get('id') not in kept:
+            problems.append('%s: ability %r is not one that a Mission of this track shows' % (w, a))
+    pr = t.get('project') or {}
+    if not pr.get('note'):
+        problems.append('%s: no project' % w)
+    elif 'capstone' in pr:
+        have = set(t['lessons']) | set(pr['lessons'])
+        lessons, missions = capstone_needs(capstones.get(pr['capstone'], ''), by_number)
+        lack = [s for s in lessons if s not in have] + ['Mission ' + n for n in missions if n not in kept]
+        if lack or not lessons + missions:
+            problems.append('%s: project Capstone %s needs %s, which the track does not reach' % (w, pr['capstone'], ', '.join(lack) or 'something unknown'))
+    elif not pr.get('missions') or any(n not in kept for n in pr['missions']):
+        problems.append('%s: project names a Mission the track does not keep' % w)
+    return problems
+
+
+def check(data, modules, fm, missions, role_text, bodies, marks, capstones, abilities):
     """Problems with tracks.json (a list of strings; empty means valid). modules: the map's modules in order;
     fm: slug -> front matter of every written lesson; missions: module number -> mission.md text;
-    role_text: the text of the lesson the work role ids must come from."""
+    role_text: the text of the lesson the work role ids must come from; bodies: slug -> lesson Markdown;
+    marks: the "marks" of prereq_marks.json; capstones: number -> the text of its brief;
+    abilities: id -> entry of abilities.json. The promise on the track page is this check: what a lesson needs is in the track and comes earlier."""
     problems = []
     order = [l['slug'] for m in modules for l in m['lessons']]
     pos = {s: i for i, s in enumerate(order)}
@@ -79,33 +179,50 @@ def check(data, modules, fm, missions, role_text):
             seen.add(s)
         if problems:
             continue
-        # S6-5 (November 28, 2026, Owner): Module 0 sits outside the 50 to 70 cap; the cap counts every other lesson.
-        capped = [s for s in lessons if module_of[s]['number'] != '0']
-        if not TRACK_MIN <= len(capped) <= TRACK_MAX:
-            problems.append('%s: %d lessons outside Module 0, must be %d to %d' % (w, len(capped), TRACK_MIN, TRACK_MAX))
-        if [pos[s] for s in lessons] != sorted(pos[s] for s in lessons):
-            problems.append('%s: lessons are not in course order' % w)
+        # Module 0 stays outside the limit (Owner, November 28, 2026).
+        mins = sum(int(fm[s].get('minutes') or 0) for s in lessons if module_of[s]['number'] != '0')
+        if mins > TRACK_LIMITS.get(t['id'], 0):
+            problems.append('%s: %d minutes of lessons outside Module 0, the limit is %d' % (w, mins, TRACK_LIMITS.get(t['id'], 0)))
+        # Course order, except for the lessons the track moves and says so on its page (Owner, January 1, 2027).
+        moved = [s for x in t.get('moved') or [] for s in x.get('lessons') or []]
+        stay = [pos[s] for s in lessons if s not in moved]
+        if stay != sorted(stay) or any(s not in seen for s in moved):
+            problems.append('%s: lessons are not in course order, and "moved" does not say why' % w)
+        if any(len(x.get('note') or '') < 40 for x in t.get('moved') or []):
+            problems.append('%s: every "moved" entry needs a note' % w)
         for i, s in enumerate(lessons):
-            for u in fm[s].get('uses') or []:
-                if u not in seen or lessons.index(u) > i:
-                    problems.append('%s: %s uses %s, which is not earlier in the track' % (w, s, u))
-        # S6-5: was "all of modules[0]" while Module 1 was first in the map. Now: all of Module 1, preceded by all of
-        # Module 0 when the track takes any Module 0 lesson (Module 0 is whole or absent).
+            for u in needs_of(s, fm, bodies, by_number, marks):
+                if u not in lessons[:i]:
+                    problems.append('%s: Lesson %s (%s) needs Lesson %s (%s), which is not earlier in the track' % (
+                        w, number_of[s], s, number_of.get(u, '?'), u))
+        # All of Module 1 first. Module 0 is whole or absent, and its Mission needs the terminal Lesson 1.7 sets up.
         m0 = [l['slug'] for m in modules if m['number'] == '0' for l in m['lessons']]
         m1 = [l['slug'] for m in modules if m['number'] == '1' for l in m['lessons']]
-        first = (m0 if any(s in seen for s in m0) else []) + m1
+        first = m1 + (m0 if any(s in seen for s in m0) else [])
         if not m1 or lessons[:len(first)] != first:
-            problems.append('%s: must start with %sall of Module 1' % (w, 'all of Module 0, then ' if first != m1 else ''))
+            problems.append('%s: must start with all of Module 1%s' % (w, ', then all of Module 0' if first != m1 else ''))
+        # The page has a button that leaves Module 0 out: nothing else in the track may need it.
+        for s in lessons if first != m1 else []:
+            if s not in m0 and set(needs_of(s, fm, bodies, by_number, marks)) & set(m0):
+                problems.append('%s: Lesson %s needs Module 0, which the learner may leave out' % (w, number_of[s]))
         for r in t.get('roles') or []:
             if not re.fullmatch(r'[A-Z]{2}-WRL-[0-9]{3}', r.get('id', '')) or r['id'] not in role_text \
                     or r.get('name', '\0') not in role_text:
                 problems.append('%s: work role %r is not named in Lesson 1.2' % (w, r))
         if not t.get('roles'):
             problems.append('%s: no work roles' % w)
-        want = mission_decisions(lessons, modules, missions, by_number, number_of)
+        want = mission_decisions(lessons, modules, missions, by_number, number_of, marks)
         got = [[x.get('module'), x.get('keep'), x.get('note')] for x in t.get('missions') or []]
         if got != want:
             problems.append('%s: missions do not match the Missions\' own needs (rerun tracks_select.py)' % w)
+        kept = [x[0] for x in want if x[1]]
+        for n in kept:       # the Mission stands after the last lesson of its module
+            at = max(i for i, s in enumerate(lessons) if module_of[s]['number'] == n)
+            late = [number_of[s] for s in mission_needs(missions[n], next(m for m in modules if m['number'] == n), by_number, marks)
+                    if lessons.index(s) > at]
+            if late:
+                problems.append('%s: Mission %s needs Lessons %s, which come after it' % (w, n, ', '.join(late)))
+        problems += check_page(t, w, pos, kept, by_number, capstones, abilities)
         empty = [m['number'] for m in modules if not any(l['slug'] in seen for l in m['lessons'])]
         notes = [x.get('module') for x in t.get('skipped') or []]
         if notes != empty:
@@ -120,11 +237,21 @@ def check(data, modules, fm, missions, role_text):
     return problems
 
 
-def computed(t, fm, modules):
+def computed(t, fm, modules, abilities, needs):
     """What the build adds to a track: lesson count, minutes summed from the lessons' front matter, and the modules
-    it touches with how many of each module's lessons it keeps."""
+    it touches with how many of each module's lessons it keeps. needs: slug -> the lessons it needs; an extra says which of them lie outside
+    the track, because nothing else tells a learner who takes it."""
     inset = set(t['lessons'])
-    return {'count': len(t['lessons']), 'minutes': sum(int(fm[s].get('minutes') or 0) for s in t['lessons']),
+    order = [l['slug'] for m in modules for l in m['lessons']]
+
+    def minutes(slugs):
+        return sum(int((fm.get(s) or {}).get('minutes') or 0) for s in slugs)
+    return {'count': len(t['lessons']), 'minutes': minutes(t['lessons']),
+            'project': dict(t['project'], minutes=minutes(t['project'].get('lessons') or [])),
+            'abilities': [{'can': abilities[a]['can'], 'mission': abilities[a]['proof']['id'], 'limits': abilities[a]['proof']['limits']} for a in t['abilities']],
+            'extras': [dict(x, minutes=minutes(x['lessons']),
+                            needs=[u for u in order if u not in inset and u not in x['lessons']
+                                   and any(u in needs(s) for s in x['lessons'])]) for x in t['extras']],
             'modules': [[m['number'], sum(1 for l in m['lessons'] if l['slug'] in inset), len(m['lessons'])]
                         for m in modules]}
 

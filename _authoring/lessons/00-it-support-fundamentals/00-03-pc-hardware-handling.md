@@ -26,9 +26,13 @@ There is a security side too. Every drive you handle holds someone's data, and a
 
 This lesson builds on [A troubleshooting method](lesson:troubleshooting-method) and uses Northstar's help desk rules from [The help desk and the support ticket](lesson:help-desk-tickets). It needs no lab and no tools. The Try it parts are written answers.
 
-What a processor, memory and storage actually do (registers, caches, why memory forgets when the power goes off) is taught in Module 2, in [CPU, memory and storage](lesson:hardware-basics). This lesson is the technician's side: what the parts look like, where they sit, what goes wrong with them, and how to handle them. Read the two in either order.
+What a processor, memory and storage actually do (registers, caches, why memory forgets when the power goes off) is taught in Module 2, in the lesson named at the end of this section. This lesson is the technician's side: what the parts look like, where they sit, what goes wrong with them, and how to handle them. Read the two in either order.
 
 Northstar's rules in this lesson (who may open a device, what level 1 does with a hardware symptom) are made up for this course, like the rest of Northstar. The beep pattern in the first worked example belongs to an invented model.
+
+**If you have not read one of these, this is enough to start:**
+
+- [CPU, memory and storage](lesson:hardware-basics): The processor (CPU) carries out a program's instructions. RAM, or memory, holds running programs and their data and loses them when the power goes off. Storage, such as an SSD, keeps data without power.
 
 ## What you'll be able to do
 

@@ -45,6 +45,10 @@ The next command changes the system: run it only in WSL2 or the lab guest.
 sudo apt install jq
 ```
 
+**If you have not read one of these, this is enough to start:**
+
+- [Trust zones and management paths](lesson:trust-zones): A trust zone is a part of a system where everything is trusted to the same level. The zone policy is the firewall rules saying which connections may cross between zones. Administrators reach servers only through the jump host.
+
 ## What you'll be able to do
 
 - Explain observability and turn structured logs into a metric with an alert threshold.
@@ -600,7 +604,7 @@ Purpose: Practice choosing a control and naming what risk is left, not only runn
 
 Do: Write two or three sentences for each question.
 
-1. Part 2 showed that `review.sh` can be fooled. Pick one fix and say why: add `ssh` to the text it looks for; read the rules as data with `nft -j` and allow only rules on an approved list; or load the proposed ruleset into a test namespace and run the 13.2 test matrix before merge.
+1. Part 2 showed that `review.sh` can be fooled. Pick one fix and say why: add `ssh` to the text it looks for; read the rules as data with `nft -j` and allow only rules on an approved list; or load the proposed ruleset into a test namespace and run the 13.2 test matrix before merge. A test matrix is a list of connections between zones, each with the result the design expects: allow or deny. A script tries every connection and fails each one whose result doesn't match.
 2. At 06:00 on November 7 the firewall check and the backup checks fail at once. Which do you fix first, why, and how is the fix itself recorded?
 3. After Part 5 every check passes. Name one risk that's still there and the control you'd add for it.
 
@@ -612,7 +616,7 @@ If it differs: Compare your reasoning, not your wording, with the answers below.
 
 Purpose: Connect the validation job to controls from earlier in the module.
 
-Do: Write down, in one sentence each, how you'd extend `validate.sh` to check one control from [Trust zones and management paths](lesson:trust-zones) and one from [Third-party integrations](lesson:third-party-integrations). (No code needed; there's no single right answer.)
+Do: Pick two controls from two different lessons of this module that you have read. The question box names [Trust zones and management paths](lesson:trust-zones) (13.2) and [Third-party integrations](lesson:third-party-integrations) (13.3). If your track skips them, use [Availability and graceful degradation](lesson:availability) (13.4) and [Backups, RTO and RPO](lesson:backups) (13.5) instead; they count the same. Write down, in one sentence each, how you'd extend `validate.sh` to check each control. (No code needed; there's no single right answer.)
 
 Expected: Each sentence names the control, what the job reads, and what makes it FAIL.
 
@@ -658,7 +662,7 @@ If it differs: If you can't name what makes it FAIL, the check can't fail loudly
     - **Fix:** the namespace test is strongest, because it tests behavior whatever the spelling, the same way the 13.2 matrix proves the zones. An approved list read with `nft -j` is a good second. Adding `ssh` to the text fixes only this spelling; a set of ports or a source like `10.20.90.100` still slips through. A fast text check can stay as a first filter.
     - **First fix:** most teams close the unreviewed SSH path first, because it's an open exposure right now; a missed backup hurts only if you need to restore before the next good one, so restart the backup jobs straight after. Either order is defensible if you argue it. Putting back the approved policy is itself a change: record it as an emergency change with a `CHG-` number and review it afterward.
     - **Remaining risk:** whoever added the rule outside git can still do it; limit who can change the firewall directly ([Privileged and conditional access](lesson:privileged-access)'s just-in-time access) and alert on any direct change. Others: the full job runs once a day, so drift can live for up to 24 hours, and the backup check proves the jobs reported success, not that the backup restores ([Backups, RTO and RPO](lesson:backups)'s restore test).
-7. Example answers: **13.2:** run the zone test matrix with `matrix.sh` and fail if any line fails. **13.3:** check that no integration in `integrations.json` has extra scopes or a credential older than a year, using the `jq` review from that lesson.
+7. Example answers; any two are enough. **13.2:** run the zone test matrix with `matrix.sh` and fail if any line fails. **13.3:** check that no integration in `integrations.json` has extra scopes or a credential older than a year, using the `jq` review from that lesson. **13.4:** read the health check result of each portal proxy and fail if fewer than two are healthy. **13.5:** read the last restore test in `catalog.json` and fail if it's older than 90 days or took longer than the 4-hour RTO.
 
 ## Sources and further reading
 

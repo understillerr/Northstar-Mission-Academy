@@ -19,6 +19,12 @@ Northstar is far smaller, but the same lesson applies. In March 2027, Pat Walsh 
 
 Every ticket, account, page, schedule and agreement here is made up and labeled FAKE. The scripts are teaching models: the runbook changes a CSV file, not a real directory.
 
+**If you have not read one of these, this is enough to start:**
+
+- [Availability and graceful degradation](../13_Security_architecture_and_resilience/13-04_availability.md) (Lesson 13.4): A service level objective (SLO) is a measurable target for how well a service should perform over a stated period, such as 99.9 percent of requests succeeding each month. It is an internal target, not a promise to a customer.
+- [Change control and control validation](../13_Security_architecture_and_resilience/13-06_change-control.md) (Lesson 13.6): Change control means every change to a live system is planned, reviewed, approved, recorded and reversible. Here it means that someone other than the author approves the change before the runbook runs.
+- [Policies and controls](../27_Governance_risk_and_compliance/27-02_policies.md) (Lesson 27.2): An evidence record is a file written when evidence is collected. It states what was checked, when, by whom, the exact command, the result and a hash of each output file. Tickets here point to one by its ID.
+
 ## What you'll be able to do
 
 - Check a ticket queue against a written definition of done and a service level agreement.

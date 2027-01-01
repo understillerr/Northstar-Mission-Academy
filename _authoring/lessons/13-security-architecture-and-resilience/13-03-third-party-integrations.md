@@ -41,6 +41,11 @@ This lesson builds on these:
 sudo apt install jq python3-cryptography
 ```
 
+**If you have not read one of these, this is enough to start:**
+
+- [Symmetric and asymmetric encryption](lesson:encryption): AES-GCM encrypts and decrypts with the same key. It adds an authentication tag, a short value that reveals any change to the data. A nonce is a value that isn't secret but must never repeat under the same key.
+- [Single sign-on and federation](lesson:sso): OAuth lets a user give an app limited access to data without sharing a password. The app gets an access token to present with its requests. Scopes are the named permissions that limit what the token can do.
+
 ## What you'll be able to do
 
 - Describe an integration as a trust relationship: direction, data, credential, scope, network reach and owner.

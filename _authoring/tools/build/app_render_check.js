@@ -147,6 +147,9 @@ ok('pc report rejects junk', App.validPcReport({ schema: 2 }, C.lab.tools) === n
   ok('P5 chooser links every track', C.tracks.every(t => chooser.indexOf('href="#tracks/' + t.id + '"') >= 0));
   for (const t of C.tracks) {
     const h = App.renderRoute(c0, '#tracks/' + t.id).html;
+    ok('P5 track ' + t.id + ' shows its lessons in track order', [...h.split('<h2>Lessons and Missions, in order</h2>')[1].split('</section>')[0].matchAll(/href="#lesson\/([a-z0-9-]+)"/g)].map(m => m[1]).join() === t.lessons.filter(s => idx.bySlug[s].doc).join());
+    ok('P5 track ' + t.id + ' says who it is for, the first job, what it lacks, the project and the extras', t.start.concat([t.job, t.lacks, t.project.note], t.extras.map(x => x.note), t.moved.map(x => x.note)).every(x => h.indexOf(App.esc(x)) >= 0) && t.extras.every(x => x.lessons.concat(x.needs).every(s => h.indexOf(App.esc(idx.bySlug[s].title)) >= 0)));
+    ok('P5 track ' + t.id + ' names what the learner can do', t.abilities.length >= 3 && t.abilities.every(a => h.indexOf(App.esc(a.can)) >= 0));
     const rows = (h.match(/<li class="(read)?"><span class="tick"/g) || []).length;
     ok('P5 track ' + t.id + ' lists every lesson once', rows === t.lessons.length);
     ok('P5 track ' + t.id + ' links or badges each lesson', t.lessons.every(s => idx.bySlug[s].doc ? h.indexOf('href="#lesson/' + s + '"') >= 0 : true));
@@ -185,7 +188,8 @@ ok('pc report rejects junk', App.validPcReport({ schema: 2 }, C.lab.tools) === n
       const cur = idx.bySlug[t.lessons[i]], nx = idx.bySlug[t.lessons[i + 1]];
       if (/^lesson\//.test(out1) && t.lessons.indexOf(out1.slice(7)) < 0) stray.push(cur.number + ' -> ' + out1);
       const keeps = t.missions.some(m => m.keep && m.module === cur.module.number) && cur.module.mission.doc;
-      const want = nx && nx.doc && nx.module === cur.module ? 'lesson/' + nx.slug : keeps ? 'mission/' + cur.module.number : nx && nx.doc ? 'lesson/' + nx.slug : 'tracks/' + t.id;
+      const last = !t.lessons.slice(i + 1).some(s => idx.bySlug[s].module === cur.module);   // the Mission follows the track's last lesson of its module
+      const want = nx && nx.doc && !last ? 'lesson/' + nx.slug : keeps && last ? 'mission/' + cur.module.number : nx && nx.doc ? 'lesson/' + nx.slug : 'tracks/' + t.id;
       if (out1 !== want) wrongNext.push(cur.number + ' -> ' + out1 + ', not ' + want);
       p = App.setRead(p, t.lessons[i], true);
     }
@@ -197,6 +201,33 @@ ok('pc report rejects junk', App.validPcReport({ schema: 2 }, C.lab.tools) === n
       const after = App.moduleBeside(idx, p0, m.module, 1);
       ok('UX track ' + t.id + ': after Mission ' + m.module + ' comes a module of the track', !after || t.lessons.some(s => idx.bySlug[s].module.number === after.number));
     }
+  }
+  // January 1, 2027: the button that leaves Module 0 out, for the track that has it, and the way back
+  for (const t of C.tracks) {
+    const p0 = App.setSetting(E, 'track', t.id), pOut = App.setSetting(p0, 'm0', 'out'), tr = App.trackOf(idx, p0), lite = App.trackOf(idx, pOut), has = !!tr.modules['0'], h = page(pOut, 'tracks/' + t.id);
+    ok('TRACK ' + t.id + ': Module 0 can be left out and taken back', has === t.lessons.some(s => idx.bySlug[s].module.number === '0') && (has ? !lite.modules['0'] && !lite.kept['0'] && lite.lessons.length === tr.lessons.length - idx.byModule['0'].lessons.length &&
+      /data-m0="out"/.test(page(p0, 'tracks/' + t.id)) && /data-m0="in"/.test(h) && !/data-m0/.test(page(E, 'tracks/' + t.id)) : lite === tr && !/data-m0/.test(h)) && App.trackOf(idx, App.setSetting(pOut, 'm0', 'in')) === tr);
+    ok('TRACK ' + t.id + ': the choice survives export, import and an older copy', App.importProgress(App.exportProgress(pOut), idx).progress.settings.m0 === 'out' && App.trackOf(idx, App.mergeProgress(App.setSetting(pOut, 'm0', 'in'), pOut)) === tr);
+    ok('TRACK ' + t.id + ': modules follow the order of the track', tr.order.every((m, i) => !i || tr.last[tr.order[i - 1].number] < tr.last[m.number]) && tr.order.length === Object.keys(tr.modules).length);
+    // What a lesson of the track names and the track skips is marked as the marks file says
+    const bad = [];
+    for (const s of t.lessons.filter(x => idx.bySlug[x].doc)) {
+      const sec = (page(p0, 'lesson/' + s).split('<h2>Before you start</h2>')[1] || '').split('</section>')[0], seen = {};
+      const [top] = sec.split('<strong>If you have not read one of these'), row = C.marks[s] || {};
+      for (const m of top.matchAll(/href="#lesson\/([a-z0-9-]+)"[^>]*>[\s\S]*?<\/a>( <span class="track-skip">\(not in your track(; [^)]*)?\)<\/span>)?/g)) {
+        const want = tr.set[m[1]] || seen[m[1]] ? undefined : row[m[1]] === 'recall' ? '; the reminder below is enough' : '; helpful, not needed';
+        if (m[3] !== want || !want !== !m[2]) bad.push(s + ' -> ' + m[1]);
+        if (!tr.set[m[1]]) seen[m[1]] = true;
+      }
+    }
+    ok('TRACK ' + t.id + ': skipped lessons are marked under Before you start ' + bad.slice(0, 3).join('; '), !bad.length);
+  }
+  ok('TRACK a page shows no track notes without a track', page(E, 'lesson/' + s0).indexOf('track-skip') < 0);
+  // MF-228: the SC-200 map lists the lessons outside the track that aims at it
+  {
+    const t = C.tracks.find(x => x.extras.some(e => e.exam === 'sc200')), S = (C.exammaps || {}).sc200, h = t && S ? page(E, 'exam/sc200') : '', card = (h.split('id="beyond-track"')[1] || '').split('</section>')[0];
+    const named = new Set(S ? S.objectives.flatMap(o => o.items.flatMap(it => it.sections.map(x => x.lesson))) : []), out = idx.lessons.filter(l => named.has(l.slug) && t.lessons.indexOf(l.slug) < 0);
+    ok('TRACK the SC-200 map lists the lessons beyond its track', !S || (out.length > 0 && (card.match(/<li>/g) || []).length >= out.length && out.every(l => card.indexOf(App.esc(l.title)) >= 0)));
   }
   const off = App.setSetting(App.setSetting(E, 'track', 'soc'), 'track', 'all');
   ok('UX leaving a track: whole course again, and an older copy with the track does not bring it back', App.trackOf(idx, off) === null && App.nextLesson(idx, off).slug === first.slug &&

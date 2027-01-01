@@ -30,6 +30,10 @@ sudo apt install cryptsetup-bin
 
 If you can't install software, read the commands and use the captured outputs in this lesson instead; the Try it says what to record from them.
 
+**If you have not read one of these, this is enough to start:**
+
+- [Symmetric and asymmetric encryption](09-02_encryption.md) (Lesson 9.2): Encryption turns readable data (plaintext) into unreadable data (ciphertext). Symmetric encryption, such as AES, uses one key to encrypt and decrypt. Public-key encryption encrypts with a public key, and only the matching private key decrypts.
+
 ## What you'll be able to do
 
 - Explain the difference between encryption at rest and in transit and why most data needs both, and what confidential computing adds for data in use.

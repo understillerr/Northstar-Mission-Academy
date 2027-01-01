@@ -15,7 +15,7 @@ This lesson works on both. Sam Example (FAKE), a learner who finished this cours
 - Job families, entry routes, certifications and the labor figures come from [Security roles and career paths](../01_Security_orientation/01-02_careers.md) (Lesson 1.2). This lesson does not repeat them.
 - Portfolio projects and evidence come from [Building a portfolio](28-03_portfolio.md) (Lesson 28.3); rating your own evidence from [Assessing your own competence](28-04_self-assessment.md) (Lesson 28.4).
 - Triage, escalation and benign true positives come from [Alert triage and the SOC workflow](../14_Logging_SIEM_and_security_operations/14-04_alert-triage.md) (Lesson 14.4); commits and history from [Git fundamentals](../08_Scripting_automation_and_version_control/08-07_git.md) (Lesson 8.7).
-- Work as an ordinary user with Python 3 and git. Any Ubuntu 24.04 works: WSL2, a VM or a native install. Tested on Ubuntu 24.04.5 under WSL2 with Python 3.12.3 and git 2.43.0; every output below was confirmed there on November 13, 2026 (kernel 6.18.58.1-microsoft-standard-WSL2). No network, no installs, no account.
+- Work as an ordinary user with Python 3 and git. Any Ubuntu 24.04 works: WSL2, a VM or a native install. Tested on Ubuntu 24.04.5 under WSL2 with Python 3.12.3 and git 2.43.0; every output below was confirmed there on November 13, 2026 (kernel 6.18.58.1-microsoft-standard-WSL2), except the third posting's in Part 2, which was run on Ubuntu 24.04.5 with Python 3.12 on January 1, 2027. No network, no installs, no account.
 
 Sam Example (FAKE), every resume, posting, employer, transcript and evidence ID here is made up and labeled FAKE. The scripts are teaching models. Nothing in this lesson is a promise about hiring outcomes.
 
@@ -614,6 +614,57 @@ Expected: all three required items have evidence and neither preferred item does
 
 If it differs: if you see `refusing: the first line of a lab posting must say FAKE`, the posting's first line was changed; rerun the block, which rewrites the file. If Python reports a missing file, rerun the first two worked example blocks.
 
+Now a support job, the usual first job for people who start in IT ([Security roles and career paths](../01_Security_orientation/01-02_careers.md) (Lesson 1.2)). The next block writes a third FAKE posting and matches it. Does the same evidence fit a first IT job, and what would you build to close the gaps?
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
+export LC_ALL=C TZ=UTC
+# Work in the job-search lab folder ~/m28lab/job-search
+cd ~/m28lab/job-search
+# Write a FAKE posting for an IT support technician
+cat > posting-3-FAKE.txt <<'EOF'
+FAKE job posting for a course lab. Not a real employer, opening or person.
+Role: IT Support Technician (FAKE), Example Public Library (FAKE), posted 2027-03-15
+Duties:
+- Work the help desk queue and help staff by phone and in person
+Required:
+- Solve help desk tickets and write clear ticket notes
+- Reset passwords after checking who is asking
+- Set up Windows laptops and printers
+- Follow a runbook and escalate what it does not cover
+Preferred:
+- A+ or a similar certification
+- Write small shell or Python scripts
+EOF
+# Match the support posting against the same evidence
+python3 posting-match.py posting-3-FAKE.txt evidence-FAKE.csv
+)
+```
+```text
+REQUIRED  Solve help desk tickets and write clear ticket notes
+          GAP: no evidence yet
+REQUIRED  Reset passwords after checking who is asking
+          GAP: no evidence yet
+REQUIRED  Set up Windows laptops and printers
+          GAP: no evidence yet
+REQUIRED  Follow a runbook and escalate what it does not cover
+          EV-04 (runbook)
+PREFERRED A+ or a similar certification
+          GAP: no evidence yet
+PREFERRED Write small shell or Python scripts
+          EV-01 (python); EV-03 (python); EV-04 (shell)
+required items with evidence: 1 of 4
+preferred items with evidence: 1 of 2
+```
+
+Expected: one of four required items and one of two preferred items have evidence. Sam's projects are all about security, so the daily work of support is missing. If support is your first target, build for it: a ticket written up as in [The help desk and the support ticket](../00_IT_support_fundamentals/00-01_help-desk-tickets.md) (Lesson 0.1), or a fault traced as in [A troubleshooting method](../00_IT_support_fundamentals/00-02_troubleshooting-method.md) (Lesson 0.2), each labeled as course work with its own evidence ID.
+
 **Part 3: Score a situational answer**
 
 Purpose: score an answer to a new situational question and turn a weak criterion into a strong sentence.
@@ -723,7 +774,7 @@ If it differs: if the Result claims more than the run shows ("now my resume is p
 **Try it answers.**
 
 1. The run printed `bullets checked: 5, OK: 5, with problems: 0` and `resume-check exit code: 0`. **Fewer claims, all supported.** The resume is shorter and every line now survives the check; line 7 reads `2027-02 Built a risk register scorer [EV-03]` and line 8 now starts `2027-03`.
-2. The run printed `required items with evidence: 3 of 3` and `preferred items with evidence: 0 of 2`. **Better on required items, with two preferred gaps.** Mapping controls to NIST SP 800-53 and collecting audit evidence are Module 27 skills; a labeled project from those labs, with its own evidence ID, is the honest way to close them.
+2. The run printed `required items with evidence: 3 of 3` and `preferred items with evidence: 0 of 2`. **Better on required items, with two preferred gaps.** Mapping controls to NIST SP 800-53 and collecting audit evidence are Module 27 skills; a labeled project from those labs, with its own evidence ID, is the honest way to close them. The support posting printed `required items with evidence: 1 of 4` and `preferred items with evidence: 1 of 2`. **A first job is not an automatic match.** Honest evidence here is a labeled ticket, a password reset with the identity check written down, and a Windows setup guide.
 3. The run printed `total: 5 of 10`, with `States assumptions 0/2` and `Admits limits 0/2`. **No assumptions and no limits.** A sentence that earns a 2 on limits: "I don't know whether `mpatel`'s account has MFA, so I would check that before deciding whether to reset her password."
 4. **A plan for evidence, not a new resume line.** For example: "GAP (required): Read Windows event logs. Plan: work through the Windows logging and Sysmon lab again, write it up as a labeled project (course lab, FAKE data) with a new evidence ID, EV-05, and cite it only after it is committed." In an interview: "I've read Linux authentication logs in course labs. I haven't worked with Windows event logs yet; I'm building a lab project on them now." Any answer works if it states what you have done, names the gap and gives the next piece of evidence.
 5. **First person, provable result.** For example: Situation: "While preparing a resume from my course portfolio, I ran a script that checks each line against my git history." Task: "Every dated line had to match the month its evidence was first committed." Action: "It flagged my runbook line: I had written February, but I committed it on March 5, 2027. I corrected the month and reread the other dates against the log." Result: "The check passed with exit code 0, and every date now matches a commit I can show."

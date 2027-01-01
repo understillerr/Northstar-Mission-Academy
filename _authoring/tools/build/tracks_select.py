@@ -1,20 +1,18 @@
-"""Phase 5 step 1: choose the role tracks from the lessons' front matter and write _authoring/build/tracks.json.
+"""Phase 5 step 1: the role tracks. Writes _authoring/build/tracks.json from the lists and texts below.
 
 Usage:  python tracks_select.py           write tracks.json
         python tracks_select.py --check   compare with tracks.json, write nothing (exit 1 when they differ)
 
-How a track is chosen (never from titles): a lesson joins a track when one of its front-matter concepts matches one
-of the track's concept patterns below. Then every lesson a chosen lesson uses (its front-matter "uses", followed
-back) joins too, all of Module 1 joins, and the list is put in course order, so prerequisites always come first.
-Module 0 joins a track only through its own concept patterns (S6-5: the sysadmin track); tracklib then requires
-the whole module, and Module 0 does not count toward the 50 to 70 lesson cap (Owner, November 28, 2026).
+Each track is a written list of lessons in the order they are read, chosen for what the job needs (January 1, 2027,
+Owner; report 29 of the audit). Until then concept patterns chose the lessons and a limit of 70 lessons cut them, which
+left out lessons that other lessons need. tracklib.check now holds the promise: every lesson named under "Before you
+start" comes earlier in the track, unless _authoring/build/prereq_marks.json marks it as recall or helpful; a track
+stays under its limit of minutes; and a lesson out of course order stands under "moved" with a reason.
 The Missions kept are worked out from each mission.md's own "Before you start" section (tracklib.mission_needs).
-The skipped-module notes and the summaries are written by hand here; build.py checks that a note exists for exactly
-the modules a track leaves out, and that the work role ids are the ones Lesson 1.2 names.
+Everything else a track page says (who it is for, first job, project, extras, skipped modules) is written here by hand.
 """
 import json
 import os
-import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -25,7 +23,6 @@ OUT = os.path.join(L.AUTHORING, 'build', 'tracks.json')
 
 # One or two sentences per module a track leaves out: what is skipped and what the learner gives up.
 SOC = {
- '18': 'Skips vulnerability management. You give up CVE, CVSS, KEV and EPSS scoring, scanning and patch prioritization, which another team usually owns; Lesson 14.7 still shows how a vulnerability finding reaches the SIEM.',
  '20': 'Skips secure development and the software supply chain. You give up SBOMs, secrets in pipelines and build integrity, which matter when an alert involves a CI/CD system or a poisoned dependency.',
  '21': 'Skips web and API security. You give up hands-on work with an intercepting proxy and the web flaws (access control, XSS, SSRF) behind many web-server alerts, so web attack alerts will be harder to judge.',
  '22': "Skips authorized security testing. You give up running reconnaissance, exploitation and pentest reporting yourself; you still see those attacks from the defender's side in Modules 11, 12 and 15.",
@@ -39,8 +36,8 @@ SOC = {
  '0': 'Skips Module 0, IT support fundamentals. You give up the help desk basics (tickets, a troubleshooting method, hardware); start there if you have never worked in IT support.'}
 SYS = {
  '12': 'Skips threats, attacks and threat modeling as a module. You give up the attack frameworks (Cyber Kill Chain, ATT&CK) and threat modeling; the track keeps the Active Directory attack lesson (11.7) so you see what attackers do to the systems you run.',
+ '14': 'Skips logging and SIEM work. You give up central collection, alert triage and phishing analysis; the Linux and Windows logging lessons still teach the logs on the machines you run.',
  '15': 'Skips detection engineering. You give up writing and testing detection rules (Sigma, YARA, KQL), which is SOC work rather than administration.',
- '16': 'Skips incident response. You give up the response lifecycle and containment and recovery decisions; administrators are often pulled into incidents, so add Module 16 if that is part of the job you want.',
  '17': 'Skips digital forensics. You give up evidence handling, disk and memory acquisition and artifact analysis, which you would need before touching a system under investigation.',
  '19': 'Skips threat intelligence and hunting. You give up turning intelligence into hunts and detections, which is analyst work.',
  '20': 'Skips secure development and the software supply chain. You give up SBOMs, build integrity and secrets in pipelines, which matter if you run CI/CD systems or package servers.',
@@ -48,12 +45,12 @@ SYS = {
  '22': "Skips authorized security testing. You give up running scans and exploits as a tester; the track keeps vulnerability scanning and patching (Module 18) from the administrator's side.",
  '24': 'Skips containers and Kubernetes. You give up container isolation, hardening and Kubernetes access control; add Module 24 if you run container hosts or clusters.',
  '26': 'Skips malware analysis. You give up sample handling and reverse engineering, which is specialist work.',
- '27': 'Skips governance, risk and compliance. You give up risk registers, policies, frameworks and audits; you will meet them as the baselines and audit evidence you are asked to produce.',
  'A': 'Skips the AI security elective. You give up the risks of running AI tools and agents, which matter if you deploy or administer them.',
  'B': 'Skips the specialist environments elective. You give up OT and ICS, IoT, mobile and physical security; add it if you administer plant, lab or device fleets.',
  'C': 'Skips the attack and defense pairs elective. You give up watching persistence, credential theft and recovery deletion work on a lab host and proving that a hardening change stops them; add it if you own the baselines.'}
 GRC = {
  '5': "Skips core network services as a module. You give up DNS, DHCP, HTTP, remote access and email protocols in detail, so technical findings about those services will need a colleague's reading.",
+ '6': 'Skips network defenses. You give up firewall rules, VPNs and intrusion detection; Lesson 13.2 still shows how to design zones and test them, which is the part a GRC analyst reviews.',
  '11': 'Skips enterprise directories. You give up Active Directory, Group Policy, Kerberos and Entra ID, which many access-control audits test; the track keeps the identity and access concepts of Module 10.',
  '15': 'Skips detection engineering. You give up writing and measuring detection rules; the track keeps logging requirements (14.1) so you can audit whether the right events are collected.',
  '21': "Skips web and API security. You give up the web flaws and testing tools, so you will rely on testers' reports to judge application findings.",
@@ -65,109 +62,139 @@ GRC = {
 TRACKS = [
     {'id': 'soc', 'title': 'SOC analyst',
      'roles': [['PD-WRL-001', 'Defensive Cybersecurity'], ['PD-WRL-003', 'Incident Response']],
-     'patterns': [
-         r'Why networks use layers', r'IPv4 and IPv6', r'MAC, ARP', r'TCP state', r'UDP, ports', r'Capturing packets',
-         r'DNS resolution', r'NTP and time', r'HTTP messages', r'Sending mail',
-         r'Reading and searching files', r'Linux logs and the journal', r'Auditing with auditd',
-         r'Cmdlets', r'Processes and parent-child', r'Event logs and auditing', r'Key security event IDs',
-         r'Sysmon', r'Stateful and stateless', r'IDS and IPS', r'Reading a Suricata alert',
-         r'Structured formats', r'Regex and SQL', r'Hashes and HMAC',
-         r'Phishing and social engineering', r'Guessing, spraying', r'Session and token theft', r'^Malware types',
-         r'Lateral movement', r'TTPs, campaigns and ATT&CK', r'^Kerberoasting',
-         r'Event-source coverage', r'Collection and normalization', r'SIEM, EDR', r'Decoders and rules you write', r'Active response: commands the server sends', r'Triage and lifecycle',
-         r'Reading email headers', r'SOAR playbooks',
-         r'Queries and correlation', r'Baselines and anomalies', r'Precision and recall', r'^Sigma and YARA',
-         r'Atomic Red Team',
-         r'incident response lifecycle', r'Scope and timeline', r'Containment tradeoffs', r'Stakeholder communication',
-         r'Eradication and root cause', r'Post-incident review',
-         r'Provenance and custody', r'PCAP and Zeek',
-         r'Intelligence requirements', r'IOCs, age', r'Hypothesis-driven hunting', r'From hunt to detection',
-         r'SPF, DKIM and DMARC', r'Phishing reporting and response', r'Tickets and collaboration', r'Resumes, home labs'],
+     'lessons': '''
+         cia-and-risk careers security-controls law-and-ethics evidence-reasoning technical-writing
+         practice-lab
+         data-representation hardware-basics
+         linux-shell
+         processes-and-memory filesystems
+         linux-logging reading-python-and-bash-scripts
+         network-layers ip-addressing switching tcp-udp packet-capture
+         dns dhcp-icmp-ntp http email-protocols
+         firewalls ids-ips
+         powershell windows-services windows-logging
+         programming-basics data-formats git
+         hashing signatures
+         authentication sessions
+         kerberos ad-attacks
+         phishing credential-attacks session-theft malware-types attack-progression attack-frameworks
+         backups
+         log-sources log-pipeline siem-and-edr alert-triage phishing-analysis soar wazuh-depth
+         event-search baselines precision-and-recall sigma-and-yara adversary-emulation
+         ir-preparation incident-scoping containment incident-communication eradication post-incident
+         evidence-handling windows-artifacts network-forensics
+         cve-and-cvss
+         threat-intelligence iocs-and-osint threat-hunting hunt-to-detection
+         spf-dkim-dmarc mailbox-risks
+         runbooks portfolio self-assessment job-search
+     '''.split(),
      'summary': 'Monitoring, triage and first response: the networking, Windows and Linux logging the alerts come '
                 'from, how attacks show up in evidence, SIEM and detection work, incident response and the hunting '
                 'and threat intelligence that feed a SOC queue.',
+     'moved': [{'lessons': ['linux-shell'], 'note': 'Lesson 3.1 comes before Lesson 2.3: it teaches the terminal commands that later lessons of Module 2 already use.'}],
+     'start': ['New to IT? This track starts from zero. If you have never worked with tickets, hardware or a help desk, Module 0 is a good extra before it.',
+               'Already know Python and Git? Lessons 8.1 and 8.7 may be quick for you; do their Try it parts to check.',
+               'The SIEM labs of Lessons 14.3 and 14.7 want a PC with 16 GB of memory. With less, read them.'],
+     'abilities': ['triage-alerts', 'write-detections', 'investigate-incidents'],
+     'job': 'The first job this leads to is first-level SOC analyst, often in shifts. Some postings ask for experience, so IT support is a common way in.',
+     'lacks': 'Most of cryptography, governance and vulnerability management, and practice in a real cloud tenant.',
+     'project': {'capstone': '4', 'lessons': [], 'note': 'Build a small detection lab and test it on data the rule was not written for.'},
+     'extras': [{'lessons': ['acquisition', 'filesystem-artifacts', 'memory-forensics', 'evidence-correlation'], 'mission': '17', 'note': 'Host forensics: collecting evidence, file times, memory and one timeline. Read Lesson 17.4 again after 17.3.'},
+                {'lessons': ['entra-id', 'microsoft-365-mailbox-takeover-from-the-logs'], 'exam': 'sc200', 'note': 'Microsoft sign-in logs and a mailbox takeover, for the SC-200 exam.'},
+                {'lessons': ['wazuh-response', 'detection-as-code'], 'note': 'More depth with the tools of Modules 14 and 15.'},
+                {'lessons': ['threat-actors-and-vectors', 'report-to-detection', 'network-signatures-from-malware-findings'], 'note': 'Threat intelligence: who attacks, and how a report becomes a detection.'}],
      'skipped': SOC},
     {'id': 'sysadmin', 'title': 'IT or systems administrator with security',
-     'roles': [['IO-WRL-006', 'Systems Security Analysis']],
-     'patterns': [
-         # S6-5 (Owner's S6-4 answer): Module 0 whole, one pattern per lesson, each matching that lesson's first concept
-         r'^Help desk work: categories', r'^The six steps of the troubleshooting method', r'^The parts inside a PC',
-         r'^Lockouts and password resets', r'^Seeing what a PC is doing', r'^From symptom to layer',
-         r'Files, links and metadata', r'Boot, UEFI and Secure Boot',
-         r'Navigating the filesystem', r'Users, groups and ordinary permissions', r'Packages and package managers',
-         r'Services, timers and the journal', r'Linux logs and the journal', r'Updates and rollback',
-         r'Why networks use layers', r'CIDR and subnet', r'Switching and VLANs', r'TCP state', r'NAT and PAT', r'Capturing packets',
-         r'DNS resolution', r'DHCP leases', r'SSH and RDP', r'SMB file sharing', r'Sending mail',
-         r'Host firewalls in practice', r'VPNs and split', r'Enterprise Wi-Fi',
-         r'Segmentation and microsegmentation',
-         r'Cmdlets', r'Users, groups and SIDs', r'NTFS and inheritance', r'Services and scheduled tasks',
-         r'Event logs and auditing', r'Microsoft Defender Antivirus', r'Patching and security baselines',
-         r'Variables, loops', r'Repositories and commits',
-         r'Certificates and authorities', r'TLS handshakes', r'Key and secret lifecycle', r'BitLocker and keys',
-         r'Passwords, MFA and passkeys', r'RBAC and ABAC', r'PAM, JIT', r'Lifecycle and external grants',
-         r'AD DS, domains', r'GPO scope', r'DNS, time and Kerberos', r'Service accounts and delegation', r'AD CS and certificates', r'^Kerberoasting',
-         r'Entra ID versus', r'Hybrid synchronization',
-         r'Availability and fault tolerance', r'Protected backups', r'Observability and change control',
-         r'Event-source coverage',
-         r'Inventory and ownership', r'Credentialed and uncredentialed', r'Patching and staged deployment',
-         r'Retesting and closure',
-         r'Service models and responsibility',
-         r'MDM and device compliance', r'On-call and runbooks'],
+     'roles': [['IO-WRL-007', 'Technical Support'], ['IO-WRL-005', 'Systems Administration']],
+     'lessons': '''
+         cia-and-risk careers security-controls law-and-ethics evidence-reasoning technical-writing
+         practice-lab
+         help-desk-tickets troubleshooting-method pc-hardware-handling account-support windows-support-tools
+         help-desk-network
+         data-representation hardware-basics
+         linux-shell
+         processes-and-memory filesystems boot-trust
+         linux-permissions linux-packages linux-services linux-logging linux-hardening linux-ops linux-system
+         reading-python-and-bash-scripts
+         network-layers ip-addressing switching tcp-udp routing-and-nat packet-capture
+         dns dhcp-icmp-ntp http ssh-and-rdp smb-and-ldap email-protocols
+         firewalls vpns zero-trust
+         powershell windows-identity windows-permissions windows-services windows-logging endpoint-protection
+         windows-baselines
+         bash-scripting git
+         signatures pki tls key-management
+         authentication authorization privileged-access identity-lifecycle
+         active-directory group-policy kerberos service-accounts ad-trusts-and-adcs entra-id ad-attacks
+         availability backups change-control
+         ir-preparation containment eradication
+         asset-inventory vulnerability-scanning cve-and-cvss patching remediation-closure
+         shared-responsibility
+         endpoint-management
+         policies
+         runbooks portfolio self-assessment job-search
+     '''.split(),
      'summary': 'Running systems securely: Linux and Windows administration, the network services an admin '
                 'operates, identity and Active Directory, certificates and keys, backups and change control, '
-                'patching and the basics of cloud, containers and endpoint management.',
+                'patching and the basics of cloud and endpoint management.',
+     'moved': [{'lessons': ['help-desk-tickets', 'troubleshooting-method', 'pc-hardware-handling', 'account-support', 'windows-support-tools', 'help-desk-network'],
+                'note': 'Module 0 comes after Module 1 here: its Mission needs the terminal that Lesson 1.7 sets up.'},
+               {'lessons': ['linux-shell'], 'note': 'Lesson 3.1 comes before Lesson 2.3: it teaches the terminal commands that later lessons of Module 2 already use.'}],
+     'start': ['For people who want to run systems. It starts from zero.',
+               'Already work in IT support? Follow this track, then press Leave Module 0 out at the top of this page. You can bring it back at any time.',
+               'Already an administrator and want to move into security? Look at the SOC analyst track first. It has less that you know.'],
+     'abilities': ['tickets-and-handover', 'run-linux', 'control-network-traffic', 'plan-recovery'],
+     'job': 'The first job this prepares for is IT support. Administrator jobs usually follow after some years.',
+     'lacks': 'Work in a real Microsoft 365 tenant, running a virtualization host, cabling, printers, physical switches (Lesson 4.3 configures a simulated one), and storage beyond a first look.',
+     'project': {'capstone': '2', 'lessons': ['ids-ips'], 'note': 'Record and explain traffic on your own small network.'},
+     'extras': [{'lessons': ['kernel-and-syscalls'], 'mission': '2', 'note': 'The one lesson Mission 2 still needs.'},
+                {'lessons': ['service-identification', 'wireless-security', 'data-encryption'], 'note': 'Finding out what listens on a port, Wi-Fi, and encrypting data on disks and in backups.'},
+                {'lessons': ['log-sources'], 'note': 'What to log and why, if you run a central log server.'}],
      'skipped': SYS},
     {'id': 'grc', 'title': 'GRC analyst',
      'roles': [['OG-WRL-012', 'Security Control Assessment']],
-     'patterns': [
-         r'Why networks use layers', r'Segmentation and microsegmentation', r'Zero trust and explicit',
-         r'Encoding, hashing and encryption', r'Certificates and authorities', r'At rest, in transit',
-         r'Authentication, authorization and accounting', r'RBAC and ABAC', r'Access reviews and recovery',
-         r'Phishing and social engineering', r'Insiders and third-party', r'^Malware types',
-         r'Attack sequences and the Cyber Kill Chain', r'Trust boundaries and data flows',
-         r'Effectiveness and residual risk',
-         r'Business requirements', r'Trust zones and management paths', r'Third-party integrations', r'Availability and fault tolerance', r'RTO and RPO', r'Control validation over time',
-         r'Retention, integrity and privacy',
-         r'Roles and authority', r'Stakeholder communication', r'Post-incident review',
-         r'Provenance and custody', r'Reconstructing activity from PCAP',
-         r'Inventory and ownership', r'Credentialed and uncredentialed', r'CVE, CWE and CVSS',
-         r'Patching and staged deployment', r'Exceptions and deadlines',
-         r'Intelligence requirements',
-         r'Requirements and lifecycle', r'SBOM and dependencies',
-         r'Written authorization',
-         r'Service models and responsibility',
-         r'Discovery, ownership and classification', r'DLP and movement', r'MDM and device compliance',
-         r'Risk registers', r'Policies, standards and procedures', r'Vendors and contracts', r'NIST frameworks',
-         r'Privacy and data responsibilities', r'Audit evidence and sampling', r'CUI, DFARS',
-         r'Tickets and collaboration', r'Continuous learning and limits', r'Evidence-based rubrics',
-         r'Resumes, home labs', r'Training and inference', r'Evaluations and red teaming',
-         r'^OT and ICS', r'Physical access and environment'],
+     'lessons': '''
+         cia-and-risk careers security-controls law-and-ethics evidence-reasoning technical-writing
+         practice-lab
+         data-representation
+         linux-shell
+         boot-trust
+         linux-logging reading-python-and-bash-scripts
+         network-layers tcp-udp
+         windows-logging windows-baselines
+         data-formats git
+         hashing pki key-management data-encryption
+         aaa authorization identity-lifecycle
+         phishing insider-threats malware-types attack-frameworks threat-modeling control-design
+         security-architecture trust-zones third-party-integrations availability backups change-control
+         log-sources
+         ir-preparation incident-communication post-incident
+         evidence-handling
+         asset-inventory vulnerability-scanning cve-and-cvss patching remediation-closure
+         threat-intelligence
+         secure-sdlc sbom
+         rules-of-engagement
+         shared-responsibility
+         data-lifecycle database-and-dlp endpoint-management
+         risk-management policies vendor-risk security-frameworks regulations audits
+         security-awareness-programs
+         runbooks continuous-learning portfolio self-assessment job-search
+         ai-basics ai-evaluation
+         physical-security
+     '''.split(),
      'summary': 'Governance, risk and compliance: controls and how to test them, risk registers, policies, vendors, '
                 'frameworks, privacy and audits, with enough of the technical modules (identity, architecture, '
                 'incident response, vulnerability management, data protection) to judge whether a control works.',
+     'moved': [{'lessons': ['linux-shell'], 'note': 'Lesson 3.1 comes before Lesson 2.6: it teaches the terminal commands that later lessons of Module 2 already use.'}],
+     'start': ['You need good written English and patience with documents. IT experience helps here more than in the other two tracks.',
+               'You read systems more than you build them: a log line, a rule, a short script, and what each one proves.'],
+     'abilities': ['judge-risk', 'fix-weaknesses', 'plan-recovery'],
+     'job': 'GRC jobs often ask for work experience, and some for a degree. A realistic first aim is junior audit or vendor risk work beside a profession you already have.',
+     'lacks': 'Building or running the systems you review. Firewall rules and directories are in the IT administrator track. Web flaws are in Module 21, which no track holds.',
+     'project': {'missions': ['13', '27'], 'note': 'No capstone fits this track yet. Its largest pieces of work for a portfolio are Missions 13 and 27.'},
+     'extras': [{'lessons': ['ot-ics'], 'note': 'For work in industry: the systems that run machines.'},
+                {'lessons': ['prompt-injection'], 'note': 'For reviewing AI tools: the attack that most of their controls are about.'}],
      'skipped': GRC},
 ]
-
-
-def choose(spec, lessons, fm, modules):
-    pats = [re.compile(p, re.I) for p in spec['patterns']]
-    hit = {}
-    for l in lessons:
-        if l['slug'] not in fm:      # Phase 5 S4: a map lesson not written yet has no concepts to match
-            continue
-        for c in fm[l['slug']].get('concepts') or []:
-            for p in pats:
-                if p.search(c):
-                    hit.setdefault(p.pattern, []).append(l['slug'])
-    unused = [p.pattern for p in pats if p.pattern not in hit]
-    chosen = {s for v in hit.values() for s in v} | {l['slug'] for m in modules if m['number'] == '1' for l in m['lessons']}
-    todo = list(chosen)
-    while todo:                      # follow "uses" back
-        for u in fm[todo.pop()].get('uses') or []:
-            if u not in chosen:
-                chosen.add(u)
-                todo.append(u)
-    return [l['slug'] for l in lessons if l['slug'] in chosen], unused
 
 
 def main():
@@ -185,24 +212,25 @@ def main():
             continue
         with open(path, encoding='utf-8') as f:
             missions[m['number']] = f.read().replace('\r\n', '\n')
+    with open(T.MARKS_FILE, encoding='utf-8') as f:
+        marks = json.load(f)['marks']
     by_number = {l['number']: l['slug'] for l in lessons}
     number_of = {v: k for k, v in by_number.items()}
     out = {'version': 1,
-           'note': 'Chosen by tools/build/tracks_select.py from each lesson\'s front-matter concepts and uses lines, '
-                   'never from titles; a Mission is kept only when every lesson its "Before you start" section '
-                   'names (or the whole module, where it says so) is in the track. Minutes are summed by build.py.',
+           'note': 'Written by tools/build/tracks_select.py, which holds the lists and texts. A Mission is kept when every '
+                   'lesson it needs (its "Before you start" section, without the marks in prereq_marks.json) is in the '
+                   'track. Minutes are summed by build.py.',
            'tracks': []}
     for spec in TRACKS:
-        slugs, unused = choose(spec, lessons, fm, modules)
-        if unused:
-            print('%s: patterns that match no concept: %s' % (spec['id'], unused))
+        slugs = spec['lessons']
         empty = [m['number'] for m in modules if not any(l['slug'] in slugs for l in m['lessons'])]
         out['tracks'].append({
             'id': spec['id'], 'title': spec['title'], 'summary': spec['summary'],
             'roles': [{'id': i, 'name': n} for i, n in spec['roles']],
             'lessons': slugs,
+            **{k: spec[k] for k in T.PAGE_TEXTS},
             'missions': [{'module': n, 'keep': k, 'note': t}
-                         for n, k, t in T.mission_decisions(slugs, modules, missions, by_number, number_of)],
+                         for n, k, t in T.mission_decisions(slugs, modules, missions, by_number, number_of, marks)],
             'skipped': [{'module': n, 'note': spec['skipped'].get(n, '')} for n in empty]})
         mins = sum(int(fm[s]['minutes']) for s in slugs)
         print('%s: %d lessons, %d min (%.1f h); missions kept %s; empty modules %s' % (

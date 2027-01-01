@@ -319,8 +319,6 @@ You can put known weaknesses in order of urgency, install a fix safely, and chec
 
 **What it does not show:** The three findings are given and made up, so it does not show that you can find a weakness yourself. Many lessons teach that, and Missions 21 and 22 of the whole course practice it. The policy gives the rules for the order, and the install and test commands are printed. Part 2 scans and patches your own lab machine, with every command printed.
 
-**Not in the IT or systems administrator with security track:** do this Mission as an extra, with the lessons it asks for.
-
 **More practice:** [Mission 9](09_Cryptography_and_PKI/99_Mission.md), [Mission 20](20_Secure_development_and_supply_chain/99_Mission.md), [Mission 21](21_Web_and_API_security/99_Mission.md), [Mission 22](22_Authorized_security_testing/99_Mission.md), [Mission 24](24_Containers_and_Kubernetes/99_Mission.md).
 
 **Lessons that build it:**
@@ -354,8 +352,6 @@ You can work out which services come back after a disaster, in what order, how m
 **Proof:** [Mission 13](13_Security_architecture_and_resilience/99_Mission.md), tasks 4 to 6 and 8. You work out the recovery times, choose the fixes within a budget, and write the recovery note for the owner of the data.
 
 **What it does not show:** This is a plan on paper. No Mission yet makes you restore a real system from a backup and time it. The commands that give the restore order and the hours of data lost are printed. The Mission's own score command also prints the recovery times and what each service still lacks, so your working is what shows the skill.
-
-**Not in the IT or systems administrator with security track:** do this Mission as an extra, with the lessons it asks for.
 
 **More practice:** only in the lessons. No other Mission covers it.
 

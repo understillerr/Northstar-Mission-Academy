@@ -33,6 +33,10 @@ This lesson builds on earlier ones:
 - A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The lab uses `ip`, `curl` and `python3`, which it already has, and `tcpdump`, which you installed in [Routing and translation](lesson:routing-and-nat). No Linux block before Try it part 8 needs `sudo`, and until then nothing outside the lesson folder changes, so you don't need a snapshot. Suricata itself isn't used in the worked example. Try it parts 8 and 9 install Suricata, the free ET Open rules and Zeek with `sudo`, and read the capture you recorded in part 9 of [Capturing and reading packets](lesson:packet-capture). The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026.
 - How to read a script you didn't write: start at its usage line and entry point, find its inputs, outputs and the one line that decides what it does, then change one value and predict the result, from [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts). Use it on `portal.py`, `minimatch.py` and the lab scripts in this lesson before you run them.
 
+**If you have not read one of these, this is enough to start:**
+
+- [Routing and translation](lesson:routing-and-nat): `tcpdump` records network traffic. Run `tcpdump --version` to see if you have it. If the command isn't found, install it once with `sudo apt install tcpdump`.
+
 ## What you'll be able to do
 
 - Explain the difference between an IDS and an IPS, and between network-based and host-based systems.

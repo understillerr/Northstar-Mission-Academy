@@ -16,15 +16,19 @@ Plan for two to three hours.
 
 ## Before you start
 
-This Mission uses the whole module. Reread these if anything below is unfamiliar:
+You need two lessons of this module. The first covers the rules, the second how the chains of dependencies add up:
 
 - [Backups, RTO and RPO](13-05_backups.md) (Lesson 13.5): protected copies, RPO and RTO, restore tests, full and incremental backups, restore order and `tsort`.
 - [Availability and graceful degradation](13-04_availability.md) (Lesson 13.4): single points of failure and failure domains, and why a chain of dependencies adds up.
+
+These help but are not required:
+
 - [Architecture from requirements](13-01_security-architecture.md) (Lesson 13.1): business requirements, owners and risk acceptance.
 - [Third-party integrations](13-03_third-party-integrations.md) (Lesson 13.3): why the KMS sits under the database.
 - [Change control and control validation](13-06_change-control.md) (Lesson 13.6): turning your answer into checks that run every month.
 - [Writing up your work](../01_Security_orientation/01-06_technical-writing.md) (Lesson 1.6): the evidence note and executive summaries.
-- Your terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. You need `python3`, `jq` and `tsort` (part of coreutils, already installed on Ubuntu); nothing in the Mission itself needs `sudo`.
+
+You also need your terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest, with `python3`, `jq` and `tsort` (part of coreutils, already installed on Ubuntu); nothing in the Mission itself needs `sudo`.
 
 If `jq --version` fails, install it once (it's the same tool as in [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3)). On Ubuntu 24.04, `jq --version` prints `jq-1.7` even though the package is 1.7.1; that's normal. If apt says it can't locate the package, run `sudo apt update` first. If you can't install anything, skip the `jq` commands: the RPO column of `score` gives the same ages as the command in task 3, and `state/fixes.json` reads fine in a text editor. This install is the only step that needs `sudo`. It changes the system: run it only in WSL2 or the lab guest.
 

@@ -31,6 +31,11 @@ This lesson builds on these:
 - The tier model from [Service accounts and administrative tiers](lesson:service-accounts).
 - A terminal: your WSL2 Ubuntu 24.04 shell from Module 1, or the Ubuntu lab guest. You need `python3` only. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3) in November 2026.
 
+**If you have not read one of these, this is enough to start:**
+
+- [Single sign-on and federation](lesson:sso): An identity provider checks the login and sends each app a signed statement saying who the user is. SAML and OpenID Connect carry that statement, OAuth gives an app limited access to data without the password, and federation means an app trusts another organization's identity provider.
+- [Tokens and JWTs](lesson:tokens): An access token is a short-lived credential that an app accepts until it expires, often without asking the issuer. A refresh token lasts longer and goes back to the issuer to get new access tokens, which can refuse.
+
 ## What you'll be able to do
 
 - Explain how Entra ID differs from AD DS in structure, protocols and device management.

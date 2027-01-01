@@ -34,6 +34,12 @@ sudo apt install jq
 
 - For Try it Part 8, Proxmox VE, a free, open-source virtualization platform (GNU AGPL v3), installed in a VirtualBox VM as the PC & lab setup page "Proxmox VE" shows. The installer is about 1.8 GB and the VM needs 4 GB of RAM, 2 CPUs and a 32 GB disk; no account or subscription is needed. Part 8 ran with Proxmox VE 9.3 in VirtualBox 7.2 on Windows 11 in December 2026. Without it, do Part 8 from the outputs in Check your answers.
 
+**If you have not read one of these, this is enough to start:**
+
+- [Active Directory structure](../11_Enterprise_directories/11-01_active-directory.md) (Lesson 11.1): A domain controller is a server that holds a copy of Active Directory, the database of an organization's accounts and computers, and handles logons. A domain admin controls the whole domain.
+- [Third-party integrations](13-03_third-party-integrations.md) (Lesson 13.3): A key encryption key (KEK) encrypts only other keys, the ones that encrypt the data. It stays inside a key management service (KMS), which unwraps those keys for applications.
+- [Availability and graceful degradation](13-04_availability.md) (Lesson 13.4): A failure domain is a set of components that a single fault can take down together, such as a rack or a building. Spare copies help only in different failure domains.
+
 ## What you'll be able to do
 
 - Design a protected backup: the 3-2-1 rule, an offline or immutable copy, separate credentials, encryption and an integrity check.
@@ -69,7 +75,7 @@ Three more design points make a backup trustworthy:
 
 ### Worked example: building and checking a protected backup
 
-Northstar's portal data is tiny in this lab: two uploaded files and a database dump, all made up. The steps are the same at any size. Make a complete backup with `tar` (a full backup, defined later in this lesson), record its SHA-256, encrypt it with `gpg` using a passphrase file, and copy only the encrypted file and the checksum to an `offsite` folder that stands in for the offline copy.
+Northstar's portal data is tiny in this lab: two uploaded files and a database dump, all made up. Make a complete backup with `tar` (a full backup, defined later in this lesson), record its SHA-256, encrypt it with `gpg` using a passphrase file, and copy only the encrypted file and the checksum to an `offsite` folder that stands in for the offline copy.
 
 **Linux**
 
@@ -117,7 +123,7 @@ full-1105.tar.gpg
 full-1105.tar.sha256
 ```
 
-Here's what the new options do. In `tar`, `-c` creates an archive, `-t` lists one, `-x` extracts one, and `-f` names the archive file; you'll meet `-v` (show sizes and dates) later. In `gpg`, `--symmetric` encrypts with a passphrase instead of a key pair, `--passphrase-file` reads that passphrase from a file, `--batch` and `--pinentry-mode loopback` stop it from opening a password prompt, and `-o` names the output file. The archive holds every file, in name order (`--sort=name` makes the archive repeatable). Only the encrypted archive and its checksum go off-site; the plaintext `.tar` and the passphrase file stay behind. In a real design the passphrase would live in a secret manager, with its own separate backup.
+In `tar`, `-c` creates an archive, `-t` lists one, `-x` extracts one, and `-f` names the archive file. In `gpg`, `--symmetric` encrypts with a passphrase instead of a key pair, `--passphrase-file` reads that passphrase from a file, `--batch` and `--pinentry-mode loopback` stop it from opening a password prompt, and `-o` names the output file. The archive holds every file, in name order (`--sort=name` makes the archive repeatable). Only the encrypted archive and its checksum go off-site; the plaintext `.tar` and the passphrase file stay behind. In a real design the passphrase would live in a secret manager, with its own separate backup.
 
 Now play the restorer. Decrypt the off-site copy (`-d` means decrypt), check it, then corrupt one byte of the decrypted archive and check again. The `dd` line overwrites the single byte at offset 600 with an `X` (`seek=600`) and leaves the rest of the file alone (`conv=notrunc`):
 
@@ -276,7 +282,7 @@ data lost: 757 minutes (target 60)
 restore of 180 GB took 3.25 hours; 0.75 hours of the 4-hour target left for everything else
 ```
 
-The picture puts the catalog on a timeline: which copies survived, how much data that cost, and how much of the 4-hour target the restore uses.
+The picture puts the catalog on a timeline.
 
 ![The backup catalog example on a timeline for November 5. The 02:00 offline full backup survives. The same-host copies, a full one at 01:00 and then one every hour, are encrypted with the host. The second site has a full copy from 01:00, but every hourly copy there from 02:00 to 14:00 had failed. Ransomware hits at 14:37, so the newest surviving copy is 02:00, not yet shown clean: 757 minutes of data lost against a 60-minute RPO. The last full-size restore test took 3.25 hours of the 4-hour RTO, leaving 0.75 hours for everything else.](assets/13-05-catalog-timeline.svg)
 
@@ -310,7 +316,7 @@ A **full backup** copies all the selected data every time. It's the simplest to 
 
 An **incremental backup** copies only what changed since the previous backup of any kind. It's small and fast, but a restore needs the last full backup *plus every incremental since*, applied in order; lose one link and everything after it is suspect. (A *differential* backup, a third kind, copies everything changed since the last *full* backup, so a restore needs only the full and the newest differential, at the cost of differentials growing each day.)
 
-A snapshot, as you saw in [Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7), is a point-in-time copy kept by the storage system or hypervisor itself, usually by recording only the blocks that change afterward. Snapshots are excellent for fast rollback after a bad update. But they share the original's storage, its administrators and usually its failure domain: if the disk array fails, or an attacker gets the hypervisor or storage console, the snapshots go with the data. Windows volume shadow copies, deleted by ransomware in [Malware types](../12_Threats_attacks_and_threat_modeling/12-05_malware-types.md) (Lesson 12.5), are snapshots. Treat snapshots as a convenience layer on top of real backups, never instead of them. A snapshot can be the *source* of a backup (copying from a frozen point in time gives a consistent copy), and that's one of its best uses.
+A snapshot, as you saw in [Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7), is a point-in-time copy kept by the storage system or hypervisor itself, usually by recording only the blocks that change afterward. Snapshots are excellent for fast rollback after a bad update. But they share the original's storage, its administrators and usually its failure domain: if the disk array fails, or an attacker gets the hypervisor or storage console, the snapshots go with the data. Windows volume shadow copies, deleted by ransomware in [Malware types](../12_Threats_attacks_and_threat_modeling/12-05_malware-types.md) (Lesson 12.5), are snapshots. Use them beside real backups, never instead. A snapshot can be the *source* of a backup (copying from a frozen point in time gives a consistent copy), and that's one of its best uses.
 
 ### RAID and replication
 
@@ -522,7 +528,7 @@ portal-app
 portal-proxy
 ```
 
-`tsort` printed an order in which every system comes after everything it needs: power, then network and storage, then DNS, then the KMS and the domain controller, then the database and identity sync, then the portal app, and the public proxy last. The KMS comes before the portal database, because the database's encrypted files are useless without it. Several valid orders often exist (DNS and the KMS could swap, since neither needs the other); `tsort` prints one of them, and a team can restore systems that don't depend on each other at the same time.
+`tsort` printed an order in which every system comes after everything it needs. The KMS comes before the portal database, because the database's encrypted files are useless without it. Several valid orders often exist (DNS and the KMS could swap, since neither needs the other); `tsort` prints one of them, and a team can restore systems that don't depend on each other at the same time.
 
 Now add the dependency that real AD-integrated DNS has: the DNS service runs on the domain controller, so `dns` needs `ad-dc` too.
 
@@ -546,7 +552,7 @@ tsort: dns
 exit 1
 ```
 
-`tsort` finds the loop, names the two systems in it and exits with status 1. (The `2>&1 >/dev/null` order shows only its error messages and hides the order it prints anyway. `${PIPESTATUS[1]}` is Bash's record of the exit status of the second command in the pipeline, here `tsort`.) No order satisfies "DNS before the domain controller" and "the domain controller before DNS," so the restore plan needs a bootstrap step that's decided in advance: restore the first domain controller from its own backup with its DNS role together, pointing at itself for name resolution, then bring up everything else. Microsoft's Active Directory forest recovery guide describes exactly this: restore one writable domain controller from backup in each domain, starting with the forest root domain, and configure the forest root's restored domain controller with its own IP address as its preferred DNS server.
+`tsort` finds the loop, names the two systems in it and exits with status 1. No order satisfies "DNS before the domain controller" and "the domain controller before DNS," so the restore plan needs a bootstrap step that's decided in advance: restore the first domain controller from its own backup with its DNS role together, pointing at itself for name resolution, then bring up everything else. Microsoft's Active Directory forest recovery guide describes exactly this: restore one writable domain controller from backup in each domain, starting with the forest root domain, and configure the forest root's restored domain controller with its own IP address as its preferred DNS server.
 
 **If the intruder may have reached a domain controller, restoring the directory brings stolen passwords back.** The backup holds the password hash of every account, and the intruder may have a copy. Follow the four rules above, but before rule 4 reconnects the controller:
 

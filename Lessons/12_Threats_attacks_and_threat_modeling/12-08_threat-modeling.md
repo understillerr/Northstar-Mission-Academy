@@ -27,6 +27,10 @@ No earlier lesson is required, but this one recaps these:
 sudo apt install graphviz
 ```
 
+**If you have not read one of these, this is enough to start:**
+
+- [Session theft and network interception](12-03_session-theft.md) (Lesson 12.3): A session cookie stands in for a finished login, so whoever steals it is logged in. An adversary-in-the-middle (AitM) proxy passes a real login through and keeps the cookie. An infostealer is malware that copies cookies from the user's computer.
+
 ## What you'll be able to do
 
 - Model a system as external entities, processes, data stores and data flows, grouped into trust zones.

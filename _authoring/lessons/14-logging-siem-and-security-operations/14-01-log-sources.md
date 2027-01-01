@@ -1001,6 +1001,8 @@ If it differs: There's no single right answer; compare your reasoning with the a
 
 **Part 11: Tag three events with ATT&CK technique IDs**
 
+This part is optional if you haven't read [Programming fundamentals](lesson:programming-basics), because it asks you to write Python yourself.
+
 Purpose: Turn what you read in the tree into rules a script can apply, and write the mapping yourself.
 
 Do: Work in `~/m14lab/process-tree` with `tree.py` and `evt-cmd.json` from the worked example. Extend `tree.py` so that, after the tree, it prints a section headed `ATT&CK mapping`. Write three rules. Each rule is a technique ID, a technique name and a test on one Sysmon event:
@@ -1038,7 +1040,7 @@ If it differs: No matches at all usually means a case problem (`Explorer.EXE` ag
 
 Purpose: See what a process tree cannot show, and find the source that fills the gap.
 
-Do: The same dataset has two more recordings in which the same registry value was changed another way. Download both, then run your finished `tree.py` on each.
+Do: The same dataset has two more recordings in which the same registry value was changed another way. Download both, then run your finished `tree.py` on each. If you skipped Part 11, first add the `ATT&CK mapping` code from its answer to your `tree.py`.
 
 **Linux**
 

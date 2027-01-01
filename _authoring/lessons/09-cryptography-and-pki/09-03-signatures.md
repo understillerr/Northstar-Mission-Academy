@@ -32,6 +32,11 @@ This lesson builds on the hashing lesson with three tools. Signatures show which
 
 All keys below are lab keys; all passwords, tokens, accounts and release files are artificial lab values. No real service or credential database is used.
 
+**If you have not read one of these, this is enough to start:**
+
+- [Encoding, hashing and encryption](lesson:hashing): A hash function such as SHA-256 turns any data into a short, fixed-size digest. The same data always gives the same digest, and any change gives a different one. HMAC adds a shared secret key to the calculation.
+- [Symmetric and asymmetric encryption](lesson:encryption): A key pair is two mathematically linked keys. The owner keeps the private key secret and can give the public key to anyone. Working out the private key from the public one isn't practical.
+
 ## What you'll be able to do
 
 - Sign a lab release manifest, verify it, and explain two rejected replacements.

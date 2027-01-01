@@ -41,6 +41,10 @@ sudo apt install busybox
 - Capturing traffic and reading it back with `tcpdump -r`, from [Capturing and reading packets](lesson:packet-capture).
 - Writing times with a time zone, from [Writing up your work](lesson:technical-writing).
 
+**If you have not read one of these, this is enough to start:**
+
+- [Routing and translation](lesson:routing-and-nat): Every IPv4 packet carries a time to live (TTL), a counter. Each router that forwards the packet lowers it by one. A router that brings it to zero drops the packet and sends an error message back.
+
 ## What you'll be able to do
 
 - Describe the four DHCP messages, the options a lease carries, and when a client renews.

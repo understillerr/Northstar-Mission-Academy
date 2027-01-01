@@ -19,6 +19,10 @@ This lesson builds on these:
 - Root cause, contributing factors and recovery acceptance criteria, from [Eradication and recovery](16-05_eradication.md) (Lesson 16.5).
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3; nothing in this lesson needs root or the network. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3.
 
+**If you have not read one of these, this is enough to start:**
+
+- [Eradication and recovery](16-05_eradication.md) (Lesson 16.5): The root cause is the weakness that, if fixed, would have prevented the incident. A contributing factor made it more likely, more damaging or slower to detect. Recovery acceptance criteria are conditions a system must meet before returning to use.
+
 ## What you'll be able to do
 
 - Run a blameless post-incident review that focuses on systems, not people.

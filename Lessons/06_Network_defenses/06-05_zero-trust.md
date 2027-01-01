@@ -275,6 +275,55 @@ Now only the two documented flows work. The database's own counters show the bac
 
 Each step starts from a freshly built lab and runs the tests in the same order, so your counters should match the ones shown.
 
+### Worked example: adding one rule from the command line
+
+So far every rule came from a file. You can also add a single rule to a chain that's already loaded. The general form is:
+
+```text
+nft insert rule FAMILY TABLE CHAIN MATCH counter VERDICT
+```
+
+`FAMILY`, `TABLE` and `CHAIN` say where the rule goes. They are the names on the `table` and `chain` lines of the ruleset file: for `zones.nft`, that's `inet northstar forward`. The rest is the rule itself, written just as in a file: what to match, a counter, and `accept` or `drop`. `insert` puts the rule at the top of the chain. `nft add rule`, with the same words after it, puts it at the end.
+
+Suppose the instrument at 10.20.60.20 starts behaving strangely, and IT wants it cut off at the router while they look. This block creates `one-rule.sh`. It loads the zone rules, tests the instrument's allowed flow to the portal, inserts one drop rule, and tests again:
+
+**Linux**
+
+```bash
+# Write one-rule.sh: load the zone rules, test the instrument, insert one drop rule at the top, test again, list the chain
+cat > one-rule.sh <<'SH'
+exec 2>&1
+ip netns exec rtr nft -f zones.nft
+echo "before:"; ip netns exec instr nc -zv -w 2 10.20.40.10 80
+ip netns exec rtr nft insert rule inet northstar forward ip saddr 10.20.60.20 counter drop
+echo "after:"; ip netns exec instr nc -zv -w 2 10.20.40.10 80
+ip netns exec rtr nft list chain inet northstar forward
+SH
+# Build the lab and run one-rule.sh
+unshare -rnm --propagation private bash -c 'mount -t tmpfs none /run && bash zt-lab.sh bash one-rule.sh'
+```
+
+```text
+before:
+Connection to 10.20.40.10 80 port [tcp/http] succeeded!
+after:
+nc: connect to 10.20.40.10 port 80 (tcp) timed out: Operation now in progress
+table inet northstar {
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+		ip saddr 10.20.60.20 counter packets 2 bytes 120 drop
+		ct state established,related accept
+		ip saddr @staff ip daddr 10.20.40.10 tcp dport 80 counter packets 0 bytes 0 accept
+		ip saddr @instruments ip daddr 10.20.40.10 tcp dport 80 counter packets 1 bytes 60 accept
+		counter packets 0 bytes 0 comment "everything else between zones"
+	}
+}
+```
+
+Read the inserted command from left to right. `ip netns exec rtr` runs it on the router, `nft insert rule` adds one rule at the top, `inet northstar forward` names the chain, and `ip saddr 10.20.60.20 counter drop` is the rule. In the listing it comes first, and its 2 packets are the blocked SYN and its retransmission. The 1 packet on the `@instruments` rule is from the test before the change.
+
+Position matters here. With `add`, the drop rule would sit at the bottom, below the `@instruments` rule. That rule would accept the instrument's traffic first, and the block would do nothing.
+
 ### Check your understanding
 
 1. Explain to a manager why one compromised laptop is a bigger problem on a flat network than on a segmented one.
@@ -377,7 +426,7 @@ Work through the parts in order. Write and predict before you run anything, and 
 
 Purpose: add one documented flow to a host firewall with `nft`, in the right place in the chain.
 
-Do: Write the single `nft` command, run on the `db` host, that adds an accept rule for the backup server (10.20.40.60) to TCP port 5432, at the top of the database's `input` chain. Start from the portal's rule in `db.nft` and the `nft` commands from [Firewalls](06-01_firewalls.md) (Lesson 6.1). Save your command as a one-line file, `my-rule.sh`, with a here-document like the worked example's: type `cat > my-rule.sh <<'SH'` and press Enter, type your command on one line and press Enter, then type `SH` on its own line and press Enter. Then show the file:
+Do: Write the single `nft` command, run on the `db` host, that adds an accept rule for the backup server (10.20.40.60) to TCP port 5432, at the top of the database's `input` chain. Start from the portal's rule in `db.nft` and the form of the command in "Worked example: adding one rule from the command line". Save your command as a one-line file, `my-rule.sh`, with a here-document like the worked example's: type `cat > my-rule.sh <<'SH'` and press Enter, type your command on one line and press Enter, then type `SH` on its own line and press Enter. Then show the file:
 
 **Linux**
 

@@ -49,6 +49,14 @@ This also changes your system: run it in WSL2 or the lab guest only.
 sudo apt install nftables
 ```
 
+**If you have not read one of these, this is enough to start:**
+
+- [Remote access: SSH and RDP](lesson:ssh-and-rdp): SSH is an encrypted way to log in to a remote computer and run commands, normally on TCP port 22. A jump host is one hardened server that administrators must go through to reach the others.
+- [Firewalls](lesson:firewalls): In an nftables rule, `ip saddr` is the source address, `ip daddr` the destination address and `tcp dport` the destination port. Rules are checked from the top, and the first one that accepts or drops a packet decides.
+- [Segmentation and zero trust](lesson:zero-trust): A security zone is a group of hosts with the same trust level and the same job. A rule between zones names a flow that may cross, such as staff to the portal on one port. Everything else is denied.
+- [Passwords, MFA and passkeys](lesson:authentication): MFA asks for two different types of proof. A fake site can pass on a typed code, and a tired user may approve a push prompt. A passkey is phishing-resistant: it signs only for the real site.
+- [Privileged and conditional access](lesson:privileged-access): Standing access is held all the time. Just-in-time access is granted for one task and expires by itself. Conditional access checks each request against signals such as device, network and risk, then allows, blocks or asks for more proof.
+
 ## What you'll be able to do
 
 - Group systems into trust zones and write down which flows between zones are allowed and why.

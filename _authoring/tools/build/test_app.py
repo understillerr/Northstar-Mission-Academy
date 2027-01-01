@@ -172,8 +172,8 @@ class AppTests(unittest.TestCase):
         self.assertEqual({m['number']: m['test'] for m in self.modules if 'test' in m},
                          {n: t['questions'] for n, t in b.tests.items()}, 'module tests != the module-test.json files')
         self.assertEqual(set(self.course), {'version', 'map_version', 'course_map', 'parts', 'quizzes', 'glossary', 'lab',
-                                            'tracks', 'secplus', 'checkpoints', 'exammaps', 'release',
-                                            'abilities'})   # P5: tracks, Security+ map, checkpoints; G: exam maps; MF-261: release; MF-269: abilities page
+                                            'tracks', 'marks', 'secplus', 'checkpoints', 'exammaps', 'release',
+                                            'abilities'})   # P5: tracks (and prereq_marks.json), Security+ map, checkpoints; G: exam maps; MF-261: release; MF-269: abilities page
         self.assertEqual(self.course['release'], build.release_info(), 'the app names another release than build/release.json')
         self.assertEqual(self.course['checkpoints'], b.checkpoints, 'course-v3.js checkpoints != the checkpoint files')
 
@@ -653,35 +653,52 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         return cur, lessons, fm, bodies
 
     def test_17_role_tracks(self):
-        """P5-1: every id in tracks.json is a real lesson, none twice, course order, a lesson's uses come earlier, all of
-        Module 1 first (after all of Module 0 when a track takes it), 50 to 70 lessons outside Module 0, minutes in course-v3.js equal the sum of the lessons' minutes lines, the work
+        """P5-1: every id in tracks.json is a real lesson, none twice, course order except for the lessons the track moves
+        (Owner, January 1, 2027), every lesson that a lesson names under "Before you start" or in uses comes earlier
+        unless prereq_marks.json marks it, all of Module 1 first (then all of Module 0 when a track takes it), at least
+        50 lessons and no more minutes outside Module 0 than the track's limit, minutes in course-v3.js equal the sum of the lessons' minutes lines, the work
         role ids are Lesson 1.2's, and tracks.json is exactly what tracks_select.py chooses."""
         cur, lessons, fm, bodies = self.phase5_fm()
         with open(build.TRACKS, encoding='utf-8') as f:
             src = json.load(f)
         order = [l['slug'] for l in lessons]
         built = {t['id']: t for t in self.course['tracks']}
+        import tracklib as T
+        with open(T.MARKS_FILE, encoding='utf-8') as f:
+            marks = json.load(f)['marks']
+        by_number = {l['number']: l['slug'] for l in lessons}
         self.assertEqual([t['id'] for t in src['tracks']], ['soc', 'sysadmin', 'grc'])
         careers = bodies['careers']
         for t in src['tracks']:
             ls = t['lessons']
             self.assertEqual([s for s in ls if s not in order], [], '%s: unknown lesson ids' % t['id'])
             self.assertEqual(len(ls), len(set(ls)), '%s: a lesson listed twice' % t['id'])
-            self.assertEqual(ls, sorted(ls, key=order.index), '%s: not in course order' % t['id'])
+            moved = {s for x in t['moved'] for s in x['lessons']}
+            stay = [s for s in ls if s not in moved]
+            self.assertEqual(stay, sorted(stay, key=order.index), '%s: not in course order' % t['id'])
             for i, s in enumerate(ls):
                 for u in fm[s].get('uses') or []:
-                    self.assertIn(u, ls[:i], '%s: %s uses %s, which is not earlier' % (t['id'], s, u))
-            # S6-5 (November 28, 2026): Module 0 moved to the top of the map. All of Module 1 first, preceded by all
-            # of Module 0 when the track takes any of it; Module 0 sits outside the 50 to 70 cap (Owner).
+                    if u not in marks.get(s, {}):
+                        self.assertIn(u, ls[:i], '%s: %s uses %s, which is not earlier' % (t['id'], s, u))
+                for u in T.named_before(bodies[s], by_number):
+                    if u != s and u not in marks.get(s, {}):
+                        self.assertIn(u, ls[:i], '%s: %s needs %s, which is not earlier' % (t['id'], s, u))
+            # All of Module 1 first, because the Mission of Module 0 needs the terminal Lesson 1.7 sets up, then all of
+            # Module 0 when the track takes any of it. Module 0 sits outside the limit (Owner).
             m0 = [l['slug'] for m in cur['modules'] if m['number'] == '0' for l in m['lessons']]
             m1 = [l['slug'] for m in cur['modules'] if m['number'] == '1' for l in m['lessons']]
             self.assertTrue(m0 and m1)
-            first = (m0 if set(m0) & set(ls) else []) + m1
-            self.assertEqual(ls[:len(first)], first, '%s: must start with Module 0 whole or absent, then all of Module 1' % t['id'])
+            first = m1 + (m0 if set(m0) & set(ls) else [])
+            self.assertEqual(ls[:len(first)], first, '%s: must start with all of Module 1, then Module 0 whole or absent' % t['id'])
             capped = [s for s in ls if s not in m0]
-            self.assertTrue(50 <= len(capped) <= 70, '%s: %d lessons outside Module 0' % (t['id'], len(capped)))
+            self.assertGreaterEqual(len(capped), 50, t['id'])
+            self.assertLessEqual(sum(int(fm[s]['minutes']) for s in capped), T.TRACK_LIMITS[t['id']], t['id'])
             if t['id'] == 'sysadmin':      # Owner's S6-4 answer: the sysadmin track takes Module 0 whole
-                self.assertEqual(ls[:len(m0)], m0, 'sysadmin: Module 0 whole')
+                self.assertEqual([s for s in ls if s in m0], m0, 'sysadmin: Module 0 whole')
+            # Without Module 0 (the button on the track page) no lesson may miss a lesson it needs.
+            for s in capped:
+                lack = [u for u in T.named_before(bodies[s], by_number) if u in m0 and u not in marks.get(s, {})]
+                self.assertEqual(lack, [], '%s: %s needs Module 0, so it cannot be left out' % (t['id'], s))
             self.assertFalse({'minutes', 'count'} & set(t), '%s: minutes must not be typed in tracks.json' % t['id'])
             b = built[t['id']]
             self.assertEqual(b['lessons'], ls)
@@ -751,7 +768,17 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         for m in cur['modules']:
             with open(os.path.join(L.LESSONS_DIR, L.mission_source_rel(m)), encoding='utf-8') as f:
                 missions[m['number']] = f.read().replace('\r\n', '\n')
-        args = (cur['modules'], fm, missions, bodies['careers'])
+        with open(T.MARKS_FILE, encoding='utf-8') as f:
+            marks = json.load(f)
+        with open(T.ABILITIES_FILE, encoding='utf-8') as f:
+            abilities = {a['id']: a for a in json.load(f)['abilities']}
+        capstones = {}
+        for name in os.listdir(os.path.join(L.COURSE, 'Capstones')):
+            if re.match(r'0[1-9]_.*\.md$', name):
+                with open(os.path.join(L.COURSE, 'Capstones', name), encoding='utf-8') as f:
+                    capstones[name[1]] = f.read().replace('\r\n', '\n')
+        args = (cur['modules'], fm, missions, bodies['careers'], bodies, marks['marks'], capstones, abilities)
+        self.assertEqual(T.check_marks(marks, cur['modules'], fm, bodies, missions), [])
         self.assertEqual(T.check(good, *args), [])
         self.assertEqual(T.check_secplus(sp, cur['modules'], bodies), [])
 
@@ -767,8 +794,40 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         bad_track(lambda t: t['roles'].append({'id': 'XX-WRL-999', 'name': 'Invented'}), 'not named in Lesson 1.2')
         bad_track(lambda t: t['missions'][0].__setitem__('keep', not t['missions'][0]['keep']), 'missions do not match')
         bad_track(lambda t: t['skipped'].pop(), 'skipped-module notes')
-        uses = next(s for s in good['tracks'][0]['lessons'] if fm[s].get('uses'))
-        bad_track(lambda t: t['lessons'].remove(fm[uses]['uses'][0]), 'is not earlier in the track')
+        # January 1, 2027: the page's promise. A track without a lesson that one of its lessons needs fails, whichever one
+        # it is, and so does one that puts it later. MF-4's own example is Lesson 3.9.
+        by_number = {l['number']: l['slug'] for l in lessons}
+        soc = good['tracks'][0]['lessons']
+        needed = {u for s in soc for u in T.named_before(bodies[s], by_number) + (fm[s].get('uses') or [])
+                  if u != s and u not in marks['marks'].get(s, {})}
+        self.assertIn(by_number['3.9'], needed)
+        self.assertGreater(len(needed), 40)
+        for u in sorted(needed):
+            bad_track(lambda t: t['lessons'].remove(u), '(%s), which is not earlier in the track' % u)
+        bad_track(lambda t: t['lessons'].append(t['lessons'].pop(t['lessons'].index(by_number['3.9']))), 'is not earlier in the track')
+        bad_track(lambda t: t.__setitem__('moved', []), 'not in course order')
+        bad_track(lambda t: t['lessons'].extend(s for s in fm if s not in t['lessons']), 'the limit is')
+        bad_track(lambda t: t['project'].__setitem__('capstone', '6'), 'which the track does not reach')
+        bad_track(lambda t: t['abilities'].append('run-windows'), 'is not one that a Mission of this track shows')
+        # An extra names what it needs beyond its track, so nobody meets that first inside the lesson.
+        extra = next(x for t in self.course['tracks'] for x in t['extras'] if by_number['11.6'] in x['lessons'])
+        self.assertIn(by_number['10.7'], extra['needs'])
+        bad_track(lambda t: t['extras'].append({'lessons': [t['lessons'][0]], 'note': 'x'}), 'already in the track')
+        for k in ('job', 'lacks', 'start'):
+            bad_track(lambda t: t.pop(k), '"start" must' if k == 'start' else "no '%s' text" % k)
+
+        def bad_marks(change, expect):
+            d = json.loads(json.dumps(marks))
+            change(d['marks'])
+            p = T.check_marks(d, cur['modules'], fm, bodies, missions)
+            self.assertTrue(any(expect in x for x in p), '%s not caught: %s' % (expect, p[:3]))
+        page, other = next((a, b) for a, row in marks['marks'].items() for b, v in row.items() if v == 'recall')
+        bad_marks(lambda m: m.__setitem__('no-such-page', {}), 'unknown page')
+        bad_marks(lambda m: m[page].__setitem__(other, 'maybe'), 'mark must be one of')
+        bad_marks(lambda m: m[page].__setitem__('no-such-lesson', 'helpful'), 'is not named under')
+        bad_marks(lambda m: m[page].pop(other), 'is not marked recall')
+        page, other = next((a, b) for a, row in marks['marks'].items() for b, v in row.items() if v == 'helpful')
+        bad_marks(lambda m: m[page].__setitem__(other, 'recall'), 'has no reminder for it')
 
         def bad_map(change, expect):
             d = json.loads(json.dumps(sp))

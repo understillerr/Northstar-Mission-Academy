@@ -26,6 +26,10 @@ sudo apt install at bzip2
 
 `at` adds the one-off job scheduler and its service, `atd`. `bzip2` adds one of the three compressors. `zip`, `unzip`, `xz`, `cron` and `git` are already on a standard Ubuntu 24.04 install; if `git` is missing, add it to the same line. The outputs below were captured in WSL2 Ubuntu 24.04 on December 2, 2026. Your folder paths, dates and times will differ.
 
+**If you have not read one of these, this is enough to start:**
+
+- [The kernel boundary](../02_How_computers_work/02-04_kernel-and-syscalls.md) (Lesson 2.4): An environment variable is a name and value, such as `HOME=/home/analyst`, that a program gets from the program that started it. PATH lists the folders the shell searches, in order, for a command. The first match runs.
+
 ## What you'll be able to do
 
 - Read and change text files from the command line with `nl`, `less` and `sed`, keeping a backup of anything you edit in place.

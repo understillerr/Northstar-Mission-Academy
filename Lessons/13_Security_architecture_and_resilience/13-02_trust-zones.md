@@ -38,6 +38,14 @@ This also changes your system: run it in WSL2 or the lab guest only.
 sudo apt install nftables
 ```
 
+**If you have not read one of these, this is enough to start:**
+
+- [Remote access: SSH and RDP](../05_Core_network_services/05-04_ssh-and-rdp.md) (Lesson 5.4): SSH is an encrypted way to log in to a remote computer and run commands, normally on TCP port 22. A jump host is one hardened server that administrators must go through to reach the others.
+- [Firewalls](../06_Network_defenses/06-01_firewalls.md) (Lesson 6.1): In an nftables rule, `ip saddr` is the source address, `ip daddr` the destination address and `tcp dport` the destination port. Rules are checked from the top, and the first one that accepts or drops a packet decides.
+- [Segmentation and zero trust](../06_Network_defenses/06-05_zero-trust.md) (Lesson 6.5): A security zone is a group of hosts with the same trust level and the same job. A rule between zones names a flow that may cross, such as staff to the portal on one port. Everything else is denied.
+- [Passwords, MFA and passkeys](../10_Identity_and_access/10-02_authentication.md) (Lesson 10.2): MFA asks for two different types of proof. A fake site can pass on a typed code, and a tired user may approve a push prompt. A passkey is phishing-resistant: it signs only for the real site.
+- [Privileged and conditional access](../10_Identity_and_access/10-07_privileged-access.md) (Lesson 10.7): Standing access is held all the time. Just-in-time access is granted for one task and expires by itself. Conditional access checks each request against signals such as device, network and risk, then allows, blocks or asks for more proof.
+
 ## What you'll be able to do
 
 - Group systems into trust zones and write down which flows between zones are allowed and why.
