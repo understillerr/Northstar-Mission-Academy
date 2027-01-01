@@ -350,7 +350,7 @@ status Issued; subject CN=hd-ana; serial 39000000033DB1EB6C5FD395C0000000000003
 1.3.6.1.5.5.7.1.1 [1]Authority Info Access: Access Method=Certification Authority Issuer (1.3.6.1.5.5.7.48.2), Alternative Name=URL=ldap:///CN=NSLAB-Lab-CA,CN=AIA,CN=Public Key Services,CN=Services,CN=Configuration,DC=ad,DC=lab,DC=test?cACertificate?base?objectClass=certificationAuthority (ldap:///CN=NSLAB-Lab-CA,CN=AIA,CN=Public%20Key%20Services,CN=Services,CN=Configuration,DC=ad,DC=lab,DC=test?cACertificate?base?objectClass=certificationAuthority)
 ```
 
-`Issued`, with the subject she typed. The certificate carries Client Authentication, so it can sign a user in. Look at what is missing: there is no subject alternative name the CA took from the directory, and no extension `1.3.6.1.4.1.311.25.2`, the SID extension that KB5014754 added for strong certificate mapping ([Trusts and certificate services](../11_Enterprise_directories/11-05_ad-trusts-and-adcs.md) (Lesson 11.5)). Microsoft's KB5014754 page says enterprise CAs add it to certificates issued against online templates, the ones that build the name from the directory. `NSLabUser` isn't one, and the run's certificate has none. [MS-WCCE] says that for a template with the supply flag set the CA takes that extension from the request, so strong mapping alone doesn't make ESC1 safe: the fix is the template.
+`Issued`, with the subject she typed. The certificate carries Client Authentication, one of the uses a sign-in accepts. Look at what is missing: there is no subject alternative name the CA took from the directory, and no extension `1.3.6.1.4.1.311.25.2`, the SID extension that KB5014754 added for strong certificate mapping ([Trusts and certificate services](../11_Enterprise_directories/11-05_ad-trusts-and-adcs.md) (Lesson 11.5)). Microsoft's KB5014754 page says enterprise CAs add it to certificates issued against online templates, the ones that build the name from the directory. `NSLabUser` isn't one, and the run's certificate has none. [MS-WCCE] says that for a template with the supply flag set the CA takes that extension from the request, so strong mapping alone doesn't make ESC1 safe: the fix is the template. This certificate, with a common name only, has nothing that maps it strongly to an account, so an updated domain controller should refuse it (not tried here). The danger is a request that also fills in the alternative name and that extension.
 
 ### Worked example: what the CA recorded
 
@@ -379,7 +379,7 @@ certutil -view -out 'RequestID,RequesterName,CommonName,UPN,CertificateTemplate,
 "3","NSLAB\hd-ana","hd-ana","EMPTY","1.3.6.1.4.1.311.21.8.13917462.4217035.6112145.13935921.5619727.121.15697211.6635788","20 -- Issued"
 ```
 
-Three events, in order: 4886 (a request received), 4898 (the CA loaded the `NSLabUser` template to process it) and 4887 (the request approved and a certificate issued). Both request events carry the requester (`NSLAB\hd-ana`), the subject and alternative name from the request, and the template. That pairing is the defender's ESC1 check: on a template that lets the requester supply the subject, compare the requester with the name in the certificate. Here they match. In an abuse they wouldn't: a 4887 whose requester is an ordinary user and whose subject or SAN names an administrator. The database row says the same, with disposition `20 -- Issued`; it stores the template as its OID, since `NSLabUser` is a version 2 template.
+Three events, in order: 4886 (a request received), 4898 (the CA loaded the `NSLabUser` template to process it) and 4887 (the request approved and a certificate issued). Both request events carry the requester (`NSLAB\hd-ana`), the subject and alternative name from the request, and the template. That pairing is the defender's ESC1 check: on a template that lets the requester supply the subject, compare the requester with the name in the certificate. Which name? The **alternative name (SAN) when there is one**, because that's the one Windows uses to find the account ([Trusts and certificate services](../11_Enterprise_directories/11-05_ad-trusts-and-adcs.md) (Lesson 11.5)), and the subject only when there isn't. Here the SAN is empty and the subject matches. In an abuse the name that counts doesn't match: a 4887 whose requester is an ordinary user and whose SAN or subject names an administrator. In the usual ESC1 form the subject still says `CN=jlee` and only the SAN says `administrator@ad.lab.test`, so a check of the subject alone calls it fine. This lesson made no request in another person's name. A test request on December 31, with the made-up name `probe@ad.lab.test`, shows how this CA writes a filled one. In the 4887 the field takes more than one line: `Other Name:`, then `Principal Name=probe@ad.lab.test` on the next. So the block above would print that event across three lines. A computer's name appears as `DNS Name=`. The database row says the same as the events, with disposition `20 -- Issued`; it stores the template as its OID, since `NSLabUser` is a version 2 template. Don't read the `User Principal Name` column as the alternative name: it can say `EMPTY` when there is one, as the second procedure below shows.
 
 ### Check your understanding
 
@@ -448,7 +448,7 @@ The request is refused (`CERTSRV_E_TEMPLATE_DENIED`): she may no longer enroll. 
 
 ### Worked example: the second procedure, the CA's database
 
-The second procedure starts from the CA, not the template. The **CA database** keeps every certificate it issued, with the requester, the name in it and the template. This block, on the member server, lists every certificate issued from `NSLabUser`, revokes them all and publishes a new certificate revocation list. All of them, not only the ones whose name differs from the requester's: the CA never checked any of those names, so none of them can be trusted to name the right account.
+The second procedure starts from the CA, not the template. The **CA database** keeps every certificate it issued, with the requester, the names in it and the template. This block, on the member server, lists every certificate issued from `NSLabUser`, revokes them all and publishes a new certificate revocation list. All of them, not only the ones whose name differs from the requester's: the CA never checked any of those names, so none of them can be trusted to name the right account.
 
 **Windows PowerShell** (on the member server)
 
@@ -457,10 +457,12 @@ The second procedure starts from the CA, not the template. The **CA database** k
 $cfg = ([adsi]'LDAP://RootDSE').configurationNamingContext
 # The NSLabUser template's OID: the CA's database stores version 2 templates by OID
 $oid = ([adsi]"LDAP://CN=NSLabUser,CN=Certificate Templates,CN=Public Key Services,CN=Services,$cfg").Properties['msPKI-Cert-Template-OID'].Value
-# Every certificate the CA issued from that template (disposition 20 = issued): who asked, the name in it, its serial number
+# Every certificate the CA issued from that template (disposition 20 = issued): who asked, the subject, its serial number
 $rows = certutil -view -restrict "CertificateTemplate==$oid,Disposition==20" -out 'RequestID,RequesterName,CommonName,SerialNumber' csv | ConvertFrom-Csv
-# One line each: the name was the requester's to choose, so the CA never checked it
-$rows | ForEach-Object { 'issued req {0}: requester {1}, name in certificate {2}, serial {3}' -f $_.'Issued Request ID', $_.'Requester Name', $_.'Issued Common Name', $_.'Serial Number' }
+# The alternative names stand in the certificate's extension 2.5.29.17; read it for each request (the database's own UPN column can say EMPTY when there is one)
+function San ($id) { $t = certutil -view -restrict "RequestID==$id" -out 'ext:2.5.29.17'; $n = $t | Where-Object { $_ -match '^\s+[\w. ]+=' } | ForEach-Object { $_.Trim() }; if ($n) { $n -join ', ' } elseif ($t -match '2\.5\.29\.17') { 'not readable here, open the certificate' } else { 'none' } }
+# One line each: both names were the requester's to choose, so the CA never checked them
+$rows | ForEach-Object { 'issued req {0}: requester {1}, name in certificate {2}, serial {3}, alternative name {4}' -f $_.'Issued Request ID', $_.'Requester Name', $_.'Issued Common Name', $_.'Serial Number', (San $_.'Issued Request ID') }
 # Revoke each one (reason 0 = unspecified): no certificate from this template can be trusted to name the right account
 $rows | ForEach-Object { certutil -revoke $_.'Serial Number' 0 | Select-Object -Last 1 }
 # Publish a new certificate revocation list now, so clients can see the revocations
@@ -470,14 +472,24 @@ certutil -view -restrict "CertificateTemplate==$oid" -out 'RequestID,RequesterNa
 ```
 
 ```text
-issued req 3: requester NSLAB\hd-ana, name in certificate hd-ana, serial 39000000033db1eb6c5fd395c0000000000003
+issued req 5: requester NSLAB\c13-admin, name in certificate probe2, serial 290000000539d87eea8bf9d067000000000005, alternative name Principal Name=probe@ad.lab.test
+issued req 7: requester NSLAB\hd-ana, name in certificate hd-ana, serial 2900000007c089083af922724a000000000007, alternative name none
+CertUtil: -revoke command completed successfully.
 CertUtil: -revoke command completed successfully.
 CertUtil: -CRL command completed successfully.
 "Issued Request ID","Requester Name","Request Disposition"
 "3","NSLAB\hd-ana","21 -- Revoked"
+"5","NSLAB\c13-admin","21 -- Revoked"
+"7","NSLAB\hd-ana","21 -- Revoked"
 ```
 
-One certificate, request 3, now disposition `21 -- Revoked`. On a real CA, run the same list with a time limit back to the day the template was created (event 5136 on the template gives that date) and read each row before revoking: a row whose requester and name differ is an incident, not only a cleanup.
+This output is from a second lab run, on December 31, 2026, with a new CA. In your lab you should see one row, `hd-ana`'s request 3, as in the run of December 8. The second run had two more requests, made to test this block. For them the template was opened again: one more by `hd-ana` (7), and one by a lab administrator, `c13-admin` (5). Number 5 asked for the subject `CN=probe2` and the alternative name `probe@ad.lab.test`, an account that doesn't exist. Request 3 had been revoked a few minutes earlier, so it stands only in the last list. All three now have disposition `21 -- Revoked`.
+
+Look at row 5. Its alternative name isn't its requester. That is what an abuse looks like. And it shows a trap: the database has a column called `User Principal Name`, and for request 5 that column said `EMPTY`, although the certificate carries the name. So don't judge by that column. The block reads the certificate's own extension `2.5.29.17`, the Subject Alternative Name, instead.
+
+A name can also stand there as a URL. Microsoft describes `URL=tag:microsoft.com,2022-09-14:sid:` followed by an account's SID, a form that newer domain controllers use to find the account. So read every name in the row, and look up whose SID it is. In the run, the function `San` kept only lines with `Name=` and would have missed a URL. It was changed afterward to keep every kind of name. The new version was checked against the saved text of the lab's requests 3, 4 and 5, with the same result, and against a made-up line with a URL. It hasn't run on the lab's CA, and no certificate with a URL was made there.
+
+On a real CA, run the same list with a time limit back to the day the template was created (event 5136 on the template gives that date) and read each row before revoking: a row whose requester isn't the alternative name (or the subject, when the alternative name is `none`) is an incident, not only a cleanup.
 
 ### Worked example: is it really dead?
 
@@ -593,7 +605,7 @@ Together they tell the story with times. The domain controller's lines show the 
 
 - **Templates.** A scheduled sweep of every template in the forest for all four parts on a published template, like `escsweep.ps1`. Microsoft Defender for Identity runs the same check as its ESC1 assessment, with a sensor on the AD CS server.
 - **Template changes.** Event 5136 on objects under `CN=Certificate Templates`, from an audit entry like the one the template block added: a name flag gaining `0x1`, a new EKU, a new Enroll entry, or a template being published.
-- **Requests.** Events 4886 and 4887 on the CA, with both the subcategory and the CA audit filter on: a requester whose name isn't the subject or SAN, above all an ordinary user and an administrator's name. And 4885, a change to the CA audit filter itself, which Microsoft's *Securing PKI* rates high: turning it off hides everything above.
+- **Requests.** Events 4886 and 4887 on the CA, with both the subcategory and the CA audit filter on: a requester who isn't the one the SAN names, or the subject when there's no SAN; above all an ordinary user and an administrator's name. And 4885, a change to the CA audit filter itself, which Microsoft's *Securing PKI* rates high: turning it off hides everything above.
 - **After a fix.** The CA's database for every certificate the template issued, and the revocation list published.
 
 ### Check your understanding
@@ -693,7 +705,7 @@ What to try next: add a sample row for a template with no EKU at all, open to Do
 
 Purpose: apply the CA log check a defender has for ESC1, and see where it needs a person.
 
-Do: write the two files below, then run the script. `ca-events.csv` holds the run's 4886 and 4887 events from the CA's log, plus made-up rows labeled `sample`. The script compares each request's requester with the name in it and flags a change to the CA audit filter.
+Do: write the two files below, then run the script. `ca-events.csv` holds the run's 4886 and 4887 events from the CA's log, plus made-up rows labeled `sample`. The `san` column is the alternative name, empty in the run's rows. In the sample rows it's written in this exercise's own short form, `upn=` or `dns=`; a real CA writes `Principal Name=` and `DNS Name=` instead, on lines of their own, so the script would need a change there. The script compares each requester with the SAN when there is one and with the subject when there isn't, and flags a change to the CA audit filter.
 
 **Linux**
 
@@ -702,29 +714,49 @@ Do: write the two files below, then run the script. `ca-events.csv` holds the ru
 mkdir -p ~/mClab/esc1 && cd ~/mClab/esc1
 # Write ca-events.csv: the run's 4886 and 4887 events (rows labeled run), plus made-up rows labeled sample
 cat > ca-events.csv <<'CSV'
-source,time,event,requester,subject,template
-run,2026-12-08 18:11:55Z,4886,NSLAB\hd-ana,CN=hd-ana,NSLabUser
-run,2026-12-08 18:11:55Z,4887,NSLAB\hd-ana,CN=hd-ana,NSLabUser
-sample,2026-11-30 22:14:05Z,4887,NSLAB\jlee,CN=Administrator,VPNUserCustom
-sample,2026-11-30 22:20:41Z,4887,NSLAB\mtorres,CN=mtorres,User
-sample,2026-12-01 09:02:13Z,4887,NSLAB\svc-enroll,CN=mtorres,SmartcardOnBehalf
-sample,2026-12-01 23:58:30Z,4885,NSLAB\jlee,,
+source,time,event,requester,subject,san,template
+run,2026-12-08 18:11:55Z,4886,NSLAB\hd-ana,CN=hd-ana,,NSLabUser
+run,2026-12-08 18:11:55Z,4887,NSLAB\hd-ana,CN=hd-ana,,NSLabUser
+sample,2026-11-30 22:14:05Z,4887,NSLAB\jlee,CN=Administrator,,VPNUserCustom
+sample,2026-11-30 22:17:32Z,4887,NSLAB\jlee,CN=jlee,upn=administrator@ad.lab.test,VPNUserCustom
+sample,2026-11-30 22:20:41Z,4887,NSLAB\mtorres,CN=Maria Torres,upn=mtorres@ad.lab.test,User
+sample,2026-12-01 08:40:02Z,4887,NSLAB\srv01$,CN=srv01.ad.lab.test,dns=srv01.ad.lab.test,Machine
+sample,2026-12-01 09:02:13Z,4887,NSLAB\svc-enroll,CN=mtorres,upn=mtorres@ad.lab.test,SmartcardOnBehalf
+sample,2026-12-01 23:58:30Z,4885,NSLAB\jlee,,,
 CSV
-# Write namecheck.py: does each request's subject name its requester; and any change to the CA audit filter
+# Write namecheck.py: is the name that counts in each request the requester's own; and any change to the CA audit filter
 cat > namecheck.py <<'PY'
 #!/usr/bin/env python3
-"""Read ca-events.csv (CA events 4886, 4887 and 4885); compare each requester with the name in its request."""
+"""Read ca-events.csv (CA events 4886, 4887 and 4885); compare each requester with the name Windows would use:
+the alternative name (san) when there is one, the subject only when there is none."""
 import csv
+DOMAIN, SHORT = "ad.lab.test", "nslab"
+
+def own_names(who):
+    """Every way the requester's own name may be written: as a user, or as a computer (account name ends in $)."""
+    names = {f"cn={who}", f"upn={who}@{DOMAIN}"}
+    if who.endswith("$"):
+        names |= {f"cn={who[:-1]}", f"cn={who[:-1]}.{DOMAIN}", f"dns={who[:-1]}.{DOMAIN}"}
+    return names
+
 for r in csv.DictReader(open("ca-events.csv")):
-    who = r["requester"].split("\\")[-1].lower()
+    # The requester is DOMAIN\account: the same account name in another domain is another account
+    home, _, who = r["requester"].lower().partition("\\")
     if r["event"] == "4885":
         print(f"LOOK CLOSER {r['source']:7} {r['time']} 4885 audit filter changed by {r['requester']}: is auditing still on?")
         continue
-    name = r["subject"].split("CN=")[-1].split(",")[0].lower()
-    if name == who:
-        print(f"ok          {r['source']:7} {r['time']} {r['event']} {r['requester']} asked for {r['subject']} ({r['template']})")
+    # Several names are split at ; (san) or , (subject), and every one must be the requester's own
+    counts, field = ("SAN", r["san"].split(";")) if r["san"].strip() else ("subject", r["subject"].split(","))
+    names = [n.strip().lower() for n in field]
+    line = f"{r['source']:7} {r['time']} {r['event']} {r['requester']} asked for {r['subject']}, {'SAN ' + r['san'] if r['san'].strip() else 'no SAN'} ({r['template']})"
+    if home == SHORT and all(n in own_names(who) for n in names):
+        print(f"ok          {line}")
+    elif home != SHORT:
+        print(f"LOOK CLOSER {line}: the requester is from another domain")
+    elif not any(names):
+        print(f"LOOK CLOSER {line}: no name in the request; read the certificate itself")
     else:
-        print(f"LOOK CLOSER {r['source']:7} {r['time']} {r['event']} {r['requester']} asked for {r['subject']} ({r['template']}): may the template issue for others?")
+        print(f"LOOK CLOSER {line}: the {counts} isn't the requester; may the template issue for others?")
 PY
 # Run it
 python3 namecheck.py
@@ -733,15 +765,21 @@ python3 namecheck.py
 Expected result:
 
 ```text
-ok          run     2026-12-08 18:11:55Z 4886 NSLAB\hd-ana asked for CN=hd-ana (NSLabUser)
-ok          run     2026-12-08 18:11:55Z 4887 NSLAB\hd-ana asked for CN=hd-ana (NSLabUser)
-LOOK CLOSER sample  2026-11-30 22:14:05Z 4887 NSLAB\jlee asked for CN=Administrator (VPNUserCustom): may the template issue for others?
-ok          sample  2026-11-30 22:20:41Z 4887 NSLAB\mtorres asked for CN=mtorres (User)
-LOOK CLOSER sample  2026-12-01 09:02:13Z 4887 NSLAB\svc-enroll asked for CN=mtorres (SmartcardOnBehalf): may the template issue for others?
+ok          run     2026-12-08 18:11:55Z 4886 NSLAB\hd-ana asked for CN=hd-ana, no SAN (NSLabUser)
+ok          run     2026-12-08 18:11:55Z 4887 NSLAB\hd-ana asked for CN=hd-ana, no SAN (NSLabUser)
+LOOK CLOSER sample  2026-11-30 22:14:05Z 4887 NSLAB\jlee asked for CN=Administrator, no SAN (VPNUserCustom): the subject isn't the requester; may the template issue for others?
+LOOK CLOSER sample  2026-11-30 22:17:32Z 4887 NSLAB\jlee asked for CN=jlee, SAN upn=administrator@ad.lab.test (VPNUserCustom): the SAN isn't the requester; may the template issue for others?
+ok          sample  2026-11-30 22:20:41Z 4887 NSLAB\mtorres asked for CN=Maria Torres, SAN upn=mtorres@ad.lab.test (User)
+ok          sample  2026-12-01 08:40:02Z 4887 NSLAB\srv01$ asked for CN=srv01.ad.lab.test, SAN dns=srv01.ad.lab.test (Machine)
+LOOK CLOSER sample  2026-12-01 09:02:13Z 4887 NSLAB\svc-enroll asked for CN=mtorres, SAN upn=mtorres@ad.lab.test (SmartcardOnBehalf): the SAN isn't the requester; may the template issue for others?
 LOOK CLOSER sample  2026-12-01 23:58:30Z 4885 audit filter changed by NSLAB\jlee: is auditing still on?
 ```
 
-Success check: the run rows are `ok` (requester and subject are both `hd-ana`), and the `LOOK CLOSER` lines are all samples.
+Success check: the run rows are `ok` (no SAN, and requester and subject are both `hd-ana`), and the four `LOOK CLOSER` lines are all samples.
+
+Read the two rows that a check of the subject alone gets wrong. The 22:17:32 row has `jlee` as requester and `CN=jlee` as subject, and only the SAN names the administrator: that's the usual ESC1 certificate. The 22:20:41 row has a display name as subject and the requester's own SAN: that's honest. Anything the script can't match, such as a requester or a name from another domain, comes out as `LOOK CLOSER` for a person to read. Expect honest rows there too: an empty subject, a full directory path as subject, an email address beside the UPN, or the longer forms `Principal Name=` and `DNS Name=` that a CA writes. And `ok` is about Windows sign-in only. A program that reads the subject, such as a VPN gateway, needs its own check.
+
+These are sample rows. The rule has not been tried on a real abuse, because this lesson makes none.
 
 What to try next: one sample's requester is a service account asking for another name. Write down what you'd check before calling it abuse: is it an enrollment agent, and does the template require one?
 
@@ -763,7 +801,7 @@ Success check: the shape matches the run. Serials, OIDs and times will differ.
 
 - ESC1 is four parts on a template a CA publishes: the requester supplies the subject (name flag `0x1`), a use that signs a user in, Enroll for a broad group, and no approval or signature step.
 - The sweep read every template in the forest; one of 34 had all four: the planted `NSLabUser`. `hd-ana`, with no admin rights or tools, read the same four parts and the CA's own list.
-- Her request in her own name produced 4886, 4898 and 4887 on the CA, with requester, subject and template; an abuse shows as a requester that isn't the name in the certificate. Her certificate had no SID extension.
+- Her request in her own name produced 4886, 4898 and 4887 on the CA, with requester, subject and template; an abuse shows as a requester that isn't the alternative name in the certificate, or the subject when there's no alternative name. Her certificate had no SID extension.
 - Three fixes closed the template, and the sweep came back clean. Her certificate was still valid until the second procedure, a search of the CA database by template, found it, revoked it and published a new CRL, and even then it passed on the workstation until her cached revocation lists were deleted and a new process checked it.
 - The CA's events (4886, 4887, 4898, 4870, 4872) and the domain controller's 5136 lines on the templates container recorded the whole story, but only after auditing was turned on in both places.
 
@@ -787,21 +825,30 @@ Success check: the shape matches the run. Serials, OIDs and times will differ.
 **Try it answers.**
 
 1. Part 1: `NSLabUser` is the only run row with all four parts on a published template. Only administrators may enroll in `SubCA`; `WebServer` also has no use that signs a user in; `User` and `Machine` build the subject from the directory; `Administrator` does both. In the samples, `VPNUserCustom` is ESC1, `LegacyWebCert` has no authentication use, `ProjectSmartcard` needs approval, and `OldUserSAN` has all four parts but no CA publishes it, so fix it before anyone does.
-2. Part 2: both run rows are `ok`: `hd-ana` asked for `CN=hd-ana`. The samples give three `LOOK CLOSER` lines: `jlee` asking for `CN=Administrator` on `VPNUserCustom`, which is what an ESC1 abuse looks like; `svc-enroll` asking for `mtorres` on `SmartcardOnBehalf`, which may be an enrollment agent doing its job; and a 4885 by `jlee`, a change to the CA audit filter a day later by the same account.
+2. Part 2: both run rows are `ok`: `hd-ana` asked for `CN=hd-ana` with no SAN. So are `mtorres`, whose subject is a display name but whose SAN is the account's own, and the server `srv01$` with its own DNS name. The samples give four `LOOK CLOSER` lines: `jlee` asking for `CN=Administrator`; `jlee` with `CN=jlee` and `administrator@ad.lab.test` in the SAN, which is what an ESC1 abuse usually looks like; `svc-enroll` asking for `mtorres` on `SmartcardOnBehalf`, which may be an enrollment agent doing its job; and a 4885 by `jlee`, a change to the CA audit filter a day later by the same account. The two certificates that name the administrator are an incident:
+    - Save the events and the CA's database rows. Disable `jlee`, and unpublish `VPNUserCustom` so nobody can ask again.
+    - **Revoke both certificates and publish the CRL. This is the step that stops them,** because the domain controller checks for revocation at a certificate sign-in. Disabling `jlee` doesn't: the certificates sign in as `administrator`. Neither does a new password.
+    - It works once the domain controllers read the new list. Run `certutil -setreg chain\ChainCacheResyncFiletime @now` on each, which makes Windows drop the lists it holds (Microsoft's command; this lab didn't run it, and it didn't try a sign-in with a revoked certificate).
+    - Then give `administrator` a new password and end its sessions. A certificate sign-in can hand its holder the account's password hash, and that hash works until the password changes. A Kerberos ticket it already got keeps working until it expires, 10 hours by default, so watch for `administrator` until then.
+    - Turn the CA's audit filter back on and ask how `jlee` could change it. List everything the template issued from the CA database, because the log may have gaps. Search for sign-ins as `administrator` since November 30, 22:14.
 3. Part 3: the shape should match the run.
 
 ## Sources and further reading
 
-Sources and facts checked as of December 7, 2026. The lab run was on December 8, 2026 on the course's lab domain: DC01 (Windows Server 2025 Standard Evaluation), NSLAB-SRV01 (Windows Server 2025 Standard Evaluation, the member server, which became the CA) and the Windows 11 VM (no RSAT), on the host-only network with no route out. Every block above ran from powered-off snapshots in the order shown, and its output is that run's.
+Sources and facts checked as of December 7, 2026. The lab run was on December 8, 2026 on the course's lab domain: DC01 (Windows Server 2025 Standard Evaluation), NSLAB-SRV01 (Windows Server 2025 Standard Evaluation, the member server, which became the CA) and the Windows 11 VM (no RSAT), on the host-only network with no route out. Every PowerShell block above ran from powered-off snapshots in the order shown, and its output is that run's; one block is different, the one that lists and revokes the certificates. It was changed and run on December 31, 2026, on the same three VMs from the same snapshots, after the blocks before it, except the second try from her seat. Its function `San` was changed again on January 1, 2027, and checked on saved text only, as the page says there. That run made the CA and ran the revocation block in scheduled tasks as a lab administrator, because both need a full sign-in on the server. For the two test requests the template was opened again inside the run. Part 2 of Try it was changed and run again on January 1, 2027.
 
 - Microsoft Learn, [Install-AdcsCertificationAuthority](https://learn.microsoft.com/en-us/powershell/module/adcsdeployment/install-adcscertificationauthority) and [Install the Certification Authority](https://learn.microsoft.com/en-us/windows-server/networking/core-network-guide/cncg/server-certs/install-the-certification-authority) (read December 21, 2026): `Install-WindowsFeature ADCS-Cert-Authority`, `-CAType EnterpriseRootCa`, and Enterprise Admins membership for an enterprise CA.
 - Microsoft, [MS-CRTD 2.28 msPKI-Certificate-Name-Flag](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-crtd/1192823c-d839-4bc3-9b6b-fa8c53507ae1) (read December 21, 2026): `CT_FLAG_ENROLLEE_SUPPLIES_SUBJECT` is `0x1`; and [MS-WCCE 2.2.2.7.7.4 szOID_NTDS_CA_SECURITY_EXT](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-wcce/e563cff8-1af6-4e6f-a655-7571ca482e71) (read December 21, 2026): the CA considers the extension from the request when that flag is set.
 - Microsoft Learn, [Security assessment: Prevent users to request a certificate valid for arbitrary users (ESC1)](https://learn.microsoft.com/en-us/defender-for-identity/security-posture-assessments/certificates) (read December 21, 2026): the conditions, the authentication EKUs, the five remediations, and the ESC2 case of no EKU.
 - Microsoft Learn, [Securing PKI: Appendix A, Events to Monitor](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn786423(v=ws.11)) and [Appendix B, Certification Authority Audit Filter](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn786422(v=ws.11)) (read December 21, 2026): `certutil -setreg CA\AuditFilter`, the filter's groups, and 4885 rated high; [Audit Certification Services](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-certification-services) (read December 21, 2026): events 4886, 4887 and 4898.
 - Microsoft Support, [KB5014754 Certificate-based authentication changes on Windows domain controllers](https://support.microsoft.com/en-us/servicing/os/windows-server/2022/05/kb5014754-certificate-based-authentication-changes-on-windows-domain-controllers) (read December 21, 2026): the SID extension added to certificates issued against online templates.
+- Microsoft Tech Community, [Preview of SAN URI for certificate strong mapping](https://techcommunity.microsoft.com/blog/askds/preview-of-san-uri-for-certificate-strong-mapping-for-kb5014754/3789785) (read January 1, 2027): the URL form with a SID, accepted by domain controllers from Windows Server Preview build 25246.
 - Microsoft Tech Community, [Microsoft Defender for Identity expands its coverage with a new AD CS sensor](https://techcommunity.microsoft.com/blog/microsoftthreatprotectionblog/microsoft-defender-for-identity-expands-its-coverage-with-new-ad-cs-sensor/3894215) (read December 21, 2026): the ESC1 assessment from the AD CS sensor.
 - Microsoft Learn, [certutil](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/certutil) (read December 21, 2026): `-view -restrict`, `-revoke`, `-crl`, `-SetCAtemplates`.
-- Microsoft, [How Certificate Revocation Works](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/ee619754(v=ws.10)) (read December 21, 2026): a CryptoAPI client looks for revocation data in each process's memory cache, then the disk cache, then the network. Microsoft Learn archive, [CRL gets cached after we do an Online verification with X509Chain](https://learn.microsoft.com/en-us/archive/blogs/alejacma/crl-gets-cached-after-we-do-an-online-verification-with-x509chain) (read December 21, 2026): `certutil -urlcache crl delete` clears only the disk cache.
+- Microsoft, [How Certificate Revocation Works](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/ee619754(v=ws.10)) (read December 21, 2026, and January 1, 2027): a CryptoAPI client looks for revocation data in each process's memory cache, then the disk cache, then the network; `ChainCacheResyncFiletime` drops the cached lists for every process on the computer. Microsoft Learn archive, [CRL gets cached after we do an Online verification with X509Chain](https://learn.microsoft.com/en-us/archive/blogs/alejacma/crl-gets-cached-after-we-do-an-online-verification-with-x509chain) (read December 21, 2026): `certutil -urlcache crl delete` clears only the disk cache.
+- Microsoft Learn archive, [Requiring Smart Cards for logon](https://learn.microsoft.com/it-it/archive/blogs/instan/requiring-smart-cards-for-logon-what-happens-when-crl-publication-fails) (read January 1, 2027): the domain controller checks the sign-in certificate for revocation.
+- Microsoft, MS-PAC [2.6.1 PAC_CREDENTIAL_INFO](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/cc919d0c-f2eb-4f21-b487-080c486d85fe) and [2.6.4 NTLM_SUPPLEMENTAL_CREDENTIAL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/39f588d6-21e3-4e09-a9f2-d8f7b9b998bf) (read January 1, 2027): a certificate sign-in returns the user's encrypted credentials, the NT hash among them.
+- Elastic, [detection rule for certificate requests that name another machine](https://www.elastic.co/docs/reference/security/prebuilt-rules/rules/windows/credential_access_adcs_certificate_identity_transposition) (read January 1, 2027): the `DNS Name =` form in event 4887.
 - MITRE ATT&CK, [T1649 Steal or Forge Authentication Certificates](https://attack.mitre.org/techniques/T1649) (read December 21, 2026): misconfigured templates abused to impersonate administrators.
 - On DC01 in the run: the Certificate-Enrollment and Certificate-AutoEnrollment rights' names and GUIDs, the templates container's contents, the built-in templates' settings and access lists; on NSLAB-SRV01 the CA's events and database.
 

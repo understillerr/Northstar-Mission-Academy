@@ -351,7 +351,7 @@ if __name__ == '__main__':
     - **C.14:** The grants, the KDS root key and the gMSA made inside snapshots, with Directory Service Access auditing and the SACL entry on the password attribute turned on first.
     - **C.15:** The settings made inside snapshots of all three VMs, with Computer and User Account Management auditing on first.
     - **C.16:** The two settings made inside a snapshot of the domain controller, with Audit Registry, Audit Security System Extension and the key's audit entry on first.
-    - **C.17:** The response in Microsoft's order and the two tenant settings, with `takeover.py` run over the ordinary week first so you know it is quiet.
+    - **C.17:** The money step first (written down, because the model can't run it), then the response in Microsoft's order and the two tenant settings, with `takeover.py` run over the ordinary week first so you know it is quiet.
 6. Run one procedure for the same technique that the lesson didn't: another atomic test in the same file, or another built-in way to do the same thing, read first and run only in the VM. Record whether the control stopped it and whether the detection saw it.
 7. Clean up with the tests' cleanup commands, then revert the VM to the snapshot you took in task 2, and note that you did.
 

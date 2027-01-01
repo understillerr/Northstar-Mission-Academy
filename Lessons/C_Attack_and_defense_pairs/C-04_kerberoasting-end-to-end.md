@@ -30,7 +30,7 @@ If you switched the Windows hypervisor off to speed up VirtualBox, switch it bac
 - List the domain's SPNs and request a service ticket for each as an ordinary user, and read each ticket's encryption type with `klist`.
 - Read event 4769 on the domain controller and name the fields that matter: requester, service account, ticket encryption type and client address.
 - Write a detection on 4769 that flags one requester asking for tickets for several user service accounts, or any RC4 ticket, and run it on the attack and on quiet time.
-- Remove an unneeded SPN and an RC4 exception, show the request failing, and explain why the detection goes quiet against a careful attacker afterward.
+- Make the tickets already taken worthless, remove an unneeded SPN and an RC4 exception, show the request failing, and explain why the detection goes quiet against a careful attacker afterward.
 
 ## Requesting service tickets as an attacker and the trail on the domain controller
 
@@ -148,7 +148,7 @@ That is the trail, and it answers the security lead's second question: the domai
 
 ### The problem
 
-The SOC needs a rule on 4769 that fires on a Kerberoast and stays quiet on a normal workday, and the directory team needs a change that makes the SQL account useless to the attacker without breaking anything that still uses it. Microsoft's guidance gives both halves: look for unusual encryption types, especially RC4, and for a single user requesting several service tickets for vulnerable accounts in a short period; and audit user accounts with SPNs, removing the SPNs that aren't needed, with AES for the rest.
+The SOC needs a rule on 4769 that fires on a Kerberoast and stays quiet on a normal workday, and the directory team needs a change that makes the SQL account useless to the attacker without breaking anything that still uses it. That covers two things: the tickets Jordan's session already holds, and the next request. Microsoft's guidance gives both halves: look for unusual encryption types, especially RC4, and for a single user requesting several service tickets for vulnerable accounts in a short period; and audit user accounts with SPNs, removing the SPNs that aren't needed, with AES and then a new password for the rest.
 
 ### A detection on 4769
 
@@ -174,9 +174,51 @@ Last      : 14:25:02
 
 One alert, with what an analyst needs: who, from where, which accounts, and that one ticket was RC4. `Group-Object Requester,From` makes one group per user and address; `Sort-Object -Unique` counts each service account once however many tickets it got; `@( ... )` makes sure a single result is still counted as one. `Get-WinEvent` returns the newest event first, which is why `First` is the group's last item. A threshold of 2 suits a lab with two user service accounts; on a real directory you would set it from how many service accounts your busiest legitimate users touch in the window, which you'd measure first.
 
+### First: the tickets already taken
+
+The alert says that Jordan's session holds tickets for `svc-legacy` and `svc-web`. Nothing you change in the directory calls them back. Each can be guessed offline, on the attacker's own hardware, **until that account's password changes**, and a right guess writes no event 4769. So decide about every account in the alert today, before you touch SPNs or encryption types:
+
+- **`svc-legacy`: disable it.** Its SQL instance was retired last year, so nobody needs it. A guessed password for a disabled account signs in nowhere. If its owner objects, you can switch it back on with a new password. If the old one is used anywhere else, change it there too.
+- **`svc-web`: new password, at a time agreed with the site's owner this week.** The intranet site uses this account, so the site needs the new password at the same moment. It can wait days and not weeks, because its ticket is AES and its password is long and random. If you can't be sure of that, do it today.
+
+**Windows PowerShell**
+
+```powershell
+# On DC01: save the whole Security log first, under a new name each time; the live log overwrites its oldest events
+wevtutil epl Security "$HOME\c04-security-$(Get-Date -Format yyyyMMdd-HHmmss).evtx"
+# Disable svc-legacy: a password guessed from the stolen ticket can't sign in any more
+Disable-ADAccount svc-legacy
+# Show the result
+Get-ADUser svc-legacy | Format-List SamAccountName,Enabled
+```
+
+Output, from a third lab run on December 31, 2026, with the blank lines removed:
+
+```text
+SamAccountName : svc-legacy
+Enabled        : False
+```
+
+The run tried the password of `svc-legacy` against the domain before and after this block. Before, the domain accepted it. After, it refused it. The saved log held both ticket requests by `jlee`, one for each account.
+
+Now ask how the requests came about, the same day. If Jordan didn't make them, someone else is using Jordan's session and can ask for more tickets. Take the workstation off the network, end the session and give Jordan a new password.
+
+`svc-web` stays in use, so it gets a new password instead. The prompt keeps it out of every log:
+
+**Windows PowerShell**
+
+```powershell
+# On DC01, at the agreed time: a new long random password for svc-web, typed into a prompt
+Set-ADAccountPassword svc-web -Reset -NewPassword (Read-Host -AsSecureString 'New password for svc-web')
+```
+
+The command prints nothing when it works. In the run, the domain accepted the new password right after it.
+
+Then look for use of both accounts since the tickets were taken: 4768 and 4776 on the domain controllers, 4624 on the servers, from any machine that isn't the service's own. One such sign-in means that the password was guessed: reset it now, not this week.
+
 ### The control, tested before it is applied
 
-The change comes from Microsoft's guidance: audit the user accounts that have SPNs and remove the SPNs that aren't needed, and make the rest AES-only with long, random passwords (Microsoft says at least 14 characters for passwords set by hand, longer being better, and gMSAs, with 120-character random passwords, wherever possible). The test before changing anything is the inventory, because removing an SPN that something still uses breaks that service's Kerberos sign-ins:
+Now the next request. The change comes from Microsoft's guidance: audit the user accounts that have SPNs and remove the SPNs that aren't needed, and make the rest AES-only with long, random passwords (Microsoft says at least 14 characters for passwords set by hand, longer being better, and gMSAs, with 120-character random passwords, wherever possible). The order matters: set AES first, **then change the password**. Microsoft warns that "if the password is not changed after updating the encryption type, the account may still be vulnerable to Kerberoasting". So an account that was reset because its ticket was taken, and still allowed RC4, gets a second new password once AES is set. The test before changing anything is the inventory, because removing an SPN that something still uses breaks that service's Kerberos sign-ins:
 
 **Windows PowerShell**
 
@@ -192,7 +234,7 @@ svc-web        HTTP/web01.ad.lab.test                24 11/15/2026 12:17:44 PM
 svc-legacy     MSSQLSvc/sql01.ad.lab.test:1433       36 11/26/2026 2:24:15 PM
 ```
 
-Two accounts. `svc-web` runs the intranet site, already AES-only with a long random password from Mission 11; it stays. `svc-legacy`'s SQL instance, in this scenario, was retired last year, so its SPN serves nothing. On a real directory you would confirm that from the service owner and from 4769 itself (no legitimate requester for that service in weeks) before acting. Then the change:
+Two accounts. `svc-web` runs the intranet site, already AES-only with a long random password from Mission 11; its SPN stays. Its password still needs changing, for two reasons: its ticket was taken, and Mission 11 set AES after the password. `svc-legacy`'s SQL instance, in this scenario, was retired last year, so its SPN serves nothing. On a real directory you would confirm that from the service owner and from 4769 itself (no legitimate requester for that service in weeks) before acting. Then the change:
 
 **Windows PowerShell**
 
@@ -253,7 +295,7 @@ Turning on failure auditing looked like the fix, so a second run on November 27,
 
 The Security log still held no 4769 for either request, and no failure event of any ID in the twenty minutes up to each read (the reads came 29 seconds to two minutes after the request). So on this domain controller the refusal was silent in the Security log with failure auditing on as well, and visible only on the wire.
 
-The control works and is silent. Don't promise anyone an alert on requests for removed SPNs until you have seen that event on your own domain controller.
+The control works for the next request, and it's silent. It does nothing about the ticket already taken: that one is worthless only because `svc-legacy` is disabled, and `svc-web`'s only once its password has changed. Don't promise anyone an alert on requests for removed SPNs until you have seen that event on your own domain controller.
 
 Now the careful attacker. They don't run a test that sweeps the whole directory; they ask for one ticket, for the one user service account that is left:
 
@@ -306,9 +348,9 @@ The cleanup deleted `svc-legacy` (`Remove-ADUser svc-legacy`), DC01 was shut dow
 
 ## Common mistakes
 
-**Hunting only for RC4.** After the 2026 updates most tickets are AES, and Kerberoasting still works on AES tickets with weak passwords. An RC4-only rule from older guidance goes silent on exactly the attacks that remain.
+**Hunting only for RC4, or counting SPNs.** After the 2026 updates most tickets are AES, and Kerberoasting still works on AES tickets with weak passwords. An RC4-only rule from older guidance goes silent on exactly the attacks that remain. And 4769's `ServiceName` is the service's account. One account can hold many SPNs; count distinct accounts.
 
-**Counting SPNs instead of accounts.** 4769's `ServiceName` is the service's account. One account can hold many SPNs; count distinct accounts.
+**Closing the case when the SPN is gone.** That stops the next request. The ticket already taken can be guessed until the password changes or the account is disabled. Disable or reset every account in the alert, the riskiest first, and look for sign-ins with them before you close the case.
 
 **Removing an SPN without checking who uses it.** The inventory and the 4769 history come first. An SPN that a live service needs breaks that service's Kerberos sign-ins when it disappears.
 
@@ -387,7 +429,7 @@ svc-report  RC4-allowed  2024-02-11  2026-11-26  HTTP/reports.ad.lab.test
 jdoe  default  2025-08-19  none in 90 days  HTTP/jdoe-test.ad.lab.test
 ```
 
-`jq` has no bit operators, so `(.enc / 4 | floor) % 2` reads the RC4 bit (value 4) by dividing and taking the remainder: 36 gives 9, odd, so RC4 is allowed; 24 gives 6, even. `default` means the attribute is unset, which on a domain controller with the 2026 updates means AES only ([Kerberos and NTLM](../11_Enterprise_directories/11-03_kerberos.md) (Lesson 11.3)). Expected: the five lines above. Then decide, for each account, one of: remove the SPN, convert to a gMSA, remove RC4 and reset the password, or leave it, and say what you'd check first.
+`jq` has no bit operators, so `(.enc / 4 | floor) % 2` reads the RC4 bit (value 4) by dividing and taking the remainder: 36 gives 9, odd, so RC4 is allowed; 24 gives 6, even. `default` means the attribute is unset, which on a domain controller with the 2026 updates means AES only ([Kerberos and NTLM](../11_Enterprise_directories/11-03_kerberos.md) (Lesson 11.3)). Expected: the five lines above. Then decide what each account needs, in order: disable it, reset the password, remove RC4, remove the SPN, convert to a gMSA, or leave it, and say what you'd check first. Two of the accounts, `svc-web` and `svc-legacy`, are in Part 1's alert: their tickets are already taken.
 
 If it differs: if `svc-report` shows `AES-only`, check the number: 28 is `0x1C`, AES plus RC4.
 
@@ -395,7 +437,7 @@ If it differs: if `svc-report` shows `AES-only`, check the number: 28 is `0x1C`,
 
 Purpose: reproduce the trail, the alert, the control and the gap on your own domain.
 
-Do: take powered-off snapshots of both VMs. Start the domain controller (it may shut itself down after an hour; see the warning in Before you start). As a domain administrator, create a test account with an SPN and the `0x24` exception; as an ordinary user on the workstation, run tests 3 and 5 and `klist`; on the domain controller, run `Get-TicketRequests` and `Find-Kerberoast`; remove the SPN and RC4, rerun test 5, request the removed SPN and one remaining SPN directly, and run the detection again. Delete the test account and restore both snapshots.
+Do: take powered-off snapshots of both VMs. Start the domain controller (it may shut itself down after an hour; see the warning in Before you start). As a domain administrator, create a test account with an SPN and the `0x24` exception; as an ordinary user on the workstation, run tests 3 and 5 and `klist`; on the domain controller, run `Get-TicketRequests` and `Find-Kerberoast`; disable the test account; remove the SPN and RC4, rerun test 5, request the removed SPN and one remaining SPN directly, and run the detection again. Delete the test account and restore both snapshots.
 
 Expected: the same shape: one RC4 ticket among AES ones, one alert, a failed request after the control with no 4769 for it, and silence for the single AES request. Your times, addresses and the workstation's name will differ.
 
@@ -407,7 +449,8 @@ If it differs: if every ticket is RC4, your domain controller may be missing the
 - On a 2026 domain controller every ticket was AES-256 except the one for the account with a per-account RC4 exception (`0x24`), which came back RC4-HMAC.
 - Event 4769 on the domain controller recorded each request: requester, service account (not SPN), encryption type, client address, and since 2025 the session key type.
 - A detection that counts distinct user service accounts per requester, or any RC4 ticket, raised one alert for the sweep.
-- Removing the unused SPN made the request fail, with no Security log event even with failure auditing on; only a packet capture showed the refusal; removing RC4 left the account AES-only.
+- The tickets already taken come first: each can be guessed offline until its account's password changes or the account is disabled. `svc-legacy` is disabled; `svc-web` gets a new password at a time agreed with its owner.
+- Removing the unused SPN made the request fail, with no Security log event even with failure auditing on; only a packet capture showed the refusal; removing RC4 left the account AES-only. Both protect the next request only. Microsoft says to change the password after the move to AES.
 - A single AES request for the remaining service account looks like normal use and raised no alert. Only that account's long random password, or a gMSA, protects it.
 
 ### Key terms
@@ -424,21 +467,21 @@ If it differs: if every ticket is RC4, your domain controller may be missing the
 3. **Because one service account can hold several SPNs.** Counting `ServiceName` values counts accounts, which is what an attacker is collecting; counting SPNs would overcount, and the event doesn't carry the SPN anyway.
 4. **A Kerberoast wants one ticket per account, and normal users touch few service accounts.** Counting tickets would also count repeats of the same service and the computer-account tickets every sign-in produces.
 5. **Nothing, both times.** With success-only auditing there was no 4769. With failure auditing on there was still no 4769 and no failure event, although a packet capture showed the domain controller answering with error code 7, the code Microsoft's page calls `KDC_ERR_S_PRINCIPAL_UNKNOWN`. Microsoft's page describes a failure 4769 for this case; this lab didn't get one, so test it on your own domain controller before you build a detection on it.
-6. **One user service account, one AES ticket: neither the account count (1 is below the threshold of 2) nor the RC4 count (0) fires.** That request looks like an employee using the intranet. The ticket can still be guessed offline; `svc-web`'s long random password is what makes that impractical, and a gMSA would be better.
+6. **One user service account, one AES ticket: neither the account count (1 is below the threshold of 2) nor the RC4 count (0) fires.** That request looks like an employee using the intranet. The ticket can still be guessed offline; `svc-web`'s long random password is what makes that impractical, and a gMSA would be better. A ticket taken earlier stays open to guessing until that password changes.
 
 **Try it answers.**
 
 1. Part 1: one line for Jordan (`svc-legacy,svc-web`, `rc4=1`); kpatel and tnguyen touch only `svc-web` and a computer account. With the 14:25:02 rows removed, nothing prints: Jordan's remaining requests name only `svc-web`, with no RC4, which is exactly the careful attacker the lesson's last run showed.
-2. Part 2: five lines. A sensible plan: `svc-legacy`, no tickets in 90 days and RC4 allowed: confirm with its owner, then remove the SPN (or the account). `svc-report`, in use and RC4 allowed (28): remove RC4, reset the password to a long random one, then move it to a gMSA. `svc-backup`, in use, AES by default but a seven-year-old password: reset it to a long random one or convert to a gMSA, and check its rights. `jdoe`, a person's account with a test SPN and no recent tickets: remove the SPN, because a person's password is the easiest kind to guess. `svc-web`: leave it, and keep it on the list for a gMSA.
+2. Part 2: five lines. A sensible plan: `svc-legacy` first: disable it today, because its ticket is taken and nobody has used it in 90 days; then confirm with its owner and remove the SPN, or the account. If the owner still needs it, it gets a new long random password instead, and another one after RC4 is removed. `svc-report`, in use and RC4 allowed (28): remove RC4, then reset the password to a long random one, in that order, then move it to a gMSA. `svc-backup`, in use, AES by default but a seven-year-old password: reset it to a long random one or convert to a gMSA, and check its rights. `jdoe`, a person's account with a test SPN and no recent tickets: remove the SPN, because a person's password is the easiest kind to guess. `svc-web`: keep the SPN and the AES setting, but its ticket is taken too, so give it a new long random password at a time agreed with the site's owner, and keep it on the list for a gMSA.
 3. Part 3: the shape should match: RC4 only for the account with the exception, one alert for the sweep, a silent failure after the control, and no alert for the single AES request.
 
 ## Sources and further reading
 
-Sources and facts checked as of November 27, 2026. The lab run was on November 26, 2026 on the course's lab domain (DC01: Windows Server 2025 Standard Evaluation, build 26100.32230; the workstation: the course's Win11-Eval VM joined to the domain); every output above is copied from its screenshots. A second run on November 27, 2026 on the same two VMs repeated the removed-SPN request with failure auditing on, with a packet capture of DC01's network card, and tried the encryption-type cmdlet on four more accounts.
+Sources and facts checked as of November 27, 2026. The step "First: the tickets already taken" ran on December 31, 2026, on the same two VMs, after `svc-legacy` was made as above. There, `klist get` asked for the two tickets in place of the Atomic tests, and a script gave the passwords at the prompts. The run saved the log under a fixed file name; the date in the name was added afterward and hasn't run on Windows. The lab run was on November 26, 2026 on the course's lab domain (DC01: Windows Server 2025 Standard Evaluation, build 26100.32230; the workstation: the course's Win11-Eval VM joined to the domain); every output above is copied from its screenshots. A second run on November 27, 2026 on the same two VMs repeated the removed-SPN request with failure auditing on, with a packet capture of DC01's network card, and tried the encryption-type cmdlet on four more accounts.
 
 - MITRE ATT&CK, [Steal or Forge Kerberos Tickets: Kerberoasting, T1558.003](https://attack.mitre.org/techniques/T1558/003/) (Enterprise ATT&CK v20.1 data, version 1.3 of the technique): requesting TGS tickets for any SPN with a valid TGT, RC4 tickets and offline brute force, and the mitigations (Password Policies, Encrypt Sensitive Information, Privileged Account Management).
 - Red Canary, [Atomic Red Team T1558.003](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1558.003/T1558.003.yaml) (checked November 26, 2026): test 3 "Extract all accounts in use as SPN using setspn" and test 5 "Request All Tickets via PowerShell", their commands and the default domain `%USERDNSDOMAIN%`.
-- Microsoft Security, [Microsoft's guidance to help mitigate Kerberoasting](https://www.microsoft.com/security/blog/2024/10/11/microsofts-guidance-to-help-mitigate-kerberoasting) (October 11, 2024): targetable accounts, gMSA passwords of 120 characters, at least 14 characters for manually set passwords, AES and RC4, removing unneeded SPNs, and the detection advice.
+- Microsoft Security, [Microsoft's guidance to help mitigate Kerberoasting](https://www.microsoft.com/security/blog/2024/10/11/microsofts-guidance-to-help-mitigate-kerberoasting) (October 11, 2024): targetable accounts, gMSA passwords of 120 characters, at least 14 characters for manually set passwords, AES and RC4, removing unneeded SPNs, changing the password after the move to AES (read again January 1, 2027), and the detection advice.
 - Microsoft Learn, [4769(S, F): A Kerberos service ticket was requested](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769): domain controllers only, the subcategory, the fields, encryption types `0x11`, `0x12` and `0x17`, failure code `0x7`, and the updated event format after the January 2025 update.
 - Microsoft Support, KB5073381, as read for [Kerberos and NTLM](../11_Enterprise_directories/11-03_kerberos.md) (Lesson 11.3): the 2026 phases and the per-account `0x24` exception.
 - Microsoft, [Windows Server 2025 evaluation download](https://www.microsoft.com/en-us/evalcenter/download-windows-server-2025): evaluation versions must be activated over the internet in the first 10 days to avoid automatic shutdown.

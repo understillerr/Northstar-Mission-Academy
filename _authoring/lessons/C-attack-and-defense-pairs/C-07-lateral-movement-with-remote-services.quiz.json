@@ -84,6 +84,18 @@
    },
    {
     "type": "choice",
+    "prompt": "An intruder has srvadmin's password. What do you do before changing any firewall rule?",
+    "options": [
+     "Remove the C$ and ADMIN$ shares",
+     "Scope WinRM to the admin host",
+     "Disable srvadmin and reset its password",
+     "Clear the log that holds the password"
+    ],
+    "answer": 2,
+    "explanation": "The firewall only limits where a stolen password works. Then end its sessions and look for where else it was used."
+   },
+   {
+    "type": "choice",
     "prompt": "After both controls, what did the same credential do from the admin host?",
     "options": [
      "It timed out on port 5985",
@@ -92,7 +104,7 @@
      "It raised an ALERT line"
     ],
     "answer": 1,
-    "explanation": "The control narrows where the credential works; from the allowed host it still works and the detection prints ok."
+    "explanation": "The control narrows where the credential works; from the allowed host it still works and the detection prints ok. Only disabling the account or a new password ends the stolen one."
    }
   ]
  },

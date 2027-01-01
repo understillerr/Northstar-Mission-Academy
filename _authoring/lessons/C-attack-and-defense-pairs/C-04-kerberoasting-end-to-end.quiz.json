@@ -85,6 +85,18 @@
    },
    {
     "type": "choice",
+    "prompt": "The alert shows that a ticket for svc-legacy was already taken. What makes that ticket worthless to the attacker?",
+    "options": [
+     "Disabling the account or changing its password",
+     "Removing the SPN from the account with setspn -D",
+     "Setting the account to AES128 and AES256 only",
+     "Turning on failure auditing for event 4769"
+    ],
+    "answer": 0,
+    "explanation": "The ticket can be guessed offline until the password changes or the account is disabled. The SPN and the encryption type only affect the next request."
+   },
+   {
+    "type": "choice",
     "prompt": "After the control, what protects svc-web from a single, careful ticket request?",
     "options": [
      "The 4769 threshold of 2",
@@ -128,8 +140,8 @@
    {
     "type": "self",
     "prompt": "Choose an action for each of the five accounts and say what you'd check first.",
-    "expected": "Remove svc-legacy's SPN after asking its owner; remove RC4 from svc-report and reset its password, then a gMSA; reset or convert svc-backup; remove `jdoe`'s test SPN; keep svc-web.",
-    "explanation": "Check the owner and 4769 history before removing an SPN a live service may need."
+    "expected": "First disable svc-legacy: its ticket is taken and nobody uses it. Then remove its SPN after asking its owner; remove RC4 from svc-report and reset its password, then a gMSA; reset or convert svc-backup; remove `jdoe`'s test SPN; keep svc-web's SPN and give it a new long random password, because its ticket is taken too.",
+    "explanation": "A stolen ticket can be guessed until the password changes or the account is disabled; removing the SPN only stops the next request. Check the owner and 4769 history before removing an SPN a live service may need."
    }
   ],
   "Part 3: Run the pair yourself": [

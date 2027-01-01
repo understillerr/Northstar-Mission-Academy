@@ -221,7 +221,15 @@ Time                  User                Integrity CommandLine
 11/26/2026 2:19:00 AM NSLAB\Administrator High      bcdedit.exe  /set {default} recoveryenabled no
 ```
 
-(The table went on with the administrator's four other lines from earlier.) The shadow copy and the recovery setting survived. The detection fired anyway, because Sysmon logs a process when it starts, not when it succeeds. That's what you want: an ordinary user typing `vssadmin delete shadows` is still someone trying to destroy recovery, and it's worth an analyst's time. The integrity level column tells the two cases apart at a glance: Medium means the command ran without administrator rights and, for these commands, failed; High means it ran elevated and probably worked. After the run, the VM was reverted to its pre-run snapshot.
+(The table went on with the administrator's four other lines from earlier.) The shadow copy and the recovery setting survived. The detection fired anyway, because Sysmon logs a process when it starts, not when it succeeds. That's what you want: an ordinary user typing `vssadmin delete shadows` is still someone trying to destroy recovery, and it's worth an analyst's time. The integrity level column sets the urgency:
+
+- **Medium or Low:** the command ran without administrator rights and, for these commands, failed.
+- **High:** it ran elevated and probably worked.
+- **System:** it ran as the machine itself. System services get this level, and so does a scheduled task or a remote tool that runs as `NT AUTHORITY\SYSTEM`. Treat System as at least as urgent as High.
+
+This run has no System line, because nobody ran the tests as a service. Your alert must expect one all the same. Page for every match whose level is **not** Medium or Low, rather than for High alone: then System pages someone, and so does a level you didn't think of.
+
+After the run, the VM was reverted to its pre-run snapshot.
 
 ### What the rule can't see
 
@@ -247,7 +255,7 @@ And least privilege only works while the attacker doesn't have an administrator 
 
 **Alerting on every vssadmin or bcdedit process.** Listing shadow copies and reading boot settings are everyday admin work. Alert on the destructive arguments, as RULE3 does.
 
-**Dropping failed attempts from the alert.** A user without rights who tries to delete shadow copies is still an intruder or a test. Keep the alert, and use the integrity level to set its urgency.
+**Dropping failed attempts from the alert, or paging for High only.** A user without rights who tries to delete shadow copies is still an intruder or a test. Keep the alert, and use the integrity level to set its urgency. A command that runs as `NT AUTHORITY\SYSTEM` has the level System, not High. A filter for High drops it, and that's the case you most need to hear about. Page for everything that isn't Medium or Low.
 
 **Calling least privilege a complete fix.** It stops a standard user's session. It does nothing once the attacker has an administrator's credentials, which is how ransomware operators usually reach this step.
 
@@ -259,14 +267,14 @@ This exercise takes about 40 minutes. Parts 1 and 2 run in WSL as your ordinary 
 
 Purpose: reproduce the worked example's detection on the run's own command lines, noise included.
 
-Do: these are ten process events from the run (user, integrity and command line copied from the Sysmon output), as JSON lines:
+Do: these are ten process events from the run (user, integrity and command line copied from the Sysmon output), as JSON lines. The eleventh, at 02:30:41, is a made-up sample: the same deletion run as `NT AUTHORITY\SYSTEM`, which this lab didn't do.
 
 **Linux**
 
 ```bash
 # Make the folder and move into it
 mkdir -p ~/mClab/recovery && cd ~/mClab/recovery
-# Write ten process events from the lab run
+# Write ten process events from the lab run and one made-up SYSTEM line
 cat > run.jsonl <<'EOF'
 {"time":"02:16:17","user":"NSLAB\\Administrator","integrity":"High","cmd":"\"powershell.exe\" & {if(!(vssadmin.exe list shadows | findstr \\\"No items found that satisfy the query.\\\")) { exit 0 } else { exit 1 }}"}
 {"time":"02:16:18","user":"NSLAB\\Administrator","integrity":"High","cmd":"\"C:\\Windows\\system32\\vssadmin.exe\" list shadows"}
@@ -278,6 +286,7 @@ cat > run.jsonl <<'EOF'
 {"time":"02:22:16","user":"NSLAB\\jlee","integrity":"Medium","cmd":"vssadmin.exe  delete shadows /all /quiet"}
 {"time":"02:22:16","user":"NSLAB\\jlee","integrity":"Medium","cmd":"bcdedit.exe  /set {default} bootstatuspolicy ignoreallfailures"}
 {"time":"02:22:16","user":"NSLAB\\jlee","integrity":"Medium","cmd":"bcdedit.exe  /set {default} recoveryenabled no"}
+{"time":"02:30:41","user":"NT AUTHORITY\\SYSTEM","integrity":"System","cmd":"vssadmin.exe  delete shadows /all /quiet"}
 EOF
 # Keep RULE3 from Designing controls that work in a variable
 RULE3='vssadmin.*delete\s+shadows|shadowcopy.*delete|win32_shadowcopy.*(remove|rcim)|vssadmin.*resize\s+shadowstorage|wbadmin.*delete\s+(catalog|systemstatebackup|backup)|bcdedit.*(recoveryenabled\s+no|bootstatuspolicy\s+ignoreallfailures)'
@@ -293,9 +302,10 @@ jq -r --arg re "$RULE3" 'select(.cmd | test($re; "i")) | [.time, .user, .integri
 02:22:16  NSLAB\jlee  Medium  vssadmin.exe  delete shadows /all /quiet
 02:22:16  NSLAB\jlee  Medium  bcdedit.exe  /set {default} bootstatuspolicy ignoreallfailures
 02:22:16  NSLAB\jlee  Medium  bcdedit.exe  /set {default} recoveryenabled no
+02:30:41  NT AUTHORITY\SYSTEM  System  vssadmin.exe  delete shadows /all /quiet
 ```
 
-Expected: seven lines, none of the first three (the prerequisite check, the listing and the failed create). Now add a condition that splits the alert in two: change the `select` so it prints only the High lines, run it, and say which of the two lists you'd page someone for at 3 a.m.
+Expected: eight lines, none of the first three (the prerequisite check, the listing and the failed create). Now split the alert in two with a second condition in the `select`: one list to page someone for at 3 a.m., one for a ticket the same day. Run it and check that every one of the eight lines is in one of your lists, the SYSTEM line too.
 
 If it differs: if every line prints, `RULE3` is empty, because an empty pattern matches everything: set it in the same shell. If jq says `$re is not defined`, the `--arg re` part is missing.
 
@@ -334,7 +344,7 @@ Purpose: reproduce the pair in your own isolated VM.
 
 Do: in a snapshotted Windows 11 lab VM with Sysmon and Invoke-AtomicRedTeam ([Testing detections with adversary emulation](../15_Detection_engineering/15-05_adversary-emulation.md) (Lesson 15.5)), network disconnected, run the worked examples in order: the administrator window's checks, the WMI shadow copy, tests 1 and 4, the RULE3 query, test 4's cleanup and a new shadow copy, then both tests in an ordinary user's window, then the final check. Revert the snapshot afterward.
 
-Expected: the same shape as the lesson: the shadow copy deleted and recovery off as administrator; access errors as the ordinary user, with the shadow copy and recovery setting intact; RULE3 listing both sets, High and Medium. Your IDs and times will differ.
+Expected: the same shape as the lesson: the shadow copy deleted and recovery off as administrator; access errors as the ordinary user, with the shadow copy and recovery setting intact; RULE3 listing both sets, High and Medium (nothing in this run runs as SYSTEM). Your IDs and times will differ.
 
 If it differs: if the administrator window can't find `Invoke-AtomicTest`, the module path line points at the wrong user's folder; use the account that installed the framework.
 
@@ -345,7 +355,7 @@ If it differs: if the administrator window can't find `Invoke-AtomicTest`, the m
 - As an administrator, tests 1 and 4 deleted the shadow copy and turned boot recovery off, with no prompt and almost no output.
 - [Designing controls that work](../12_Threats_attacks_and_threat_modeling/12-09_control-design.md) (Lesson 12.9)'s RULE3 matched every destructive command line in the real Sysmon events and none of the listing and prerequisite noise.
 - Run as an ordinary user, the same tests failed with permission errors, and the shadow copy and recovery setting survived: least privilege is the control.
-- Sysmon logs failed attempts too; the integrity level (Medium or High) tells a failed attempt from a likely success.
+- Sysmon logs failed attempts too; the integrity level sets the urgency: Medium or Low means no administrator rights, High means elevated, System means it ran as the machine. Page for every match that isn't Medium or Low.
 - Command-line rules miss instructions passed on a program's input, such as `diskshadow`, and least privilege fails once admin credentials are stolen, so keep backups off the machine.
 
 ### Key terms
@@ -359,12 +369,12 @@ If it differs: if the administrator window can't find `Invoke-AtomicTest`, the m
 2. **"No items found that satisfy the query."** Every shadow copy was gone, so the machine had no local earlier versions left to restore from.
 3. **Most `vssadmin` processes are harmless**, such as listing shadow copies or the prerequisite check, and the run produced several of them as the administrator. An alert on all of them buries the one destructive line; alert on the destructive arguments instead.
 4. **The framework ran each command through `cmd.exe /c`, so Sysmon logged the wrapper and the program it started.** One test's two `bcdedit` commands share a wrapper, which gives five lines for three commands. Alert once per action, for example on the program's own line or grouped by user and time, so analysts see one alert per attempt.
-5. **Sysmon logs a process when it starts, whether or not it then succeeds,** so the command line is there even when the program refuses to run. The **integrity level** column shows Medium, an unelevated session, which for these commands means they failed.
+5. **Sysmon logs a process when it starts, whether or not it then succeeds,** so the command line is there even when the program refuses to run. The **integrity level** column shows Medium, an unelevated session, which for these commands means they failed. High (elevated) and System (a service or anything else that runs as the machine) mean they probably worked.
 6. For example: **`diskshadow` reading `delete shadows all` from its input,** which leaves no destructive text on `diskshadow.exe`'s own command line; or any method using a program or API whose name RULE3 doesn't know.
 
 **Try it answers.**
 
-1. Part 1: seven lines print: the administrator's four (the `vssadmin` wrapper and three commands) and Jordan's three attempts. The file leaves out the other `cmd.exe` wrapper lines a real host would add. Adding `and .integrity == "High"` inside the `select` prints only the four administrator lines. Page someone for those: they ran elevated and, as the worked example showed, deleted the shadow copy. Jordan's Medium lines still deserve a ticket the same day, because someone in Jordan's session is trying to destroy recovery.
+1. Part 1: eight lines print: the administrator's four (the `vssadmin` wrapper and three commands), Jordan's three attempts and the made-up SYSTEM line. The file leaves out the other `cmd.exe` wrapper lines a real host would add. Page someone for every match that isn't Medium or Low: change the `select` to `select((.cmd | test($re; "i")) and .integrity != "Medium" and .integrity != "Low")`, and five lines print, the administrator's four and the SYSTEM one. Mind the extra parentheses around the first test: without them jq looks for `.integrity` inside the command text and stops with an error. The commands on those five lines ran with the rights they need and, as the worked example showed, such a command deletes the shadow copy. A filter for `"High"` alone prints four and drops the SYSTEM line without a word. Jordan's Medium lines still deserve a ticket the same day, because someone in Jordan's session is trying to destroy recovery.
 2. Part 2: test 5 printed `MATCH` and test 13 `miss`. A pattern such as `diskshadow` (or `delete\s+shadows\s+all`) added to RULE3 with `|` catches the PowerShell line. The `diskshadow.exe` process itself showed only its own path with no arguments when the lab ran the test on its member server, because its instruction arrived on its input, so a rule on that process can only say "diskshadow ran", not what it did. Seeing the parent's command line, or using application control to stop `diskshadow.exe` where it isn't needed (ATT&CK's Execution Prevention mitigation), covers it better.
 3. Part 3: the shape should match the worked examples; IDs and times will be your own.
 
@@ -376,6 +386,7 @@ Sources and facts checked as of November 27, 2026. The lab run was on November 2
 - Red Canary, [Atomic Red Team T1490](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1490/T1490.yaml) (fetched November 22, 2026, SHA-256 6c9e94ae...cd7d): test 1 and its prerequisite note, test 4 and its cleanup, test 5 (WMI with PowerShell) and test 13 (Diskshadow).
 - Microsoft Learn, [vssadmin](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/vssadmin): the commands available on client and server.
 - Microsoft Learn, [BCDEdit command-line options](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/bcdedit-command-line-options): administrative privileges are required to modify boot configuration data.
+- Microsoft Learn, [Mandatory Integrity Control](https://learn.microsoft.com/en-us/windows/win32/secauthz/mandatory-integrity-control) (read January 1, 2027): the four integrity levels, low, medium, high and system, and that system services receive system integrity.
 - Microsoft Learn, [Sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon): Event ID 1, process creation with the full command line.
 
 ---

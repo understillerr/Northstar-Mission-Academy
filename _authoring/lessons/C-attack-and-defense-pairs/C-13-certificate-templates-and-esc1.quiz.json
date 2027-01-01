@@ -155,8 +155,20 @@
   ],
   "Part 2: Whose name did each request carry?": [
    {
+    "type": "choice",
+    "prompt": "`jlee` requests a certificate with subject CN=jlee and administrator@ad.lab.test as the alternative name. What should the check say?",
+    "options": [
+     "ok: the subject names the requester",
+     "LOOK CLOSER: the alternative name is the one that counts",
+     "ok: the alternative name is only a label",
+     "Nothing: event 4887 doesn't record the alternative name"
+    ],
+    "answer": 1,
+    "explanation": "Windows uses the alternative name to find the account. This is the usual form of ESC1, and a check of the subject alone calls it ok."
+   },
+   {
     "type": "self",
-    "prompt": "Why is a requester whose name differs from the subject not always an attack?",
+    "prompt": "Why is a requester whose name differs from the name in the certificate not always an attack?",
     "expected": "Some templates are meant for an enrollment agent or a service to request for others; check who may do that before calling it abuse.",
     "explanation": "The check narrows where to look; it does not decide."
    }

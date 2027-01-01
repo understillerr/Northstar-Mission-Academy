@@ -67,6 +67,18 @@
     ],
     "answer": 3,
     "explanation": "`labadmin` could replicate secrets through Administrators; hd-ana could grant itself the rights through DirDelegates."
+   },
+   {
+    "type": "choice",
+    "prompt": "Before you remove SyncOps's rights, you search one domain controller's log for event 4662 with the replication GUIDs and get zero rows. What does that prove?",
+    "options": [
+     "Nobody has ever pulled hashes from this domain",
+     "No audited account used the right there since the log's oldest event",
+     "The audit policy for directory access is turned off",
+     "SyncOps never had a working replication right"
+    ],
+    "answer": 1,
+    "explanation": "Other domain controllers write their own logs, older events are gone, and the audit list names only Administrators and Domain Users."
    }
   ],
   "The krbtgt key: two resets, and what a forged ticket leaves in the logs": [
@@ -81,12 +93,12 @@
    },
    {
     "type": "fill",
-    "prompt": "How many hours does Microsoft say to wait between the two resets by default?",
+    "prompt": "In a planned change, how many hours does Microsoft's forest recovery guide say to wait between the two resets by default?",
     "accepted": [
      "10",
      "ten"
     ],
-    "explanation": "The default maximum lifetime of a user ticket and of a service ticket."
+    "explanation": "The default maximum lifetime of a user ticket and of a service ticket. After a suspected theft the incident lead decides, because the stolen key works until the second reset."
    },
    {
     "type": "choice",
@@ -132,6 +144,18 @@
      "event 4724"
     ],
     "explanation": "An attempt was made to reset an account password, by Administrator."
+   },
+   {
+    "type": "choice",
+    "prompt": "An intruder pulled the krbtgt key by DCSync. The right is gone and krbtgt has been reset twice. What can the intruder still use?",
+    "options": [
+     "A new TGT forged with the stolen krbtgt key",
+     "Nothing, because the double reset ends the incident",
+     "Every other account's stolen password hash",
+     "The replication right that SyncOps used to hold"
+    ],
+    "answer": 2,
+    "explanation": "The same right gives every hash in the domain. Each one works until that account gets a new password, Tier 0 accounts first."
    }
   ]
  },

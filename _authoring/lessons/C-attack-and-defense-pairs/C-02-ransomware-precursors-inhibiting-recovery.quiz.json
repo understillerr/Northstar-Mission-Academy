@@ -91,16 +91,16 @@
         "type": "fill",
         "prompt": "How many lines does RULE3 print from run.jsonl?",
         "accepted": [
-          "7",
-          "seven"
+          "8",
+          "eight"
         ],
-        "explanation": "Four administrator lines and `jlee`'s three attempts."
+        "explanation": "Four administrator lines, `jlee`'s three attempts and the made-up SYSTEM line."
       },
       {
         "type": "self",
-        "prompt": "Which list would you page someone for at 3 a.m., High or Medium, and why?",
-        "expected": "High: those ran elevated and deleted the shadow copy. Medium still gets a same-day ticket.",
-        "explanation": "Add and .integrity == \"High\" inside the select to split them."
+        "prompt": "Which integrity levels would you page someone for at 3 a.m., and what does your filter do with the line that ran as SYSTEM?",
+        "expected": "Every match that is not Medium or Low: High ran elevated, System ran as the machine, and both can delete the shadow copy. The filter must print the SYSTEM line, five lines in all. Medium still gets a same-day ticket.",
+        "explanation": "Use select((.cmd | test($re; \"i\")) and .integrity != \"Medium\" and .integrity != \"Low\"). A filter for High alone drops the SYSTEM line."
       }
     ],
     "Part 2: Variants the rule hasn't met": [

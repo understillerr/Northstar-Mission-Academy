@@ -169,10 +169,10 @@ Each pair in Elective C runs one Atomic Red Team test on a lab Windows VM, reads
 | C.1 | T1053.005 scheduled task | Sysmon 1 (schtasks command line), Sysmon 11 (the task file), Security 4698 only with Other Object Access Events auditing on | A 4698 rule with an allowlist; AppLocker for schtasks.exe |
 | C.2 | T1490 inhibit recovery | Sysmon 1 command lines of the deletions, failed attempts too, with the integrity level | Lesson 12.9's rule; least privilege; backups off the machine |
 | C.3 | T1003.001 and T1003.002 credential dumping | Sysmon 10 on LSASS only with an include rule; a `reg save` of the hives shows only as process creation | LSA protection; a rule on the read bit of the access mask |
-| C.4 | T1558.003 Kerberoasting | 4769 on the domain controller for each ticket, with the encryption type | A count of distinct service accounts per requester, or any RC4 ticket; remove unused SPNs and RC4 |
+| C.4 | T1558.003 Kerberoasting | 4769 on the domain controller for each ticket, with the encryption type | A count of distinct service accounts per requester, or any RC4 ticket; disable or reset every account whose ticket was taken, then remove unused SPNs and RC4 |
 | C.5 | T1074.001 and T1030 staging and chunked exfiltration | Sysmon 1 and 3; Zeek http.log and conn.log, bytes out far above bytes back | Bytes per destination over a window; default-deny outbound |
 | C.6 | T1071.004 DNS command and control | Sysmon 22 for every query; Zeek dns.log; many new names under one parent at a steady pace | A query resolution policy that denies the domain |
-| C.7 | T1021.002 admin shares and WinRM | Type 3 logons with 4672 on the server, 4648 on the workstation, wsmprovhost.exe starting programs | Alert on elevated network logons from non-admin hosts; scope the firewall rules |
+| C.7 | T1021.002 admin shares and WinRM | Type 3 logons with 4672 on the server, 4648 on the workstation, wsmprovhost.exe starting programs | Alert on elevated network logons from non-admin hosts; disable or reset the account that was used, then scope the firewall rules |
 
 ```powershell
 # Run Atomic Red Team test 2 for T1053.005: create the task "spawn" with schtasks.exe

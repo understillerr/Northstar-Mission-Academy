@@ -30,4 +30,5 @@ VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 CONTAINMENT REPAIR 2026-12-31 (audit MF-10, 11, 12, 17, 20, 665 to 696): credential list completed (bcole, dana, Administrator, jdoe), exposure and factors to settle, stop on the open sessions, domain question as steps, ws21 in the root cause table, backups with time zones and a wrong-start check, hourly copies against B4, nine acceptance criteria; picture and quiz changed. All bash blocks rerun, outputs match. Second reader (fresh, all six lessons, quizzes and blocks): 17 points in the module, 15 repaired or noted on CASE.md, one old one left (a link shown twice), one for Module 19. Second round on the repairs: 9 more points, all repaired. Owner's yes for Module 16 on a card, 2026-12-31. Not in a release yet.
-OWNER: yes 2026-12-31
+ONE SENTENCE 2027-01-01 (audit R-12, MF-34): the double krbtgt reset does not change the other copied hashes. Owner's yes for Elective C on a card, 2027-01-01. Not in a release yet.
+OWNER: yes 2027-01-01

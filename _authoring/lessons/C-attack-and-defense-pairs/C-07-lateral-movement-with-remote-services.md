@@ -24,7 +24,7 @@ An attacker who lands on one workstation rarely wants that workstation. [From fo
 
 Nothing in this attack is malware. The attacker uses the file-sharing protocol and the remote PowerShell feature that administrators use every day, with a real account's real password. That is why this lesson's question is never "was the tool blocked?" but "who signed in, from where, and should that host ever do that?"
 
-This lesson runs the move as a pair. An ordinary user on the Windows 11 VM holds one stolen credential: the password of `srvadmin`, an account that administers a file server. With it, the user maps the server's `C$` share, drops a file there and runs commands on the server over WinRM. You read the trail on both machines, find two events that were missing and why, write a detection, and then narrow where that credential works. The first version of the control fails, and finding out why is part of the lesson.
+This lesson runs the move as a pair. An ordinary user on the Windows 11 VM holds one stolen credential: the password of `srvadmin`, an account that administers a file server. With it, the user maps the server's `C$` share, drops a file there and runs commands on the server over WinRM. You read the trail on both machines, find two events that were missing and why, write a detection, take the stolen password out of use, and then narrow where that account works. The first version of the control fails, and finding out why is part of the lesson.
 
 ## Before you start
 
@@ -58,6 +58,7 @@ After the restart, `(Get-CimInstance Win32_ComputerSystem).HypervisorPresent` pr
 - Use a credential over SMB and WinRM as an ordinary user, with an Atomic Red Team test, and say what each gave the attacker.
 - Read events 4624, 4672, 4648 and 5140 and Sysmon's process events for the move, on the server and on the workstation, and explain two events that were missing.
 - Write a detection for administrator network logons from a host that should never make them, and say what it cannot see.
+- Take a stolen administrator password out of use before anything else, and find where it was used.
 - Scope a host firewall rule by source address, find out why a control did not hold, and remove the administrative shares without breaking the server's real share.
 
 ## Moving to a server with a stolen credential and the trail on both machines
@@ -201,7 +202,7 @@ Across the three runs, Sysmon's network events on the workstation showed `powers
 22:11:12 NSLAB\jlee cmd.exe  /c "net use \\NSLAB-SRV01\C$ <password> /u:NSLAB\srvadmin"
 ```
 
-In the log itself the password is there in clear text. A password typed on a command line is copied into every log that records command lines, on this machine and in the SIEM it forwards to. The query that produced this output replaced the password before printing it; the log did not.
+In the log itself the password is there in clear text. A password typed on a command line is copied into every log that records command lines, on this machine and in the SIEM it forwards to. The query that produced this output replaced the password before printing it; the log did not. A password that reached a log counts as stolen: everyone who can read the log can use it. Change it.
 
 ### Check your understanding
 
@@ -241,6 +242,82 @@ ok   admin network logon from an admin host: srvadmin, 192.168.56.10 count=6
 ```
 
 (The run's version of the script also printed first and last times; they are left out here because the server's clock was stepped back an hour during the session, as the note on clocks above explains.) The first line is the attack. The second is a true finding nobody planned: while building the lab, the course's own setup copied Sysmon to the server from the workstation, signed in as the domain Administrator. The rule can't tell a careless administrator from an attacker, and it shouldn't: a domain administrator's credential used on a workstation is the exact habit that puts credentials where [Credential dumping from LSASS](lesson:credential-dumping-from-lsass)'s attacker finds them. Account names ending in `$` are computer accounts and are left out. The third line is discussed below, because it is the rule's limit.
+
+### First: take the stolen password out of use
+
+The rule says `srvadmin` was used from Jordan's workstation. Someone else has that password, so the account comes first and the firewall second. In the lab it's the other way round: every test below still uses `srvadmin`'s old password, so you see what each control does by itself. **In the lab, read these blocks now and run them last, after "What stays open". In a real case, run them first.** The order matters:
+
+1. **Save the evidence.** Export the Security and Sysmon logs of the server and the workstation. Keep a copy of `note.txt`.
+2. **Disable the account, then give it a new password.** Disabling works at once. A new password alone can leave a short gap: Microsoft says the old one can still work over the network through NTLM for five minutes after a change.
+3. **Take the workstation off the network, then end the account's sessions.** A new password doesn't close a connection that is already open. A Kerberos ticket issued earlier can also keep working until it expires, 10 hours after the sign-in by default, and it can open a closed session again.
+4. **Close the other ways in.** The attacker was an administrator on the server. Look there for new services, scheduled tasks and accounts. Give the server's local Administrator, Jordan, and every account that was signed in on the server a new password too: an administrator there could have taken them.
+5. **Search for past use.** List every machine where `srvadmin` signed in since the workstation was infected, and check each one.
+
+On the domain controller:
+
+**Windows PowerShell**
+
+```powershell
+# Stop new sign-ins with the stolen password now
+Disable-ADAccount srvadmin
+# Set a new long random password, typed into a prompt so it reaches no log
+Set-ADAccountPassword srvadmin -Reset -NewPassword (Read-Host -AsSecureString 'New password for srvadmin')
+# Show the result: Enabled should be False and PasswordLastSet should be now
+Get-ADUser srvadmin -Properties PasswordLastSet | Format-List SamAccountName,Enabled,PasswordLastSet
+# List where srvadmin went in the last 45 days (start before the day it signed in on the workstation): every service ticket, by target and source address
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4769; StartTime=(Get-Date).AddDays(-45)} | ForEach-Object { $d=@{}; ([xml]$_.ToXml()).Event.EventData.Data | ForEach-Object { $d[$_.Name]=$_.'#text' }; [pscustomobject]@{User=$d.TargetUserName; Target=$d.ServiceName; From=$d.IpAddress -replace '^::ffff:',''} } | Where-Object User -like 'srvadmin@*' | Group-Object Target,From | Format-Table Count,Name -AutoSize
+```
+
+Output, from a third lab run on December 31, 2026, with the blank lines removed. The step was run last there, after both controls and the setting in "What stays open":
+
+```text
+SamAccountName  : srvadmin
+Enabled         : False
+PasswordLastSet : 12/31/2026 6:41:31 PM
+Count Name                        
+----- ----                        
+    4 NSLAB-SRV01$, 192.168.56.109
+```
+
+Four tickets, all for the file server, all from the workstation. On the file server, and on every other machine in that list:
+
+**Windows PowerShell**
+
+```powershell
+# End srvadmin's open SMB sessions
+Get-SmbSession | Where-Object ClientUserName -like '*\srvadmin' | Close-SmbSession -Force
+# End its remote PowerShell sessions
+Get-Process wsmprovhost -IncludeUserName -ErrorAction SilentlyContinue | Where-Object UserName -like '*\srvadmin' | Stop-Process -Force
+# List the services installed in the last 45 days (event 7045): each one needs an owner who knows it
+Get-WinEvent -FilterHashtable @{LogName='System'; Id=7045; StartTime=(Get-Date).AddDays(-45)} -ErrorAction SilentlyContinue | Format-List TimeCreated,Message
+```
+
+In the run, a connection to `IPC$` as `srvadmin` was open when this block ran. Before it, the server's session list named `NSLAB\srvadmin` from `192.168.56.109`. After it, the name was gone, and `net use` on the workstation changed from `OK` to `Disconnected`. The block printed seven services. Here are the first two, with the blank lines removed:
+
+```text
+TimeCreated : 11/26/2026 9:44:49 PM
+Message     : A service was installed in the system.
+              Service Name:  SysmonDrv
+              Service File Name:  C:\WINDOWS\SysmonDrv.sys
+              Service Type:  kernel mode driver
+              Service Start Type:  boot start
+              Service Account:  
+TimeCreated : 11/26/2026 9:44:49 PM
+Message     : A service was installed in the system.
+              Service Name:  Sysmon64
+              Service File Name:  C:\WINDOWS\Sysmon64.exe
+              Service Type:  user mode service
+              Service Start Type:  auto start
+              Service Account:  LocalSystem
+```
+
+Those two are the course's own Sysmon. The other five were drivers and services of Windows and Edge, so none needed a question.
+
+Then the old password was tried again. From the workstation, `net use` answered `System error 1331 has occurred. This user can't sign in because this account is currently disabled.` From the admin host, `Invoke-Command` answered `The user name or password is incorrect.` `Reports` still opened for Jordan.
+
+The ticket list covers Kerberos only, one domain controller's log, and only as far back as that log reaches, so also search the SIEM for 4624 with `srvadmin` on every machine. Then follow up what was done on the server: every program Sysmon shows under `wsmprovhost.exe`, and every file written through `C$`, `note.txt` here. Delete them only after they are saved. Switch the account on again when the search is done, and have its owner use it from the admin host only.
+
+In a real case the password is already dead by now, and the controls below limit what the next stolen one can do.
 
 ### The control, first attempt: scope WinRM to the admin host
 
@@ -330,7 +407,71 @@ Exit code: 2
 Q3 report (FAKE lab data)
 ```
 
-Both doors are now shut to the workstation, and the server still does its job.
+The two paths tested, `C$` and WinRM, are closed to the workstation, and the server still does its job. But `IPC$` is not closed, and it is still open to an administrator.
+
+### What stays open: the service manager behind IPC$
+
+The share list above still shows `IPC$`. It holds no files. Windows uses it to reach **named pipes**, which let a program on one machine talk to a program on another over SMB. One of them matters here. Microsoft's protocol document for the service manager, the part of Windows that starts and creates services, gives its address as `\PIPE\svcctl`. Microsoft's page on services says the service manager can be reached over TCP and over named pipes, and that a client falls back to the pipe when a firewall lets only that through. An administrator who reaches it can create a service, and a service can run any program as SYSTEM. So with port 445 open, the stolen password can still be enough to take over the server.
+
+Microsoft's page names a setting for this: the registry value `DisableRemoteScmEndpoints`, type `REG_DWORD`, under `HKLM\SYSTEM\CurrentControlSet\Control`. Set to 1, and after a restart, it turns off remote access to the service manager over both TCP and named pipes. The same page says remote administration and monitoring tools use that access, so find out which of yours do before you change it. It also closes the service manager only. Other remote management answers over named pipes too, so the server is still not closed to this password. Both were tested in the third lab run, on December 31, 2026. From the workstation, in Jordan's session, with `srvadmin` enabled and both controls in place:
+
+**Windows PowerShell**
+
+```powershell
+# Sign in to IPC$ as srvadmin; the * makes net use ask for the password
+net use \\NSLAB-SRV01\IPC$ * /user:NSLAB\srvadmin
+# Ask the server's service manager for one service; this only reads
+sc.exe \\NSLAB-SRV01 query LanmanServer
+# Show the result code: 0 means the service manager answered
+"exit code: $LASTEXITCODE"
+# Close the connection again
+net use \\NSLAB-SRV01\IPC$ /delete
+```
+
+Output, with the blank lines removed. In the run a script put the lab password in place of the `*`, so no prompt appeared and the prompt itself wasn't tested. Don't do that with a real password: it ends up in every log that holds command lines.
+
+```text
+The command completed successfully.
+SERVICE_NAME: LanmanServer 
+        TYPE               : 20  WIN32_SHARE_PROCESS  
+        STATE              : 4  RUNNING 
+                                (STOPPABLE, NOT_PAUSABLE, IGNORES_SHUTDOWN)
+        WIN32_EXIT_CODE    : 0  (0x0)
+        SERVICE_EXIT_CODE  : 0  (0x0)
+        CHECKPOINT         : 0x0
+        WAIT_HINT          : 0x0
+exit code: 0
+\\NSLAB-SRV01\IPC$ was deleted successfully.
+```
+
+The service manager answered the stolen account from the workstation, with `C$` gone and WinRM closed. The answer can take more than 20 seconds, while the client gives up on TCP.
+
+If yours prints access denied (5), don't conclude that the path is closed. Microsoft's page says TCP doesn't carry the account you gave to `net use`. So TCP got through, and the query went in as Jordan. The page shows how to make the client use the pipe, with the registry value `SCMApiConnectionParam`. The run didn't need it, so this lesson hasn't tested it.
+
+Now set the value on the server and repeat the test:
+
+**Windows PowerShell**
+
+```powershell
+# Turn off remote access to the service manager, over TCP and over named pipes
+New-ItemProperty -Path HKLM:\SYSTEM\CurrentControlSet\Control -Name DisableRemoteScmEndpoints -PropertyType DWord -Value 1 -Force | Out-Null
+# Restart the server so the setting takes effect
+Restart-Computer
+```
+
+Output of the same test after the restart, with the blank lines removed:
+
+```text
+The command completed successfully.
+[SC] OpenSCManager FAILED 1722:
+The RPC server is unavailable.
+exit code: 1722
+\\NSLAB-SRV01\IPC$ was deleted successfully.
+```
+
+`IPC$` still accepts `srvadmin`, but the service manager no longer answers. `Reports` still opened for Jordan. Last, run the blocks from "First: take the stolen password out of use".
+
+That is why the account came first. Once the account is disabled and its sessions are ended, none of these paths opens for the stolen password. A ticket the intruder already holds can still open them until it expires, 10 hours at most by default. That is why the workstation comes off the network before the sessions are ended.
 
 ### Worked example: what still works, and what is still seen
 
@@ -348,13 +489,13 @@ nslab\srvadmin
 NSLAB-SRV01
 ```
 
-It works, as it must: this is the path real administrators use. Those are the six logons the detection marked `ok`. The control did not make the credential safe. It moved the question from "which of 500 workstations can use it" to "who can reach the one admin host", which is a smaller and better-guarded place to defend, and it is why admin hosts get the strictest rules in the building.
+It works, as it must: this is the path real administrators use. Those are the six logons the detection marked `ok`. The control did not make the credential safe, so a stolen password has to be changed now, whatever the firewall does. What the control did is move the question from "which of 500 workstations can use it" to "who can reach the one admin host", which is a smaller and better-guarded place to defend. It is why admin hosts get the strictest rules in the building.
 
-And the blocked workstation is still visible. In the five minutes after both controls, the server logged seven more network logons for srvadmin from `192.168.56.109` and a 5140 for `\\*\IPC$`: SMB still authenticates the account before it finds there is no `C$` to give. The November 27 run looked for an event that names the refused share and found none. With File Share auditing on for success and failure, each refused `C$` attempt (system error 67 on the client) left one success 5140 for `\\*\IPC$` and one SMBServer Connectivity event 4000 for `IPC$`: no failure event, and no line naming `C$`. That run made the attempt as the domain Administrator from the workstation, not as srvadmin. The detection kept alerting on an attack that no longer worked. One more detail from the same query: the 5140 events for `Reports` in the run named `srvadmin`, not `jlee`. Once the workstation had a connection to the server as srvadmin, its reads of the ordinary share traveled under that identity too.
+And the blocked workstation is still visible. In the five minutes after both controls, the server logged seven more network logons for srvadmin from `192.168.56.109` and a 5140 for `\\*\IPC$`: SMB still authenticates the account before it finds there is no `C$` to give. The November 27 run looked for an event that names the refused share and found none. With File Share auditing on for success and failure, each refused `C$` attempt (system error 67 on the client) left one success 5140 for `\\*\IPC$` and one SMBServer Connectivity event 4000 for `IPC$`: no failure event, and no line naming `C$`. That run made the attempt as the domain Administrator from the workstation, not as srvadmin. The detection kept alerting, and it was right to. Here the seven logons were this lesson's own tests. In a real case, treat an elevated logon and a 5140 for `IPC$` from a host that is not an admin host as an active use of the credential. The `sc.exe` query of December 31 left the same two, so this is also what someone reaching the service manager through `IPC$` looks like. Check that the account is disabled, and look for new services on the server (event 7045, from [Windows logging and Sysmon](lesson:windows-logging)). One more detail from the same query: the 5140 events for `Reports` in the run named `srvadmin`, not `jlee`. Once the workstation had a connection to the server as srvadmin, its reads of the ordinary share traveled under that identity too.
 
 The picture puts the three machines, the two doors and the three changes on one page.
 
-![The three machines of the lateral movement lab run of November 26, 2026, the two doors into the server, and what each control changed. On the left the workstation, 192.168.56.109, where jlee's PowerShell holds the stolen srvadmin credential. In the middle the file server NSLAB-SRV01, 192.168.56.30, with two doors. Door 1 is SMB on port 445, which serves the Reports share to every user and, for administrators, the hidden shares C$ and ADMIN$. Door 2 is WinRM on port 5985, which has two firewall rules: one for the Domain and Private profiles and one for the Public profile that allows the local subnet. On the right the admin host, the domain controller DC01 at 192.168.56.10. Before the controls, both doors let srvadmin in from the workstation. The first control scoped only the Domain and Private WinRM rule to the admin host and changed nothing, because the server's network was on the Public profile. Scoping both WinRM rules made the workstation's WinRM time out, with DROP lines in the firewall log. Setting AutoShareServer to 0 removed C$ and ADMIN$ and left Reports working. The same credential still works from the admin host. The server's log kept showing type 3 logons with an elevated token from the workstation's address after both controls](assets/c-07-two-doors.svg)
+![The three machines of the lateral movement lab run of November 26, 2026, the two doors into the server, and what each control changed. On the left the workstation, 192.168.56.109, where jlee's PowerShell holds the stolen srvadmin credential. In the middle the file server NSLAB-SRV01, 192.168.56.30, with two doors. Door 1 is SMB on port 445, which serves the Reports share to every user and, for administrators, the hidden shares C$ and ADMIN$. Door 2 is WinRM on port 5985, which has two firewall rules: one for the Domain and Private profiles and one for the Public profile that allows the local subnet. On the right the admin host, the domain controller DC01 at 192.168.56.10. Before the controls, both doors let srvadmin in from the workstation. The first control scoped only the Domain and Private WinRM rule to the admin host and changed nothing, because the server's network was on the Public profile. Scoping both WinRM rules made the workstation's WinRM time out, with DROP lines in the firewall log. Setting AutoShareServer to 0 removed C$ and ADMIN$ and left Reports working. IPC$ stays, and it is still open to an administrator. On December 31, 2026, DisableRemoteScmEndpoints set to 1 closed the service manager behind it. The same credential still works from the admin host. In a real case the account is disabled and gets a new password before any of these changes. The server's log kept showing type 3 logons with an elevated token from the workstation's address after both controls](assets/c-07-two-doors.svg)
 
 The cleanup restored all three VMs to their snapshots, which undid the firewall scopes, the audit setting and the registry value.
 
@@ -368,13 +509,13 @@ The cleanup restored all three VMs to their snapshots, which undid the firewall 
 
 **Looking for an attack tool.** Nothing here was malware. `net use`, `Copy-Item` and `Invoke-Command` are what administrators run. The signal is the pairing of account, source and destination, not the program.
 
-**Trusting a control because the command succeeded.** `Set-NetFirewallRule` returned no error and changed nothing that mattered. Run the attack again after every control, and read the drop log for proof.
+**Closing doors and leaving the password alive.** The firewall limits where a stolen password works. Only disabling the account or setting a new password ends it. Do that first, then end its sessions and look for where else it was used.
 
-**Scoping one rule when two cover the port.** WinRM had a rule per profile. List every enabled rule for the port and check `Get-NetConnectionProfile` before deciding which one is in force.
+**Trusting a control because the command succeeded.** `Set-NetFirewallRule` returned no error and changed nothing that mattered, because WinRM had a second rule for the Public profile. List every enabled rule for the port, check `Get-NetConnectionProfile`, run the attack again after every control, and read the drop log for proof.
 
 **Expecting a share event without the audit setting.** File Share auditing was "No Auditing" on a fresh server. Even when on, 5140 was written once per session here, so an existing connection stays quiet.
 
-**Putting a password on a command line.** The Atomic test's `net use` line went into Sysmon's log with the password in it. Use a credential prompt, and treat any log that holds command lines as holding secrets.
+**Putting a password on a command line.** The Atomic test's `net use` line went into Sysmon's log with the password in it. Use a credential prompt, treat any log that holds command lines as holding secrets, and change every password you find in one.
 
 ## Try it
 
@@ -520,9 +661,9 @@ If it differs: an `ipaddress` error means an address was mistyped; a line that s
 
 Purpose: reproduce the move, both trails, the failed and fixed control and the second procedure on your own lab.
 
-Do: take powered-off snapshots of the domain controller, the Windows VM and the member server. Create a domain account that is in the member server's local Administrators group only, share one folder on the server for all users and enable the SMB firewall rule. As your ordinary user on Windows, confirm `C$` and `Invoke-Command` are refused, then put the administrator's credential in `$c` with `Get-Credential`, run T1021.002 test 1 with it, copy a file through `C$` and run `Invoke-Command` with `-Credential $c`. On the server, read 4624 and 4672 for the account, Sysmon's children of `wsmprovhost.exe`, and count 5140; switch File Share auditing on, disconnect the mapping, run again and read 5140. On the workstation, read 4648. Run the detection. Check `Get-NetConnectionProfile` and every rule for port 5985, scope them to your admin host with drop logging on, and run the attack again. Set `AutoShareServer` to 0, restart the Server service and run it again. Then use the credential from the admin host. Shut the domain controller down from its console and restore all three snapshots.
+Do: take powered-off snapshots of the domain controller, the Windows VM and the member server. Create a domain account that is in the member server's local Administrators group only, share one folder on the server for all users and enable the SMB firewall rule. As your ordinary user on Windows, confirm `C$` and `Invoke-Command` are refused, then put the administrator's credential in `$c` with `Get-Credential`, run T1021.002 test 1 with it, copy a file through `C$` and run `Invoke-Command` with `-Credential $c`. On the server, read 4624 and 4672 for the account, Sysmon's children of `wsmprovhost.exe`, and count 5140; switch File Share auditing on, disconnect the mapping, run again and read 5140. On the workstation, read 4648. Run the detection. Check `Get-NetConnectionProfile` and every rule for port 5985, scope them to your admin host with drop logging on, and run the attack again. Set `AutoShareServer` to 0, restart the Server service and run it again. Then use the credential from the admin host. Last, disable the account, set a new password and try the old one once more from both machines. Shut the domain controller down from its console and restore all three snapshots.
 
-Expected: refusals as the ordinary user; success with the credential; type 3 elevated logons from the workstation's address; no 5140 until auditing is on and the connection is new; a timeout and `DROP` lines after the WinRM scope; error 67 after the shares are removed; success from the admin host.
+Expected: refusals as the ordinary user; success with the credential; type 3 elevated logons from the workstation's address; no 5140 until auditing is on and the connection is new; a timeout and `DROP` lines after the WinRM scope; error 67 after the shares are removed; success from the admin host; a refusal from both machines once the account is disabled.
 
 If it differs: if the scoped WinRM rule changes nothing, you have found this lesson's gap: check the profile and the second rule. If `C$` is refused even with the credential, the server's SMB rule may still be off; `Test-NetConnection` to port 445 tells you.
 
@@ -533,8 +674,9 @@ If it differs: if the scoped WinRM rule changes nothing, you have found this les
 - Event 5140 was missing twice: first because File Share auditing was off, then because the share was already connected.
 - The workstation recorded event 4648, an ordinary user's process using an administrator's credential, and Sysmon logged the `net use` command line with the password in it.
 - The detection alerts on elevated network logons from any host that is not an admin host. It also caught the lab's own setup, and it is blind to an attacker on an admin host.
+- A stolen password is dealt with first: disable the account, set a new password, end its sessions, and check every machine where it signed in.
 - Scoping one WinRM rule did nothing, because the server was on the Public profile and a second rule applied. Scoping both produced a timeout and logged drops.
-- Removing the administrative shares made the SMB test fail while the real share kept working. The credential still worked from the admin host, and the blocked workstation's attempts were still logged.
+- Removing the administrative shares made the SMB test fail while the real share kept working. `IPC$` stays, and the stolen account still reached the service manager over port 445 until `DisableRemoteScmEndpoints` was set. The credential also still worked from the admin host.
 
 ### Key terms
 
@@ -550,7 +692,7 @@ If it differs: if the scoped WinRM rule changes nothing, you have found this les
 3. **Event 4648: the account that ran the process (`jlee`), the account whose credentials were used (srvadmin) and the target server (NSLAB-SRV01).** The process name, `powershell.exe`, is there too.
 4. **The server's network was on the Public profile, where a second rule, `WINRM-HTTP-In-TCP-PUBLIC`, allowed the local subnet; the scoped rule only covers Domain and Private.** `Get-NetConnectionProfile` and a list of every enabled rule for port 5985 would have shown both.
 5. **Every user needs port 445 to reach the `Reports` share, so the port must stay open to them.** The control has to remove the administrative shares instead of closing the port.
-6. **No. It reduces the places the credential works from every machine in the subnet to the admin hosts, which are few and can be guarded more strictly.** It does not protect a credential used from an admin host, and the detection cannot see that case, so admin hosts need their own controls.
+6. **No. It reduces the places the credential works from every machine in the subnet to the admin hosts, which are few and can be guarded more strictly.** It does not protect a credential used from an admin host, and the detection cannot see that case, so admin hosts need their own controls. It also doesn't make the stolen password safe: disable the account or set a new password first, end its sessions, and check where else it was used.
 
 **Try it answers.**
 
@@ -560,7 +702,7 @@ If it differs: if the scoped WinRM rule changes nothing, you have found this les
 
 ## Sources and further reading
 
-Sources and facts checked as of November 27, 2026. The lab run was on November 26, 2026 on the course's lab domain (DC01: Windows Server 2025 Standard Evaluation; the Windows 11 VM joined to it; NSLAB-SRV01: Windows Server 2025 Standard Evaluation, version 24H2, build 26100, built that day; Sysmon v15.22 with the published configuration on both); every output above is copied from its screenshots, and the Try it outputs come from running the blocks in WSL on the course's test PC. A second run on November 27, 2026 on the same three VMs read the network profile with the server started before and after the domain controller, the clocks and time zones, a non-elevated logon's token value, and the events left by a refused `C$` connection.
+Sources and facts checked as of November 27, 2026, and January 1, 2027 where a source says so. The lab run was on November 26, 2026 on the course's lab domain (DC01: Windows Server 2025 Standard Evaluation; the Windows 11 VM joined to it; NSLAB-SRV01: Windows Server 2025 Standard Evaluation, version 24H2, build 26100, built that day; Sysmon v15.22 with the published configuration on both); every output above is copied from its screenshots, and the Try it outputs come from running the blocks in WSL on the course's test PC. A second run on November 27, 2026 on the same three VMs read the network profile with the server started before and after the domain controller, the clocks and time zones, a non-elevated logon's token value, and the events left by a refused `C$` connection. A third run on December 31, 2026, on the same three VMs, tested the service manager before and after `DisableRemoteScmEndpoints`, then the account step. A script gave the passwords: at the PowerShell prompts, and for `net use` on the command line in place of `*`, so that prompt was not tested. `srvadmin` had a new lab password set for the test. Its output is copied from the saved text.
 
 - MITRE ATT&CK, [Remote Services, T1021](https://attack.mitre.org/techniques/T1021/), [SMB/Windows Admin Shares, T1021.002](https://attack.mitre.org/techniques/T1021/002/) and [Windows Remote Management, T1021.006](https://attack.mitre.org/techniques/T1021/006/) (Enterprise ATT&CK v20.1 data; technique versions 1.6, 1.3 and 1.2): descriptions and mitigations (Filter Network Traffic, Limit Access to Resource Over Network, Network Segmentation).
 - Red Canary, [Atomic Red Team T1021.002](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1021.002/T1021.002.yaml) and [T1021.006](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1021.006/T1021.006.yaml) (checked November 26, 2026): test 1 "Map admin share" and its `net use` command; test 2's `Invoke-Command` line.
@@ -570,4 +712,7 @@ Sources and facts checked as of November 27, 2026. The lab run was on November 2
 - Microsoft Learn, [5140(S, F): A network share object was accessed](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5140): subcategory, the share name format, and the two descriptions of how often it is written.
 - Microsoft Learn, [Enable-PSRemoting](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/enable-psremoting): remoting enabled by default on Windows Server; the public-network rule limited to the local subnet; `Set-NetFirewallRule -RemoteAddress`.
 - Microsoft Learn, [How to remove administrative shares in Windows](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/remove-administrative-shares): `AutoShareServer`, restarting the Server service, `IPC$` and manually created shares.
+- Microsoft Learn, [Services and RPC/TCP](https://learn.microsoft.com/en-us/windows/win32/services/services-and-rpc-tcp) and [MS-SCMR, Transport](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-scmr/4c8b7701-b043-400c-9350-dc29cfaa5e7a) (checked January 1, 2027): the service manager over TCP and over the named pipe `\PIPE\svcctl`, the fallback to the pipe, the account TCP carries, `SCMApiConnectionParam`, and `DisableRemoteScmEndpoints`.
+- Microsoft Learn, [Setting in NTLM network authentication behavior](https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/new-setting-modifies-ntlm-network-authentication) (checked January 1, 2027): the old password's five minutes.
+- Microsoft Learn, [Maximum lifetime for user ticket](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/maximum-lifetime-for-user-ticket) (checked January 1, 2027): 10 hours by default, and tickets issued before an account was disabled.
 - Microsoft Learn, [BCDEdit /set](https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set): `hypervisorlaunchtype`, the restart requirement and the BitLocker and Secure Boot note.

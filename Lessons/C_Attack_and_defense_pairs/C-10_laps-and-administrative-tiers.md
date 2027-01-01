@@ -45,11 +45,11 @@ Windows LAPS is built into Windows (it ships with the Windows 11 and Windows Ser
 3. **Decide who may read the passwords.** Microsoft's guide says to check with `Find-LapsADExtendedRights` who already holds the LAPS rights on the OU: only SYSTEM and Domain Admins should appear, and anyone else needs a reason. `Set-LapsADReadPasswordPermission` adds a reader when one is really needed.
 4. **Set the policy** with Group Policy. At least `BackupDirectory` must be set: 0 is disabled, 1 is Microsoft Entra ID, 2 is Active Directory.
 
-The password is stored in one of two ways. With `ADPasswordEncryptionEnabled` set to 1 it goes into `msLAPS-EncryptedPassword`, encrypted so that only the accounts in `ADPasswordEncryptionPrincipal` can decrypt it, the **LAPS encryption principal**. That setting defaults to the Domain Admins group, and Microsoft notes that the permission to read the attribute does not by itself let anyone decrypt it. Encryption needs a domain functional level of 2016 or later; this lab's is 2025. Without encryption the password goes into `msLAPS-Password` in clear text, readable by anyone who can read that attribute.
+The password is stored in one of two ways. With `ADPasswordEncryptionEnabled` set to 1 it goes into `msLAPS-EncryptedPassword`, encrypted so that only the account or group in `ADPasswordEncryptionPrincipal` can decrypt it, the **LAPS encryption principal**. That setting defaults to the Domain Admins group, and Microsoft notes that the permission to read the attribute does not by itself let anyone decrypt it. Encryption needs a domain functional level of 2016 or later; this lab's is 2025. Without encryption the password goes into `msLAPS-Password` in clear text, readable by anyone who can read that attribute.
 
 Windows LAPS reads its settings from four registry roots, in a fixed order, and uses the first one that holds any setting: the policy written by Intune (the LAPS configuration service provider), then Windows LAPS Group Policy, then a local configuration key meant for testing, then the policy of the older Microsoft LAPS. Settings are never mixed between roots.
 
-![Windows LAPS sets a random local administrator password on each machine and stores it on the machine's own computer object, encrypted so only the encryption principal can decrypt it or in clear text otherwise. Setup: extend the schema, let computers write their own, check who can read, set the policy.](assets/c-10-laps.svg)
+![Windows LAPS sets a random password for one local administrator account on each machine, stores it on the machine's own computer object, encrypted so only the encryption principal can decrypt it or in clear text otherwise. Setup: extend the schema, let computers write their own, check who can read, set the policy. Any other local administrator keeps its old password.](assets/c-10-laps.svg)
 
 ### Worked example: the two machines before LAPS
 
@@ -98,7 +98,7 @@ HKLM:\Software\Policies\Microsoft Services\AdmPwd              no key
 10004  LAPS policy processing succeeded.
 ```
 
-The workstation's built-in `Administrator` is disabled and shows no password-set date; the account in use is `analyst`, made when Windows was installed. No LAPS policy root has a key except the empty local one, and the LAPS cycle says so in plain words: event 10024, "LAPS policy is configured as disabled".
+The workstation's built-in `Administrator` is disabled and shows no password-set date; the account in use is `analyst`, made when Windows was installed. It is enabled and it is a local administrator, so the account the image shares is `analyst`, not `Administrator`. Remember that: by default, LAPS manages the other one. No LAPS policy root has a key except the empty local one, and the LAPS cycle says so in plain words: event 10024, "LAPS policy is configured as disabled".
 
 On the member server, signed in as a domain administrator:
 
@@ -479,6 +479,19 @@ PasswordUpdateTime   ExpirationTimestamp            Source DecryptionStatus
 
 The workstation saw the expiry (10015, a password that needs updating), wrote a new password to Active Directory and then to the account, and the record now shows the new update time and a new expiry 30 days out. `-IncludeHistory` showed one row: with the history-size setting (`ADEncryptedPasswordHistorySize` in the ADMX) left unset, no earlier password was kept here. The block also turned the built-in Administrator on. With LAPS managing its password it becomes the workstation's own admin account, unique to this machine, and the second half of the lesson needs exactly that.
 
+### Is the shared password gone?
+
+**On the server, yes for this account.** The built-in Administrator was its only enabled local account, and LAPS has just changed that password.
+
+**On the workstation, no. The shared password is not gone.** Look at the first output again. `analyst` was enabled, was a local administrator, and had a password set when Windows was installed. Nothing in the run touched it. LAPS managed the built-in Administrator, because the policy names no account. So the workstation now has one administrator with a unique password and one with the old password. Whoever knows `analyst`'s password can sign in to every machine built from that image, at the keyboard or over Remote Desktop where it is on, and act as an administrator. Over the network Windows limits such an account: Microsoft says it gets no administrator rights there, unless someone has turned that limit off (`LocalAccountTokenFilterPolicy` = 1).
+
+There are two ways to finish the job. Pick one:
+
+- **Let LAPS manage `analyst`.** Microsoft's setting for this is `AdministratorAccountName`: the name of the local account LAPS should manage. Put it in a policy of its own, linked to the workstations only. The policy above is linked to the servers too, and there the built-in account is the right one. Leave the built-in Administrator on the workstations disabled. This way was not run in the lab.
+- **Take `analyst` out of the local Administrators group.** First sign in with the LAPS-managed account and check that it works. Then look for tasks and services that run as `analyst`, and remove it. Disable it if nobody needs it.
+
+Fix the image as well, or the next machine built from it brings the old password back. And prove the result: run the first block of this lesson again. The job is done when every enabled local administrator it lists is the account LAPS manages. The run of December 7 didn't do that step, so its workstation still had the hole at the end. The blocks under "Finish the workstation" below do it the second way, in a second run. The second half was not run again after that, so its outputs are from December 7, when `analyst` was still an administrator.
+
 Before the second half, read the workstation's current password on the domain controller. Its output is the password, so it isn't shown here:
 
 **Windows PowerShell**
@@ -487,6 +500,126 @@ Before the second half, read the workstation's current password on the domain co
 # Read the workstation's current local Administrator password: from the second half on you sign in to the workstation with it (its output is the password, not shown in this lesson)
 Get-LapsADPassword -Identity STUDENT -AsPlainText | Format-List Account, Password
 ```
+
+### Finish the workstation: who reads the password, and the shared account
+
+These blocks come from a second lab run, on December 31, 2026. It started from the same snapshots and ran every block above first.
+
+On the domain controller, make the readers' group and a policy for the workstations only. Domain Admins is in the group so that the rest of the lab keeps working; in a company, leave it out.
+
+**Windows PowerShell**
+
+```powershell
+# On the domain controller: the domain's distinguished name, the workstation OU and the new policy's name
+$dom = (Get-ADDomain).DistinguishedName; $ou = "OU=Tier 2 Workstations,$dom"; $gpo = 'NSLAB Windows LAPS workstations'
+# The group that may read and decrypt the workstations' passwords
+New-ADGroup -Name 'LAPS Tier 2 Readers' -GroupScope Global -Path "CN=Users,$dom"
+# A help desk admin account with no other rights; type a long password at the prompt
+New-ADUser -Name 'helpdesk-t2' -SamAccountName 'helpdesk-t2' -AccountPassword (Read-Host -AsSecureString 'Password for helpdesk-t2') -Enabled $true -Path "CN=Users,$dom"
+# Put the help desk account and, for this lab, Domain Admins in the group
+Add-ADGroupMember -Identity 'LAPS Tier 2 Readers' -Members 'helpdesk-t2', 'Domain Admins'
+# Make the workstations' own LAPS policy with the same three values
+New-GPO -Name $gpo | Out-Null; $k = 'HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\LAPS'
+# Set the three numbers
+foreach ($v in @{ BackupDirectory = 2; ADPasswordEncryptionEnabled = 1; PasswordAgeDays = 30 }.GetEnumerator()) { Set-GPRegistryValue -Name $gpo -Key $k -ValueName $v.Key -Type DWord -Value $v.Value | Out-Null }
+# Name the group that can decrypt
+Set-GPRegistryValue -Name $gpo -Key $k -ValueName ADPasswordEncryptionPrincipal -Type String -Value 'NSLAB\LAPS Tier 2 Readers' | Out-Null
+# Take the old policy off the workstation OU and link the new one; the servers keep the old one
+Remove-GPLink -Name 'NSLAB Windows LAPS' -Target $ou | Out-Null; New-GPLink -Name $gpo -Target $ou | Out-Null
+# Let the group read the LAPS attributes in this OU
+Set-LapsADReadPasswordPermission -Identity $ou -AllowedPrincipals 'NSLAB\LAPS Tier 2 Readers' | Out-Null
+# Record every successful read of them, and show that the audit policy for it is on
+Set-LapsADAuditing -Identity $ou -AuditedPrincipals 'Everyone' -AuditType Success | Out-Null; auditpol /get /subcategory:"Directory Service Access"
+# Account Operators could change the new group: this should list nobody
+Get-ADGroupMember 'Account Operators'
+# Ask for a new workstation password, so it is encrypted for the new group
+Set-LapsADPasswordExpirationTime -Identity STUDENT | Out-Null
+```
+
+Output, the line that matters:
+
+```text
+  Directory Service Access                Success
+```
+
+`Account Operators` is empty, so its line prints nothing. Now sign out of the domain controller and sign in again, so your own session picks up the new group. On the workstation, run `gpupdate /target:computer /force`. Windows LAPS acts on the policy change by itself, so the password changes then. If you then run `Invoke-LapsPolicyProcessing`, it says 10016, no update needed. That is fine: `PasswordLastSet` shows the change, and 10018 stands a few seconds earlier in the log. Back on the domain controller, read both machines as the help desk:
+
+**Windows PowerShell**
+
+```powershell
+# Ask for the help desk account's password
+$h = Get-Credential NSLAB\helpdesk-t2
+# Read both records as the help desk; without -AsPlainText no password is printed
+Get-LapsADPassword -Identity STUDENT, NSLAB-SRV01 -Credential $h -DecryptionCredential $h | Format-List ComputerName, Account, DecryptionStatus, AuthorizedDecryptor
+# Give the log five seconds, then show the directory reads recorded for that account in the last 10 minutes
+Start-Sleep 5; Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 4662; StartTime = (Get-Date).AddMinutes(-10) } | ForEach-Object { $d = @{}; ([xml]$_.ToXml()).Event.EventData.Data | ForEach-Object { $d[$_.Name] = $_.'#text' }; [pscustomobject]@{ Time = $_.TimeCreated; User = $d.SubjectUserName; Object = $d.ObjectName } } | Where-Object User -eq 'helpdesk-t2' | Format-Table -AutoSize
+```
+
+Output:
+
+```text
+ComputerName        : STUDENT
+Account             : Administrator
+DecryptionStatus    : Success
+AuthorizedDecryptor : NSLAB\LAPS Tier 2 Readers
+
+
+
+
+Time                  User        Object                                 
+----                  ----        ------                                 
+12/31/2026 6:56:30 PM helpdesk-t2 %{c9e55c94-e84c-45df-a9dd-770161da7269}
+12/31/2026 6:53:25 PM helpdesk-t2 %{c9e55c94-e84c-45df-a9dd-770161da7269}
+```
+
+The help desk reads the workstation's password, and the new group is the `AuthorizedDecryptor`. `NSLAB-SRV01` is missing: the help desk may not read its record, and the command returned nothing for it, not even an error. Each read left a 4662. There are two rows because the block ran twice. The first time it had no five-second wait, and its event reached the log after the search. `Object` is the computer object's GUID, not its name.
+
+Last, the shared account. Read the workstation's new password as you did above, and sign in to the workstation as its built-in Administrator. That sign-in is the test: don't remove the old account until it works.
+
+**Windows PowerShell**
+
+```powershell
+# On the workstation, as its LAPS-managed local Administrator: list the tasks that run as analyst, so you know what may stop
+Get-ScheduledTask | Where-Object { $_.Principal.UserId -like '*analyst' } | Format-Table TaskName, State -AutoSize
+# List the services that sign in as analyst
+Get-CimInstance Win32_Service | Where-Object { $_.StartName -like '*analyst' } | Format-Table Name, StartName -AutoSize
+# Take analyst out of the local Administrators group
+Remove-LocalGroupMember -Group Administrators -Member analyst
+# Show again who is in this machine's local Administrators group
+Get-LocalGroupMember Administrators | Format-Table Name, ObjectClass, PrincipalSource -AutoSize
+# Show again the built-in administrator and every enabled local account
+Get-LocalUser | Where-Object { $_.SID -like '*-500' -or $_.Enabled } | Format-Table Name, Enabled, PasswordLastSet -AutoSize
+```
+
+Output:
+
+```text
+TaskName                                                                                   State
+--------                                                                                   -----
+OneDrive Reporting Task-S-1-5-21-4012045805-1024319806-1320424364-1001                     Ready
+OneDrive Standalone Update Task-S-1-5-21-4012045805-1024319806-1320424364-1001             Ready
+OneDrive Startup Task-S-1-5-21-4012045805-1024319806-1320424364-1001                       Ready
+SoftLandingCreativeManagementTask                                                          Ready
+SoftLandingDeferralTask-{d8a9cc1e-667c-4d33-92d7-cd2ce61dfd4c}                             Ready
+SoftLandingRefreshForExpirationTask-{34b2f2cb-a6f3-463a-8781-09ac07432d1e}                 Ready
+SoftLandingTriggerTask-128000000001615609-render-{988804b4-707e-43bc-b10e-555c4faf6bc7} Disabled
+
+
+
+Name                  ObjectClass PrincipalSource
+----                  ----------- ---------------
+NSLAB\Domain Admins   Group       ActiveDirectory
+STUDENT\Administrator User                  Local
+
+
+
+Name          Enabled PasswordLastSet      
+----          ------- ---------------      
+Administrator    True 12/31/2026 5:53:13 PM
+analyst          True 12/4/2026 4:52:01 PM
+```
+
+Seven tasks run as `analyst`: three from OneDrive and four named SoftLanding. The lab made none of them. No service signs in as `analyst`. The account is still on and keeps its old password, but it is no longer an administrator. `PasswordLastSet` is the workstation's clock, which ran one hour behind the domain controller's in this lab. So the password changed seconds before the first read above, not an hour. The list of members now holds the built-in Administrator and Domain Admins. The built-in Administrator is the account LAPS manages, so no enabled local administrator is left with the image's password.
 
 ### Check your understanding
 
@@ -498,7 +631,7 @@ Get-LapsADPassword -Identity STUDENT -AsPlainText | Format-List Account, Passwor
 
 ### The problem
 
-LAPS removes the shared local password. The bigger prize on a workstation is a domain admin's credential, and [Service accounts and administrative tiers](../11_Enterprise_directories/11-04_service-accounts.md) (Lesson 11.4)'s rule is that a higher-tier account must never sign in to a lower-tier machine in a way that leaves reusable credentials. Northstar's tier model is written down. Nobody has checked whether Windows enforces it, and "our admins know not to" is not a control.
+LAPS gives the account it manages its own password on every machine. Once no other local administrator shares one, a stolen local hash opens one machine only. The bigger prize on a workstation is a domain admin's credential, and [Service accounts and administrative tiers](../11_Enterprise_directories/11-04_service-accounts.md) (Lesson 11.4)'s rule is that a higher-tier account must never sign in to a lower-tier machine in a way that leaves reusable credentials. Northstar's tier model is written down. Nobody has checked whether Windows enforces it, and "our admins know not to" is not a control.
 
 ### Logon types and the deny rights
 
@@ -851,6 +984,16 @@ With all five rights, every logon type was refused with `0xc000015b`, the networ
 
 Denying the network logon has a cost worth knowing before you copy it: Domain Admins can no longer manage the workstation remotely either. That is the tier model working as intended. Tier 2 machines are managed by Tier 2 admins, and with LAPS, by the workstation's own administrator account.
 
+But who reads that account's password? In this run, only Domain Admins could decrypt it, so a Domain Admin would have to read every password out to the help desk. Give the job to a group of its own, for the workstations only:
+
+- Make a group, for example `LAPS Tier 2 Readers`, and put the help desk's admin accounts in it.
+- In a LAPS policy linked to the workstation OU only, set `ADPasswordEncryptionPrincipal` to that group. This decides who can decrypt. The servers keep the default, Domain Admins.
+- Give the group read permission on the workstation OU with `Set-LapsADReadPasswordPermission`. Microsoft notes that reading and decrypting are separate, so the group needs both.
+- Record each read. `Set-LapsADAuditing` turns on auditing of the LAPS attributes for an OU, and a read then shows as event 4662 on the domain controller.
+- Account Operators can change ordinary groups by default, and this is one. So keep Account Operators empty, or its members can add themselves to the readers.
+
+The run of December 7 didn't have these settings. The run of December 31 did: "Finish the workstation" above has the commands and their output.
+
 ### What a defender watches for
 
 Two events carry most of this. A 4624 on a workstation for a member of a Tier 0 group, with logon type 2, 4, 5, 8, 9 or 10, is a tier violation whatever the reason; a 4625 with status `0xc000015b` for the same accounts is the policy working, and repeated ones show someone or something still trying. On domain controllers, the ProtectedUserFailures log (off by default) records Protected Users members refused NTLM or weak Kerberos. For LAPS, event 10018 on each machine is the backup succeeding, and a machine with no recent 10018 and an expired `msLAPS-PasswordExpirationTime` is one that has stopped rotating; Try it Part 2 checks for exactly that.
@@ -865,9 +1008,9 @@ Two events carry most of this. A 4624 on a workstation for a member of a Tier 0 
 
 **Turning on LAPS without encryption, and reading only the OU.** The clear-text attribute is readable by every entry with full control on the computer object, and in this run that included Account Operators, which `Find-LapsADExtendedRights` on the OU didn't show. Turn encryption on, and read the computer object's own access list too.
 
-**Writing only the two deny rights everyone remembers.** The batch logon stayed open. Microsoft's Appendix F and CISA CM0094 list all five.
+**Checking that LAPS ran, and not which account it manages.** Event 10018 says a password was saved. It doesn't say the shared account is covered. In the run of December 7 `analyst` kept its old password and its administrator rights. List the enabled local administrators again after LAPS, and manage or remove every one.
 
-**Trusting `gpupdate` for security settings.** A bad template fails quietly: `gpupdate` finished, the security extension logged event 1001, and the logon was still allowed. Check event 1704 and the machine's own rights.
+**Writing two deny rights and trusting `gpupdate`.** The batch logon stayed open: Microsoft's Appendix F and CISA CM0094 list all five rights. And a bad template fails quietly: `gpupdate` finished, the security extension logged event 1001, and the logon was still allowed. Check event 1704 and the machine's own rights.
 
 **Putting the built-in Administrator or service accounts in Protected Users.** Microsoft warns against adding service and computer accounts, and its restrictions can't be bypassed; test with a dedicated account first, as the run did.
 
@@ -1021,7 +1164,8 @@ If it differs: if `Update-LapsADSchema` fails, your account isn't in Schema Admi
 ## Summary
 
 - The workstation had no LAPS policy and a disabled built-in administrator with no password date; the server's built-in administrator password dated from its build. LAPS event 10024 said the policy was disabled on both.
-- One schema update added 7 LAPS attributes; self-write on two new tier OUs and one GPO (back up to AD, encrypted, 30 days) gave both machines different passwords, saved in AD before the local account (10018, then 10020).
+- One schema update added 7 LAPS attributes; self-write on two new tier OUs and one GPO (back up to AD, encrypted, 30 days) gave both machines' built-in administrators different passwords, saved in AD before the local account (10018, then 10020).
+- After the first run the workstation's `analyst` account kept its old password and its administrator rights, because LAPS manages one account. The second run took it out of Administrators, after a sign-in with the LAPS password had worked. The shared password is gone only when every enabled local administrator is managed by LAPS or removed.
 - The computer object's access list showed Account Operators with full control, which the OU-level tool missed; encryption kept that from becoming a readable password.
 - A Tier 0 account's interactive logon on the workstation was allowed, then refused by the deny rights (`0xc000015b`); Protected Users refused its NTLM logon (`0xc000006e`, event 100 on the domain controller).
 - A sweep of the other logon types found the batch logon still allowed after the first policy. All five deny rights closed every logon type.
@@ -1051,12 +1195,15 @@ If it differs: if `Update-LapsADSchema` fails, your account isn't in Schema Admi
 
 ## Sources and further reading
 
-Sources and facts checked as of December 7, 2026. The lab run was on December 7, 2026 on the course's lab domain: DC01 (Windows Server 2025 Standard Evaluation, build 26100, domain and forest functional level 2025), NSLAB-SRV01 (Windows Server 2025 Standard Evaluation, build 26100) and the Windows 11 VM (Windows 11 Pro, build 26300), on the host-only network with no route out. Every block above ran from powered-off snapshots and every output is copied from that run, with one exception: the block that prints the workstation's LAPS password ran as the same cmdlet into a file, never shown. The LAPS policy value names were read from `LAPS.admx` on DC01; the cmdlets' parameters from `Get-Command -Syntax` there.
+Sources and facts checked as of December 7, 2026, and January 1, 2027 where a source says so. The lab run was on December 7, 2026 on the course's lab domain: DC01 (Windows Server 2025 Standard Evaluation, build 26100, domain and forest functional level 2025), NSLAB-SRV01 (Windows Server 2025 Standard Evaluation, build 26100) and the Windows 11 VM (Windows 11 Pro, build 26300), on the host-only network with no route out. Every block above ran from powered-off snapshots and every output is copied from that run, with one exception: the block that prints the workstation's LAPS password ran as the same cmdlet into a file, never shown. The blocks under "Finish the workstation" ran on December 31, 2026, on the same three VMs, after the blocks before them; a script gave the help desk account's password at the prompts. Letting LAPS manage `analyst` was not run, and the second half was not repeated after `analyst` was removed. The LAPS policy value names were read from `LAPS.admx` on DC01; the cmdlets' parameters from `Get-Command -Syntax` there.
 
 - Microsoft Learn, [Get started with Windows LAPS and Windows Server Active Directory](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-scenarios-windows-server-active-directory) (read December 21, 2026): the setup steps and cmdlets, `BackupDirectory` 2, domain functional level 2016 or later for encryption, Domain Admins as the default `ADPasswordEncryptionPrincipal`, read permission alone not enough to decrypt, hourly processing and Group Policy change notifications, event 10018.
 - Microsoft Learn, [Windows LAPS schema extensions reference](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-technical-reference) (read December 21, 2026): the seven `msLAPS-*` attributes, the `ms-LAPS-Encrypted-Password-Attributes` extended right, and `msLAPS-CurrentPasswordVersion` described as added with the first Windows Server 2025 domain controller.
-- Microsoft Learn, [Configure policy settings for Windows LAPS](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-management-policy-settings): the four policy roots and their order, no mixing between roots, `PasswordAgeDays` from 1 to 365 days.
-- Microsoft Learn, [Use Windows LAPS PowerShell cmdlets](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-management-powershell): what each LAPS cmdlet does.
+- Microsoft Learn, [Configure policy settings for Windows LAPS](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-management-policy-settings): the four policy roots and their order, no mixing between roots, `PasswordAgeDays` from 1 to 365 days; `AdministratorAccountName` and `ADPasswordEncryptionPrincipal` and their defaults (checked January 1, 2027).
+- Microsoft Learn, [Use Windows LAPS PowerShell cmdlets](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-management-powershell): what each LAPS cmdlet does, `Set-LapsADAuditing` among them (checked January 1, 2027).
+- Microsoft Learn, [Get-LapsADPassword](https://learn.microsoft.com/en-us/powershell/module/laps/get-lapsadpassword) and [Set-LapsADAuditing](https://learn.microsoft.com/en-us/powershell/module/laps/set-lapsadauditing) (checked January 1, 2027): reading and decrypting as another account, `DecryptionStatus`, and auditing an OU.
+- Microsoft Learn, [Local accounts](https://learn.microsoft.com/en-us/windows/security/identity-protection/access-control/local-accounts) (checked January 1, 2027): a local account that signs in over the network gets a standard user token.
+- Microsoft Learn, [Active Directory security groups](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups) (checked January 1, 2027): what Account Operators can change.
 - Microsoft Learn, [Deny log on locally](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/deny-log-on-locally): `SeDenyInteractiveLogonRight`, and the deny right superseding Allow log on locally.
 - Microsoft Learn, [Account Rights Constants](https://learn.microsoft.com/en-us/windows/win32/secauthz/account-rights-constants): the five deny-logon constants and the logon type each refuses.
 - Microsoft Learn, [Appendix F: Securing Domain Admins Groups in Active Directory](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-f--securing-domain-admins-groups-in-active-directory), and CISA, [Restrict Domain Admin User Rights and Monitor Protected Users on Workstations, CM0094](https://www.cisa.gov/eviction-strategies-tool/info-countermeasures/CM0094): Domain Admins in all five deny rights on workstations and member servers.

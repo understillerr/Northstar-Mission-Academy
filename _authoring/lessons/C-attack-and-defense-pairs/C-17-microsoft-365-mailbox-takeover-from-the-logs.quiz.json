@@ -72,6 +72,18 @@
   "Detecting the takeover and closing every door it opened": [
    {
     "type": "choice",
+    "prompt": "Finance paid to bank details that came from the stolen mailbox yesterday. What comes first in the response?",
+    "options": [
+     "Finance calls the bank for a recall and holds open payments",
+     "The analyst resets the password and ends every session",
+     "The analyst finishes the timeline from all four logs",
+     "Finance emails the supplier to ask for the right details"
+    ],
+    "answer": 0,
+    "explanation": "A transfer gets harder to recall by the hour. The account steps follow, or run beside it. Email is the wrong channel while someone else reads the mailbox."
+   },
+   {
+    "type": "choice",
     "prompt": "After the response, which steps of the December 9 attack did the tenant settings stop?",
     "options": [
      "The sign-in through the proxy and the session replay",
@@ -221,8 +233,8 @@
    {
     "type": "self",
     "prompt": "List your response steps for `aokafor`, in order.",
-    "expected": "Password, then sessions, then MFA methods, consent grants checked even with no alert, rules (hidden included) and mailbox forwarding removed, each with the log record that confirms it.",
-    "explanation": "The order keeps the attacker from signing back in while you clean up."
+    "expected": "The money first: search for payments and messages about bank details since the first bad sign-in, have finance hold open payments, and call every supplier whose details changed, on a number already on file. If a payment went out, call the bank at once for a recall. Then save the evidence. Then password, then sessions, then MFA methods, consent grants checked even with no alert, rules (hidden included) and mailbox forwarding removed, each with the log record that confirms it.",
+    "explanation": "A payment gets harder to recall by the hour, so it comes before the account. The order after that keeps the attacker from signing back in while you clean up."
    }
   ],
   "Part 4: Write the hunt for every app, not one": [

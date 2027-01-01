@@ -6,13 +6,25 @@
     "type": "choice",
     "prompt": "What risk does one shared local administrator password create?",
     "options": [
-     "One stolen hash opens every machine",
+     "One theft opens every machine",
      "Domain admins cannot sign in anywhere",
      "Group Policy stops applying to the OU",
      "Kerberos tickets expire after 4 hours"
     ],
     "answer": 0,
-    "explanation": "Pass-the-hash with the shared account works on every machine built from the same image."
+    "explanation": "Whoever gets it once can use it on every machine built from the same image."
+   },
+   {
+    "type": "choice",
+    "prompt": "After the run of December 7, before \"Finish the workstation\", is the workstation's shared password gone, and how do you know?",
+    "options": [
+     "Yes, event 10018 says a password was saved",
+     "No, analyst is still an unmanaged local admin",
+     "Yes, the two machines' passwords differ",
+     "No, the new password is stored in clear text"
+    ],
+    "answer": 1,
+    "explanation": "LAPS manages one account, the built-in one here. List the enabled local administrators again: each must be managed by LAPS or removed."
    },
    {
     "type": "fill",

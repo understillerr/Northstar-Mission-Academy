@@ -43,8 +43,8 @@ The domain controller's one-hour limit from [Kerberoasting end to end](lesson:ke
 ## What you'll be able to do
 
 - Name the three replication rights on the domain object by display name and GUID, and the broader rights that include them or let their holder grant them.
-- Sweep the domain object for anyone outside Tier 0 who holds or can grant the replication rights, see the same entries from an ordinary user's seat, remove a bad grant and prove it gone, with event 5136 as the record.
-- Read the krbtgt account's `pwdLastSet` and `msDS-KeyVersionNumber`, reset its password twice as Microsoft documents it, and check that each reset reached every writable domain controller.
+- Sweep the domain object for anyone outside Tier 0 who holds or can grant the replication rights, see the same entries from an ordinary user's seat, search the log for past use (event 4662), remove a bad grant and prove it gone, with event 5136 as the record.
+- Read the krbtgt account's `pwdLastSet` and `msDS-KeyVersionNumber`, reset its password twice as Microsoft documents it, check that each reset reached every writable domain controller, and say what the double reset doesn't undo after a theft.
 - Read events 4768, 4769, 4770 and 4724 for what a reset did to a real ticket, and say what a forged ticket would and wouldn't change in the domain controller's own log.
 
 ## Who may replicate the directory's secrets, and who may grant that right
@@ -239,6 +239,92 @@ krbtgt pwdLastSet 2026-11-15 19:11:36Z key version 2
 
 One `ME` row: `DirDelegates`, plant B. An ordinary user can see that it may rewrite the domain object's access list, and so grant itself the replication rights. It can also see when the krbtgt password was last set: on the day the domain was built, at key version 2.
 
+### Worked example: was the right used?
+
+`SyncOps` has held both rights since the old project. Before you remove them, ask the log whether anyone used them. If the hashes were already taken, removing the right changes nothing about that, and this is an incident, not a clean-up.
+
+The block first saves the whole Security log to a file, because the log overwrites its oldest events. Then it prints the oldest event the log still holds and lists every 4662 with access mask `0x100` and one of the three replication GUIDs. It leaves out the domain controllers, by name: a rule that skips every account ending in `$` would miss an ordinary computer account that holds the right ([Attacking and defending Active Directory](lesson:ad-attacks)).
+
+**Windows PowerShell**
+
+```powershell
+# On the domain controller, in the lesson folder
+Set-Location "$HOME\c12"
+# Save the whole Security log first, under a new name each time; the live log overwrites its oldest events
+wevtutil epl Security "$HOME\c12\security-$(Get-Date -Format yyyyMMdd-HHmmss).evtx"
+# The oldest event the log still holds: the search can't see anything before it
+'log starts {0:u}' -f (Get-WinEvent -LogName Security -Oldest -MaxEvents 1).TimeCreated.ToUniversalTime()
+# The domain controllers' own accounts, by name: they replicate all the time
+$dcs = @(Get-ADDomainController -Filter * | ForEach-Object { "$($_.Name)$" })
+# The three replication rights' GUIDs, as one pattern
+$rep = '1131f6aa-9c07-11d1-f79f-00c04fc2dcd2|1131f6ad-9c07-11d1-f79f-00c04fc2dcd2|89e95b76-444d-4c62-991a-0facbeda640c'
+# Every 4662 with access mask 0x100 (control access) and a replication GUID, from any account that isn't a domain controller
+$used = @(foreach ($e in Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 4662 } -ErrorAction SilentlyContinue) {
+  # Turn the event's data fields into a name-to-value table
+  $d = @{}; ([xml]$e.ToXml()).Event.EventData.Data | ForEach-Object { $d[$_.Name] = $_.'#text' }
+  # Keep the event only if all three conditions hold
+  if ($d.AccessMask -eq '0x100' -and $d.Properties -match $rep -and $dcs -notcontains $d.SubjectUserName) { [pscustomobject]@{ TimeUtc = $e.TimeCreated.ToUniversalTime(); Account = $d.SubjectUserName; LogonId = $d.SubjectLogonId; Object = $d.ObjectName } }
+})
+# How many, then each one
+"replication rights used by accounts that aren't domain controllers: $($used.Count)"; $used | Sort-Object TimeUtc | Format-Table -AutoSize | Out-String -Width 220
+```
+
+Output, from a second lab run on December 31, 2026, with the blank lines removed:
+
+```text
+log starts 2026-11-15 19:47:16Z
+replication rights used by accounts that aren't domain controllers: 0
+```
+
+Zero is right here: `SyncOps` got its rights minutes earlier, and nobody has used them. A zero can also mean that the search is broken, so the run tested it. As the domain's Administrator, `repadmin /showchanges DC01 DC=ad,DC=lab,DC=test /statistics` read the domain's changes. That is a normal tool of Microsoft's, and it uses a replication right. Then the block ran again:
+
+```text
+log starts 2026-11-15 19:47:16Z
+replication rights used by accounts that aren't domain controllers: 3
+TimeUtc             Account       LogonId Object                                 
+-------             -------       ------- ------                                 
+1/1/2027 2:01:00 AM Administrator 0x69df0 %{f8322f22-1eec-4bf1-8791-9498e527aa4e}
+1/1/2027 2:01:00 AM Administrator 0x69df0 %{f8322f22-1eec-4bf1-8791-9498e527aa4e}
+1/1/2027 2:01:00 AM Administrator 0x69df0 %{f8322f22-1eec-4bf1-8791-9498e527aa4e}
+```
+
+The search works. Each row it lists is an account to explain. `LogonId` ties the row to the 4624 of the same logon, which names the address it came from. Here the explanation is the test itself.
+
+**Zero rows doesn't mean nobody did it.** It means: not since the oldest event, not in this domain controller's log, and not by an account the audit list covers.
+
+- Each domain controller writes its own events. With more than one, run the search on every one of them, or in the SIEM, which also keeps events longer.
+- The audit list you printed covers members of Administrators and Domain Users. Computer accounts are in Domain Computers instead, so a server holding the right could use it and write no 4662. For a wider net, a domain administrator can add an audit entry for Everyone.
+- The block leaves out the domain controllers' own accounts, so it wouldn't show an intruder who uses one. Check that their 4662 events come from a domain controller's address: the 4624 with the same `LogonId` names it.
+
+**One row you can't explain is a suspected theft of every password hash in the domain.** Keep the saved log, disable that account, end its sessions, then remove the right with the next block. After that, follow "What the double reset doesn't undo" below. Before you disable it, make sure a second domain administrator can sign in. If the account is the one you work with, sign in with the second one, from a clean machine, and disable it from there.
+
+Apart from that test, this lab writes no such event: it has one domain controller and no intruder. So try the rule on [Attacking and defending Active Directory](lesson:ad-attacks)'s made-up 4662 samples, plus two made-up rows: an ordinary server's account, and a 4662 that isn't about replication.
+
+**Linux**
+
+```bash
+# Make the exercise folder and move into it
+mkdir -p ~/mClab/replkey && cd ~/mClab/replkey
+# Write e4662.jsonl: made-up 4662 events, with simplified field names
+cat > e4662.jsonl <<'EOF'
+{"id": 4662, "time": "09:31:02", "account": "dc02$", "access_mask": "0x100", "properties": "1131f6aa-9c07-11d1-f79f-00c04fc2dcd2 1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"}
+{"id": 4662, "time": "09:33:47", "account": "jdoe-t1", "access_mask": "0x100", "properties": "1131f6aa-9c07-11d1-f79f-00c04fc2dcd2 1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"}
+{"id": 4662, "time": "10:05:40", "account": "MSOL_sync01", "access_mask": "0x100", "properties": "1131f6aa-9c07-11d1-f79f-00c04fc2dcd2 1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"}
+{"id": 4662, "time": "10:12:09", "account": "srv01$", "access_mask": "0x100", "properties": "89e95b76-444d-4c62-991a-0facbeda640c"}
+{"id": 4662, "time": "10:15:30", "account": "jdoe-t1", "access_mask": "0x20", "properties": "bf967a86-0de6-11d0-a285-00aa003049e2"}
+EOF
+# The same rule: mask 0x100, one of the three GUIDs, and not a domain controller by name
+jq -r --argjson dcs '["dc01$","dc02$"]' 'select(.id == 4662 and .access_mask == "0x100" and (.properties | test("1131f6aa-9c07-11d1-f79f-00c04fc2dcd2|1131f6ad-9c07-11d1-f79f-00c04fc2dcd2|89e95b76-444d-4c62-991a-0facbeda640c")) and (.account as $a | $dcs | index($a) | not)) | "\(.time) \(.account) used a replication right"' e4662.jsonl
+```
+
+```text
+09:33:47 jdoe-t1 used a replication right
+10:05:40 MSOL_sync01 used a replication right
+10:12:09 srv01$ used a replication right
+```
+
+`dc02$` is a domain controller and stays out. `srv01$` is a computer too, but not a domain controller, so it stays in. `MSOL_sync01` has the name of a directory sync account, which may be doing its job: check that it's the real one, on its usual server, at its usual time. `jdoe-t1` has no reason to replicate.
+
 ### Worked example: removing A
 
 `dsacls /R` removes every entry a principal holds on one object. The block removes `SyncOps` and runs the first sweep again.
@@ -387,7 +473,7 @@ No entry gives `hd-ana` or its groups replication or control of the list.
 
 ### The problem
 
-The security lead's next question: if someone did pull the krbtgt key at some point, how would we know, and what would undo it? Nobody has touched the krbtgt account since the domain was built, and nobody on the team has reset it before.
+The security lead's next question: if someone did pull the krbtgt key at some point, how would we know, what would undo a forged ticket, and what would undo the theft? Those last two have different answers. Nobody has touched the krbtgt account since the domain was built, and nobody on the team has reset it before.
 
 ### The krbtgt key, its versions, and why twice
 
@@ -395,11 +481,18 @@ The security lead's next question: if someone did pull the krbtgt key at some po
 
 - Reset the password in Active Directory Users and Computers (Reset Password on the krbtgt account). The password you type isn't significant: the system generates a strong password of its own. This lesson does the same reset with `Set-ADAccountPassword -Reset`.
 - Do it **twice**. The account's password history is 2: the two most recent passwords both still work, so after one reset a ticket sealed with the old key is still accepted. Only a **double reset** takes the old key out of the history.
-- Wait 10 hours between the two resets. That's the default maximum lifetime of a user ticket and of a service ticket; if your policy sets a longer one, wait longer. The guide's note gives the other reason for care: no domain controller should be left replicating with an old password. Microsoft's krbtgt reset script checks that the new keys have replicated to every writable domain controller, and MITRE's mitigation says to force replication between the two resets.
+- **In both cases below, check replication between the two resets.** The guide's note says why: no domain controller should be left replicating with an old password. Microsoft's krbtgt reset script checks that the new keys have replicated to every writable domain controller, and MITRE's mitigation says to force replication between the two resets.
+
+How long to wait between the two depends on why you reset:
+
+- **Planned change: wait 10 hours.** That's the default maximum lifetime of a user ticket and of a service ticket; if your policy sets a longer one, wait longer. Tickets sealed with the old key expire by themselves, and few people notice.
+- **Suspected theft: the sources differ, and the incident lead decides.** Until the second reset the stolen key still works. Microsoft Incident Response's ransomware guide says to reset "twice in rapid succession", and Microsoft's krbtgt FAQ says the 10-hour gap lowers the impact but "may not add any benefit" for security. CISA's countermeasure says to wait at least 10 hours, so the first reset reaches every domain controller. A fast second reset has a price: everybody needs new tickets at once, and the FAQ says some non-Windows clients can't get them until their old ones expire.
+
+After a theft, the order matters more than the speed. First take away the intruder's access and replication rights, or the new key is stolen too. Then reset, force replication and check it on every writable domain controller, and reset again.
 
 Microsoft documents this for writable domain controllers. A read-only domain controller has its own krbtgt account (named `krbtgt_` and a number), which this lab doesn't have.
 
-![The krbtgt password history holds two keys, so after one reset the old key still works and only a second reset removes it. Between the resets wait 10 hours, the default maximum ticket lifetime, and check the new key reached every writable domain controller.](assets/c-12-double-reset.svg)
+![The krbtgt password history holds two keys, so after one reset the old key still works and only a second reset removes it. In a planned change, wait 10 hours between the resets; after a suspected theft, the incident lead decides. In both cases check that the new key reached every writable domain controller. Other stolen password hashes still work after both resets.](assets/c-12-double-reset.svg)
 
 ### Worked example: reading the key
 
@@ -433,7 +526,7 @@ Name IsReadOnly
 DC01      False
 ```
 
-Key version 2, set when the domain was built. The `repadmin` line is the replication metadata of the password attribute, `unicodePwd`: the domain controller that made the last change, when, and a version number that matches the key version. The Default Domain Policy sets `MaxTicketAge` to 10 hours, so Microsoft's wait applies unchanged here. One writable domain controller holds the key.
+Key version 2, set when the domain was built. The `repadmin` line is the replication metadata of the password attribute, `unicodePwd`: the domain controller that made the last change, when, and a version number that matches the key version. The Default Domain Policy sets `MaxTicketAge` to 10 hours, so Microsoft's 10-hour wait for a planned change applies unchanged here. One writable domain controller holds the key.
 
 ### Worked example: a ticket that meets two resets
 
@@ -503,12 +596,12 @@ A ticket to cifs/dc01.ad.lab.test has been retrieved successfully.
 DC01: 49259              Default-First-Site-Name\DC01     49259 2026-12-07 20:08:35    3 unicodePwd
 ```
 
-Key version 3. The window's TGT was issued before the reset, sealed with the old key, and the KDC still issued a service ticket with it: one reset doesn't cut off a ticket sealed with the old key. On a real domain this is where you wait the 10 hours and check the metadata on every writable domain controller again. With one domain controller the lab goes straight on.
+Key version 3. The window's TGT was issued before the reset, sealed with the old key, and the KDC still issued a service ticket with it: one reset doesn't cut off a ticket sealed with the old key. On a real domain, a planned change waits the 10 hours here. After a suspected theft, you force replication here (`repadmin /syncall /AdeP`) and the incident lead says when to go on. In both cases, check the metadata on every writable domain controller again before the second reset. With one domain controller the lab goes straight on.
 
 **Windows PowerShell**
 
 ```powershell
-# On the domain controller. In production, wait at least 10 hours (Microsoft's figure) after reset 1 and check replication again; in this one-DC lab, go on
+# On the domain controller. In a planned change, wait at least 10 hours after reset 1; always check replication again; in this one-DC lab, go on
 # Reset 2: the same reset again, so the key from before reset 1 leaves the two-key history
 Set-ADAccountPassword krbtgt -Reset -NewPassword (Read-Host -AsSecureString 'Any password (the system generates its own)')
 # The key version and the time again
@@ -599,7 +692,23 @@ A golden ticket is a TGT made outside the KDC with a stolen krbtgt key. Compare 
 - **No 4768.** A real TGT is issued by the KDC, and the KDC writes 4768 when it does. A forged one never passes through the KDC, so its first trace is the 4769 for the first service ticket asked for with it. Microsoft Defender for Identity's golden ticket alerts use this: one of them describes a service request with no Kerberos authentication request associated with it.
 - **Nothing in the directory.** Forging writes nothing to the krbtgt account. Its `pwdLastSet`, key version and `unicodePwd` metadata change only when someone resets it, and each reset writes a 4724, as this run's two did. A key version that hasn't moved since the domain was built says the key is old, not that it's safe.
 - **Ordinary-looking 4769s before the double reset.** The KDC accepts any TGT it can open with a key in the history, so a forged ticket's service-ticket requests are logged as successes for whatever account the ticket names. Defender for Identity looks for anomalies in them instead; its golden ticket alerts include "time anomaly", "nonexistent account" and "encryption downgrade".
-- **A nameless failure after the double reset.** A ticket sealed with a key that has left the history fails exactly as `hd-ana`'s did: a 4769 failure, `0x1f`, with no account name. A real user's session recovers at once with a new 4768 from the same address. A forged ticket has no account password behind it for Windows to fall back on, so it can't recover the way `hd-ana`'s session did. That's why the double reset is the remedy Microsoft and MITRE give.
+- **A nameless failure after the double reset.** A ticket sealed with a key that has left the history fails exactly as `hd-ana`'s did: a 4769 failure, `0x1f`, with no account name. A real user's session recovers at once with a new 4768 from the same address. A forged ticket has no account password behind it for Windows to fall back on, so it can't recover the way `hd-ana`'s session did. That's why the double reset is the remedy Microsoft and MITRE give for forged tickets.
+
+### What the double reset doesn't undo
+
+The double reset stops forged TGTs. It doesn't undo the theft. Whoever could pull the krbtgt key could pull every other password hash in the domain with the same right, and each of those works until that account's password changes. Microsoft's FAQ says the same: resetting krbtgt "is only one part of a recovery strategy".
+
+So ask what [Eradication and recovery](lesson:eradication) asks: what could the intruder have read, not what did they use? After a DCSync the answer is every account. Work in this order:
+
+1. **Save the evidence:** the Security logs of every domain controller, before they overwrite themselves.
+2. **Shut out the intruder:** disable the account that used the right, end its sessions, and remove the right.
+3. **Give every Tier 0 account a new password:** members of Administrators, Domain Admins and Enterprise Admins, and any other account that may replicate. Give every domain controller's own computer account a new one too, twice, one controller at a time, and check with `repadmin /replsum` that replication works before the next one. Those accounts replicate, so they count as Tier 0. With one of those hashes the intruder simply pulls the next krbtgt key.
+4. **Reset krbtgt twice**, as above.
+5. **Replace the rest:** service accounts, trusts with other domains, the other computer accounts, then all users.
+6. **Close other ways in:** run both sweeps again, and look for new accounts, new group members and new grants.
+7. **Search for past use:** sign-ins with the stolen accounts since the theft, from machines their owners don't use.
+
+The order is this course's, built on that lesson's. For a proven theft, don't do it alone: Microsoft's FAQ says to open a case with Microsoft's Incident Response team, and the incident lead may decide to rebuild the domain instead.
 
 ### What a defender watches for
 
@@ -611,21 +720,21 @@ A golden ticket is a TGT made outside the KDC with a stolen krbtgt key. Compare 
 
 ### Check your understanding
 
-4. Why does Microsoft say to reset the krbtgt password twice, and what did the run show after the first reset?
+4. Why does Microsoft say to reset the krbtgt password twice, what did the run show after the first reset, and what does an intruder who pulled the key by DCSync still hold after the second?
 5. Why did the 4769 failure have no account name, and how did the block that reads the domain controller's log tie it to `hd-ana`?
 6. Name two things a forged TGT would leave out of the domain controller's log that a real one put there.
 
 ## Common mistakes
 
-**Sweeping for the three GUIDs only.** That sweep missed Domain Admins, Enterprise Admins and plant B. "All extended rights" and GenericAll include the replication rights, and WriteDacl or WriteOwner lets the holder grant them. Sweep for all of them.
-
-**Stopping at group names.** `labadmin` can replicate secrets through Administrators, and `hd-ana` could grant itself the rights through `DirDelegates`. List the users behind every group, nested groups included.
+**Sweeping for the three GUIDs only, or stopping at group names.** That sweep missed Domain Admins, Enterprise Admins and plant B. "All extended rights" and GenericAll include the replication rights, and WriteDacl or WriteOwner lets the holder grant them. Sweep for all of them. `labadmin` can replicate secrets through Administrators, and `hd-ana` could grant itself the rights through `DirDelegates`. List the users behind every group, nested groups included.
 
 **Filtering Kerberos failures by account name.** The failure that showed an old TGT being refused had no account name. Filter by result code and client address too.
 
-**Resetting krbtgt once.** After one reset, a TGT sealed with the old key still got a service ticket. Only the second reset took that key out of the history.
+**Resetting krbtgt once, or calling two resets the recovery.** After one reset, a TGT sealed with the old key still got a service ticket. Only the second reset took that key out of the history. And two resets stop forged TGTs only: every other hash taken in the same theft works until that account gets a new password, Tier 0 first.
 
-**Resetting twice back to back on a real domain.** The lab did it because it has one domain controller and a snapshot to restore. Microsoft's guide says to wait 10 hours, or longer if your ticket lifetime is longer, and to make sure the first reset has replicated before the second.
+**Using one waiting time for every case.** In a planned change, wait 10 hours between the resets, or longer if your ticket lifetime is longer. After a suspected theft, every hour of waiting is an hour the stolen key still works, so the incident lead decides. Skipping the replication check is a mistake in both cases. The lab went straight on because it has one domain controller and a snapshot to restore.
+
+**Removing the grant without asking the log.** Search for 4662 first. If the right was used, removing it is one step of an incident, not the end of a clean-up.
 
 ## Try it
 
@@ -800,10 +909,12 @@ Success check: the shape matches the run: A in the first sweep, B only in the se
 ## Summary
 
 - Two planted grants gave non-Tier 0 groups the directory's secrets: A, both replication rights to `SyncOps`; B, WriteDacl on the domain object to `DirDelegates`, whose member `hd-ana` could read that from an ordinary seat.
-- The first sweep, three GUIDs only, found A and missed B, Domain Admins and Enterprise Admins. The second sweep added GenericAll, all extended rights, WriteDacl, WriteOwner and the users behind each group, and found B. Event 5136 recorded each change once Directory Service Changes auditing was on.
+- The first sweep, three GUIDs only, found A and missed B, Domain Admins and Enterprise Admins. The second sweep added GenericAll, all extended rights, WriteDacl, WriteOwner and the users behind each group, and found B. Before a grant goes, a search for event 4662 asks whether the right was ever used; an empty result covers only that log, its time span and the accounts the audit list names. Event 5136 recorded each change once Directory Service Changes auditing was on.
 - The krbtgt key had version 2 since the domain was built. Two resets, as Microsoft documents, took it to 4, each recorded as a 4724.
 - After one reset a TGT sealed with the old key still got a service ticket. After two, the same kind of TGT failed with a 4769 failure `0x1f` and no account name; the user's session recovered with a new 4768.
 - A forged TGT leaves no 4768 and changes nothing on the krbtgt account. Before the double reset its 4769s look ordinary; after it, it fails like the run's old TGT.
+- Between the two resets, a planned change waits 10 hours. After a suspected theft the incident lead decides, because the stolen key works until the second reset. Both check replication first.
+- The double reset doesn't undo the theft. Every other hash taken with it still works: shut out the intruder, then new passwords for Tier 0, the domain controllers' own accounts included, krbtgt twice, then service accounts, trusts, the other computer accounts and users.
 
 ### Key terms
 
@@ -818,7 +929,7 @@ Success check: the shape matches the run: A in the first sweep, B only in the se
 1. **Because Domain Admins hold "all extended rights" on the domain object.** An entry granting control access with no GUID covers every extended right, the three replication rights included. The first sweep only looked for entries naming the three GUIDs.
 2. **Because the holder can rewrite the access list and grant itself the replication rights.** It's one step away, and the step needs no other permission.
 3. **That `DirDelegates`, its own group, could rewrite the domain object's access list**, and when the krbtgt password was last set and its key version. Any domain user can read both.
-4. **Because the krbtgt account's password history is 2: after one reset the previous key still works.** The run showed it: a TGT issued before reset 1 still got a service ticket after it. Only after reset 2 was a TGT sealed with the original key refused.
+4. **Because the krbtgt account's password history is 2: after one reset the previous key still works.** The run showed it: a TGT issued before reset 1 still got a service ticket after it. Only after reset 2 was a TGT sealed with the original key refused. After the second reset the intruder still holds every other password hash in the domain, because the same right gives them all, and each works until that account's password changes. Tier 0 accounts come first, the domain controllers' own computer accounts included: with one of their hashes the intruder can pull the new krbtgt key too. Then service accounts, trusts, the other computer accounts and users.
 5. **Because the KDC couldn't open the TGT, so it couldn't read whose it was.** The block collected the client addresses of `hd-ana`'s own events and kept nameless events from those addresses.
 6. **A 4768 for the TGT, and any change on the krbtgt account** (a 4724, a new `pwdLastSet` or key version). A forged TGT never passes through the KDC's AS exchange and writes nothing to the directory.
 
@@ -830,11 +941,16 @@ Success check: the shape matches the run: A in the first sweep, B only in the se
 
 ## Sources and further reading
 
-Sources and facts checked as of December 7, 2026. The lab run was on December 7, 2026 on the course's lab domain: DC01 (Windows Server 2025 Standard Evaluation, domain and forest functional level 2025) and the Windows 11 VM (Windows 11 Pro, no RSAT), on the host-only network with no route out. Every block above ran from powered-off snapshots and every output is copied from that run. The replication rights' names and GUIDs, the domain object's access and audit lists, the audit policy, the Kerberos policy and the krbtgt account's state were read from DC01 itself.
+Sources and facts checked as of December 7, 2026. The search for event 4662, the two cases for the waiting time and the part on what the double reset doesn't undo were added on January 1, 2027. The PowerShell search ran on December 31, 2026 on the same domain controller, from the same snapshot, after the blocks before it. The run saved the log under a fixed file name; the date in the name was added afterward and hasn't run on Windows. Its rule was also run on made-up samples in WSL. The lab run was on December 7, 2026 on the course's lab domain: DC01 (Windows Server 2025 Standard Evaluation, domain and forest functional level 2025) and the Windows 11 VM (Windows 11 Pro, no RSAT), on the host-only network with no route out. Every other PowerShell block above ran from powered-off snapshots and every output is copied from that run. The replication rights' names and GUIDs, the domain object's access and audit lists, the audit policy, the Kerberos policy and the krbtgt account's state were read from DC01 itself.
 
 - Microsoft Learn, [DS-Replication-Get-Changes-All extended right](https://learn.microsoft.com/en-us/windows/win32/adschema/r-ds-replication-get-changes-all) and [DS-Replication-Get-Changes-In-Filtered-Set extended right](https://learn.microsoft.com/en-us/windows/win32/adschema/r-ds-replication-get-changes-in-filtered-set) (read December 21, 2026): display names, GUIDs, and Get-Changes-All as the right that allows the replication of secret domain data.
 - Microsoft, [MS-ADTS 5.1.3.2.1 Control Access Rights](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/1522b774-6464-41a3-87a5-1e5633c3fbbb) (read December 21, 2026): an entry granting control access with no GUID covers every control access right.
 - Microsoft Learn, [AD Forest Recovery: Reset the krbtgt password](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-reset-the-krbtgt-password) (read December 21, 2026): the procedure, the typed password not being significant, twice, 10 hours between, a password history of 2, writable domain controllers only.
+- Microsoft Learn, [Microsoft Incident Response ransomware approach and best practices](https://learn.microsoft.com/en-us/security/ransomware/incident-response-playbook-dart-ransomware-approach) (read January 1, 2027): in containment, reset the krbtgt password twice in rapid succession, with all domain controllers you keep online.
+- Microsoft Community Hub, [FAQs from the Field on KRBTGT Reset](https://techcommunity.microsoft.com/blog/coreinfrastructureandsecurityblog/faqs-from-the-field-on-krbtgt-reset/2367838) (read January 1, 2027): only one part of a recovery strategy, what a 10-hour gap does and doesn't add, the impact on clients, and the advice to open a case when an attack is suspected.
+- CISA, [Reset Kerberos Ticket Granting Ticket (KRBTGT) Password Twice, CM0050](https://www.cisa.gov/eviction-strategies-tool/info-countermeasures/CM0050) (read January 1, 2027): at least 10 hours before the second reset, so the first one fully propagates.
+- Microsoft Learn, [Active Directory forest recovery: perform the initial recovery](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-perform-initial-recovery) (checked January 1, 2027): the domain controller's computer account password twice, then krbtgt twice, and trust passwords after a breach.
+- Microsoft Learn, [Synchronize replication with all partners](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-r2-and-2008/cc816915(v=ws.10)), [wevtutil](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wevtutil) and [Active Directory security groups](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups) (read January 1, 2027): `repadmin /syncall` and its flags, saving a log with `epl`, and Domain Computers as the default group of computer accounts.
 - Microsoft Security blog, [krbtgt account password reset scripts](https://www.microsoft.com/en-us/security/blog/2015/02/11/krbtgt-account-password-reset-scripts-now-available-for-customers/) (read December 21, 2026): a script that resets the krbtgt password and validates replication of its keys to every writable domain controller.
 - Microsoft Learn, [4769(S, F): A Kerberos service ticket was requested](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769) (read December 21, 2026): failure code `0x1F` KRB_AP_ERR_BAD_INTEGRITY, the Renew ticket option, account name optional; [4768](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768), [4770](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4770), [4662](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4662) and [Audit Kerberos Service Ticket Operations](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-kerberos-service-ticket-operations) (read December 21, 2026).
 - Microsoft Learn, [Microsoft Defender for Identity classic alerts](https://learn.microsoft.com/en-us/defender-for-identity/alerts-mdi-classic) (read December 21, 2026): the golden ticket alert names and the encryption downgrade alert's missing authentication request; [Change password for krbtgt account](https://learn.microsoft.com/en-us/defender-for-identity/security-posture-assessments/accounts) (read December 21, 2026): krbtgt passwords set more than 180 days ago, reset twice.

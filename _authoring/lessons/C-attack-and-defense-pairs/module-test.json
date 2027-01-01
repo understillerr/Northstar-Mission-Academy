@@ -37,7 +37,7 @@
     "It matched them only once failure auditing was turned on"
    ],
    "answer": 0,
-   "explanation": "Sysmon Event ID 1 is written when a process starts, whether or not it then succeeds. The integrity column (Medium against High) tells the failed attempt from the likely success.",
+   "explanation": "Sysmon Event ID 1 is written when a process starts, whether or not it then succeeds. The integrity column sets the urgency: Medium or Low had no administrator rights and failed; High or System probably worked.",
    "lesson": "ransomware-precursors-inhibiting-recovery"
   },
   {

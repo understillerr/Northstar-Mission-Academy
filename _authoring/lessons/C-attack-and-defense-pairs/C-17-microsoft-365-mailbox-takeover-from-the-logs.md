@@ -42,14 +42,14 @@ Everything runs as your ordinary user in WSL (Python 3, standard library only), 
 - Name the log that records each step of a Microsoft 365 mailbox takeover (sign-in, session replay, inbox rules, mail reading, app consent, forwarding) and the fields that tie them together.
 - Read a takeover from four logs as one timeline, and tell the attacker's records from the user's own on the same account.
 - Write detections for a replayed session, hiding and forwarding rules, risky consent, and mail read from a new address, and check that an ordinary week raises none of them.
-- Close every door in order (password, sessions, rules, consent grants), set the two tenant controls, and show which steps of a second attack they stop and which they only make visible.
+- Put the money first, then close every door in order (password, sessions, rules, consent grants), set the two tenant controls, and show which steps of a second attack they stop and which they only make visible.
 - Follow a consented app through the Microsoft Graph activity logs, join its requests to the sign-ins that issued its tokens, and say when its access really ended.
 
 ## Following a mailbox takeover through the sign-in, audit and mailbox logs
 
 ### The problem
 
-On December 8, 2026 at 10:41 UTC, Jordan Lee (`jlee`) in Northstar's security team, who also handles the team's supplier invoices, signs in to what looks like the Microsoft sign-in page, from a link in a message about a shared invoice. Their authenticator app asks them to approve, and they do. Nothing seems wrong. Two days later a supplier phones: the payment they were promised never arrived, and the new bank details "you sent last week" were not theirs. Jordan never sent bank details, and the supplier's earlier emails about the payment are nowhere in their inbox. The security lead wants the whole story, from the logs, before anyone touches the account.
+On December 8, 2026 at 10:41 UTC, Jordan Lee (`jlee`) in Northstar's security team, who also handles the team's supplier invoices, signs in to what looks like the Microsoft sign-in page, from a link in a message about a shared invoice. Their authenticator app asks them to approve, and they do. Nothing seems wrong. Early the next morning, December 9, a supplier phones: the payment Northstar promised them for the day before never arrived. Finance says it did pay, on December 8, to the new bank details Jordan had just emailed them. Jordan never sent bank details, the supplier never changed theirs, and the supplier's latest emails about the payment are nowhere in Jordan's inbox. So Northstar's money went to somebody else's account. The security lead wants the whole story, from the logs. The money can't wait for the story: the response in the next section starts with it.
 
 ### Four logs, one account
 
@@ -328,7 +328,7 @@ Read December 8 line by line, and tie each record to the one before it.
 - **10:47:30 and 10:48:05, unified audit log, record type 1.** Two `New-InboxRule` records from `198.51.100.23`. The first is the hiding rule: anything about invoices, payments or wires goes to RSS Subscriptions, marked read, and no later rule touches it. The second forwards everything to an address outside the company. The rule names, `.` and `..`, are chosen to be easy to overlook in a list.
 - **10:52:00, record type 50.** `MailItemsAccessed`, 37 messages opened within two minutes, from the attacker's address, in the stolen session. Microsoft's guide says to assume that more mail was seen than the records show, and that a sync record means every item in the folder.
 - **10:58:12, Entra audit log.** Jordan's account consented to "Mail Sync Helper", an app from an unverified publisher, for `Mail.Read`, `Mail.Send` and `offline_access`. Consent type Principal means it covers one user's data, not the tenant's. With `offline_access` the app can get refresh tokens, so it keeps reading mail without Jordan, the session or their password; ATT&CK's T1528 says such a token can give long-term access.
-- **11:20:03, mail flow.** A supplier's invoice arrives, and the forwarding rule sends it out. The supplier's next message about the payment would go to RSS Subscriptions, unread, where Jordan would never look.
+- **11:20:03, mail flow.** A supplier's invoice arrives, and the forwarding rule sends it out. (The lesson's model does not act out rule order. In a real mailbox the hiding rule above would stop this message first, unless the forwarding rule stood before it.) The supplier's next message about the payment would go to RSS Subscriptions, unread, where Jordan would never look.
 
 December 3 is what normal looks like on this account: a sign-in from the office, reading in the same session, and Jordan's own newsletters rule, made from the office address, moving mail to a folder named after it, without marking it read.
 
@@ -344,7 +344,7 @@ The fields that tie the day together are the account, the session ID and the add
 
 ### The problem
 
-The timeline is a story told after the fact. The security lead wants two things for next time: detections that would have fired on December 8, each tied to one step, that stay quiet on an ordinary week; and a response that removes everything the attacker left, in an order that doesn't let them back in halfway through. The response must be tested, not assumed: a second attack against the cleaned-up tenant shows what each control really does.
+The timeline is a story told after the fact. The security lead wants two things for next time: detections that would have fired on December 8, each tied to one step, that stay quiet on an ordinary week; and a response that goes after the money first and then removes everything the attacker left, in an order that doesn't let them back in halfway through. The response must be tested, not assumed: a second attack against the cleaned-up tenant shows what each control really does.
 
 ### What to watch, and the order to close it
 
@@ -357,7 +357,17 @@ One rule per step. Each uses only fields the logs above carry.
 - **Mail read from a new address.** `MailItemsAccessed` from an address the user never signed in from interactively. A replayed session is made somewhere else, so its reading comes from an address the sign-in log only shows as non-interactive.
 - **The right password, then MFA not done.** `ResultType` 50074 or 50076 from an unfamiliar address, as in [Entra ID and hybrid identity](lesson:entra-id): someone has the password. After a reset, this is how you learn that it was phished again.
 
-Then the response. Microsoft's guide to a compromised email account gives the steps, and the order matters:
+Then the response. It starts with a step that isn't in Microsoft's guide, because that guide ends at the account.
+
+**Step 0. Stop the money.** A transfer gets harder to call back with every hour. Use the phone, not email: the attacker reads this mailbox. The analyst raises the alarm and brings the evidence; finance and the owner of the payment act.
+
+- **Hold.** Finance stops every open payment to this supplier, and every payment whose bank details changed since the first bad sign-in, December 8 at 10:41.
+- **Call the bank.** Finance calls Northstar's own bank at once and asks it to recall the payment. The FBI's page on this fraud puts the bank first, "as soon as fraud is recognized", and then a report to the police (in the US, ic3.gov).
+- **Call the supplier** on a number already on file, never one from an email ([Social engineering and phishing](lesson:phishing)). Confirm the real bank details, and warn them that mail from Jordan may be false.
+- **Search.** Find every payment and every message about bank details since 10:41 on December 8, sent from this mailbox or to it. One false message was reported; there may be more.
+- **Keep copies** of the message, the payment record and the times of the calls. They are evidence.
+
+Then, or at the same time if there are enough people, the account. Microsoft's guide to a compromised email account gives the steps, and the order matters. First save what you are about to change: export the four logs, the list of inbox rules with their actions (hidden ones too) and the consent grant. It takes minutes. Don't let it hold up the calls or the reset.
 
 1. **Take back the sign-in.** Reset the password (or disable the account), so the attacker can't sign in again with what they phished. For a synchronized account, the guide says to reset it in on-premises AD, twice, and it warns that a reset doesn't remove app passwords.
 2. **Revoke the sessions.** `Revoke-MgUserSignInSession` ends the user's sessions and invalidates their refresh tokens. A password reset alone leaves a stolen session working.
@@ -451,7 +461,7 @@ Five alerts, one per step, and nothing from December 1 to 7: Jordan's own newsle
 
 ### Worked example: closing the doors, then a second attack
 
-The response in the guide's order, the two tenant settings, and then, on December 9, the attacker's next two moves: reuse the stolen session, and when that fails, phish Jordan again through the same proxy.
+Finance has made its calls (step 0), which no command here can show. Now the account: the response in the guide's order, the two tenant settings, and then, on December 9, the attacker's next two moves: reuse the stolen session, and when that fails, phish Jordan again through the same proxy.
 
 **Linux**
 
@@ -506,7 +516,7 @@ Attack on 2026-12-09:
 4 alert(s)
 ```
 
-The revocation ended the stolen session: the replay was refused. The forwarding setting turned the forward into a bounce, and the consent setting refused the app, so neither the forwarded invoices nor the app's tokens left the tenant this time. But the second phish worked exactly like the first. Jordan approved the push on the proxy again, the session was replayed, the hiding rule was made again, and 37 messages were read again. Four alerts fire for December 9; the consent alert is gone because there was no consent. The controls took away the two things that would have outlived the response, and left everything that starts with a relayed sign-in.
+The revocation ended the stolen session: the replay was refused. The forwarding setting turned the forward into a bounce, and the consent setting refused the app, so neither the forwarded invoices nor the app's tokens left the tenant this time. But the second phish worked exactly like the first. Jordan approved the push on the proxy again, the session was replayed, the hiding rule was made again, and 37 messages were read again. Four alerts fire for December 9; the consent alert is gone because there was no consent. The controls took away the two things that would have outlived the response, and left everything that starts with a relayed sign-in. So step 0 starts again too: finance is told that the mailbox was taken a second time and keeps the hold.
 
 That start is what [Session replay past MFA](lesson:session-replay-past-mfa) said a passkey stops: the browser only uses it on the site it was made for, so a proxy on another name can't get an answer to relay. The last block cleans up again and moves Jordan to a passkey, with no method left that a proxy could relay, because C.8 showed that a phishable fallback beside the passkey keeps the account phishable.
 
@@ -562,7 +572,7 @@ The chain stopped at step 1. The model writes what such an attempt looks like to
 
 ### The problem
 
-The response on the morning of December 9 ran in Microsoft's order: password at 08:29, sessions at 08:30, the Mail Sync Helper grant at 08:34. The security lead now asks two things the four logs can't answer. What did the app do with `Mail.Read` and `Mail.Send` between the consent at 10:58 on December 8 and the end of the response? And did it stop the moment the doors closed? The Entra audit log has the consent and nothing after it. The app doesn't sign in like a person and doesn't make inbox rules: it calls Microsoft Graph, the web API in front of Microsoft 365 mail, files and directory data, with the tokens the consent gave it.
+The response on the morning of December 9 began with finance's calls and then ran in Microsoft's order: password at 08:29, sessions at 08:30, the Mail Sync Helper grant at 08:34. The security lead now asks two things the four logs can't answer. What did the app do with `Mail.Read` and `Mail.Send` between the consent at 10:58 on December 8 and the end of the response? And did it stop the moment the doors closed? The Entra audit log has the consent and nothing after it. The app doesn't sign in like a person and doesn't make inbox rules: it calls Microsoft Graph, the web API in front of Microsoft 365 mail, files and directory data, with the tokens the consent gave it.
 
 ### One request, one record
 
@@ -732,7 +742,7 @@ From 2026-12-09T08:29:00Z on:
 
 Read it as the lead's two answers.
 
-**What it did.** 91 requests, all from `203.0.113.145`, the app's own server: not the proxy, not the attacker's `198.51.100.23`, and not an address Jordan ever used. The second request, six minutes after the first, searched their mail for "invoice". Then at 11:31, eleven minutes after "Invoice 4471" arrived, one `POST` to `/me/sendMail`, accepted with 202. That is the likeliest source of the new bank details the supplier received, but the Graph log can't prove it: the message itself should be in Jordan's Sent Items unless the app asked Graph not to save it, and a mailbox content search, not this table, is how to find and keep it.
+**What it did.** 91 requests, all from `203.0.113.145`, the app's own server: not the proxy, not the attacker's `198.51.100.23`, and not an address Jordan ever used. The second request, six minutes after the first, searched their mail for "invoice". Then at 11:31, eleven minutes after "Invoice 4471" arrived, one `POST` to `/me/sendMail`, accepted with 202. That is the likeliest source of the new bank details that finance paid to, but the Graph log can't prove it: the message itself should be in Jordan's Sent Items unless the app asked Graph not to save it, and a mailbox content search, not this table, is how to find and keep it. That message is also the lead for step 0: it shows the account the money went to, which the bank needs, and who else received it.
 
 **Whether it stopped.** Two reads succeeded after the response began, at 08:29 and at 08:44, the second ten minutes after the grant was removed. Both used `tok022`, issued at 07:59 before anything was revoked. At 08:59 that token was an hour old, Graph answered 401, and the app's refresh came back 50173. That is the last record. The response worked; it just took the rest of the hour, which is why the lead's question "when did it stop?" has a time in it, 08:59, rather than "at 08:34".
 
@@ -762,7 +772,7 @@ MicrosoftGraphActivityLogs
 
 ## Common mistakes
 
-**Changing the password and stopping there.** A reset doesn't end a stolen session, doesn't remove inbox rules or forwarding, and doesn't revoke an app's consent. ATT&CK's forwarding page says the rule keeps working after the credentials are reset. Revoke the sessions, then remove the rules and the grants.
+**Changing the password and stopping there.** A reset doesn't stop a payment. It doesn't end a stolen session, doesn't remove inbox rules or forwarding, and doesn't revoke an app's consent. ATT&CK's forwarding page says the rule keeps working after the credentials are reset. Call finance first, then revoke the sessions, then remove the rules and the grants.
 
 **Looking only at new rules.** `Set-InboxRule` on a rule the user made themselves is as effective as a new one, and a rule list reviewed by name alone misses a harmless-looking name with harmful actions. Read every rule's actions, hidden rules included.
 
@@ -854,9 +864,9 @@ What to try next: the list will always be one folder short. Write a second condi
 
 Purpose: plan a response from the evidence, in the right order, without the model.
 
-Do: suppose `takeover.py` fires SESSION, FORWARD OUT and MAIL READ for another user, `aokafor`, on December 11, and no CONSENT. Write the steps you would take, in order, with what each one removes, and say which log you would read to confirm each step worked.
+Do: suppose `takeover.py` fires SESSION, FORWARD OUT and MAIL READ for another user, `aokafor`, on December 11, and no CONSENT. Nobody has mentioned a payment. Write the steps you would take, in order, with what each one removes, and say which log you would read to confirm each step worked.
 
-Success check: your list starts with the sign-in (password, then sessions), checks the MFA methods, looks for consent grants even though no alert fired, removes the rules (hidden ones included) and any forwarding set on the mailbox, and names a log record for each step.
+Success check: your list starts with the money, although nobody reported a loss: a search for payments and messages about bank details since the first bad sign-in, a hold by finance on open payments, and a call to every supplier whose details changed, on a number already on file. If a payment went out, finance calls the bank at once for a recall. Then it says what evidence to save, takes back the sign-in (password, then sessions), checks the MFA methods, looks for consent grants even though no alert fired, removes the rules (hidden ones included) and any forwarding set on the mailbox, and names a log record for each step.
 
 **Part 4: Write the hunt for every app, not one**
 
@@ -872,7 +882,7 @@ Success check: your query filters on `RequestMethod == "POST"` and a path that e
 - The account, the session ID and the address join them. One session from two addresses, the second non-interactive, is the replay.
 - The attacker hid replies about money with an inbox rule, forwarded mail out, read 37 messages and consented to an app with `Mail.Read`, `Mail.Send` and `offline_access`, so access would outlive a password change.
 - `takeover.py` raised one alert per step and none on the ordinary week. A hiding rule in a folder that isn't on its list was missed until the list grew.
-- The response, in Microsoft's order: password, sessions, MFA methods, consent grants, roles, rules and forwarding. Turning external forwarding off and limiting consent to verified publishers stopped the forward and the consent in the second attack, not the sign-in, the hiding rule or the reading.
+- The response: the money first (hold payments, call the bank for a recall, call the supplier on a number on file), then save the evidence, then Microsoft's order: password, sessions, MFA methods, consent grants, roles, rules and forwarding. Turning external forwarding off and limiting consent to verified publishers stopped the forward and the consent in the second attack, not the sign-in, the hiding rule or the reading.
 - A passkey with no relayable fallback stopped the third attack at the sign-in, which the log recorded as 50074: the password was right and MFA wasn't done.
 - The Microsoft Graph activity logs showed what the consented app did: 91 requests from its own server, a search for "invoice" and one `sendMail`. Its last access token kept working until 08:59, an hour after it was issued, though the grant was gone at 08:34.
 
@@ -893,13 +903,13 @@ Success check: your query filters on `RequestMethod == "POST"` and a path that e
 6. **Because the consent was refused, so no "Consent to application" record was written.** In a real tenant that only changed the setting, the first grant would still be there: Microsoft says consent settings affect only future consent, and existing grants remain until someone removes them. There would be no new alert, but the app would still be reading mail.
 
 7. **The access token it already held.** `tok022` was issued at 07:59, before anything was revoked, and an access token lasts an hour by default. Revoking the sessions at 08:30 stopped the app getting a new one, and removing the grant at 08:34 stopped any future one, but neither recalls a token already issued to an app that isn't CAE capable. At 08:59 the token expired, Graph answered 401, and the refresh failed with 50173.
-8. **That the app asked Graph to send mail as `jlee`, and Graph accepted it.** `202 Accepted`, from `203.0.113.145`, on a token with `Mail.Send`. The table has no request body, so recipients, subject and text are missing. The sent message should be in Jordan's Sent Items unless the app asked otherwise; a content search of their mailbox, and the supplier's copy, give the rest.
+8. **That the app asked Graph to send mail as `jlee`, and Graph accepted it.** `202 Accepted`, from `203.0.113.145`, on a token with `Mail.Send`. The table has no request body, so recipients, subject and text are missing. The sent message should be in Jordan's Sent Items unless the app asked otherwise; a content search of their mailbox, and the copy finance received, give the rest. Look at once: if it holds bank details, finance has to call the bank.
 
 **Try it answers.**
 
 1. Part 1: 0 alerts on the ordinary week; after the variant, the `Set-InboxRule` hiding alert on `Newsletters` and the forwarding alert. `remove-rules` keeps `Newsletters` because the model only removes rules Jordan didn't make. A real response has to read every rule's actions, and restore or remove any rule the attacker changed, even one the user made.
 2. Part 2: 2 alerts before the change (the hiding rule and the forward), 3 after. A keyword condition catches rules in any folder. Keep it quiet for the newsletters rule by requiring a move, delete or mark-read action together with one of the listed keywords.
-3. Part 3: reset the password (confirm with an Entra audit "Reset password" record), revoke sessions (a replay of the old session fails, a 50074 or nothing after it), review MFA methods (Entra audit records for methods added), look for consent grants anyway ("Consent to application" in the Entra audit log), remove the rules and mailbox forwarding (`Remove-InboxRule` and `Set-InboxRule` records in the unified audit log, and no more forwarded messages in mail flow), then watch `MailItemsAccessed` for the account from any address it didn't sign in from.
+3. Part 3: money first. Search for payments and for messages about bank details sent from or to `aokafor`'s mailbox since the first bad sign-in (mail flow and a content search show them), ask finance by phone to hold open payments, and have every supplier whose details changed called on a number already on file. If a payment went out, finance calls the bank at once for a recall. MAIL READ shows that the attacker read the mail and FORWARD OUT that copies left, so ask even though nobody reported a loss. Then save the evidence (the logs, the list of rules with their actions, any consent grant). Then the account: reset the password (confirm with an Entra audit "Reset password" record), revoke sessions (a replay of the old session fails, a 50074 or nothing after it), review MFA methods (Entra audit records for methods added), look for consent grants anyway ("Consent to application" in the Entra audit log), remove the rules and mailbox forwarding (`Remove-InboxRule` and `Set-InboxRule` records in the unified audit log, and no more forwarded messages in mail flow), then watch `MailItemsAccessed` for the account from any address it didn't sign in from.
 4. Part 4: for example `MicrosoftGraphActivityLogs | where TimeGenerated > ago(7d) | where RequestMethod == "POST" and RequestUri endswith "/sendMail" | join kind=leftouter (AADNonInteractiveUserSignInLogs | project UniqueTokenIdentifier, AppDisplayName) on $left.SignInActivityId == $right.UniqueTokenIdentifier | summarize Users = dcount(UserId), Requests = count() by AppId, AppDisplayName`. Read first an app that sends as many users, or one with no name: an empty `AppDisplayName` means no sign-in record joined, which is itself worth asking about.
 
 ## Sources and further reading
@@ -913,6 +923,7 @@ Sources and facts checked as of December 12, 2026, read in a browser on the cour
 - Microsoft Learn, [Audit log activities](https://learn.microsoft.com/en-us/purview/audit-log-activities): `New-InboxRule`, `Set-InboxRule`, `UpdateInboxRules`, 180-day mailbox audit retention, and Exchange admin logging leaving out `Get-` and `Search-` cmdlets.
 - Microsoft Learn, [New-InboxRule](https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/new-inboxrule): `-SubjectOrBodyContainsWords`, `-MoveToFolder`, `-MarkAsRead`, `-DeleteMessage`, `-StopProcessingRules` and `-ForwardTo`.
 - Microsoft Learn, [Responding to a compromised email account](https://learn.microsoft.com/en-us/defender-office-365/responding-to-a-compromised-email-account): the symptoms (forwarding to unknown addresses, rules moving mail to Notes, Junk Email or RSS Subscriptions) and the response steps, `Revoke-MgUserSignInSession` and `Get-InboxRule -IncludeHidden`.
+- FBI Internet Crime Complaint Center, [Business Email Compromise](https://www.ic3.gov/CrimeInfo/BEC) (read January 1, 2027): contact the originating bank as soon as fraud is recognized and ask for a recall or reversal, then file a complaint.
 - Microsoft Learn, [Control automatic external email forwarding](https://learn.microsoft.com/en-us/defender-office-365/outbound-spam-policies-external-email-forwarding): Automatic, On and Off, and the 5.7.520 bounce.
 - Microsoft Learn, [Configure how users consent to applications](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-user-consent): the default user consent, the verified publisher recommendation, and existing grants remaining.
 - Microsoft Learn, [Publisher verification](https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview): a verified publisher's organization has been verified as authentic by Microsoft, and the blue badge on the consent prompt.
