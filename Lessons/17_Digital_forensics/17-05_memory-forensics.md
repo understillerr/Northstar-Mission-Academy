@@ -479,7 +479,7 @@ If it differs: if your note says "4412 was hidden by malware", you've written an
 
 Purpose: run Volatility yourself on a real Windows memory image and say, for each plugin, what it showed and what it couldn't. Everything above used a model or this lesson's printouts; this part is the real thing.
 
-Do: you need the Windows 11 evaluation VM from earlier modules (the PC & lab setup page "Windows 11 lab VM" builds it), powered on and sitting at the lock screen, and the `~/vol3` environment from the start of this lesson. First take the image from outside the guest, on Windows, in PowerShell, exactly as the worked example did, then record its hash before anything else reads it (put your VM's name in place of `Win11-Eval`, and make the `mem` folder first with `mkdir $HOME\mem`):
+Do: you need the Windows 11 evaluation VM from earlier modules (the PC & lab setup page "Windows 11 lab VM" builds it; if yours has run out, see [When the 90 days are over](../../Reference_Library/Lab_Setup/70_windows11.md#when-the-90-days-are-over)), powered on and sitting at the lock screen, and the `~/vol3` environment from the start of this lesson. First take the image from outside the guest, on Windows, in PowerShell, exactly as the worked example did, then record its hash before anything else reads it (put your VM's name in place of `Win11-Eval`, and make the `mem` folder first with `mkdir $HOME\mem`):
 
 **Windows PowerShell**
 ```

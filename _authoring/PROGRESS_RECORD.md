@@ -14,11 +14,12 @@ Fields are only added, and every added field may be missing.
 | `lessons.<slug>.quiz`, `modules.<n>.test`, `checkpoints.<n>` | `best`, `last`, `attempts` | best: higher; last: the later one; attempts: higher |
 | the same, `first` and `firstOn` | first result the app saw, and when | the earlier one; none when one side has a score without it, unless that is surely the same score |
 | the same, `on` | time of `last` | goes with `last` |
-| `lessons.<slug>.notes`, `.tables`, `modules.<n>.tables`, `.handin`, `.writeup`, `capstones`, `portfolio` | what the learner wrote | by place; a second text is kept under `kept` |
+| `lessons.<slug>.notes`, `.tables`, `modules.<n>.tables`, `.handin`, `.writeup`, `capstones`, `portfolio` | what the learner wrote | by place; a second text is kept under `kept`. A write-up text that Release 13 filled in by itself counts as not written. One that the learner typed here word for word ends with a line feed, a space and a line feed, which say so; no extra field |
 | `modules.<n>.mission.attempts[]` | `seed`, `started`, `status` | joined; one attempt is its start time and seed |
 | the same, `handed` and `undone` | time it was marked handed in, and unmarked | the side with the later mark counts |
 | `answers.<scope>.<question>` | `{ t }` a written answer or `{ v }` another one, `d: true` once submitted | see Answers below |
 | `cards.<slug>.<term>` | `box`, `due`, `on`. Reserved for flashcards (MF-94): no page writes it yet | the later answer |
+| `modules.<n>.aside` | module set aside with "I already know this module" (`on`: when, `off`: when it was undone) | the later mark counts |
 | `settings`, `kept` | display (`theme`, `text`), track (`track`) and whether Module 0 is left out of it (`m0`: `out` or `in`), hours a week for the time estimates (`pace`: 1 to 60); texts kept from another copy | by place |
 | `base` | the common state after the last folder save | stays in this browser |
 
@@ -50,6 +51,28 @@ come back, because dropping them on a guess would be worse. A text emptied in an
 copy saved the folder, can come back at the next folder save. When an older copy took a test again, the first score goes.
 When a hand-in was undone here and the same attempt is marked again in an older copy in another browser, the undo counts,
 because the older copy writes no time. Two people typing in two tabs in the same instant can lose letters, as before.
+
+## Modules set aside
+
+`modules.<n>.aside` has the time in `on`. The undo keeps the entry and adds `off`, always later than `on`, so the undo wins
+over an older copy that still says `on`. Nothing is marked read and the module never counts as complete. `settings.m0`
+(`out`) is another switch: it takes Module 0 out of a followed track and its counts. The two cannot contradict each other:
+bringing Module 0 back with either switch also clears the other one (`setAside`, `setM0`).
+
+Exports and `progress.json` hold `aside` in the record. In the browser it stands only under its own key,
+`nma-progress-v4-aside` (`asideText`), and `readRecord` puts it back; the later mark counts. The reason is the copies made
+between Release 13 and January 1, 2027. They know `parts: 1` but not `aside`, and they write both the record and the second
+copy without it. They also keep `base` only when they drop nothing, so `aside` inside the record, or a mark `parts: 2`, would
+cost them the common state, and an emptied text could come back. Only when the browser has no room for the key does `aside`
+stay in the record. `app_save_check.js` runs the real app of such a copy, kept as `app_a32d6cc1.js.gz`. A new field that
+these copies do not know needs the same care.
+
+The key is written just before the record. Without a record it counts for nothing, but only Clear and the next save delete it:
+another window may have written it a moment ago.
+
+The key also lists the scores and attempts (`old`), as the second copy does: when none is left, the record was cleared and
+nothing comes back. Same limit as for answers: when an older copy cleared a record without any score or attempt, a module set
+aside comes back as set aside.
 
 ## Places
 

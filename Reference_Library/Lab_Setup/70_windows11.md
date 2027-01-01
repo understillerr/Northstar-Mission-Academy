@@ -2,7 +2,7 @@
 
 **Where it runs:** a VirtualBox guest on your PC, called `Win11-Eval` in this course. The Windows work of Modules 7, 14, 15, 17, 22, 26 and 27 and of Missions 7 and 11 can run in it. For Module 7 your own Windows PC also works. For detonating a sample (Lessons 26.8 and 26.9) and for attack tests (Lesson 15.5) only an isolated VM will do.
 
-**Access and cost:** free for 90 days, with no product key. Microsoft's evaluation is for testing. When the 90 days are over, the desktop background turns black, Windows says that the license has expired, and the PC shuts down every hour. Don't look for a way around that: build a new VM with this page, and keep your results outside the VM.
+**Access and cost:** free for 90 days, with no product key. Microsoft's evaluation is for testing. When the 90 days are over, the desktop background turns black, Windows says that the license has expired, and the PC shuts down every hour. Don't look for a way around that: build a new VM with this page, and keep your results outside the VM. The list of what goes back into it is under "When the 90 days are over" below.
 
 [Microsoft: Windows 11 Enterprise evaluation](https://www.microsoft.com/en-us/evalcenter/evaluate-windows-11-enterprise) · [Microsoft: Windows 11 requirements](https://learn.microsoft.com/en-us/windows/whats-new/windows-11-requirements) · [VirtualBox: VBoxManage reference](https://www.virtualbox.org/manual/topics/vboxmanage.html)
 
@@ -14,13 +14,22 @@
 - Processors: 3 for the installation, then 1. Windows 11 setup refuses a VM with one. But on a PC where WSL2 is on, VirtualBox 7.2.10 has trouble with more than one: with 2 the VM stopped at a black screen before Windows started, and with 3 it froze twice in two and a half hours. With 1 it ran without a fault. One is fewer than Microsoft asks for, so this is only a way around that VirtualBox fault: if your VM runs well with 3, or your PC doesn't use WSL2, keep 3 and skip step 6.
 - Time: about three hours, most of it waiting: half an hour for the installation and more than an hour for updates.
 
-Windows on ARM and Mac computers with Apple chips can't run this VM. Every lesson that uses it has its outputs on the page.
+This page's VM is for Intel and AMD processors. On a Mac with an Apple chip, or Windows on ARM, this file won't start. Microsoft also offers the evaluation as an Arm64 ISO, and Oracle's 7.2 manual lists Windows 11 as a guest there, so another route may work; nobody has tried it here. [What may work on ARM](00_Shared_Setup.md#mac-or-windows-on-an-arm-processor) has the details. Every lesson that uses the VM has its outputs on the page.
 
 ## Set it up
 
 The commands for your PC run in an ordinary PowerShell window. They use the short names `$vb` and `$folder` from step 2: in a new window, run those two lines again first.
 
-1. On Microsoft's page, choose the **64-bit ISO** of **Windows 11 Enterprise**, in the language you want. Microsoft asks for a name and an email address before the download. Save it, for example, as `D:\ISO\win11-eval.iso`. The course's file, from September 2026, had 8,225,329,152 bytes. Microsoft publishes no hash for it, so download it only from Microsoft's own page.
+1. On Microsoft's page, choose the **64-bit ISO** of **Windows 11 Enterprise**, in the language you want. Microsoft asks for a name and an email address before the download. Save it, for example, as `D:\ISO\win11-eval.iso`. The course's file, from September 2026, had 8,225,329,152 bytes.
+
+   Check the file before you use it. In PowerShell on your PC, with your own path:
+
+```powershell
+# Work out the SHA-256 of the ISO; this can take a minute
+Get-FileHash D:\ISO\win11-eval.iso -Algorithm SHA256
+```
+
+   Microsoft lists the right numbers in [How to verify the authenticity of a Windows 11, version 26H2 Evaluation ISO file](https://support.microsoft.com/help/5130867). Compare yours with the line of your language; capital and small letters don't matter. English (en-US) starts with `BC3F2408`, read January 1, 2027. If Microsoft has put out a newer version since, look for the page of that version. If the numbers differ, delete the file and download it again.
 
 2. Check that the name is free: in VirtualBox's list there must be no `Win11-Eval`. If there is an old one, save its results, then rename it there, or the commands below would change the old VM.
 
@@ -238,7 +247,36 @@ For a lesson that needs the network, such as updates or a second VM, go back to 
 - **The VM stands still for more than ten minutes, its clock too, and ignores the keyboard:** this happened twice in the course's run with 3 processors, once at the sign-in page of the setup and once after it. `& $vb controlvm Win11-Eval reset` restarts the VM, and setup goes on at the same page. Never do this while it says **Installing** or shows a percentage. Once setup is done, one processor (step 6) is the cure.
 - **The screen is black, but the VM runs:** Windows has switched its display off. Press a key.
 - **A card says `Up` in the isolation check:** shut the VM down, don't run anything else in it, and repeat "Isolate it".
-- **Black desktop, and the VM shuts down every hour:** the 90 days are over. Copy out your results and build a new VM.
+- **Black desktop, and the VM shuts down every hour:** the 90 days are over. Copy out your results and build a new VM, as the next section says.
+
+## When the 90 days are over
+
+The Windows work of this course stretches from Module 7 to Elective C. Most people need longer than 90 days for that, so expect to build this VM more than once. It is about three hours each time, most of it waiting.
+
+**Write the end date down now.** Step 8 prints it. Put it in your lab notes, next to the VM's name. Before you start a longer Windows lab, look at the date: if the days left won't do, build the new VM first.
+
+**Don't count on a snapshot.** It brings back an older state of the VM, not more days. The course hasn't tested that, and it isn't a way to get a longer evaluation.
+
+**Before you build again:**
+
+1. Copy your results, notes and exported logs out of the old VM.
+2. Shut it down. Rename it in VirtualBox, for example to `Win11-Eval-old`, so the commands on this page make a new one. Until you delete it, both take disk space: the new one needs its own 50 GB, plus 8 GB for the ISO.
+3. Get the current ISO from Microsoft's page and go through this page from step 1.
+4. Delete the old VM only when the new one works and you have opened your copied results on your PC.
+
+Not enough space for both? Then copy your results out, open the copies on your PC to check them, and delete the old VM before you build.
+
+**What goes back in.** Do only the lines whose lesson you have reached:
+
+- **Always:** the ordinary account `analyst` (step 8) and the snapshots `win11-clean` and `win11-isolated`.
+- **Lesson 7.5, until you reach 14.1:** Sysmon with that lesson's own small configuration, and the audit settings your next lesson asks for.
+- **From Lesson 14.1 on:** Sysmon with the published configuration 14.1 installs, `C:\NorthstarLab\sysmonconfig-export.xml`, in place of the small one. In a new VM install this one straight away. Lesson 14.3 Part 10, Lessons 14.9 and 14.10 and Elective C expect it.
+- **Mission 11, Part 2:** the cable of the second network card, and joining the lab domain (step 12 there). The Windows Server evaluation has its own, longer end date.
+- **Lesson 14.3:** the Wazuh agent, if you use the Wazuh server.
+- **Lesson 15.5:** Invoke-AtomicRedTeam and its tests. Lessons C.1 to C.7 and the Mission of Elective C use them too.
+- **Lesson 26.8:** the analysis tools and the snapshot `p6s24-tools-ready`.
+
+Take a new snapshot, with its own name, after each of these. Then you go back one step when something breaks, not to the start.
 
 ## Save and stop
 

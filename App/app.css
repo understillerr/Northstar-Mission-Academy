@@ -451,6 +451,7 @@ ul.flags { list-style: none; padding: 0; margin: 0; }
 .flag code { white-space: normal; }
 .flag .act { display: flex; gap: .4em; flex-wrap: wrap; justify-content: flex-end; }
 .flag .act .btn { font-size: .82em; padding: .15em .6em; }
+#add-result .flag { grid-template-columns: 6.5em minmax(0, 1fr); } #add-result .act { grid-column: 2; justify-content: flex-start; } /* beside the preview there is no room for a third column */
 .k-block { background: #3a1d1d; color: var(--bad); }
 .k-warn { background: var(--warn-soft); color: var(--warn); }
 .k-info { background: var(--accent-soft); color: var(--accent); }
@@ -658,3 +659,22 @@ details.part > .modules { padding: 0 1em 1em; }
 .handin-list { margin: .3em 0 1em; padding-left: 1.6em; }
 .handin-list li { margin: .2em 0; }
 .pace { width: 5em; }
+/* January 1, 2027 (a learner can start and go on): the card before the first lesson, the seed in a Mission's head, modules
+   set aside, and which labs fit this PC */
+.step-note { margin: .2em 0 .6em; max-width: 46em; }
+.start-card { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: var(--radius); padding: 1em 1.4em; margin: 0 0 1.6em; box-shadow: var(--shadow); }
+.start-card dl { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: .5em 1.2em; margin: 0; }
+.start-card dt { font-weight: 700; }
+.start-card dd { margin: 0; }
+.start-card dd p { margin: 0; max-width: 52em; font-size: .92em; color: var(--ink); }
+.seed-line { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; background: var(--card); padding: .6em 1em; margin: .6em 0; max-width: 52em; }
+.seed-line p { margin: .2em 0; }
+.skip-note p, .aside-note p { margin: .3em 0; }
+.aside-note { margin: .4em 0 .8em; }
+.lab-fit { list-style: none; padding: 0; margin: .4em 0; }
+.lab-fit li { padding: .4em 0; border-bottom: 1px dashed var(--line); }
+.lab-fit li p { margin: .2em 0 0; }
+@media (max-width: 600px) { .start-card { padding: .9em 1em; } .start-card dl { grid-template-columns: 1fr; gap: .1em; } .start-card dd { margin-bottom: .6em; } }
+.start-card .level-note { margin: 1em 0 0; max-width: 46em; }
+.start-card .promise-note { margin: .5em 0 0; max-width: 46em; }
+@media (max-width: 600px) { .mtitle .badge { white-space: normal; } }

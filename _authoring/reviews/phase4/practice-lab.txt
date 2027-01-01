@@ -49,4 +49,5 @@ DATE-CHECKS-2 SIGN-OFF 2026-12-23: Owner's yes for Modules 1, 7, 8, 24 and B (de
 VERIFY LATER: none
 RELEASED in release 1 (Modules 1 and 2, 13 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P5 chat.
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
-OWNER: yes 2026-12-23
+START AND GO ON 2027-01-01 (audit MF-178, MF-181, MF-182): Try it step 5 says 8 GB is enough for Mission 1 and later labs need more, and links the computer table; the 8 GB plan is linked from Resource exhaustion; the Mac answer names the arm64 desktop file of Ubuntu 24.04, seen on cdimage.ubuntu.com. Nothing was run on a Mac, an ARM computer or an 8 GB computer. After a second reading: of several arm64 files, take the one with the highest number. Second reader, two rounds; repairs made and tested. Owner's yes on a card, 2027-01-01. Not in a release yet.
+OWNER: yes 2027-01-01

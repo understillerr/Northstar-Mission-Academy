@@ -366,7 +366,13 @@ Put these in `My_Work/C_Attack_and_defense_pairs`:
 
 Every value must come from your own VM. Where you couldn't observe something, the report says so instead of filling it in. Replace any password that appears in a command line with `<password>` before you save it: [Lateral movement with remote services](C-07_lateral-movement-with-remote-services.md) (Lesson C.7) shows how one ends up in a log. For C.8, never save a cookie or a token in the hand-in: record its length and its decoded claims, and delete the copies when you finish.
 
-**Portfolio record.** When this Mission is finished, copy `report.md`, `evidence.csv` and your detection to a folder named `module-C` in your portfolio repository ([Building a portfolio](../28_Professional_practice_and_portfolio/28-03_portfolio.md) (Lesson 28.3)), with a `README.md` saying what it is, how to reproduce it in a lab VM, and what it doesn't show. Publish the report and the detection, not the atomic test files or anything that could work as attack tooling, and check that no real name, password or key appears anywhere.
+**Portfolio record.** The folder this step makes is optional for the module and needed for your portfolio.
+
+Before you export or commit anything, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report, the evidence table and your detection instead, never the atomic test files.
+
+The app writes it for you: on the Portfolio page, open this Mission's write-up and fill in what is missing. The app copies your hand-in boxes into Evidence: read that text before you export. Click **Mark ready**, then open **Check and export** and follow [Publish your portfolio with GitHub Desktop](../../Reference_Library/09_Publish_your_portfolio_on_GitHub.md). The export needs Edge or Chrome. It makes the folder `module-C` with a `README.md` and the folders `files` and `screenshots`, and a `NOTES.md` if you filled in its lines. **Add files** on the write-up copies `report.md`, `evidence.csv`, your detection and your screenshots into them.
+
+**The other way, with Git.** Copy your hand-in files to a folder named `module-C` in your portfolio repository (a repository of your own work, private at first, described in [Building a portfolio](../28_Professional_practice_and_portfolio/28-03_portfolio.md) (Lesson 28.3)). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](../08_Scripting_automation_and_version_control/08-07_git.md) (Lesson 8.7) taught. Read it on GitHub as a stranger would before you make the repository public.
 
 ## Check your work
 
@@ -401,7 +407,7 @@ Every value must come from your own VM. Where you couldn't observe something, th
     - **C.17:** One alert per step on the attack day and none on the ordinary week, the replay refused after the revocation, the forward bounced with 5.7.520 and the consent refused after the two settings while the hiding rule and the reading still happened, and with a passkey only a 50074 sign-in.
 3. Read your report as the SOC lead would. Every claim about what happened points to a row in `evidence.csv` or a screenshot; every "blocked" has the blocked output beside it; task 6 says plainly whether the control held.
 4. Run your detection over a quiet period and write down how many alerts it raised. If it alerts on routine administration, narrow it and say how.
-5. Self-assessment rubric. Score each line 0, 1 or 2, then ask someone who hasn't seen your run to read the report and tell you what they'd question first:
+5. Self-assessment rubric. Score each line 0, 1 or 2, then ask someone who hasn't seen your run to read the report and tell you what they'd question first ([nobody to ask?](../../Reference_Library/10_When_you_are_stuck.md)):
    - The attack's effect was confirmed directly, not from the framework's summary.
    - Every expected event is present, or its absence is explained.
    - The detection names who, what and when, and its allowlist is justified.

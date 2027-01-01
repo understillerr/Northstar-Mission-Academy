@@ -598,31 +598,30 @@ The fix is to bind the server to 10.20.40.10 again (the lab's normal run), then 
 
 This takes about 35 minutes. Work in `~/m4lab/packet-capture`, the folder from the worked examples, as your ordinary user. Parts 1 to 8 need no `sudo` and no install; the one `tshark` line in part 7 is optional. Part C (parts 9 and 10) needs `sudo` and about 30 minutes more. Each part gives its purpose, what to do, what you should see and what to do if you don't. Write your answers down, then compare them with Check your answers.
 
-**Part A: a supplied capture.** The course ships a three-packet capture at `Lab_Toolkit/data/handshake.pcap`. Parts 1 to 4 all use it.
+**Part A: a supplied capture.** This part's kit is one file, a three-packet capture: [handshake.pcap](../../Lab_Toolkit/data/handshake.pcap). Reading online? Download the kit and use the path of your download below. In the course folder it's in `Lab_Toolkit`, `data`. Parts 1 to 4 all use it.
 
-**Get the file.** Purpose: put the supplied capture where the commands expect it. Do: in WSL2, copy it with the block below, replacing `<you>` with your Windows user name. `wslpath` turns the Windows path into the path Linux uses, and `$( )` runs the command inside it and puts its output in its place, so `cp` receives the Linux path. The `.` at the end means "into this folder."
-
-**Linux**
-
-```bash
-# Go to the lab folder
-cd ~/m4lab/packet-capture
-# WSL: copy the course's handshake.pcap here (wslpath turns the Windows path into a Linux one); put your Windows user name in place of <you>
-cp "$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\Lab_Toolkit\data\handshake.pcap')" .
-```
-
-`wslpath` exists only in WSL. In the Ubuntu lab guest, use the path of the course folder inside the guest instead, replacing `<course>` with that folder:
+**Get the file.** Purpose: put the supplied capture where the commands expect it. Do: put the file's path into the block below, then run it. `wslpath` turns the Windows path into the path Linux uses, `$( )` runs the command inside it and puts its output in its place, and `cp` copies the file here under the name the next commands expect. Spaces in the path are fine. If it holds an apostrophe, copy the file to `C:\Users\Public\Documents` first. In an Ubuntu VM, also on a Mac, copy the file into the VM and use its full Linux path, such as `/home/you/Downloads/handshake.pcap`.
 
 **Linux**
 
 ```bash
 # Go to the lab folder
 cd ~/m4lab/packet-capture
-# Lab guest: copy handshake.pcap here from the course folder (replace <course> with that folder)
-cp ~/<course>/Lab_Toolkit/data/handshake.pcap .
+# Find handshake.pcap in File Explorer, right-click it (in Windows 10, hold Shift while you right-click) and choose
+# Copy as path. Paste it between the single quotes; the double quotes around it may stay. Example:
+# KIT_WIN='"C:\Users\you\Downloads\handshake.pcap"'
+KIT_WIN='<full path of the file>'
+# Take the double quotes out of the path
+KIT_WIN="${KIT_WIN//\"/}"
+# Take away spaces and line ends before and after it
+KIT_WIN="$(printf '%s' "$KIT_WIN" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+# Put the Linux path in KIT: wslpath turns a Windows path into one WSL can open; a path that starts with / stays as it is
+case "$KIT_WIN" in /*) KIT="$KIT_WIN" ;; *) KIT="$(wslpath "$KIT_WIN")" ;; esac
+# Copy the capture into this folder
+cp "$KIT" handshake.pcap
 ```
 
-Expected: no output, and `ls handshake.pcap` then prints the file name. If it differs: "No such file or directory" means the path is wrong, so check the folder names and your user name, and keep the quotes in the WSL2 line because the path contains spaces. If you can't copy the file at all, use the output below as your supplied data; every question works from it.
+Expected: no output, and `ls handshake.pcap` then prints the file name. If it differs: "No such file or directory" means the path is wrong: copy it again and keep the single quotes around it. If `wslpath` says `Invalid argument`, the block got no full path: put yours between the single quotes and run it again. If you can't copy the file at all, use the output below as your supplied data; every question works from it.
 
 **Read the file.** Purpose: see the handshake with dates (`-tttt`), then the first packet's Ethernet header (`-e`, with `-c 1` for one packet). Do:
 

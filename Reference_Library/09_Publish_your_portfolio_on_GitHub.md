@@ -4,6 +4,8 @@ This page takes your lab write-ups from the app to a GitHub repository that an e
 
 You need a Windows 10 or 11 computer (64-bit), an email address you can read, and at least one write-up marked ready on the app's Portfolio page.
 
+The app publishes only what you typed or picked. It fills in the title, and copies your Mission hand-in into Evidence. A part you left empty is left out, and **Mark ready** names those parts first. If you marked a write-up ready in Release 13 or earlier, open it again: that version also published the course's own starting sentences, and this one does not.
+
 ## The order, in one view
 
 1. Make a GitHub account and keep your email address private.
@@ -43,12 +45,33 @@ A repository is a project folder that Git tracks. Make one folder for your whole
 ## 4. Export your write-ups into it
 
 1. In the course app, open **Portfolio**, then **Check and export**.
-2. Fix every "Must fix" the safety check lists, and look at every "Look at". The **Replace** button changes the text in your write-up for you.
-3. Click **Export**, and pick the folder GitHub Desktop just made (for example `Documents\GitHub\security-portfolio`). The app refuses to export into the course folder.
-4. The app writes `README.md` (your front page) and one folder per write-up, such as `module-03`, each with `README.md`, `NOTES.md`, a `files` folder and a `screenshots` folder.
-5. Your scripts, rules, configs and images go in those `files` and `screenshots` folders: use **Add files** on the write-up, or copy them in yourself. Then export again: the export checks the text files you added (scripts and configs too) for passwords and keys, lists any file a write-up names but the folder lacks, and lists programs, archives, captures and disk images, which do not belong in a portfolio.
+2. Under **Your own words to look for**, list names the check cannot know: your full name, your user name, your employer, your school, your home network. Leave your name off the list if it is meant to be public, for example in a LICENSE file. The list stays in this browser. It is never exported and never saved with your progress.
+3. Fix every "Must fix" the safety check lists, and look at every "Look at". The **Replace** button changes the text in your write-up for you. Some findings have a second button: see the table below.
+4. Click **Export**, and pick the folder GitHub Desktop just made (for example `Documents\GitHub\security-portfolio`). The app refuses to export into the course folder.
+5. The app writes `README.md` (your front page) and one folder per write-up, such as `module-03`, each with a `README.md`, a `files` folder and a `screenshots` folder. It also writes `NOTES.md` if you filled in its lines.
+6. Your scripts, rules, configs and images go in those `files` and `screenshots` folders: use **Add files** on the write-up, or copy them in yourself. **Add files** checks each file first and lists what it found under the button. A file with a "Must fix" is not copied until you take the secret out, or press the button next to the line. Then export again.
+7. Read the report under the button. It lists what stops the export, the lines to look at, every file the app could not read and why, and every file a write-up names but the folder lacks. Programs, archives, captures and disk images do not belong in a portfolio.
 
-The app never deletes a file and never replaces a `README.md` or `NOTES.md` it did not write. If you edit a write-up, edit it in the app and export again.
+**What the export checks.** It opens every file in the folder you picked, at any level down to 12 folders, except Git's own `.git` folder.
+
+- **Stops the export:** private keys and key files (`.ppk`, `.pfx`, `.p12`, `.kdb`, `.kdbx`, `.jks`, `.keystore`, and a `.pem` or `.key` that holds a private key), passwords and tokens in the forms it knows, password hashes, and the words on your own list. File and folder names are checked too. A public certificate passes.
+- **Asks you to look:** sign-in tokens (JWT), session cookies, signed links, commands that may hold a password, values that could be program text or a password, user names in Windows, WSL and Linux paths, computer names that Windows gives out, email addresses, phone numbers in common forms, hardware (MAC) addresses, public IP addresses and long hashes.
+- **Names as not read:** pictures, PDF, Word, Excel and zip files, other files that are not text, and files it could not open. Of a file over 10 MB it reads the first 10 MB and says so. Open these yourself. A picture can also hold hidden data, such as the place where a photo was taken, a name or a device. The app does not read that either.
+
+**Which findings you can wave through.** The button counts for that one line in that one place, until you close or reload the page. The app never stores it.
+
+| What the check found | Button |
+| --- | --- |
+| Something that only looks like a password or a secret, in a text, a command, a web address or a login file | **I checked this, it is not a secret** |
+| A password hash, a line of a shadow file, a Windows password dump, a login in base64 (`Authorization: Basic`) | **I made this password up for a lab** |
+| More than 100 such lines in one file, for example the log of a password attack in your lab | One more button for all of them in that file |
+| A private key, a key file, a recovery key, a token or cloud key in a known form, a word on your own list | No button: take it out |
+
+A hash from your own computer can be cracked. Press the second button only when you made the password up for a lab and use it nowhere else. The heading of a key alone, such as `-----BEGIN RSA PRIVATE KEY-----` in a sentence with no key text after it, only asks you to look. A whole key always stops the export, also with `#`, line numbers or a file name in front of its lines.
+
+**What it cannot do.** It does not know names of people, companies and servers that are not on your list. It misses a password in a form it does not know. It reads the folder as it is now, not the history: a key you committed last week is still in the repository. Lesson 20.5 shows how to scan a folder and its history with Gitleaks. Do that before you make the repository public.
+
+The app never deletes a file and never replaces a `README.md`, `NOTES.md` or `CAPSTONE.md` it did not write. It reads a `README.md` you wrote yourself like any other file. If you change a file the app wrote, the next export sees that, keeps your text and names the file. **Replace my edited file** then lets the app write over it. A file from an older version of the app has no mark for this: when its text differs, the app keeps it and asks too. It is easier to edit a write-up in the app and export again.
 
 **What never goes in.** The course's lab kit code, sample binaries and anything that works as attack tooling: publish your report, your own scripts and your detections instead. No real names, employers, customers, school data, real hostnames, account IDs or keys. Screenshots are the easiest place to leak a name, a path with your user name, or a browser tab: the app cannot read inside images, so look at each one.
 

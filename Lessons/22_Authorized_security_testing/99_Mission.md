@@ -21,9 +21,9 @@ You write Python in this Mission. [Programming fundamentals](../08_Scripting_aut
 - Complete [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1), [Reconnaissance and enumeration](22-02_recon.md) (Lesson 22.2), [Manual and automated testing](22-03_test-methods.md) (Lesson 22.3), [Exploitation fundamentals](22-04_exploitation.md) (Lesson 22.4), and [Proving impact and reporting](22-05_pentest-reporting.md) (Lesson 22.5). Review the authorization matrix in [Broken access control](../21_Web_and_API_security/21-03_broken-access-control.md) (Lesson 21.3).
 - Work in WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, the same system you used for this module's first five lessons. The checker uses Unix-only process controls (Python's `resource` module and process groups), so it can't run under native Windows Python. The code uses nothing newer than Python 3.7, so any Python 3.10 or later should work; the tested run on November 13, 2026 used Ubuntu 24.04's Python 3.12.3. The first run, on November 6, 2026, used a Kali VM with Python 3.13.12.
 - Nothing here needs sudo or changes your system. The checker listens only on `127.0.0.1` ports 22600 to 22609, and it writes only into the state and submission folders you name plus a temporary folder it deletes, so no snapshot is needed.
-- Download and extract the [Module 22 lab kit](../../Lab_Toolkit/Module22/mission22-lab-kit.zip) into `~/m22mission`. It contains `mission22.py`, a reference under `reference/`, and a preserved seed-36 review package under `sample-seed36/`. The reference is for comparison after your attempt.
+- Get the lab kit, [mission22-lab-kit.zip](../../Lab_Toolkit/Module22/mission22-lab-kit.zip). Reading online? Download the kit and use the path of your download below. In the course folder it's in `Lab_Toolkit`, `Module22`. It contains `mission22.py`, a reference under `reference/`, and a preserved seed-36 review package under `sample-seed36/`. The reference is for comparison after your attempt.
 
-The course folder is on the Windows side, so in WSL2 you extract the kit with Python's built-in zip tool. `wslpath` turns the Windows path into a path WSL2 can open. Replace `<you>` with your Windows user name, and change the rest of the path if your course folder isn't on your Desktop. The block makes `~/m22mission`, extracts the kit into it, then prints the Python version and the folder's contents.
+You extract the kit with Python's built-in zip tool. Put its path into the block below. Spaces in the path are fine. If it holds an apostrophe, copy the zip to `C:\Users\Public\Documents` first. In an Ubuntu VM, also on a Mac, copy the zip into the VM and use its full Linux path, such as `/home/you/Downloads/mission22-lab-kit.zip`. The block makes `~/m22mission`, extracts the kit into it, then prints the Python version and the folder's contents.
 
 **Linux**
 
@@ -32,12 +32,20 @@ The course folder is on the Windows side, so in WSL2 you extract the kit with Py
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Turn the kit's Windows path into a path WSL2 can open (replace <you> with your Windows user name)
-kit="$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\Lab_Toolkit\Module22\mission22-lab-kit.zip')"
+# Find mission22-lab-kit.zip in File Explorer, right-click it (in Windows 10, hold Shift while you right-click) and choose
+# Copy as path. Paste it between the single quotes; the double quotes around it may stay. Example:
+# KIT_WIN='"C:\Users\you\Downloads\mission22-lab-kit.zip"'
+KIT_WIN='<full path of the zip>'
+# Take the double quotes out of the path
+KIT_WIN="${KIT_WIN//\"/}"
+# Take away spaces and line ends before and after it
+KIT_WIN="$(printf '%s' "$KIT_WIN" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+# Put the Linux path in KIT: wslpath turns a Windows path into one WSL can open; a path that starts with / stays as it is
+case "$KIT_WIN" in /*) KIT="$KIT_WIN" ;; *) KIT="$(wslpath "$KIT_WIN")" ;; esac
 # Make the lab folder ~/m22mission if it is not there yet
 mkdir -p ~/m22mission
 # Extract the kit into ~/m22mission with Python's built-in zip tool
-python3 -m zipfile -e "$kit" ~/m22mission
+python3 -m zipfile -e "$KIT" ~/m22mission
 # Work in the lab folder
 cd ~/m22mission
 # Show which Python version will run the Mission
@@ -55,7 +63,7 @@ reference
 sample-seed36
 ```
 
-Expected: a Python version of 3.10 or later, and `mission22.py`, `reference` and `sample-seed36` among the folder's contents. If Python reports `No such file or directory`, the path inside the quotes is wrong: find the zip in File Explorer and copy its real path. Running the block again just rewrites the kit's own files; your `state` and `submission` folders are not touched. In an Ubuntu 24.04 VM, copy the zip into the guest (for example through a shared folder) and run the same block with the `kit=` line set to the zip's path inside the guest, such as `kit=~/Downloads/mission22-lab-kit.zip`.
+Expected: a Python version of 3.10 or later, and `mission22.py`, `reference` and `sample-seed36` among the folder's contents. If Python reports `No such file or directory`, the path inside the quotes is wrong: copy it again. If `wslpath` says `Invalid argument`, the block got no full path: put yours between the single quotes and run it again. Running the block again just rewrites the kit's own files; your `state` and `submission` folders are not touched.
 
 Ports 22600 through 22609 are reserved for the generated teaching services. The checker binds the catalog's ports on `127.0.0.1` and fails if one is occupied, printing `FAIL: local process, timeout or listener failure` before your program runs. Do not stop unknown processes or substitute another target. If you see that line, close any earlier checker still running in another terminal and rerun; if a port stays taken by something you didn't start, stop and record it, as task 7 says. The generator writes the authorization before services start. The checker never probes installed products or unrelated listeners. It validates the fixed fictional scenario clock, 2026-12-01T10:00:00+00:00; it is not enforcing today's real engagement date.
 
@@ -664,7 +672,13 @@ Expected with a correct `probe.py`: a `Created fictional state` line for seed 8 
 
 The manifest checks whether state bytes match recorded hashes. It is not a digital signature: someone who replaces both the state and manifest can create another consistent set. For an assessed submission, the instructor must retain a trusted original or independently recorded digest. The checker reads expected findings only from the verified state, not by regenerating answers from a seed. It does not print those expected answers when a submission fails.
 
-**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-22` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](../08_Scripting_automation_and_version_control/08-07_git.md) (Lesson 8.7) taught. Before anything is published, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
+**Portfolio record.** The folder this step makes is optional for the module and needed for your portfolio.
+
+Before you export or commit anything, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead.
+
+The app writes it for you: on the Portfolio page, open this Mission's write-up and fill in what is missing. The app copies your hand-in boxes into Evidence: read that text before you export. Click **Mark ready**, then open **Check and export** and follow [Publish your portfolio with GitHub Desktop](../../Reference_Library/09_Publish_your_portfolio_on_GitHub.md). The export needs Edge or Chrome. It makes the folder `module-22` with a `README.md` and the folders `files` and `screenshots`, and a `NOTES.md` if you filled in its lines. **Add files** on the write-up copies your scripts, notes and screenshots into them.
+
+**The other way, with Git.** Copy your hand-in files to a folder named `module-22` in your portfolio repository (a repository of your own work, private at first, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](../08_Scripting_automation_and_version_control/08-07_git.md) (Lesson 8.7) taught. Read it on GitHub as a stranger would before you make the repository public.
 
 ## Check your work
 
@@ -773,7 +787,7 @@ Changing the fixture bytes without updating its manifest also failed before serv
 FAIL: state integrity mismatch
 ```
 
-Ask another person to read the report and answer four questions: what boundary failed, what evidence supports that claim, what should the owner change, and what is still unknown? The automated grader checks the required headings, one Findings section per finding with its port, route, class and digest, a scope line with the 404 for each unserved approved route, and two privacy patterns. It does not check the quality of those answers, the severity reasoning or the disclosure wording. Those are manual review tasks.
+Ask another person to read the report and answer four questions: what boundary failed, what evidence supports that claim, what should the owner change, and what is still unknown? Nobody to ask? [When you are stuck, and who can look at your work](../../Reference_Library/10_When_you_are_stuck.md) says where to look. The automated grader checks the required headings, one Findings section per finding with its port, route, class and digest, a scope line with the 404 for each unserved approved route, and two privacy patterns. It does not check the quality of those answers, the severity reasoning or the disclosure wording. Those are manual review tasks.
 
 What this Mission still does not test, stated plainly: `state/services.json`, the generator's answer key, sits in your folder because the checker reads it, so a pass counts only if neither you nor your `probe.py` opened it (an honor rule, not a control); the route set is five fixed routes, each role has one fake session token attached by the broker, every request is a GET described by JSON fields rather than free-form HTTP, and the only flaw classes are missing role checks and missing owner checks. There is no tenant isolation, session handling, method tampering or parameter fuzzing, and you never choose a tool. The generator also plants flaws on some excluded services; the grader expects none of them, and they are only there so that out-of-scope findings would be wrong. Python `-I` and the CPU limit are not an OS sandbox, the manifest is integrity rather than authenticity, and the traffic check covers only the teaching listeners.
 

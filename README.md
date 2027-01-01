@@ -18,8 +18,42 @@ also maps lessons to the Security+, CySA+ and SC-200 exams.
 **Read it online:** open <https://understillerr.github.io/Northstar-Mission-Academy/>. Nothing to install. Your
 progress stays in that browser (Progress & backup exports it). The hands-on labs still run on your own PC.
 
-**Run it offline:** clone or download this repository, then double-click `Northstar Mission Academy.exe` (Windows) or
-open `Start_Here.html` in a browser. `Read_Me_First.txt` explains the rest.
+**Run it offline:** download the ZIP from the
+[Releases page](https://github.com/understillerr/Northstar-Mission-Academy/releases), or clone this repository. Extract
+it, then open `Start_Here.html` in Edge or Chrome. `Read_Me_First.txt` explains the rest.
+
+**Stay with one of the two.** The online copy and the copy on your PC keep separate progress. To move, use Export
+progress file in the one and Import in the other (both in Progress & backup).
+
+**Before you install anything for the labs:** [what computer you need](Reference_Library/Lab_Setup/00_Shared_Setup.md)
+lists memory, disk and every lab, with what to do on a smaller PC or a Mac. For Mission 1, 8 GB of memory is
+enough with everything else closed; later labs need more.
+
+### The program for Windows, and what Windows may say
+
+`Northstar Mission Academy.exe` opens the same course in its own window and fills the PC check on the PC & lab setup
+page. You don't need it.
+
+It has no code-signing certificate. So Windows may show "Windows protected your PC" when you start it,
+because Microsoft's [SmartScreen](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
+doesn't know the file. On some PCs
+[Smart App Control](https://support.microsoft.com/windows/smart-app-control-faq-285ea03d-fa88-4d56-882e-6698afdb7003)
+may block it, and Microsoft gives no way to allow a single program there. If you see either message, close
+it and open `Start_Here.html`: it is the same course. Never turn off Windows protection for this program, or for any
+other.
+
+### Check your download
+
+The page of each release prints the SHA-256 of its ZIP. In PowerShell, in the folder you downloaded to:
+
+```powershell
+# Work out the SHA-256 of the ZIP (change the number to your release)
+Get-FileHash .\Northstar-Mission-Academy-Release-13.zip
+```
+
+Compare the long number with the one on the release page; capital and small letters don't matter. The same number means
+you have exactly the file that page offers, whole and unchanged. It doesn't prove that the file is harmless, and it
+can't help if someone changed the release page too. A different number means: delete the file and download it again.
 
 **Capstone 7 needs the release ZIP:** the `range` folder it runs from is only in the ZIP on the
 [Releases page](https://github.com/understillerr/Northstar-Mission-Academy/releases), not in this repository.

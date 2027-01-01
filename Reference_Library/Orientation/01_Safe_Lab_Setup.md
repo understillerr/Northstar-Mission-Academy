@@ -18,8 +18,8 @@ This is the short version of the safety rules every lab in the course follows. [
 
 ## Guest networks
 
-- Use NAT only while a guest downloads updates or packages, and nothing risky is running. Then switch it to host-only or internal. Never use bridged mode for anything vulnerable.
-- Host-only lets your host reach the guests (handy for a browser on the host); internal is stricter and blocks the host too.
+- Use NAT only while a guest downloads updates or packages, and nothing risky is running. Then switch it to host-only, the course's default. Never use bridged mode for anything vulnerable.
+- Host-only lets your host reach the guests (handy for a browser on the host), and VirtualBox gives the guest an address. Internal is stricter: it blocks the host too, and you set the addresses yourself. The labs with targets that are broken on purpose use it and name their network.
 - Check the isolation from inside the guest: `ip route` shows no line starting with `default`, and `ping -c 3 1.1.1.1` fails at once. Never test isolation by scanning your home network.
 - In a guest that runs anything risky, turn off shared folders, shared clipboard, drag and drop and port forwarding.
 
@@ -40,6 +40,8 @@ Shut the guest down and take a named snapshot before each risky step; Lesson 1.7
 - No lesson needs a cloud account: Module 23 runs locally. If you open one on your own, its cost and cleanup are yours and outside this course.
 
 ## If your computer can't run a VM
+
+[What your computer needs](../Lab_Setup/00_Shared_Setup.md) lists every lab with its memory and disk, what may work on a Mac or an ARM computer, and what to do without the lab.
 
 Many labs and Missions have a supplied-data route: files or outputs from a real run that you analyze yourself. For a real Linux shell without installing anything, Lesson 1.7 describes the browser options (GitHub Codespaces, Killercoda, WebVM) and their limits. The three rules apply there too.
 

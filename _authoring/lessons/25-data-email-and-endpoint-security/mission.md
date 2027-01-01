@@ -20,7 +20,7 @@ You write Python in this Mission. [Programming fundamentals](lesson:programming-
 
 Complete the whole module, especially the export manifest and DLP work in [Database access and data loss prevention](lesson:database-and-dlp), the Authentication-Results lines in [Email authentication: SPF, DKIM and DMARC](lesson:spf-dkim-dmarc) and the rule, link and grant reviews in [Mailbox and collaboration risks](lesson:mailbox-risks). You need Python 3; the mission uses the standard library only and installs nothing. Its outputs were confirmed on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1) with Python 3.12.3 on November 13, 2026; other systems were not tested.
 
-Get the lab kit first. If you set up the course folder on your Windows desktop, the block below extracts `Lab_Toolkit/Module25/mission25-lab-kit.zip` into `~/m25mission`. Replace `<you>` with your Windows user name (the folder name under `C:\Users`) before you run it. `wslpath` turns a Windows path into the `/mnt/c/...` path that Linux programs in WSL2 can open, and `python3 -m zipfile -e` extracts the zip with the standard library, so nothing is installed. A `FileNotFoundError` means the path is wrong: check the user name and that the kit is where the path says. In a Linux lab guest there is no `wslpath`: copy the zip into the guest (for example through a shared folder) and run `python3 -m zipfile -e` with the zip's path inside the guest instead. Extracting again overwrites only the kit's own files (`mission25.py`, `README.txt`, `reference/` and `sample-seed299/`); your `submission` and `state` folders are left alone.
+Get the lab kit first, [mission25-lab-kit.zip](../../Lab_Toolkit/Module25/mission25-lab-kit.zip). Reading online? Download the kit and use the path of your download below. In the course folder it's in `Lab_Toolkit`, `Module25`. The block extracts it into `~/m25mission`: `python3 -m zipfile -e` does that with the standard library, so nothing is installed. Spaces in the path are fine. If it holds an apostrophe, copy the zip to `C:\Users\Public\Documents` first. In an Ubuntu VM, also on a Mac, copy the zip into the VM and use its full Linux path, such as `/home/you/Downloads/mission25-lab-kit.zip`. A `FileNotFoundError` means the path is wrong: copy it again. If `wslpath` says `Invalid argument`, the block got no full path: put yours between the single quotes and run it again. Extracting again overwrites only the kit's own files (`mission25.py`, `README.txt`, `reference/` and `sample-seed299/`); your `submission` and `state` folders are left alone.
 
 **Linux**
 
@@ -29,12 +29,22 @@ Get the lab kit first. If you set up the course folder on your Windows desktop, 
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
+# Find mission25-lab-kit.zip in File Explorer, right-click it (in Windows 10, hold Shift while you right-click) and choose
+# Copy as path. Paste it between the single quotes; the double quotes around it may stay. Example:
+# KIT_WIN='"C:\Users\you\Downloads\mission25-lab-kit.zip"'
+KIT_WIN='<full path of the zip>'
+# Take the double quotes out of the path
+KIT_WIN="${KIT_WIN//\"/}"
+# Take away spaces and line ends before and after it
+KIT_WIN="$(printf '%s' "$KIT_WIN" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+# Put the Linux path in KIT: wslpath turns a Windows path into one WSL can open; a path that starts with / stays as it is
+case "$KIT_WIN" in /*) KIT="$KIT_WIN" ;; *) KIT="$(wslpath "$KIT_WIN")" ;; esac
 # Make the lab folder ~/m25mission if it is not there yet
 mkdir -p ~/m25mission
 # Work in the lab folder
 cd ~/m25mission
-# Unpack the lab kit into ~/m25mission with Python's zipfile module (-e = extract; wslpath turns the Windows path into a Linux one; put your user name in place of <you>)
-python3 -m zipfile -e "$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\Lab_Toolkit\Module25\mission25-lab-kit.zip')" ~/m25mission
+# Unpack the lab kit into ~/m25mission with Python's zipfile module (-e = extract)
+python3 -m zipfile -e "$KIT" ~/m25mission
 # List the mission folder and its reference folder
 ls . reference
 )
@@ -762,7 +772,13 @@ That single line is the reference tracer's answer for seed 299. Your own program
 - `submission/checked-trace.json`, written by the checker after a PASS.
 - A short note for Pat and Dana: the closing change you would make first, one second change that would stop the same class of path from opening again, and one thing this evidence cannot tell them (for example, what the recipient did with the file).
 
-**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-25` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](lesson:git) taught. Before anything is published, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
+**Portfolio record.** The folder this step makes is optional for the module and needed for your portfolio.
+
+Before you export or commit anything, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead.
+
+The app writes it for you: on the Portfolio page, open this Mission's write-up and fill in what is missing. The app copies your hand-in boxes into Evidence: read that text before you export. Click **Mark ready**, then open **Check and export** and follow [Publish your portfolio with GitHub Desktop](../../Reference_Library/09_Publish_your_portfolio_on_GitHub.md). The export needs Edge or Chrome. It makes the folder `module-25` with a `README.md` and the folders `files` and `screenshots`, and a `NOTES.md` if you filled in its lines. **Add files** on the write-up copies your scripts, notes and screenshots into them.
+
+**The other way, with Git.** Copy your hand-in files to a folder named `module-25` in your portfolio repository (a repository of your own work, private at first, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](lesson:git) taught. Read it on GitHub as a stranger would before you make the repository public.
 
 ## Check your work
 

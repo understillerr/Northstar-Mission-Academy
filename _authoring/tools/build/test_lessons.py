@@ -5,14 +5,18 @@ Checks every lesson file against the map and the Lesson Standard. Each failing
 lesson is reported by name so one bad file doesn't hide the others.
 """
 import base64
+import concurrent.futures
 import datetime
 import html
 import json
 import os
 import posixpath
 import re
+import shutil
+import subprocess
 import sys
 import unittest
+import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lessonlib as L  # noqa: E402
@@ -1137,6 +1141,332 @@ class ListNumbers(unittest.TestCase):
         rel = next(k for k in b.outputs if k.endswith('_data-representation.md'))
         html = mdrender.render(b.outputs[rel], rel)
         self.assertIn('<ol start="4">', html)
+
+
+class LabKits(unittest.TestCase):
+    """MF-177 and MF-176 (January 1, 2027): every kit has a link a browser can follow, and every kit block takes any path."""
+    LINK = re.compile(r'\[[^\]]+\]\(([^)\s]*Lab_Toolkit/[^)\s]+\.(?:zip|pcap))\)')
+    ONLINE = 'Reading online? Download the kit and use the path of your download below.'
+    # the block's own lines; %(f)s is the file, %(w)s is zip or file
+    BLOCK = ("# Find %(f)s in File Explorer, right-click it (in Windows 10, hold Shift while you right-click) and choose\n"
+             "# Copy as path. Paste it between the single quotes; the double quotes around it may stay. Example:\n"
+             "# KIT_WIN='\"C:\\Users\\you\\Downloads\\%(f)s\"'\n"
+             "KIT_WIN='<full path of the %(w)s>'\n"
+             "# Take the double quotes out of the path\n"
+             'KIT_WIN="${KIT_WIN//\\"/}"\n'
+             "# Take away spaces and line ends before and after it\n"
+             """KIT_WIN="$(printf '%%s' "$KIT_WIN" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"\n"""
+             "# Put the Linux path in KIT: wslpath turns a Windows path into one WSL can open; a path that starts with / stays as it is\n"
+             'case "$KIT_WIN" in /*) KIT="$KIT_WIN" ;; *) KIT="$(wslpath "$KIT_WIN")" ;; esac\n')
+    NOTE = ("Spaces in the path are fine. If it holds an apostrophe, copy the %(w)s to `C:\\Users\\Public\\Documents` first. "
+            "In an Ubuntu VM, also on a Mac, copy the %(w)s into the VM and use its full Linux path, such as `/home/you/Downloads/%(f)s`.")
+
+    ERROR = 'If `wslpath` says `Invalid argument`, the block got no full path: put yours between the single quotes and run it again.'
+    # 26.8 is two words under its limit: there the same news is a comment in the block, right after the line that can fail
+    ERROR_IN_BLOCK = '# Invalid argument here means: no full path in KIT_WIN. No such file or directory further down means: a wrong path'
+    # the one page that may name its kit a second time, before the block: (page, kit, the words that must follow the link)
+    EARLY = {('28-professional-practice-and-portfolio/mission.md', 'mission28-lab-kit.zip'):
+             '. The block that unpacks it is in step 1 of Check your work: run that one block now.'}
+    # where each block may write, below the home folder
+    PLACE = {'handshake.pcap': 'm4lab/packet-capture', '17-04-portal01-evtx.zip': 'm17lab/win/evtx-kit', '17-06-network-forensics-lab.zip': 'm17lab/network',
+             'mission17-seed8.zip': 'm17lab/mission-seed8', 'mission22-lab-kit.zip': 'm22mission', 'mission23-lab-kit.zip': 'm23mission',
+             'mission24-lab-kit.zip': 'm24mission', 'mission25-lab-kit.zip': 'm25mission', '26-08-windows-results.zip': 'm26lab/win/out',
+             'mission26-lab-kit.zip': 'm26mission', 'mission27-lab-kit.zip': 'm27mission', 'mission28-lab-kit.zip': 'm28mission',
+             'missionA-lab-kit.zip': 'missionA', 'missionB-lab-kit.zip': 'missionB'}
+
+    @classmethod
+    def page_problems(cls, rel, text):
+        """What is wrong with the kit links and blocks of one source page. text: as saved, LF."""
+        out = []
+        links = [(m.group(1), m.end()) for m in cls.LINK.finditer(text)]
+        if len(links) == 2 and links[0][0] == links[1][0]:      # a page in EARLY: the second link still has to meet every rule
+            after = cls.EARLY.get((rel, posixpath.basename(links[0][0])))
+            if after and text[links[0][1]:].startswith(after) and links[0][0].startswith('../../Lab_Toolkit/'):
+                links = links[1:]
+        for (page, name), _after in cls.EARLY.items():
+            if rel == page and len(cls.LINK.findall(text)) != 2:
+                out.append('%s: the link to %s is also needed where the script is first needed' % (rel, name))
+        for target, end in links:
+            name = posixpath.basename(target)
+            part = {'f': name, 'w': 'zip' if name.endswith('.zip') else 'file'}
+            if not target.startswith('../../Lab_Toolkit/'):
+                out.append('%s: %s must start with ../../Lab_Toolkit/, which works on GitHub' % (rel, target))
+            if cls.ONLINE not in text[end:end + 300].split('\n')[0]:
+                out.append('%s: no "%s" right after the link to %s' % (rel, cls.ONLINE, name))
+            below = re.sub(r'(?m)^ +(?=\S)', '', text[end:])      # a block inside a numbered step is indented
+            if cls.BLOCK % part not in below:
+                out.append('%s: no standard kit block for %s below its link' % (rel, name))
+            if cls.NOTE % part not in below:
+                out.append('%s: no standard note on paths for %s below its link' % (rel, name))
+            if cls.ERROR not in below and cls.BLOCK % part + cls.ERROR_IN_BLOCK + '\n' not in below:
+                out.append('%s: nothing says what Invalid argument means for %s' % (rel, name))
+        if text.count('KIT_WIN=\'<') != len(links):
+            out.append('%s: %d kit blocks for %d kit links' % (rel, text.count('KIT_WIN=\'<'), len(links)))
+        for i, line in enumerate(text.split('\n'), 1):
+            if re.search(r'Cybersecurity Engineering - Mission Academy|Users\\<you>.*Lab_Toolkit|<course>', line):
+                out.append('%s: line %d depends on the name or place of the course folder' % (rel, i))
+        return out
+
+    @staticmethod
+    def pages():
+        for d, _dirs, names in os.walk(L.LESSONS_DIR):
+            for n in sorted(names):
+                if n.endswith('.md'):
+                    with open(os.path.join(d, n), encoding='utf-8') as f:
+                        yield os.path.relpath(os.path.join(d, n), L.LESSONS_DIR).replace('\\', '/'), f.read()
+
+    @staticmethod
+    def kits():
+        top = os.path.join(L.COURSE, 'Lab_Toolkit')
+        return sorted(os.path.relpath(os.path.join(d, n), top).replace('\\', '/') for d, _s, names in os.walk(top) for n in names
+                      if n.endswith('.zip') or (n.endswith('.pcap') and os.path.basename(d) == 'data'))
+
+    def test_1_links_and_blocks(self):
+        bad = [x for rel, text in self.pages() for x in self.page_problems(rel, text)]
+        self.assertEqual(bad, [], '\n' + '\n'.join(bad))
+
+    def test_2_every_kit_is_linked(self):
+        linked = {m.group(1).split('Lab_Toolkit/')[1] for _rel, text in self.pages() for m in self.LINK.finditer(text)}
+        with open(os.path.join(L.COURSE, 'Lab_Toolkit', 'README.md'), encoding='utf-8') as f:
+            readme = set(re.findall(r'\]\(([^)\s]+\.(?:zip|pcap))\)', f.read()))
+        self.assertEqual(sorted(set(self.kits()) - linked), [], 'a kit that no lesson or Mission links')
+        self.assertEqual(sorted(readme), self.kits(), 'Lab_Toolkit/README.md must link every kit, and nothing else')
+
+    def test_3_the_rule_finds_planted_faults(self):
+        part = {'f': 'x.zip', 'w': 'zip'}
+        good = ('Get [x](../../Lab_Toolkit/M/x.zip). %s\n\n```bash\n%s```\n\n%s %s\n' % (self.ONLINE, self.BLOCK % part, self.NOTE % part, self.ERROR))
+        self.assertEqual(self.page_problems('p', good), [])
+        for old, new, says in (('../../Lab', '../Lab', 'must start with'), ('Reading online? ', '', 'right after the link'),
+                               ('single quotes', 'quotes', 'no standard kit block'), ('Spaces in the path', 'Spaces', 'no standard note'),
+                               ('Invalid argument', 'an error', 'nothing says what'), ('Get [x]', 'Get [x](../../Lab_Toolkit/M/x.zip) [x]', '1 kit blocks for 2 kit links'),
+                               ('[x](../../Lab_Toolkit/M/x.zip)', 'x.zip', '1 kit blocks for 0 kit links'),
+                               ('```bash\n', "```bash\ncp 'C:\\Users\\<you>\\Desktop\\c\\Lab_Toolkit\\x' .\n", 'depends on the name')):
+            self.assertIn(says, ' '.join(self.page_problems('p', good.replace(old, new))), old)
+
+    def test_5_the_path_lines_take_what_a_learner_pastes(self):
+        """The shared lines run for real, with a stand-in for wslpath: quotes, spaces and a line end around the path do no harm."""
+        bash = shutil.which('bash')
+        if os.name == 'nt' or not bash:
+            self.skipTest('the block runs in Linux; CI runs it')
+        part = {'f': 'x.zip', 'w': 'zip'}
+        fake = 'wslpath() { case "$1" in [A-Z]:\\\\*) printf "/mnt/c/%s\\n" "$(printf %s "${1#??\\\\}" | tr "\\\\" /)" ;; *) return 1 ;; esac; }\n'
+        for path, want in (('C:\\My files\\x.zip', '/mnt/c/My files/x.zip'), ('/home/you/My files/x.zip', '/home/you/My files/x.zip')):
+            for pasted in (path, '"%s"' % path, path + ' ', '"%s" ' % path, ' "%s"' % path, '"%s"\r' % path, path + '\r\n'):
+                code = fake + self.BLOCK % part + 'printf "%s" "$KIT"'
+                r = subprocess.run([bash, '-c', code.replace('<full path of the zip>', pasted)], capture_output=True)
+                self.assertEqual((r.returncode, r.stdout.decode()), (0, want), (pasted, r.stderr.decode()))
+
+    @classmethod
+    def block_of(cls, text, name):
+        """The page's own kit block, without the indentation of a numbered step, and the output block printed right after it or None."""
+        end = [m.end() for m in cls.LINK.finditer(text) if posixpath.basename(m.group(1)) == name][-1]
+        found = [(m.group(2), re.sub('(?m)^' + m.group(1), '', m.group(3))) for m in re.finditer(r'(?ms)^( *)```(\w*)\n(.*?)^\1```', text[end:])]
+        i = next(k for k, (_lang, code) in enumerate(found) if "KIT_WIN='<full" in code)
+        return found[i][1], found[i + 1][1] if found[i + 1][0] == 'text' else None
+
+    @classmethod
+    def run_problems(cls, name, kit, text, tmp):
+        """Runs the page's block on the real kit, with a stand-in for wslpath: a good path, then a wrong path and the line as printed,
+        both in an empty home and after the good run. Nothing outside the kit's own folder may appear."""
+        out, (code, shown), place = [], cls.block_of(text, name), cls.PLACE[name]
+        holder = '<full path of the %s>' % ('zip' if name.endswith('.zip') else 'file')
+        good = '"C:\\My files\\%s"' % name
+
+        def run(home, path):
+            work = os.path.join(home, place) if name == 'handshake.pcap' else home      # that page works in this folder already
+            os.makedirs(work, exist_ok=True)
+            r = subprocess.run(['bash', '-c', code.replace("KIT_WIN='" + holder, "KIT_WIN='" + path)], cwd=work, capture_output=True, timeout=60,
+                               env={'HOME': home, 'FAKE_C': tmp, 'PATH': os.path.join(tmp, 'bin') + os.pathsep + os.environ['PATH'], 'LC_ALL': 'C.UTF-8'})
+            return r.returncode, r.stdout.decode('utf-8', 'replace'), r.stderr.decode('utf-8', 'replace')
+
+        def files(home):
+            return {os.path.relpath(os.path.join(d, n), home).replace('\\', '/') for d, _s, names in os.walk(home) for n in names}
+        if name.endswith('.zip'):
+            with zipfile.ZipFile(kit) as z:
+                want = {place + '/' + n for n in z.namelist() if not n.endswith('/')}
+        else:
+            want = {place + '/' + name}
+        used = tempfile.mkdtemp(dir=tmp)
+        code_, said, err = run(used, good)
+        if code_ or err:
+            out.append('the right path fails: %s %s' % (code_, err.strip()[-200:]))
+        if files(used) != want:
+            out.append('the right path leaves other files than the kit holds in ~/%s: %s' % (place, sorted(files(used) ^ want)[:4]))
+        plain = lambda s: re.sub(r'(?m)^Python 3\.[\d.]+$', 'Python 3', s)
+        if shown is not None and plain(said) != plain(shown):
+            out.append('the page shows other output: %r' % said[:200])
+        for path, says in (('"C:\\My files\\no-%s"' % name, 'No such file or directory'), (holder, 'Invalid argument')):
+            for home in (tempfile.mkdtemp(dir=tmp), used):
+                code_, said, err = run(home, path)
+                # 26.8 never unpacks over results that are there: it says so and looks no further
+                stop = name == '26-08-windows-results.zip' and home == used and said.startswith('STOP: out/ already holds files, nothing unpacked.')
+                if not stop and says not in err:
+                    out.append('%s: the error does not say %s: %s' % (path, says, err[-200:]))
+                if not stop and (said or not code_):
+                    out.append('%s: looks like success: exit code %s, output %r' % (path, code_, said[:100]))
+                if files(home) != (want if home == used else set()):
+                    out.append('%s: changes files' % path)
+        return out
+
+    @classmethod
+    def fake_windows(cls, tmp):
+        """A drive C: in tmp with every kit in the folder My files, and a wslpath that reads it."""
+        os.makedirs(os.path.join(tmp, 'bin'))
+        os.makedirs(os.path.join(tmp, 'My files'))
+        with open(os.path.join(tmp, 'bin', 'wslpath'), 'w', encoding='utf-8', newline='\n') as f:
+            f.write('#!/bin/sh\ncase "$1" in\n[A-Z]:\\\\*) printf \'%s/%s\\n\' "$FAKE_C" "$(printf %s "${1#???}" | tr \'\\\\\' /)" ;;\n'
+                    '*) echo "wslpath: $1: Invalid argument" >&2; exit 1 ;;\nesac\n')
+        os.chmod(os.path.join(tmp, 'bin', 'wslpath'), 0o755)
+        kits = {}
+        for rel in cls.kits():
+            kits[posixpath.basename(rel)] = os.path.join(tmp, 'My files', posixpath.basename(rel))
+            shutil.copy(os.path.join(L.COURSE, 'Lab_Toolkit', *rel.split('/')), kits[posixpath.basename(rel)])
+        return kits
+
+    def test_6_every_block_runs_on_its_real_kit(self):
+        if os.name == 'nt' or not shutil.which('bash'):
+            self.skipTest('the blocks run in Linux; CI runs them')
+        with tempfile.TemporaryDirectory() as tmp:
+            kits, jobs = self.fake_windows(tmp), {}
+            for rel, text in self.pages():
+                for m in self.LINK.finditer(text):
+                    jobs[(rel, posixpath.basename(m.group(1)))] = text
+            self.assertEqual(sorted(name for _rel, name in jobs), sorted(self.PLACE), 'every kit has one page and one folder')
+            with concurrent.futures.ThreadPoolExecutor(4) as pool:
+                done = pool.map(lambda j: ['%s: %s' % (j[0][0], x) for x in self.run_problems(j[0][1], kits[j[0][1]], j[1], tmp)], jobs.items())
+                bad = [x for one in done for x in one]
+            self.assertEqual(bad, [], '\n' + '\n'.join(bad))
+            # faults planted in real pages: each must be seen
+            text = {name: t for (_rel, name), t in jobs.items()}
+            for name, old, new, says in (
+                    ('mission22-lab-kit.zip', '-e "$KIT"', '-e "$K"', 'the right path fails'),
+                    ('mission22-lab-kit.zip', '-e "$KIT" ~/m22mission', '-e "$KIT" ~', 'other files than the kit holds'),
+                    ('mission23-lab-kit.zip', 'set -eu\n', '', 'looks like success'),
+                    ('17-04-portal01-evtx.zip', 'set -eu\n', '', 'looks like success'),
+                    ('17-06-network-forensics-lab.zip', 'set -eu\n', '', 'looks like success'),
+                    ('missionA-lab-kit.zip', 'seed220\n```', 'seed221\n```', 'the page shows other output')):
+                code = self.block_of(text[name], name)
+                at = text[name].index("KIT_WIN='<full")
+                head, tail = text[name][:at], text[name][at:]
+                if old in head[-900:] and old not in tail[:1500]:
+                    k = head.rindex(old)
+                    planted = head[:k] + new + head[k + len(old):] + tail
+                else:
+                    planted = head + tail.replace(old, new, 1)
+                self.assertNotEqual(self.block_of(planted, name), code, (name, old))
+                self.assertIn(says, ' '.join(self.run_problems(name, kits[name], planted, tmp)), (name, old))
+
+    def test_7_the_way_to_the_kits(self):
+        with open(os.path.join(L.COURSE, 'Reference_Library', '06_Downloads_and_Templates.md'), encoding='utf-8') as f:
+            self.assertIn('](../Lab_Toolkit/README.md)', f.read())
+        with open(os.path.join(L.COURSE, 'Lab_Toolkit', 'README.md'), encoding='utf-8') as f:
+            self.assertIn('On GitHub, click the kit, then the download button.', f.read())
+        for rel, text in self.pages():
+            self.assertNotRegex(text, r"the zip's path, the user name", rel)
+
+    def test_4_the_build_makes_links_the_app_can_follow(self):
+        import build
+        html = lambda t, rel: build.mdrender.render(t, rel)
+        self.assertEqual(html('[a](../../Lab_Toolkit/M/x.zip)', 'Lessons/M/a.md'), '<p><a href="../Lab_Toolkit/M/x.zip" download>a</a></p>')
+        self.assertEqual(html('[a](M/x.zip)', 'Lab_Toolkit/README.md'), '<p><a href="../Lab_Toolkit/M/x.zip" download>a</a></p>')
+        self.assertIn('data-doc="Lab_Toolkit/README.html"', html('[a](../../Lab_Toolkit/README.md)', 'Lessons/M/a.md'))
+        self.assertEqual(html('[a](../My_Work/t.csv)', 'Reference_Library/a.md'), '<p><a href="../My_Work/t.csv">a</a></p>')
+        b = build.Build()
+        b.generate()
+        self.assertEqual(b.problems, [])
+        listed = {'Lab_Toolkit/Module22/mission22-lab-kit.zip'}
+        for target, says in (('../../Lab_Toolkit/Module22/mission22-lab-kit.zip', ''), ('../../Lab_Toolkit/Module22/none.zip', 'no such file'),
+                             ('../../Lab_Toolkit/module22/mission22-lab-kit.zip', 'no such file'), ('../Lab_Toolkit/Module22/mission22-lab-kit.zip', 'points to Lessons/Lab_Toolkit'),
+                             ('../../Lab_Toolkit/Module23/mission23-lab-kit.zip', 'not in App/Verification')):
+            got = build.kit_link_problems('Lessons/M/a.md', '[a](%s)' % target, listed)
+            self.assertEqual(len(got), 1 if says else 0, got)
+            self.assertIn(says, ' '.join(got))
+
+
+class PortfolioRecord(unittest.TestCase):
+    """MF-85 (January 1, 2027): the last step of a Mission names the app's export first and never says the module waits for it."""
+
+    # What differs by Mission, and nothing else does: the last words of the check, and what Add files copies.
+    PUBLISH = {'7': 'publish your report and evidence tables instead.', '8': 'publish your own tool, tests and report instead.',
+               '17': 'publish the report and your `answer.json` instead.',
+               'C': 'publish the report, the evidence table and your detection instead, never the atomic test files.'}
+    FILES = {'28': 'those evidence files', 'C': '`report.md`, `evidence.csv`, your detection and your screenshots'}
+
+    @classmethod
+    def record(cls, number):
+        """The whole portfolio record of one Mission, word for word."""
+        code = ('0' + number)[-2:] if number.isdigit() else number
+        early, late = number.isdigit() and int(number) < 8, not number.isdigit() or number == '28'
+        start = ("Not ready for GitHub? Keep your files in this Mission's folder in `My_Work` and go on; you can export all write-ups later. "
+                 'Reading online, where there is no `My_Work`? Keep them in a folder of your own.\n\n') if early else ''
+        jordan = (' In this Mission the hand-in files speak as Jordan, who wrote the tool; you did not. So `PORTFOLIO.md`, `HANDOFF.md`, `facts.json` and '
+                  '`repo.bundle` stay private. Write the record as yourself, with five sections: What it is (a supplied FAKE project: what the course gave you, '
+                  'what you found, repaired and wrote, and what help you had), Reproduce (the name of this Mission and the seed, because the kit\'s code is not '
+                  'included), Evidence, Skills shown, What it does not show. As evidence add your `reproduce.sh`, a part of your own runbook without names, and '
+                  'the PASS line, which is a self-check.') if number == '28' else ''
+        return ('**Portfolio record.** ' + start + 'The folder this step makes is optional for the module and needed for your portfolio.' + jordan + '\n\n'
+                'Before you export or commit anything, check that every file is your own work on fake or lab data and holds no real name, address, credential '
+                'or key. ' + ("Do not publish the lab kit's own code." if number == '28' else
+                              'Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; '
+                              + cls.PUBLISH.get(number, 'publish the report and the detections instead.')) + '\n\n'
+                "The app writes it for you: on the Portfolio page, open this Mission's write-up and fill in what is missing. The app copies your hand-in boxes "
+                'into Evidence' + ('. In this Mission, delete that text and write your own.' if number == '28' else ': read that text before you export.') +
+                ' Click **Mark ready**, then open **Check and export** and follow '
+                '[Publish your portfolio with GitHub Desktop](../../Reference_Library/09_Publish_your_portfolio_on_GitHub.md). The export needs Edge or Chrome. '
+                'It makes the folder `module-' + code + '` with a `README.md` and the folders `files` and `screenshots`, and a `NOTES.md` if you filled in its '
+                'lines. **Add files** on the write-up copies ' + cls.FILES.get(number, 'your scripts, notes and screenshots') + ' into them.\n\n' +
+                ('**The other way, with Git, comes later.** You learn Git in *Git fundamentals* and commit Modules 1 to 8 together when you finish Module 8. '
+                 'Then copy your hand-in files' if early else '**The other way, with Git.** Copy ' + ('that evidence' if number == '28' else 'your hand-in files')) +
+                ' to a folder named `module-' + code + '` in your portfolio repository (a repository of your own work, private at first, described in ' +
+                ('[Building a portfolio](lesson:portfolio)' if late else '*Building a portfolio*') + '). Add a `README.md` with five sections: What it is, '
+                'Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, '
+                'what you would check next. ' +
+                ('' if early else 'Do the same for Missions 1 to 7, in the folders `module-01` to `module-07`. Commit all eight together and push, as '
+                 '[Git fundamentals](lesson:git) taught. ' if number == '8' else 'Commit and push it, as [Git fundamentals](lesson:git) taught. ') +
+                'Read it on GitHub as a stranger would before you make the repository public.\n\n')
+
+    @classmethod
+    def problems(cls, number, text):
+        out = []
+        if re.search(r'not finished until (?:this|the|that) folder', text):
+            out.append('says the module is not finished until a folder exists')
+        rec = re.findall(r'(?ms)^\*\*Portfolio record\.\*\*.*?(?=^## |\Z)', text)      # all its paragraphs
+        if len(rec) != 1:
+            return out + ['%d portfolio records' % len(rec)]
+        want = cls.record(number)
+        if rec[0] != want:
+            i = next((k for k, (a, b) in enumerate(zip(rec[0], want)) if a != b), min(len(rec[0]), len(want)))
+            out.append('the record differs from the shared text: %r, expected %r' % (rec[0][max(0, i - 30):i + 60], want[max(0, i - 30):i + 60]))
+        return out
+
+    def test_planted_faults_are_found(self):
+        for number in ('1', '8', '22', '28', 'C'):
+            good = 'x\n\n' + self.record(number) + '## Check your work\n'
+            self.assertEqual(self.problems(number, good), [])
+            for old, new in (('is optional', 'is not optional'), ('Edge or Chrome', 'any browser'), ('The app copies', 'The app never copies'),
+                             ('credential or key. ', 'credential or key. Publish your keys too. '), ('private at first', 'public'),
+                             ('if you filled in its lines', 'always'), ('\n\n## Check', '\n\nPublish your keys too.\n\n## Check'),
+                             ('`module-', '`module-9'), ('**Portfolio record.**', '**Record.**')):
+                self.assertIn(old, good)
+                self.assertEqual(len(self.problems(number, good.replace(old, new, 1))), 1, (number, old))
+
+    def test_every_record(self):
+        bad = []
+        for m in CUR['modules']:
+            if m['number'] == '0':      # Module 0 asks for no portfolio record
+                continue
+            with open(os.path.join(L.LESSONS_DIR, L.mission_source_rel(m)), encoding='utf-8') as f:
+                bad += ['Mission %s: %s' % (m['number'], x) for x in self.problems(m['number'], f.read())]
+        self.assertEqual(bad, [], '\n' + '\n'.join(bad))
+
+    def test_the_folder_is_the_one_the_app_writes(self):
+        with open(os.path.join(L.COURSE, 'App', 'app.js'), encoding='utf-8') as f:
+            app = f.read()
+        for part in ("function writeupFolder(m) { return m.cap ? m.folder : 'module-' + missionCode(m.number); }",
+                     "return /^[0-9]+$/.test(String(n)) ? ('0' + n).slice(-2) : String(n);", "getDirectoryHandle('files', { create: true })",
+                     "getDirectoryHandle('screenshots', { create: true })", "writeGenerated(sub, 'NOTES.md', notes)", "if (/\\n- /.test(notes) || (await hasEntry(sub, 'NOTES.md', 'file')))",
+                     "if (key === 'evidence' && !m.cap) {\n      const h = handinMarkdown(idx, progress, m);", "esc(handInFolder(m))", "getDirectoryHandle(handInFolder(m), { create: true })", '>Mark ready</button>', "'Check and export'"):
+            self.assertIn(part, app, 'app.js changed what it exports: read the portfolio records again')
 
 
 if __name__ == '__main__':

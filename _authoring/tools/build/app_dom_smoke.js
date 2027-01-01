@@ -61,6 +61,59 @@ vc.on('error', e => errs.push('console.error: ' + e));
   { const hb = d.querySelector('textarea[data-handin="1|0"]'), was = d.querySelector('.handin-state').textContent; hb.value = 'x'; hb.dispatchEvent(new w.Event('input', { bubbles: true }));
     const now = [...d.querySelectorAll('.handin-state, .attempts > h2')].map(x => x.textContent); hb.value = ''; hb.dispatchEvent(new w.Event('input', { bubbles: true }));
     R.push(['MF-101 the Mission stops reading "not started" while its first box is filled in', /not started/.test(was) && now.length === 3 && now.every(x => /draft written, not handed in/.test(x)) && /not started/.test(d.querySelector('.handin-state').textContent)]); }
+  { // January 1, 2027 (audit R-17): a seed from the head of the page, the module test by its address, a module set aside
+    const rec = () => JSON.parse(w.localStorage.getItem('northstar-progress-v4')), key = k => d.querySelector('#content ' + k); let clip = null; const was = w.navigator.clipboard;
+    Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: { writeText: t => { clip = t; return Promise.resolve(); } } });
+    await go('#mission/22'); key('#my-seed [data-action="mission-start"]').click(); const seed = rec().modules['22'].mission.attempts[0].seed, focus = d.activeElement.getAttribute('data-action'); key('#my-seed [data-action="copy-seed"]').click(); await new Promise(r => setTimeout(r, 20));
+    R.push(['R17 the seed is made, shown and copied at the top of the page, and matches the attempt', Number.isInteger(seed) && focus === 'copy-seed' && clip === '--seed ' + seed && /Copied: --seed/.test(d.getElementById('status').textContent) && key('#my-seed').textContent.indexOf('seed ' + seed) >= 0]);
+    // without the clipboard API: the hidden box takes the focus, and the button gets it back
+    const exec = d.execCommand; Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: undefined }); let box = null; d.execCommand = () => { box = d.querySelector('textarea[readonly]'); box.focus(); return true; };
+    key('#my-seed [data-action="copy-seed"]').focus(); key('#my-seed [data-action="copy-seed"]').click(); await new Promise(r => setTimeout(r, 20)); d.execCommand = exec;
+    R.push(['R17 copying without the clipboard API keeps the focus on the button', !!box && !box.isConnected && d.activeElement === key('#my-seed [data-action="copy-seed"]')]);
+    Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: was });
+    await go('#module/7/test'); const tc = key('#module-test');
+    R.push(['R17 module/7/test opens the test section and puts the focus there', !tc.classList.contains('folded') && tc.querySelector('.fold-btn').getAttribute('aria-expanded') === 'true' && d.activeElement === tc && d.title.startsWith('Module 7')]);
+    await go('#module/7'); R.push(['R17 the module page itself still opens with the test closed', key('#module-test').classList.contains('folded')]);
+    await go("#mission/1/~If%20your%20computer%20can't%20run%20a%20VM"); const sec = d.activeElement;
+    R.push(['R17 a link to a section opens it', sec.classList.contains('card') && !sec.classList.contains('folded') && /^If your computer can't run a VM/.test(sec.querySelector('.fold-title').textContent)]);
+    const asides = () => JSON.parse(w.localStorage.getItem(w.NorthstarApp.ASIDE_KEY)).modules;
+    await go('#module/0'); const readNow = () => Object.keys(rec().lessons).filter(k => rec().lessons[k].read).sort().join(), readWas = readNow(), m0read = [...d.querySelectorAll('#content ol.lessons a[href^="#lesson/"]')].map(x => x.getAttribute('href').slice(8)); key('[data-action="aside"]').focus(); key('[data-action="aside"]').click();
+    R.push(['R17 I already know this module: stored apart, nothing read, the focus on the undo', !!asides()['0'].on && !/aside/.test(w.localStorage.getItem('northstar-progress-v4')) && readNow() === readWas && m0read.length > 1 && m0read.some(x => !(rec().lessons[x] || {}).read) && key('[data-action="aside"]').getAttribute('data-on') === '0' && d.activeElement === key('[data-action="aside"]') && /^Module 0 \(.+\) is set aside\..*Nothing is marked read/.test(d.getElementById('status').textContent)]);
+    await go('#home'); R.push(['R17 Continue passes over Module 0', /^#lesson\//.test(key('.hero .btn.primary').getAttribute('href')) && /Lesson 1\./.test(key('.hero .btn.primary').textContent)]);
+    await go('#module/0'); key('[data-action="aside"]').click(); await go('#home');
+    R.push(['R17 undo brings it back', !!asides()['0'].off && /Lesson 0\.1/.test(key('.hero .btn.primary').textContent)]);
+    { // another window of the course sets a module aside: only that key changes
+      const K = w.NorthstarApp.ASIDE_KEY, t = JSON.stringify({ old: [], modules: { 0: { on: '2099-01-01T00:00:00.000Z' } } }), was = w.localStorage.getItem(K); await go('#module/0'); w.localStorage.setItem(K, t); w.dispatchEvent(new w.StorageEvent('storage', { key: K, newValue: t })); const on = !!key('.aside-note');
+      w.localStorage.setItem(K, was); w.dispatchEvent(new w.StorageEvent('storage', { key: K, newValue: was })); R.push(['R17 a module set aside in another window shows here at once, and so does the undo', on && !key('.aside-note')]); }
+    { // the same as the first thing ever saved, or the first after Clear: the other window hears of the key before there is a record
+      const K = w.NorthstarApp.ASIDE_KEY, P = w.NorthstarApp.PROGRESS_KEY, LS = w.localStorage, keep = [P, K, w.NorthstarApp.PARTS_KEY].map(k => [k, LS.getItem(k)]), ev = (k, v) => w.dispatchEvent(new w.StorageEvent('storage', { key: k, newValue: v }));
+      await go('#module/0'); LS.removeItem(P); LS.removeItem(K); ev(P, null); const cleared = !key('.aside-note') && !Object.keys(JSON.parse(LS.getItem(P) || '{"lessons":{}}').lessons).length;
+      const t = JSON.stringify({ old: [], modules: { 0: { on: '2099-01-01T00:00:00.000Z' } } }); LS.setItem(K, t); ev(K, t); const there = LS.getItem(K) === t;
+      const r = JSON.stringify(w.NorthstarApp.emptyProgress()); LS.setItem(P, r); ev(P, r); const shown = !!key('.aside-note') && LS.getItem(K) === t;
+      LS.removeItem(P); LS.setItem(K, t); ev(P, null); const late = LS.getItem(K) === t && !key('.aside-note'); // cleared there and set aside again before this window heard of the clear
+      R.push(['R17 a module set aside as the first thing saved in another window is kept and shown', there && shown]); R.push(['R17 a clear in another window clears here too, and never deletes the key that window may have written since', cleared && late]);
+      keep.forEach(([k, v]) => v === null ? LS.removeItem(k) : LS.setItem(k, v)); ev(P, LS.getItem(P)); }
+    await go('#exam/sc200'); R.push(['R17 the menu entry Exam maps is current on a map page', d.querySelector('[data-nav="exams"]').getAttribute('aria-current') === 'page' && d.querySelector('[data-nav="exams"]').closest('.navgroup').classList.contains('current')]);
+    d.querySelector('[data-nav="stuck"]').click(); await new Promise(r => setTimeout(r, 30)); R.push(['R17 Stuck? in the menu opens its page and is marked', /stuck/i.test(key('h1').textContent) && d.querySelector('[data-nav="stuck"]').getAttribute('aria-current') === 'page']);
+    const click = async a => { a.click(); await new Promise(r => setTimeout(r, 40)); }, setup = '#doc/' + encodeURIComponent('Reference_Library/Lab_Setup/00_Shared_Setup.html');
+    const opened = re => { const c = d.activeElement; return c.classList.contains('card') && !c.classList.contains('folded') && re.test(c.querySelector('.fold-title, h2').textContent); };
+    await go('#lesson/windows-logging'); const l90 = [...d.querySelectorAll('#content a[href$="#when-the-90-days-are-over"]')][0];
+    if (l90) await click(l90);
+    R.push(['R17 a link to a heading of another page opens that section and puts the focus there', !!l90 && opened(/^When the 90 days are over/) && /70_windows11/.test(w.location.hash)]);
+    await go(setup); const lArm = d.querySelector('#content a[href$="#mac-or-windows-on-an-arm-processor"]'); if (lArm) { await click(lArm); }
+    R.push(['R17 a link to a heading of the same page does too', !!lArm && opened(/^Mac, or Windows on an ARM processor/)]);
+    d.querySelector('#content h1').focus(); const again = d.querySelector('#content a[href$="#mac-or-windows-on-an-arm-processor"]'); if (again) await click(again);
+    R.push(['R17 the same link works a second time', !!again && opened(/^Mac, or Windows on an ARM processor/)]);
+    await go(setup); const lx = d.querySelector('#content a[href$="#mac-or-windows-on-an-arm-processor"]'); if (lx) { lx.setAttribute('href', lx.getAttribute('href').replace(/#.*/, '#no-such-heading')); await click(lx); }
+    R.push(['R17 a link to a heading that is not there opens the page at its top', !!lx && d.activeElement === d.querySelector('#content h1') && /What your computer needs/.test(d.activeElement.textContent)]);
+    await go(setup); const lb = d.querySelector('#content a[href$="#mac-or-windows-on-an-arm-processor"]'); if (lb) { lb.removeAttribute('data-doc'); lb.setAttribute('href', '#every-lab-with-a-virtual-machine-or-a-container'); await click(lb); }
+    R.push(['R17 a bare #heading in a page opens that heading on the same page', !!lb && opened(/^Every lab with a virtual machine/) && w.location.hash.indexOf(setup) === 0]);
+    await go('#lesson/windows-logging'); const h3 = [...d.querySelectorAll('#content section.card h3')].filter(x => x.closest('.folded') && !x.closest('details'))[0], t3 = h3 && h3.textContent; w.location.hash = '#lesson/windows-logging/~' + encodeURIComponent('#' + (h3 ? w.NorthstarApp.headingSlug(t3) : 'x')); await new Promise(r => setTimeout(r, 40));
+    R.push(['R17 a smaller heading gets the focus itself, in its opened card', !!h3 && d.activeElement.tagName === 'H3' && d.activeElement.textContent === t3 && !d.activeElement.closest('.folded')]);
+    await go(setup); const lo = [...d.querySelectorAll('#content a[data-doc]')].filter(a => a.getAttribute('href').indexOf('#') < 0)[0]; await click(lo);
+    R.push(['R17 an ordinary link between pages keeps its plain address and opens at the top', w.location.hash.indexOf('~') < 0 && w.location.hash !== setup && d.activeElement === d.querySelector('#content h1')]);
+    await go('#mission/1');
+  }
   const asks0 = []; w.confirm = q => { asks0.push(q); return false; };
   d.querySelector('[data-action="mission-handin"]').click();
   R.push(['MF-101 empty boxes: the hand-in asks first, and No records nothing', /hand-in box(es)? (is|are) empty/.test(asks0[0]) && !(JSON.parse(w.localStorage.getItem('northstar-progress-v4')).modules['1'] || {}).mission]);
@@ -384,6 +437,51 @@ vc.on('error', e => errs.push('console.error: ' + e));
   delete home.dirs.My_Work; note('new My_Work'); await saveTop(); T('FOLDER a missing My_Work is made', !!home.dirs.My_Work && /new My_Work/.test(home.dirs.My_Work.files['progress.json'] || ''), status());
   T('FOLDER no check picture is left behind', !Object.keys(home.files).length && !work.files['northstar-folder-check.gif'], Object.keys(home.files).join());
   }
+  // The export page (January 1, 2027, third reader): a button acts on the finding it was drawn for, or on nothing; Add files
+  // shows its list; a file the learner edited is kept until the button says otherwise.
+  { const T = (n, c, why) => R.push([n + (c ? '' : ' -> ' + why), !!c]), store3 = new Map(), put = (o, k, v) => { o.modules['3'] = o.modules['3'] || {}; const u = o.modules['3'].writeup = o.modules['3'].writeup || { f: {}, ready: '2027-01-01' }; u.f[k] = v; return o; };
+    const p0 = { version: 4, lessons: {}, modules: {} }; put(p0, 'summary', 'By Jane Doe.'); put(p0, 'step0', 'db_password=hunter22'); put(p0, 'step1', 'password: Real-Secret-77x'); put(p0, 'learned', 'see password: Garden-88b'); put(p0, 'wrong', 'password: same-One-1'); put(p0, 'check', 'password: same-One-1');
+    store3.set('northstar-progress-v4', JSON.stringify(p0));
+    const w3 = (await JSDOM.fromFile(root + '/Start_Here.html', { runScripts: 'dangerously', resources: page.resources, virtualConsole: vc, url: 'file://' + root + '/Start_Here.html#portfolio/export',
+      beforeParse(x) { Object.defineProperty(x, 'localStorage', { value: { getItem: k => store3.has(k) ? store3.get(k) : null, setItem: (k, v) => store3.set(k, String(v)), removeItem: k => store3.delete(k), key: i => [...store3.keys()][i] || null, get length() { return store3.size; } } }); x.scrollTo = () => {}; x.HTMLElement.prototype.scrollIntoView = () => {}; x.Image = w.Image; x.TextDecoder = x.TextDecoder || TextDecoder; } })).window, d3 = w3.document;
+    await new Promise(r => w3.addEventListener('load', r));
+    const pause = n => new Promise(r => setTimeout(r, n)), rows = () => [...d3.querySelectorAll('#export-findings li.flag')].map(x => x.querySelector('.kind').textContent + '|' + x.textContent), btn = (a, t) => [...d3.querySelectorAll('[data-action="' + a + '"]')].find(b => b.closest('li').textContent.indexOf(t) >= 0);
+    const words = async (t, n) => { const b = d3.getElementById('own-words-box'); b.focus(); b.value = t; b.dispatchEvent(new w3.Event('input', { bubbles: true })); if (n) await pause(n); return b; }, field = k => JSON.parse(store3.get('northstar-progress-v4')).modules['3'].writeup.f[k], said3 = () => d3.getElementById('status').textContent;
+    T('EXPORT each button names its place and line', [...d3.querySelectorAll('#export-findings button')].length >= 8 && [...d3.querySelectorAll('#export-findings button')].every(b => / in .+, line \d+$/.test(b.getAttribute('aria-label')) && b.getAttribute('aria-label').indexOf(b.textContent) === 0), [...d3.querySelectorAll('#export-findings button')].map(b => b.getAttribute('aria-label')).join(' # '));
+    T('EXPORT the two lines for NOTES.md have names of their own', rows().filter(r => /one thing that went wrong/.test(r)).length === 1 && rows().filter(r => /what you would check next/.test(r)).length === 1, rows().join(' # '));
+    await words('Jane Doe\nhunter'); btn('find-pass', 'password: Garden').click();   // at once: the list on the page is still the old one
+    T('EXPORT words typed, not drawn yet: the button passes its own line and no other', rows().filter(r => /^You checked/.test(r)).length === 1 && /Garden/.test(rows().find(r => /^You checked/.test(r)) || '') && rows().some(r => /^Must fix.*Real-Sec/.test(r.replace(/\n/g, ' '))), rows().join(' # '));
+    await words('', 400); await words('Jane Doe\nhunter'); btn('wu-fix', 'Real-Sec').click();
+    T('EXPORT words typed, not drawn yet: Replace changes its own text and no other', field('step1') === 'password: [REDACTED]' && field('step0') === 'db_password=hunter22' && field('summary') === 'By Jane Doe.' && !!d3.activeElement && d3.activeElement.getAttribute('data-action') === 'wu-fix', JSON.stringify([field('step0'), field('step1'), field('summary')]));
+    await words('', 400); const box = await words('Jane Doe', 400);
+    T('EXPORT the list follows the words, and the box keeps the focus', rows().some(r => /word on your own list/.test(r)) && d3.activeElement === box && box.isConnected && /1 word/.test(d3.getElementById('own-words-count').textContent), rows().join(' # '));
+    const late = btn('wu-fix', 'hunter22'); { const o = JSON.parse(store3.get('northstar-progress-v4')); put(o, 'step0', 'nothing here'); store3.set('northstar-progress-v4', JSON.stringify(o)); w3.dispatchEvent(new w3.StorageEvent('storage', { key: 'northstar-progress-v4', newValue: store3.get('northstar-progress-v4') })); await pause(80); }
+    { const b = btn('wu-fix', 'same-One') || late; b.setAttribute('data-id', '0000000000000000'); const was = store3.get('northstar-progress-v4'); b.click(); T('EXPORT a finding that is gone: nothing is changed, and the page says so', store3.get('northstar-progress-v4') === was && /nothing was done/.test(said3()), said3()); }
+    btn('find-pass', 'one thing that went wrong').click();
+    T('EXPORT the button for one NOTES.md line leaves the other', rows().filter(r => /^You checked/.test(r) && /went wrong/.test(r)).length === 1 && rows().filter(r => /^Must fix/.test(r) && /check next/.test(r)).length === 1, rows().join(' # '));
+    // a folder in memory
+    const mem = (name, e) => { const no = () => { const x = new Error('no'); x.name = 'NotFoundError'; return x; }, D = { kind: 'directory', name: name, e: e || {} };
+      const fh = n => ({ kind: 'file', name: n, getFile: async () => one(n, D.e[n]), createWritable: async () => { let t = ''; return { write: async x => { t += typeof x === 'string' ? x : await x.text(); }, close: async () => { D.e[n] = t; }, abort: async () => {} }; } }), isD = v => v && v.kind === 'directory';
+      D.getFileHandle = async (n, o) => { if (!(n in D.e) || isD(D.e[n])) { if (!(o && o.create)) throw no(); D.e[n] = ''; } return fh(n); }; D.getDirectoryHandle = async (n, o) => { if (!isD(D.e[n])) { if (!(o && o.create)) throw no(); D.e[n] = mem(n); } return D.e[n]; };
+      D.values = async function* () { for (const n of Object.keys(D.e)) yield isD(D.e[n]) ? D.e[n] : fh(n); }; return D; };
+    const one = (n, t) => ({ name: n, size: t.length, text: async () => t, arrayBuffer: async () => new Uint8Array(Buffer.from(t)).buffer, slice() { return this; } }), pf = mem('pf'), pick = (n, t) => ({ name: n, getFile: async () => one(n, t) });
+    w3.showDirectoryPicker = async () => pf; w3.showOpenFilePicker = async () => [pick('lab.sh', 'echo hi\nPASSWORD=Hunter22abc\n'), pick('scan.txt', 'mail jane.roe@gmail.com\nfrom 81.2.69.142\n'), pick('report.docx', 'PK\x03\x04aaaa'), pick('id_rsa', '-----BEGIN RSA PRIVATE KEY-----\nMIIEmadeup\n')];
+    w3.location.hash = '#writeup/3'; await pause(60); d3.querySelector('[data-action="wu-addfiles"]').click(); await pause(150);
+    const res = () => d3.getElementById('add-result'), files3 = () => Object.keys(pf.e['module-03'].e.files.e).sort().join();
+    T('EXPORT Add files shows all it found, with lines, and what it could not read', !!res() && /lab\.sh, line 2/.test(res().textContent) && /Look at.*Email address.*scan\.txt, line 1/.test(res().textContent.replace(/\n/g, ' ')) && /81\.2\.69\.142/.test(res().textContent) && /report\.docx.*Not read by the app/.test(res().textContent) && files3() === 'report.docx,scan.txt', (res() ? res().textContent.slice(0, 600) : 'no list') + files3() + said3());
+    T('EXPORT a key among them has no button', res().querySelectorAll('[data-action="find-pass"]').length === 1);
+    res().querySelector('[data-action="find-pass"]').click(); await pause(150);
+    T('EXPORT the refused file is copied once its line is waved through', files3() === 'lab.sh,report.docx,scan.txt' && /files\/lab\.sh \|/.test(field('files')) && /copied into/.test(res().textContent) && !res().querySelector('[data-action="find-pass"]'), files3() + said3());
+    // edited files. The write-up is cleaned first, so that the export runs
+    { const o = JSON.parse(store3.get('northstar-progress-v4')); ['step0', 'step1', 'learned', 'wrong', 'check', 'summary'].forEach(k => put(o, k, 'All good.')); store3.set('northstar-progress-v4', JSON.stringify(o)); w3.dispatchEvent(new w3.StorageEvent('storage', { key: 'northstar-progress-v4', newValue: store3.get('northstar-progress-v4') })); await pause(80); }
+    w3.location.hash = '#portfolio/export'; await pause(60); await words('', 400); const exp = async () => { d3.querySelector('[data-action="portfolio-export"]').click(); await pause(200); }; await exp();
+    const sub = pf.e['module-03']; T('EXPORT the line waved through in Add files holds at the export too', /Exported/.test(d3.getElementById('export-result').textContent) && !!sub && /All good/.test(sub.e['README.md'] || ''), (d3.getElementById('export-result') || {}).textContent);
+    sub.e['README.md'] = sub.e['README.md'].replace('All good.', 'MY OWN HOURS.'); await exp();
+    const rep = () => d3.querySelector('[data-action="file-replace"]'); T('EXPORT an edited README.md is kept and named', /MY OWN HOURS/.test(sub.e['README.md']) && !!rep() && /module-03\/README\.md/.test(rep().getAttribute('aria-label')), (d3.getElementById('export-result') || {}).textContent);
+    rep().click(); T('EXPORT the button says what the next export does, and can be taken back', /Keep my edited file/.test(rep().textContent) && /MY OWN HOURS/.test(sub.e['README.md']) && d3.activeElement === rep()); await exp();
+    T('EXPORT then the file is replaced, and named', !/MY OWN HOURS/.test(sub.e['README.md']) && !rep() && /replaced with the new text: module-03\/README\.md/.test(d3.getElementById('export-result').textContent), d3.getElementById('export-result').textContent);
+    T('EXPORT nothing that was waved through or found is stored', ![...store3.entries()].some(e => e[0] !== 'northstar-progress-v4' && /Hunter22abc|same-One/.test(e[1])) && !/Hunter22abc|passed|replace/.test(store3.get('northstar-progress-v4')));
+    w3.close(); }
   console.log(JSON.stringify({ results: R.filter(r => !r[1]).map(r => r[0]), passed: R.filter(r => r[1]).length, total: R.length, errors: errs.slice(0, 10) }));
   page.end(R);
   w.close();

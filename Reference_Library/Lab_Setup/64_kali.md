@@ -17,7 +17,7 @@
 
 All `VBoxManage` commands run in an ordinary PowerShell window on your PC.
 
-1. On Kali's Get Kali page, open **Pre-built Virtual Machines** and download the **VirtualBox** image: a `.7z` file named like `kali-linux-2026.3-virtualbox-amd64.7z` (2026.3 was the current release on December 11, 2026; the lessons ran on 2026.1 and 2026.2). Don't take the VMware, Hyper-V or QEMU image, and don't take an Installer image: the pre-built VirtualBox image is already installed and only needs importing.
+1. On Kali's Get Kali page, open **Pre-built Virtual Machines** and download the **VirtualBox** image: a `.7z` file named like `kali-linux-2026.3-virtualbox-amd64.7z` (2026.3 was the current release on December 11, 2026; the lessons ran on 2026.1 and 2026.2). Don't take the VMware, Hyper-V or QEMU image, and don't take an Installer image: the pre-built VirtualBox image is already installed and only needs importing. On an ARM computer (a Mac with an Apple chip, or Windows on ARM) this image won't start: Kali publishes it for Intel and AMD processors only. Kali also has an arm64 installer image, which the course didn't try. Metasploitable 2's image is made for Intel and AMD processors too, so Lessons 22.7 to 22.10 need such a computer.
 
 2. Check the download before you unpack it. Kali publishes the list of hashes, `SHA256SUMS`, and its signature, `SHA256SUMS.gpg`, at `https://cdimage.kali.org/current/`, and that list includes the VirtualBox image. Check the signature, then your file, in WSL2 (change the Downloads path to yours):
 

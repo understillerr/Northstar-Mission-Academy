@@ -1,6 +1,6 @@
 # Lesson 1.2: Security roles and career paths
 
-Module 1: Security orientation · about 80 minutes · status: reviewed · facts checked 2026-10-29
+Module 1: Security orientation · about 90 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -246,7 +246,7 @@ Notice what the plan does: it starts from her real strengths, follows the certif
 
 ## Try it
 
-This exercise takes about 45 minutes and uses only what this lesson taught. Write in your notebook, finish each part, then compare with the answers at the end. There are four parts, one for each skill in this lesson: classifying postings, matching certifications to people, matching entry routes to people, and building your own plan.
+This exercise takes about 55 minutes. Parts 1 to 4 use only what this lesson taught; Part 5 needs the internet. Write in your notebook, finish each part, then compare with the answers at the end. There are five parts: classifying postings, matching certifications to people, matching entry routes to people, building your own plan, and finding people who do this work.
 
 Three terms appear in the postings that you have not met. A SIEM (security information and event management) is the tool that collects logs from many systems in one place and raises alerts. EDR (endpoint detection and response) is a tool that watches individual computers for suspicious activity. SOC 2 is a kind of audit report on a company's security controls; in that name SOC stands for System and Organization Controls and has nothing to do with a security operations center.
 
@@ -296,6 +296,14 @@ First write down the hours a week you really have for this. Count last week, not
 4. **Sequence.** Split twelve months into three or four blocks and say what each block is for. Put at least one piece of evidence in the same block as your certification study, not after it. For each block write its hours, and check that your weeks hold them.
 
 If you cannot decide on a route because nothing in your background seems relevant, choose IT first (route 1) with SOC analyst as the target. It is the route with the fewest assumptions about where you start. Your first applications then go to the support titles in family 6. Check your finished plan against the five tests in the answers.
+
+**Part 5: find one group.** The purpose is to know where people who do this work meet, before you need them. Later Missions ask for someone to read your report.
+
+1. Open [When you are stuck, and who can look at your work](../../Reference_Library/10_When_you_are_stuck.md) and read its list of public groups.
+2. Pick one that meets near you or online. Open its own page and find its next event.
+3. Write one line in your plan from Part 4: the group, the date, the place or link, and what it costs. If no date is listed, write that down and try one more group.
+
+You don't have to go, join or sign up for anything today.
 
 **Optional: a real posting.** Find one entry-level security posting on any public job board and give it a Part 1 row. Real postings are messier than these five. Expect unknown words (add each to your gap list) and duties from more than one family (use the counting rule from Part 1).
 
@@ -374,6 +382,8 @@ If you named a different route for Sam or Tom and can justify it from their star
 3. Every gap is a specific item you could tick off, and the hours of each block fit the hours a week you wrote down, with time left for review.
 4. The certification is in the vendor's intended order for your experience.
 5. At least one piece of evidence is being built during the certification block, and the plan ends with applying, not with more study.
+
+**Part 5.** Your line names one real group and where you read its next date, for example: "OWASP chapter in my city, talk on March 4, community hall, free, from the chapter's page on owasp.org." (That example is made up.) The date comes from the group's own page, not from a search result, because old event pages stay online. "I looked at two groups and neither lists a date" is a correct answer too.
 
 ## Sources and further reading
 

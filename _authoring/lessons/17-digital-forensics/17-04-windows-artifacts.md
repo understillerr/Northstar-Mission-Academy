@@ -30,7 +30,7 @@ This lesson builds on these:
 - Northstar's portal incident: the lookalike page Maya Patel (`mpatel`) opened from ws21, and the persistence found on portal01, from [Scoping and building a timeline](lesson:incident-scoping) and [Eradication and recovery](lesson:eradication).
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 (its built-in `sqlite3` module); nothing in Try it Parts 1 to 5 needs root or the network. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3.
 - For Try it Part 6 only: the Kusto emulator and Splunk Free containers and the `kql.sh` and `spl.sh` helpers from [Alert triage and the SOC workflow](lesson:alert-triage) Try it Part 9; the PC & lab setup pages "Kusto emulator" and "Splunk Free" give their downloads, licenses and limits. Both are free and need no account. Part 6's outputs were captured on December 18, 2026 in Ubuntu 24.04 with rootless Podman 4.9.3, the Kusto emulator image `kustainer-linux:latest` and Splunk 10.6.2.5.
-- For Try it Part 7 only: the lab kit `Lab_Toolkit/Module17/17-04-portal01-evtx.zip` from the course folder, `jq`, and a one-time download of Hayabusa 4.5.2 (program under the Reciprocal Public License 1.5, rules under the Detection Rule License 1.1) and Chainsaw 2.18.1 (GNU GPL 3.0; its bundled Sigma rules under the Detection Rule License 1.1) from GitHub, about 59 MB. Both are free and need no account or root; the PC & lab setup pages "Hayabusa" and "Chainsaw" give their licenses and limits. Part 7's outputs were captured on December 18, 2026 in Ubuntu 24.04 as an ordinary user, with the network off after the download.
+- For Try it Part 7 only: the lab kit `17-04-portal01-evtx.zip` (Part 7 links it), `jq`, and a one-time download of Hayabusa 4.5.2 (program under the Reciprocal Public License 1.5, rules under the Detection Rule License 1.1) and Chainsaw 2.18.1 (GNU GPL 3.0; its bundled Sigma rules under the Detection Rule License 1.1) from GitHub, about 59 MB. Both are free and need no account or root; the PC & lab setup pages "Hayabusa" and "Chainsaw" give their licenses and limits. Part 7's outputs were captured on December 18, 2026 in Ubuntu 24.04 as an ordinary user, with the network off after the download.
 
 You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
 
@@ -695,21 +695,34 @@ Purpose: run two free triage tools over real Windows event log files (EVTX) and 
 
 Do: work in WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as your ordinary user. Step 2 downloads about 59 MB from GitHub and keeps it, unpacked, in `~/m17lab/tools`, about 220 MB in all; every other step works offline. You need `jq`, installed in [Alert triage and the SOC workflow](lesson:alert-triage) (`sudo apt install jq` if `jq --version` says it isn't found). The PC & lab setup pages "Hayabusa" and "Chainsaw" give each tool's license and limits.
 
-1. Extract the lab kit `Lab_Toolkit/Module17/17-04-portal01-evtx.zip` into `~/m17lab/win/evtx-kit` and check the two logs against the kit's hash list. Replace `<you>` with your Windows user name; the path is the course folder on your Windows Desktop. In a Linux lab guest there is no `wslpath`: copy the zip into the guest and put its path inside the double quotes in place of the whole `$(wslpath ...)` part.
+1. Get the lab kit, [17-04-portal01-evtx.zip](../../Lab_Toolkit/Module17/17-04-portal01-evtx.zip). Reading online? Download the kit and use the path of your download below. In the course folder it's in `Lab_Toolkit`, `Module17`. Put its path into the block, which extracts the kit into `~/m17lab/win/evtx-kit` and checks the two logs against the kit's hash list. Spaces in the path are fine. If it holds an apostrophe, copy the zip to `C:\Users\Public\Documents` first. In an Ubuntu VM, also on a Mac, copy the zip into the VM and use its full Linux path, such as `/home/you/Downloads/17-04-portal01-evtx.zip`.
 
 **Linux**
 
 ```bash
-# The lab kit in the course folder, as a Linux path
-ZIP="$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\Lab_Toolkit\Module17\17-04-portal01-evtx.zip')"
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Find 17-04-portal01-evtx.zip in File Explorer, right-click it (in Windows 10, hold Shift while you right-click) and choose
+# Copy as path. Paste it between the single quotes; the double quotes around it may stay. Example:
+# KIT_WIN='"C:\Users\you\Downloads\17-04-portal01-evtx.zip"'
+KIT_WIN='<full path of the zip>'
+# Take the double quotes out of the path
+KIT_WIN="${KIT_WIN//\"/}"
+# Take away spaces and line ends before and after it
+KIT_WIN="$(printf '%s' "$KIT_WIN" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+# Put the Linux path in KIT: wslpath turns a Windows path into one WSL can open; a path that starts with / stays as it is
+case "$KIT_WIN" in /*) KIT="$KIT_WIN" ;; *) KIT="$(wslpath "$KIT_WIN")" ;; esac
 # Make a folder for the event log kit
 mkdir -p ~/m17lab/win/evtx-kit
 # Extract the kit with Python's built-in zip tool
-python3 -m zipfile -e "$ZIP" ~/m17lab/win/evtx-kit
+python3 -m zipfile -e "$KIT" ~/m17lab/win/evtx-kit
 # Check both logs against the kit's hash list
 cd ~/m17lab/win/evtx-kit && sha256sum -c portal01-evtx.sha256
 # Show the Security log's first 8 bytes: the signature every EVTX file starts with
 head -c 8 portal01-evtx/Security.evtx | od -c
+)
 ```
 
 2. Download both tools, pinned to the versions the course tested, and check each download against the SHA-256 value its release page publishes.
@@ -804,7 +817,7 @@ Then answer: which events did Hayabusa flag, and at what levels? What did Chains
 
 Expected: step 1 prints `OK` for both logs and the signature `E l f F i l e \0`. Step 2 prints `OK` for both downloads, then `Hayabusa v4.5.2 - December Release` and `chainsaw 2.18.1`. Step 3 prints 15 detections: one `high`, `Suspicious Scheduled Task Creation`, on the 4698 event at 11:38:53; six `low` ones on the `schtasks` process at 11:38:52 and the two PowerShell runs at 11:40:00 and 12:10:00; and eight `info` lines that simply name an event type, such as `Proc Exec`, `Task Created` and `Svc Installed` for the 7045 event at 11:40:03. Step 4 prints a banner, `Loaded 3147 detection rules (149 not loaded)` and `0 Detections found on 0 documents`. In step 5 `grep -c` prints `0`, `diff` shows the two added lines, and the second hunt prints one detection: `high` `Suspicious Scheduled Task Creation` at 11:38:53. Step 6 prints the `schtasks.exe` process (record 48213, parent `cmd.exe`) and the 4698 event for `\PortalSync`, then the same SID, ending `-1004`, twice: once with `svc-backup2` and once with `PortalUpdater`.
 
-If it differs: if `sha256sum -c` says `FAILED` for a download, delete that file and run step 2 again; never run a tool whose hash doesn't match. If step 1's Python stops with `FileNotFoundError` and the zip's path, the user name or the folder is wrong. `Permission denied` when a tool starts means the `chmod` line didn't run. If step 3 prints nothing and `hayabusa-portal01.csv` is missing, read `~/m17lab/win/hayabusa-run.log`: Hayabusa refuses to replace an existing CSV without `-C`, and it must run from its own folder to find its rules. Chainsaw prints `[!]` and some color codes around the "not loaded" count; that's normal, and the 149 rules are ones its Sigma support can't run. If step 5's second hunt prints nothing, the `sed` line was mistyped: `diff` must show exactly the two `TaskContent` lines. Newer releases of either tool ship different rules, so their counts and titles may differ from these: use the pinned versions to match the course's outputs.
+If it differs: if `sha256sum -c` says `FAILED` for a download, delete that file and run step 2 again; never run a tool whose hash doesn't match. If step 1 stops with `No such file or directory`, the path is wrong: copy it again and rerun step 1. If `wslpath` says `Invalid argument`, the block got no full path: put yours between the single quotes and run it again. `Permission denied` when a tool starts means the `chmod` line didn't run. If step 3 prints nothing and `hayabusa-portal01.csv` is missing, read `~/m17lab/win/hayabusa-run.log`: Hayabusa refuses to replace an existing CSV without `-C`, and it must run from its own folder to find its rules. Chainsaw prints `[!]` and some color codes around the "not loaded" count; that's normal, and the 149 rules are ones its Sigma support can't run. If step 5's second hunt prints nothing, the `sed` line was mistyped: `diff` must show exactly the two `TaskContent` lines. Newer releases of either tool ship different rules, so their counts and titles may differ from these: use the pinned versions to match the course's outputs.
 
 ## Summary
 

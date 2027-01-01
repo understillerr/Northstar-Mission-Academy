@@ -36,7 +36,7 @@ This lesson builds on these:
 - Sysmon Event ID 10 and the Wazuh rule that brings LSASS access back into the alert queue, from [SIEM and EDR](lesson:siem-and-edr).
 - Atomic Red Team, Invoke-AtomicRedTeam and the rules for running tests safely in a snapshotted, isolated VM, from [Testing detections with adversary emulation](lesson:adversary-emulation).
 
-To run the lab yourself you need the Windows 11 lab VM from [Building a safe practice lab](lesson:practice-lab), joined to the lab domain or with one ordinary and one administrator account, Sysmon installed, Invoke-AtomicRedTeam installed as [Testing detections with adversary emulation](lesson:adversary-emulation) shows, a snapshot taken, and the network cable disconnected after the install. Every output in the worked examples was copied from such a run. If you have no Windows VM, Try it Parts 1 and 2 use the run's events as supplied data in WSL.
+To run the lab yourself you need the [Windows 11 lab VM](../../Reference_Library/Lab_Setup/70_windows11.md), joined to the lab domain or with one ordinary and one administrator account, Sysmon installed, Invoke-AtomicRedTeam installed as [Testing detections with adversary emulation](lesson:adversary-emulation) shows, a snapshot taken, and the network cable disconnected after the install. Every output in the worked examples was copied from such a run. If you have no Windows VM, Try it Parts 1 and 2 use the run's events as supplied data in WSL.
 
 If you switched the Windows hypervisor off to speed up VirtualBox, switch it back on and restart before Try it Parts 1 and 2, which run in WSL. The note in [Lateral movement with remote services](lesson:lateral-movement-with-remote-services) (Before you start) has the command and what it costs.
 

@@ -42,19 +42,34 @@ If you can't install it, you can still do the lesson. The teaching summary needs
 
 Keep the preserved evidence and its trusted hashes apart from your working files. Record the sensor location, capture interval, timezone, clock accuracy, filter, packet-size limit and known losses. Every incident time and every displayed lab time in this lesson is UTC.
 
-The exercises use the lab kit `Lab_Toolkit/Module17/17-06-network-forensics-lab.zip` from the course folder. It holds a preserved `lab.pcap`, its baseline hash, the teaching reader and the scripts that generated the capture. Extract it straight into `~/m17lab/network` once, before the first block. `python3 -m zipfile -e ZIPFILE FOLDER` runs Python's built-in zip tool and extracts (`-e`) the archive into the folder, so you don't need `unzip`:
+The exercises use the lab kit [17-06-network-forensics-lab.zip](../../Lab_Toolkit/Module17/17-06-network-forensics-lab.zip). Reading online? Download the kit and use the path of your download below. In the course folder it's in `Lab_Toolkit`, `Module17`. It holds a preserved `lab.pcap`, its baseline hash, the teaching reader and the scripts that generated the capture. Extract it straight into `~/m17lab/network` once, before the first block. `python3 -m zipfile -e ZIPFILE FOLDER` runs Python's built-in zip tool and extracts (`-e`) the archive into the folder, so you don't need `unzip`:
 
 **Linux**
 ```
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
 # Make the lesson folder
 mkdir -p ~/m17lab/network
-# Unzip the lab files into it (change <you> to your Windows user name)
-python3 -m zipfile -e "$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\Lab_Toolkit\Module17\17-06-network-forensics-lab.zip')" ~/m17lab/network
+# Find 17-06-network-forensics-lab.zip in File Explorer, right-click it (in Windows 10, hold Shift while you right-click) and choose
+# Copy as path. Paste it between the single quotes; the double quotes around it may stay. Example:
+# KIT_WIN='"C:\Users\you\Downloads\17-06-network-forensics-lab.zip"'
+KIT_WIN='<full path of the zip>'
+# Take the double quotes out of the path
+KIT_WIN="${KIT_WIN//\"/}"
+# Take away spaces and line ends before and after it
+KIT_WIN="$(printf '%s' "$KIT_WIN" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+# Put the Linux path in KIT: wslpath turns a Windows path into one WSL can open; a path that starts with / stays as it is
+case "$KIT_WIN" in /*) KIT="$KIT_WIN" ;; *) KIT="$(wslpath "$KIT_WIN")" ;; esac
+# Unzip the lab files into it
+python3 -m zipfile -e "$KIT" ~/m17lab/network
 # List what arrived
 ls ~/m17lab/network
+)
 ```
 
-`wslpath` turns the Windows path into the one WSL uses (Windows' `C:` drive is `/mnt/c`). Replace `<you>` with your Windows user name; if the course folder isn't on your Desktop, copy its path from File Explorer's address bar instead. In an Ubuntu VM, use wherever you copied the course folder. The listing should include `lab.pcap`, `lab.sha256`, `teaching-summary.py` and `capture-lab.sh`. If Python stops with `FileNotFoundError`, the zip path is wrong: check it in File Explorer and run the command again. Use the supplied capture for the worked examples and the first two Try it steps, so every analysis starts from the same bytes.
+`wslpath` turns the Windows path into the one WSL uses (Windows' `C:` drive is `/mnt/c`). Spaces in the path are fine. If it holds an apostrophe, copy the zip to `C:\Users\Public\Documents` first. In an Ubuntu VM, also on a Mac, copy the zip into the VM and use its full Linux path, such as `/home/you/Downloads/17-06-network-forensics-lab.zip`. The listing should include `lab.pcap`, `lab.sha256`, `teaching-summary.py` and `capture-lab.sh`. If Python stops with `FileNotFoundError`, the path is wrong: copy it again and rerun the block. If `wslpath` says `Invalid argument`, the block got no full path: put yours between the single quotes and run it again. Use the supplied capture for the worked examples and the first two Try it steps, so every analysis starts from the same bytes.
 
 All Northstar incident records are made-up training evidence. The kit's PCAP is a real capture of isolated synthetic traffic, generated on November 6, 2026 UTC. It reuses two scenario addresses, but it isn't historical incident evidence. It sends plain training text on TCP port 443, not TLS. Don't merge its timestamps or its successful exchange into the Northstar timeline.
 

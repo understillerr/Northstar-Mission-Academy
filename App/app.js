@@ -8,6 +8,10 @@
 
   const PROGRESS_KEY = 'northstar-progress-v4';
   const MAX_PROGRESS_BYTES = 10000000; // export / import / course-folder file cap (raised to 8000000 for tables and hand-ins, and on December 31, 2026 for answers)
+  // Modules set aside have a key of their own in the browser. Inside the record the copies between Release 13 and January 1, 2027
+  // would drop them, and with them the common state (cleanProgress keeps it only when nothing was dropped), so an emptied text
+  // would come back at their next folder save. Exports and the folder file hold them in the record. Not named northstar-...: older copies offer such keys under "Download old progress".
+  const ASIDE_KEY = 'nma-progress-v4-aside';
   const PARTS_KEY = 'northstar-progress-v4-parts'; // copy of the parts that Release 13 and older do not know, see readRecord
   const MAX_ANSWER = 2000;            // characters of a written answer (a self-check box)
   const MAX_SHORT = 300;              // characters of any other typed answer
@@ -27,12 +31,14 @@
     ['Reference library', 'Reference_Library/']
   ];
   const LEGACY_MARK = String.fromCharCode(0x2014); // legacy capstone briefs still carry em dashes; ported ones do not
-  // The menu (December 23, 2026): nine page links in four groups; Start_Here.html holds the same groups in the same order.
+  // The menu (December 23, 2026): page links in four groups; Start_Here.html holds the same groups in the same order.
+  // January 1, 2027: Exam maps lists all three maps (MF-73), and Stuck? opens the page on where to get help (MF-246).
+  const STUCK_DOC = 'Reference_Library/10_When_you_are_stuck.html';
   const NAV_GROUPS = [
-    ['Learn', [['home', 'Roadmap'], ['tracks', 'Role tracks'], ['secplus', 'Security+ map']]],
+    ['Learn', [['home', 'Roadmap'], ['tracks', 'Role tracks'], ['exams', 'Exam maps']]],
     ['Practice', [['flashcards', 'Flashcards'], ['lab', 'PC & lab setup']]],
     ['My work', [['portfolio', 'Portfolio'], ['progress', 'Progress & backup']]],
-    ['Reference', [['library', 'Library'], ['glossary', 'Glossary']]]
+    ['Reference', [['library', 'Library'], ['glossary', 'Glossary'], ['stuck', 'Stuck?']]]
   ];
   const NAV = NAV_GROUPS.reduce(function (a, g) { return a.concat(g[1]); }, []);
   // One line per part on the Roadmap: what the learner can do after it. Keyed by the part's title in the curriculum map.
@@ -123,9 +129,17 @@
     const h = String(hash || '').replace(/^#/, '');
     const parts = h.split('/');
     const kind = parts[0] || 'home';
-    const rest = decodeURIComponent(parts.slice(1).join('/'));
+    let rest = decodeURIComponent(parts.slice(1).join('/'));
     if (kind === 'home') return { view: 'home' };
     if (kind === 'module' && idx.byModule[rest]) return { view: 'module', arg: rest };
+    // module/7/test opens that page at its test (MF-74). sectionRoute(): a lesson, Mission or document opened at a heading.
+    // at: what the page opens and scrolls to (boot: showAt). When it is not there, the page opens at its top.
+    if (kind === 'module' && /\/test$/.test(rest) && idx.byModule[rest.slice(0, -5)]) return { view: 'module', arg: rest.slice(0, -5), at: { id: 'module-test' } };
+    const cut = ['lesson', 'mission', 'doc'].indexOf(kind) >= 0 ? rest.indexOf('/~') : -1;
+    if (cut > 0) {
+      const r = parseRoute(idx, kind + '/' + encodeURIComponent(rest.slice(0, cut)));
+      return r.view === 'notfound' ? r : Object.assign({}, r, { at: { heading: rest.slice(cut + 2) } });
+    }
     if (kind === 'mission' && idx.byModule[rest] && idx.byModule[rest].mission.doc) return { view: 'mission', arg: rest };
     if (kind === 'lesson' && idx.bySlug[rest] && idx.bySlug[rest].doc) return { view: 'lesson', arg: rest };
     if (kind === 'checkpoint' && own(idx.byCheckpoint || {}, rest)) return { view: 'checkpoint', arg: rest };
@@ -137,10 +151,21 @@
       return r ? parseRoute(idx, r) : { view: 'doc', arg: key };
     }
     if (kind === 'search') return { view: 'search', arg: rest };
-    if (['portfolio', 'library', 'glossary', 'flashcards', 'progress', 'lab', 'secplus'].indexOf(kind) >= 0) return { view: kind, arg: rest };
+    if (['portfolio', 'library', 'glossary', 'flashcards', 'progress', 'lab', 'secplus', 'exams'].indexOf(kind) >= 0) return { view: kind, arg: rest };
+    if (kind === 'stuck') return parseRoute(idx, docRoute(STUCK_DOC));
     if (kind === 'exam' && own(idx.C.exammaps || {}, rest)) return { view: 'exam', arg: rest };   // Phase G
     if (kind === 'tracks' && (!rest || (idx.C.tracks || []).some(function (t) { return t.id === rest; }))) return { view: 'tracks', arg: rest };
     return { view: 'notfound', arg: h };
+  }
+  function sectionRoute(route, heading) { return route + '/~' + encodeURIComponent(heading); }
+  // A Markdown link page.md#heading names the heading as GitHub does: small letters, no punctuation, a hyphen for each space.
+  function headingSlug(text) { return String(text).trim().toLowerCase().replace(/[^\p{L}\p{N}\p{M}_ -]/gu, '').replace(/ /g, '-'); }
+  // The route of such a link: the heading goes along as "#heading". Only pages with headings of their own take one.
+  function fragmentRoute(route, frag) { return frag && /^(lesson|mission|doc)\//.test(route || '') ? sectionRoute(route, '#' + frag) : route; }
+  function navKey(r) { // the menu entry that stands for a page; null when the menu has none
+    const k = r.view === 'doc' && r.arg === STUCK_DOC ? 'stuck'
+      : { module: 'home', lesson: 'home', mission: 'home', checkpoint: 'home', secplus: 'exams', exam: 'exams' }[r.view] || r.view;
+    return NAV.some(function (x) { return x[0] === k; }) ? k : null;
   }
   function routeOfDoc(idx, key) {
     const k = resolveDoc(idx.A, key);
@@ -199,7 +224,38 @@
     const tb = cleanTables(v.tables); if (tb) out.tables = tb;
     const hi = cleanHandin(v.handin); if (hi) out.handin = hi;
     const wu = cleanWriteup(v.writeup); if (wu) out.writeup = wu;
+    const as = cleanAside(v.aside); if (as) out.aside = as;
     return Object.keys(out).length ? out : null;
+  }
+  // "I already know this module" (January 1, 2027, MF-67): aside = { on: when it was set aside, off: when that was undone }.
+  // The undo is stored too, and the later mark counts, so an older copy or backup does not set the module aside again.
+  // It is never a read mark: no lesson is read by it and the module is never complete by it.
+  function cleanAside(v) {
+    if (!isObj(v) || !isIso(v.on)) return null;
+    return isIso(v.off) ? { on: v.on, off: v.off } : { on: v.on };
+  }
+  function asideMark(x) { return x.off && x.off > x.on ? x.off : x.on; }
+  function mergeAside(a, b) {
+    if (!a || !b) return a || b || null;
+    const x = asideMark(a), y = asideMark(b);
+    return Object.assign({}, x === y ? (canon(a) >= canon(b) ? a : b) : x > y ? a : b);
+  }
+  function isAside(progress, n) { const a = ((progress.modules || {})[n] || {}).aside; return !!a && !(a.off && a.off >= a.on); }
+  function setAside(progress, n, on, nowIso) {
+    if (isAside(progress, n) === !!on) return progress;
+    const now = nowIso || new Date().toISOString(), cur = Object.assign({}, (progress.modules || {})[n] || {}), was = cur.aside, last = was ? asideMark(was) : '';
+    const mark = last && last >= now ? new Date(Date.parse(last) + 1).toISOString() : now; // later than the marks before it, also when the clock was set back
+    cur.aside = on ? { on: mark } : { on: was.on, off: mark };
+    let out = copyProgress(progress);
+    out.modules[n] = cur;
+    // A module brought back must not stay out of the followed track through the other switch (settings.m0).
+    if (!on && n === '0' && (out.settings || {}).m0 === 'out') out = setSetting(out, 'm0', 'in');
+    return out;
+  }
+  // The switch on a track page. Putting Module 0 back also takes it out of "set aside": otherwise Continue would still pass it over.
+  function setM0(progress, way, nowIso) {
+    const out = setSetting(progress, 'm0', way);
+    return way === 'in' ? setAside(out, '0', false, nowIso) : out;
   }
   // Answers to the check questions (December 31, 2026): progress.answers = { <scope>: { <question>: entry } }.
   // scope: a lesson's slug, module:<number> for its test, checkpoint:<number>. question: the hash of the question's type,
@@ -499,7 +555,7 @@
     both('lessons').forEach(function (s) { put('lessons', s, 'quiz', mergeScore(at(a, 'lessons', s).quiz, at(b, 'lessons', s).quiz)); });
     both('modules').forEach(function (n) {
       const x = at(a, 'modules', n), y = at(b, 'modules', n);
-      put('modules', n, 'test', mergeScore(x.test, y.test)); put('modules', n, 'mission', mergeAttempts(x, y));
+      put('modules', n, 'test', mergeScore(x.test, y.test)); put('modules', n, 'mission', mergeAttempts(x, y)); put('modules', n, 'aside', mergeAside(x.aside, y.aside));
     });
     both('checkpoints').sort().forEach(function (k) { (out.checkpoints = out.checkpoints || {})[k] = mergeScore((a.checkpoints || {})[k], (b.checkpoints || {})[k]); });
     both('lessons').forEach(function (s) { // the day a lesson was first marked read
@@ -515,7 +571,7 @@
     // the key order cleanProgress gives
     out.lessons = inOrder(out.lessons, []); out.modules = inOrder(out.modules, []);
     Object.keys(out.lessons).forEach(function (s) { out.lessons[s] = inOrder(out.lessons[s], ['read', 'readOn', 'quiz', 'notes', 'tables']); });
-    Object.keys(out.modules).forEach(function (n) { out.modules[n] = inOrder(out.modules[n], ['test', 'mission', 'tables', 'handin', 'writeup']); });
+    Object.keys(out.modules).forEach(function (n) { out.modules[n] = inOrder(out.modules[n], ['test', 'mission', 'tables', 'handin', 'writeup', 'aside']); });
     if (out.portfolio) out.portfolio = inOrder(out.portfolio, ['name', 'about']);
     if (out.kept) out.kept = inOrder(out.kept, []);
     if (out.settings) out.settings = inOrder(out.settings, ['theme', 'text', 'track', 'm0', 'pace']);
@@ -730,7 +786,7 @@
     if (!items.length) return '';
     const n = m.number, folder = handInFolder(m);
     return '<section class="card handin-box" id="my-handin"><p class="kicker">Your hand-in</p><h2>Write your hand-in here</h2>' +
-      '<p class="small">One box for each item above. It saves as you type and shows under My work on the ' + esc(m.label) + ' page. Save to course folder writes it into My_Work\\' +
+      '<p class="small">One box for each item above. It saves as you type and shows under My work on the ' + esc(moduleName(m)) + ' page. Save to course folder writes it into My_Work\\' +
       esc(folder) + ' as ' + esc(handinFile(m)) + '. Program and data files you make in WSL (.py, .json and the like) stay in your lab folder: paste their output, or say where they are.</p>' +
       items.map(function (it, i) {
         const id = 'hi-' + esc(n) + '-' + i;
@@ -898,7 +954,14 @@
     return !!p.answers || !!p.cards || Object.keys(p.lessons).some(function (k) { return s(p.lessons[k].quiz) || p.lessons[k].readOn; }) || Object.keys(p.checkpoints || {}).some(function (k) { return s(p.checkpoints[k]); }) ||
       Object.keys(p.modules || {}).some(function (n) { return s(p.modules[n].test) || attemptsOf(p, n).some(lastMark); });
   }
-  function recordText(p) { return JSON.stringify(hasParts(p) ? Object.assign({}, p, { parts: 1 }) : p); }
+  function recordText(p, whole) { // whole: with the modules set aside in it, when there is no room for their own key
+    let out = p;
+    if (!whole && asideText(p)) {
+      out = Object.assign({}, p, { modules: {} });
+      Object.keys(p.modules).forEach(function (n) { const m = Object.assign({}, p.modules[n]); delete m.aside; if (Object.keys(m).length) out.modules[n] = m; });
+    }
+    return JSON.stringify(hasParts(p) ? Object.assign({}, out, { parts: 1 }) : out);
+  }
   function scorePlaces(p) {
     const out = [];
     Object.keys(p.lessons).forEach(function (s) { if (p.lessons[s].quiz) out.push('score|' + s); });
@@ -923,7 +986,26 @@
     if (p.base) { const f = fieldsOf(p); out.base = p.base; out.gone = Object.keys(p.base.f).filter(function (k) { return !own(f, k); }); }
     return JSON.stringify(out);
   }
-  function readRecord(raw, parts, idx) { // throws when raw is not JSON
+  function asideText(p) { // '' when no module was ever set aside
+    const m = {};
+    Object.keys(p.modules || {}).forEach(function (n) { if (p.modules[n].aside) m[n] = p.modules[n].aside; });
+    return Object.keys(m).length ? JSON.stringify({ old: scorePlaces(p), modules: m }) : '';
+  }
+  // The stored record, with what older copies do not know. For a module set aside the later mark counts, so an undo stays an undo.
+  function readRecord(raw, parts, idx, aside) { // throws when raw is not JSON
+    const p = readParted(raw, parts, idx);
+    let a = null;
+    try { a = JSON.parse(aside || 'null'); } catch (e) { /* not ours */ }
+    if (!isObj(a) || !isObj(a.modules)) return p;
+    const now = scorePlaces(p), old = Array.isArray(a.old) ? a.old.map(String) : [];
+    if (old.length && !old.some(function (k) { return now.indexOf(k) >= 0; })) return p; // cleared there, as in readParted
+    const only = {};
+    Object.keys(a.modules).forEach(function (n) { if (isObj(a.modules[n])) only[n] = { aside: a.modules[n] }; });
+    const back = cleanProgress({ version: 4, lessons: {}, modules: only }, idx).modules;
+    Object.keys(back).forEach(function (n) { p.modules[n] = Object.assign({}, p.modules[n], { aside: mergeAside((p.modules[n] || {}).aside, back[n].aside) }); });
+    return p;
+  }
+  function readParted(raw, parts, idx) { // the record with the parts under PARTS_KEY
     const v = JSON.parse(raw || 'null'), p = cleanProgress(v, idx);
     if (!isObj(v) || v.parts === 1 || !parts) return p;
     let x, raws;
@@ -1102,11 +1184,78 @@
     const read = mod.lessons.filter(function (l) { return isRead(progress, l.slug); }).length;
     return { read: read, total: total, pct: total ? Math.round(100 * read / total) : 0 };
   }
-  // The first unread lesson: of the track the learner follows, otherwise of the whole course.
+  // The first unread lesson: of the track the learner follows, otherwise of the whole course. Modules set aside are passed over.
   function nextLesson(idx, progress) {
     const tr = trackOf(idx, progress);
-    for (const l of tr ? tr.lessons : idx.lessons) if (l.doc && !isRead(progress, l.slug)) return l;
+    for (const l of tr ? tr.lessons : idx.lessons) if (l.doc && !isRead(progress, l.slug) && !isAside(progress, l.module.number)) return l;
     return null;
+  }
+  // The main button of the Roadmap and of a followed track (January 1, 2027, MF-69). It always leads somewhere:
+  // the next needed lesson; between two modules the Mission of the one just finished, with the next lesson beside it; when
+  // no needed lesson is left, the first open Mission; then the portfolio and the capstones; then it says that all is done.
+  // Optional lessons do not hold anything up, as in moduleState: they are named in the note. A followed track counts only
+  // the Missions it keeps. Modules set aside are passed over.
+  // Returns { kind, main: [route, label], also: [route, label] or null, lesson, module, optional: [unread optional lessons here] }.
+  // A module's name inside a sentence. Module 0 is labeled "Start here", which reads as an order there.
+  function moduleName(m) { return m.number === '0' ? 'Module 0 (' + m.title + ')' : m.label; }
+  function nextStep(idx, progress) {
+    const tr = trackOf(idx, progress), here = function (m) { return !isAside(progress, m.number); };
+    const route = (tr ? tr.lessons : idx.lessons).filter(function (l) { return l.doc && here(l.module); });
+    const unread = function (l) { return !isRead(progress, l.slug); };
+    const at = route.findIndex(function (l) { return unread(l) && !l.optional; }), next = at < 0 ? null : route[at];
+    const open = (tr ? tr.order : idx.modules).filter(function (m) { return m.mission.doc && here(m) && (!tr || tr.kept[m.number]) && missionStatus(progress, m.number).state !== 'handed in'; });
+    // The module test belongs before the Mission, as on the last lesson's page. It is offered when its module's lessons are done.
+    // A learner who passes it by has the Mission or the next lesson beside it, and the end names the tests not taken.
+    const modules = idx.modules.filter(function (m) { return here(m) && (!tr || tr.modules[m.number]); });
+    const noTest = modules.filter(function (m) { const sh = trackShare(idx, tr, m); return sh.all && !sh.few && !((progress.modules || {})[m.number] || {}).test && moduleState(idx, progress, m).lessonsDone; });
+    const mission = function (m) { return ['mission/' + m.number, m.mission.title]; };
+    const testOf = function (m) { return ['module/' + m.number + '/test', 'Continue: ' + (m.number === '0' ? 'Module 0' : m.label) + ' test']; };
+    if (next) {
+      let b = at - 1;
+      while (b >= 0 && route[b].optional) b--;
+      const optional = route.slice(b + 1, at).filter(unread), name = 'Lesson ' + next.number + ' ' + next.title, nextUp = ['lesson/' + next.slug, 'Next lesson: ' + name];
+      const ready = open.filter(function (m) { return moduleState(idx, progress, m).lessonsDone; });
+      const ended = b >= 0 && route[b].module !== next.module ? route[b].module : null, just = ended && ready.indexOf(ended) >= 0 ? ended : null;
+      const started = route.some(function (l) { return !unread(l); });
+      if (ended && noTest.indexOf(ended) >= 0) return { kind: 'test', main: testOf(ended), also: just ? mission(just) : nextUp, more: just ? nextUp : null, lesson: next, module: ended, optional: optional };
+      if (just) return { kind: 'mission', main: ['mission/' + just.number, 'Continue: ' + just.mission.title], also: nextUp, lesson: next, module: just, optional: optional };
+      return { kind: 'lesson', main: ['lesson/' + next.slug, (started ? 'Continue: ' : 'Start: ') + name], also: ready.length ? [mission(ready[0])[0], ready[0].mission.title + ' is still open'] : null, lesson: next, module: next.module, optional: optional };
+    }
+    const optional = route.filter(unread);
+    if (open.length && noTest.indexOf(open[0]) >= 0) return { kind: 'test', main: testOf(open[0]), also: mission(open[0]), lesson: null, module: open[0], optional: optional, open: open.length };
+    if (open.length) return { kind: 'mission', main: ['mission/' + open[0].number, 'Continue: ' + open[0].mission.title], also: null, lesson: null, module: open[0], optional: optional, open: open.length };
+    // what the portfolio still misses: the track's own project, or every capstone
+    const t = tr && idx.C.tracks.filter(function (x) { return x.id === tr.id; })[0], pr = t && t.project;
+    const goals = !tr ? idx.capstones : pr.capstone ? idx.capstones.filter(function (c) { return c.number === 'c' + pr.capstone; })
+      : (pr.missions || []).map(function (n) { return idx.byModule[n]; }).filter(function (m) { return m && m.mission.doc && here(m); });
+    // Missions of the track's project in a module set aside, without a write-up marked ready: then the project is not ready.
+    const away = tr && !pr.capstone ? (pr.missions || []).map(function (n) { return idx.byModule[n]; }).filter(function (m) { return m && m.mission.doc && !here(m) && !writeupOf(progress, m.number).ready; }) : [];
+    const testBeside = noTest.length ? ['module/' + noTest[0].number + '/test', (noTest[0].number === '0' ? 'Module 0' : noTest[0].label) + ' test'] : null;
+    const left = goals.filter(function (g) { return !writeupOf(progress, g.number).ready; })[0];
+    if (left) return { kind: 'portfolio', main: ['portfolio', 'Next: your portfolio'], also: left.cap ? [docRoute(left.doc), left.title.indexOf(left.label) === 0 ? left.title : left.label + ': ' + left.title] : ['writeup/' + left.number, 'Write up ' + left.mission.title], lesson: null, module: null, optional: optional, goal: left, noTest: noTest, more: testBeside };
+    return { kind: 'done', main: ['portfolio', 'Open your portfolio'], also: testBeside || (tr ? ['tracks', 'See the other tracks'] : null), lesson: null, module: null, optional: optional, project: !goals.length && !away.length ? 'none' : !away.length ? 'ready' : goals.length ? 'part' : 'aside', away: away, noTest: noTest };
+  }
+  function stepButtons(step) { return link(step.main[0], esc(step.main[1]), 'btn primary') + [step.also, step.more].map(function (x) { return x ? link(x[0], esc(x[1]), 'btn') : ''; }).join(''); }
+  // One line under the buttons: why this step, and what is passed over.
+  function stepNote(idx, progress, step) {
+    const tr = trackOf(idx, progress), where = tr ? 'on your track' : 'in the course', o = step.optional, out = [];
+    const aside = idx.modules.filter(function (m) { return isAside(progress, m.number) && (!tr || tr.modules[m.number]); });
+    if (step.kind === 'test') out.push((step.lesson ? 'You have read the lessons of ' + esc(moduleName(step.module)) + '.' : 'No needed lesson is left ' + where + '. ' + plural(step.open, 'Mission is', 'Missions are') + ' still open.') +
+      ' The module test shows what stuck. Nothing depends on it, so you can pass it by.');
+    else if (step.kind === 'mission' && step.lesson) out.push('You have read the lessons of ' + esc(moduleName(step.module)) + '. Its Mission is the hands-on part.');
+    else if (step.kind === 'mission') out.push('No needed lesson is left ' + where + '. ' + plural(step.open, 'Mission is', 'Missions are') + ' still open.');
+    else if (step.kind === 'portfolio') out.push('No needed lesson or Mission is left ' + where + '. Now turn your work into write-ups.' + (step.goal.number === 'c7' ? ' The Northstar range (Capstone 7) runs only from the release ZIP: a copy from GitHub&#39;s Code button does not have its <code>range</code> folder.' : ''));
+    else if (step.kind === 'done') {
+      const gone = step.away.length, kept = step.project === 'ready' ? ', and ' + (tr ? 'its project is' : 'every capstone is') + ' marked ready' : '';
+      out.push((gone ? '<b>Almost done:</b>' : step.noTest.length ? '<b>The needed work is done:</b>' : '<b>You are done:</b>') + ' no needed lesson or Mission is left ' + where + kept + '.' +
+        (gone ? ' But its project is set aside' + (step.project === 'part' ? ' in part' : '') + ': there is no finished write-up for ' + step.away.map(function (m) { return link('module/' + m.number, esc(moduleName(m))); }).join(' and ') + '. Bring ' + (gone === 1 ? 'that module' : 'those modules') + ' back to finish the project.'
+          : ' Publish your portfolio and keep it up to date.'));
+    }
+    const nt = step.noTest || [];
+    if (nt.length) out.push((nt.length === 1 ? 'One module test is' : nt.length + ' module tests are') + ' not taken: ' + nt.slice(0, 6).map(function (m) { return link('module/' + m.number + '/test', esc(moduleName(m))); }).join(', ') + (nt.length > 6 ? ' and ' + (nt.length - 6) + ' more, marked on the roadmap' : '') + '.');
+    if (o.length) out.push((o.length === 1 ? 'Optional and still unread: ' : plural(o.length, 'optional lesson') + ' still unread, the first is ') + link('lesson/' + o[0].slug, 'Lesson ' + esc(o[0].number + ' ' + o[0].title)) + '.');
+    if (aside.length) out.push('Set aside: ' + aside.map(function (m) { return link('module/' + m.number, esc(moduleName(m))); }).join(', ') + '. Continue passes ' + (aside.length === 1 ? 'it' : 'them') + ' over; undo it on the module&#39;s page.');
+    return out.length ? '<p class="small step-note">' + out.join(' ') + '</p>' : '';
   }
   // The time of lessons and Missions, in minutes. Every number is an estimate: nobody has been timed (MF-99, MF-138).
   function missionTime(list) { return list.reduce(function (a, m) { const t = m.mission.time; return t ? [a[0] + t[0], a[1] + t[1]] : a; }, [0, 0]); }
@@ -1123,8 +1272,8 @@
   }
   // What is left to do on the followed track, or in the whole course
   function routeLeft(idx, progress, lessons, modules) {
-    return { lessons: sumMinutes(lessons.filter(function (l) { return !isRead(progress, l.slug); })),
-      missions: missionTime(modules.filter(function (m) { return m.mission.doc && missionStatus(progress, m.number).state !== 'handed in'; })) };
+    return { lessons: sumMinutes(lessons.filter(function (l) { return !isRead(progress, l.slug) && !isAside(progress, l.module.number); })),
+      missions: missionTime(modules.filter(function (m) { return m.mission.doc && !isAside(progress, m.number) && missionStatus(progress, m.number).state !== 'handed in'; })) };
   }
   // Hours a week into calendar time. The short end is the printed times alone; the long end adds half again for review, repeats
   // and labs that go wrong. That half is a judgment, and the page says so.
@@ -1157,8 +1306,10 @@
   function paceLeft(idx, progress) {
     const tr = trackOf(idx, progress), left = tr ? routeLeft(idx, progress, tr.lessons, idx.modules.filter(function (m) { return tr.kept[m.number]; })) : routeLeft(idx, progress, idx.lessons, idx.modules);
     const what = [left.lessons ? 'about ' + plural(Math.max(1, Math.round(left.lessons / 60)), 'hour') + ' of lessons' : '', left.missions[1] ? hourRange(left.missions) + ' of Missions' : ''].filter(Boolean);
+    const aside = idx.modules.filter(function (m) { return isAside(progress, m.number) && (!tr || tr.modules[m.number]); }).length;
     return '<p>' + (tr ? 'In your ' + esc(tr.title) + ' track: ' : 'In the whole course: ') +
-      (what.length ? what.join(' and ') + '. At ' + plural(paceOf(progress), 'hour') + ' a week that is ' + calendar(left, paceOf(progress)) + '.' : 'every lesson is read and every Mission handed in.') + '</p>';
+      (what.length ? what.join(' and ') + '. At ' + plural(paceOf(progress), 'hour') + ' a week that is ' + calendar(left, paceOf(progress)) + '.' : aside ? 'nothing.' : 'every lesson is read and every Mission handed in.') +
+      (aside ? ' ' + plural(aside, 'module') + ' you set aside ' + (aside === 1 ? 'is' : 'are') + ' not counted here.' : '') + '</p>';
   }
   // A module as this learner has to do it. When the followed track covers the module, only the track's lessons count, and
   // its Mission counts only when the track keeps it. complete needs both: the lessons read and the Mission handed in. The word itself is not shown.
@@ -1169,19 +1320,29 @@
     const mission = missionStatus(progress, m.number).state, handed = mission === 'handed in';
     const needed = !!m.mission.doc && (!inTrack || !!tr.kept[m.number]), must = lessons.filter(function (l) { return !l.optional; }),
       lessonsDone = total > 0 && must.every(function (l) { return isRead(progress, l.slug); });   // optional lessons don't hold a module open
-    const complete = lessonsDone && (!needed || handed), part = total < m.lessons.length;
+    const aside = isAside(progress, m.number), complete = lessonsDone && (!needed || handed) && !aside, part = total < m.lessons.length;
     // What was done, in plain words (MF-100): the module test counts toward nothing, so the words say when it was not taken.
     const test = ((progress.modules || {})[m.number] || {}).test, hasTest = Array.isArray(m.test) && m.test.length > 0;
-    const pill = complete ? [(part ? 'Track lessons read' : read < total ? 'Needed lessons read' : 'Lessons read') + (needed ? ', Mission handed in' : '') + (!hasTest ? '' : test ? ', test ' + scoreShort(test) : ', test not taken'), hasTest && !test ? 'next' : 'ok'] : lessonsDone ? ['Lessons done, Mission open', 'next']
+    const pill = aside ? ['set aside', 'muted'] : complete ? [(part ? 'Track lessons read' : read < total ? 'Needed lessons read' : 'Lessons read') + (needed ? ', Mission handed in' : '') + (!hasTest ? '' : test ? ', test ' + scoreShort(test) : ', test not taken'), hasTest && !test ? 'next' : 'ok'] : lessonsDone ? ['Lessons done, Mission open', 'next']
       : handed ? ['Mission handed in', 'ok'] : tr && !inTrack ? ['not in your track', 'muted'] : null;
     return { track: inTrack ? tr : null, outside: !!tr && !inTrack, lessons: lessons, read: read, total: total, pct: total ? Math.round(100 * read / total) : 0,
-      minutes: lessons.reduce(function (a, l) { return a + (l.minutes || 0); }, 0), mission: mission, needed: needed, lessonsDone: lessonsDone, complete: complete, pill: pill };
+      minutes: lessons.reduce(function (a, l) { return a + (l.minutes || 0); }, 0), mission: mission, needed: needed, lessonsDone: lessonsDone, complete: complete, aside: aside, pill: pill };
   }
   // The module before (dir -1) or after (dir 1) this one: in the followed track when it covers this module, else in the course.
   function moduleBeside(idx, progress, n, dir) {
     const tr = trackOf(idx, progress);
     const list = tr && tr.modules[n] ? tr.order : idx.modules;
     return list[list.indexOf(idx.byModule[n]) + dir] || null;
+  }
+  function nextModule(idx, progress, n) { // the way on after a Mission or checkpoint passes over modules set aside
+    let m = moduleBeside(idx, progress, n, 1);
+    while (m && isAside(progress, m.number)) m = moduleBeside(idx, progress, m.number, 1);
+    return m;
+  }
+  // How much of a module test a followed track teaches. Under half, its Mission stays the main button (MF-74). Half is a judgment.
+  function trackShare(idx, tr, m) {
+    const q = m.test || [], n = q.filter(function (x) { return !tr || tr.set[x.lesson]; }).length;
+    return { all: q.length, held: n, few: n * 2 < q.length };
   }
   // Flashcards open on the module being studied: the one opened last in this visit, else the one of the next lesson.
   function defaultDeck(idx, progress, here) {
@@ -1256,7 +1417,7 @@
   function setTestScore(progress, n, value, nowIso) {
     const out = copyProgress(progress), cur = Object.assign({}, out.modules[n] || {});
     cur.test = nextScore(cur.test, value, nowIso);
-    out.modules[n] = inOrder(cur, ['test', 'mission', 'tables', 'handin', 'writeup']);
+    out.modules[n] = inOrder(cur, ['test', 'mission', 'tables', 'handin', 'writeup', 'aside']);
     return out;
   }
   // The questions of a lesson, a module test or a checkpoint with the keys their answers are stored under.
@@ -1545,9 +1706,9 @@
   }
   // Phase A (December 18, 2026): on a phone the chips wrapped to five rows before any content, so under 600 px app.css
   // shows the same buttons as one folded "Jump to a section" list instead (one or the other is shown, never both).
-  function sectionChips(sections) {
-    const btns = sections.map(function (s, i) {
-      return '<button type="button" data-action="scroll" data-target="sec-' + (i + 1) + '">' + esc(s.heading) + '</button>';
+  function sectionChips(sections, more) { // more: [[id, label]] of cards the app adds to the page's own sections
+    const btns = sections.map(function (s, i) { return ['sec-' + (i + 1), s.heading]; }).concat(more || []).map(function (x) {
+      return '<button type="button" data-action="scroll" data-target="' + x[0] + '">' + esc(x[1]) + '</button>';
     }).join('');
     return '<nav class="chips" aria-label="Sections">' + btns + '</nav>' +
       '<details class="jumpto"><summary>Jump to a section</summary><nav class="jumplist" aria-label="Sections">' + btns + '</nav></details>';
@@ -1620,7 +1781,7 @@
   views.home = function (ctx) {
     const idx = ctx.idx, p = ctx.progress;
     const totalRead = idx.lessons.filter(function (l) { return isRead(p, l.slug); }).length;
-    const next = nextLesson(idx, p), tr = trackOf(idx, p), states = {}, road = (ctx.ui && ctx.ui.road) || {};
+    const step = nextStep(idx, p), next = step.lesson, cur = next ? next.module : step.module, tr = trackOf(idx, p), states = {}, road = (ctx.ui && ctx.ui.road) || {};
     idx.modules.forEach(function (m) { states[m.number] = moduleState(idx, p, m); });
     const trackRead = tr ? tr.lessons.filter(function (l) { return isRead(p, l.slug); }).length : 0;
     const main = tr ? { read: trackRead, total: tr.lessons.length } : { read: totalRead, total: idx.lessons.length };
@@ -1629,29 +1790,31 @@
     const isOpen = function (key, def) { return (own(road, key) ? road[key] : def) ? ' open' : ''; };
     const allMin = idx.lessons.reduce(function (a, l) { return a + (l.minutes || 0); }, 0), tracks = idx.C.tracks || [];
     const counts = tracks.map(function (t) { return t.count; });
+    const sizeNote = '<p class="small size-note">The whole course is long: ' + idx.lessons.length + ' lessons, about ' + Math.round(allMin / 60) + ' hours of lessons and about ' + hourRange(missionTime(idx.modules)) + ' of Missions, before capstones. ' + link('tracks', 'How long is that for me?') +
+      (tracks.length ? ' A role track is the shorter route: it keeps the ' + Math.min.apply(null, counts) + ' to ' + Math.max.apply(null, counts) + ' lessons one entry-level job leans on. With under about 10 hours a week, take a track first and single modules afterward.' : '') + '</p>';
+    const fine = '<p class="small level-note">The course prepares for entry-level security work. Some lessons go further, but this is not a specialist course.</p>' +
+      '<p class="small promise-note">You get skills and a portfolio, not a certificate or college credit. No teacher checks your work: scripts, rubrics and model answers help you check it yourself. We have no figures on how many people finish or find work.</p>';
     // Phase A: the logo is the company the learner protects, not the course's maker (Lesson 1.1: "Northstar Research, the
     // small lab you'll be helping to protect throughout this course"); a role track is offered beside the first lesson.
     let h = '<figure class="home-logo"><img src="assets/northstar-logo.png" alt="Northstar Research" width="880" height="651">' +
       '<figcaption>Northstar Research: the small lab you help protect throughout this course</figcaption></figure>' +
       '<section class="hero"><div><p class="kicker">Course roadmap</p><h1>Northstar Mission Academy</h1>' +
       '<p class="lead">Parts, then modules, then lessons. Every module ends with its Mission: hands-on work you hand in to your portfolio.</p>' +
-      '<p class="actions">' + (next ? link('lesson/' + next.slug, esc((main.read ? 'Continue: Lesson ' : 'Start: Lesson ') + next.number + ' ' + next.title), 'btn primary') : '<span class="btn">Every lesson' + (tr ? ' in your track' : '') + ' is marked read</span>') +
+      '<p class="actions">' + stepButtons(step) +
       (tr ? link('tracks/' + tr.id, 'Open your track', 'btn') : tracks.length ? link('tracks', 'Pick a track', 'btn') : '') +
-      link('lab', 'PC &amp; lab setup', 'btn') + link(docRoute(idx.C.course_map), 'Printable course map', 'btn') + '</p>' +
+      link('lab', 'PC &amp; lab setup', 'btn') + link(docRoute(idx.C.course_map), 'Printable course map', 'btn') + '</p>' + stepNote(idx, p, step) +
       (tr ? '<p class="track-line">You follow the <b>' + esc(tr.title) + '</b> track: ' + tr.lessons.length + ' lessons, about ' + Math.round(tr.minutes / 60) + ' hours. ' + trackButton('all', 'Switch to the whole course') + '</p></div>' :
-      '<p class="small size-note">The whole course is long: ' + idx.lessons.length + ' lessons, about ' + Math.round(allMin / 60) + ' hours of lessons and about ' + hourRange(missionTime(idx.modules)) + ' of Missions, before capstones. ' + link('tracks', 'How long is that for me?') +
-      (tracks.length ? ' A role track is the shorter route: it keeps the ' + Math.min.apply(null, counts) + ' to ' + Math.max.apply(null, counts) + ' lessons one entry-level job leans on. With under about 10 hours a week, take a track first and single modules afterward.' : '') + '</p>' +
-      '<p class="small level-note">The course prepares for entry-level security work. Some lessons go further, but this is not a specialist course.</p>' +
-      '<p class="small promise-note">You get skills and a portfolio, not a certificate or college credit. No teacher checks your work: scripts, rubrics and model answers help you check it yourself. We have no figures on how many people finish or find work.</p></div>') +
+      (totalRead ? sizeNote : '') +
+      (totalRead ? fine : '') + '</div>') +
       '<div class="stats"><p><b>' + main.read + ' / ' + main.total + '</b> ' + (tr ? 'track lessons read</p><p class="small">' + totalRead + ' / ' + idx.lessons.length + ' in the whole course</p>' : 'lessons read</p>') + '<p><b>' + idx.modules.length + '</b> modules and electives</p>' +
-      '<p><b>' + idx.modules.filter(function (m) { return m.mission.doc; }).length + '</b> Missions</p>' + bar(main, main.read + ' of ' + main.total + (tr ? ' track' : '') + ' lessons read') + '</div></section>';
+      '<p><b>' + idx.modules.filter(function (m) { return m.mission.doc; }).length + '</b> Missions</p>' + bar(main, main.read + ' of ' + main.total + (tr ? ' track' : '') + ' lessons read') + '</div></section>' + (totalRead ? '' : startCard(idx, tr, step, sizeNote, tr ? '' : fine));
     // Parts fold (December 23, 2026): the part being studied is open, the others show their goal, size and progress.
     const parts = idx.C.parts.map(function (part, i) {
       const ms = part.modules.map(function (pm) { return idx.byModule[pm.number]; });
       const mine = ms.filter(function (m) { return !states[m.number].outside; }), use = mine.length ? mine : ms;
       const sum = function (k) { return use.reduce(function (a, m) { return a + states[m.number][k]; }, 0); };
       const x = { key: 'part-' + (i + 1), title: part.title, level: part.level, modules: ms, outside: !mine.length, read: sum('read'), total: sum('total'), minutes: sum('minutes'),
-        done: use.filter(function (m) { return states[m.number].complete; }).length, count: use.length, current: next ? next.module.part === part.title : i === 0 };
+        done: use.filter(function (m) { return states[m.number].complete; }).length, count: use.length, current: cur ? cur.part === part.title : i === 0 };
       x.pct = x.total ? Math.round(100 * x.read / x.total) : 0;
       return x;
     });
@@ -1666,7 +1829,7 @@
         '<span class="part-prog"><span class="mcount">' + x.read + ' of ' + x.total + ' read' + (x.done ? ' · ' + (tr && !x.outside ? 'track ' : '') + 'lessons and Missions done in ' + x.done + ' of ' + plural(x.count, 'module') : '') + '</span>' + bar(x) + '</span></summary><div class="modules">';
       for (const m of x.modules) {
         const st = states[m.number], o = { next: next && next.slug, track: st.track };
-        h += '<details class="module" data-road="m-' + esc(m.number) + '"' + isOpen('m-' + m.number, !!next && next.module.number === m.number) + '><summary>' +
+        h += '<details class="module" data-road="m-' + esc(m.number) + '"' + isOpen('m-' + m.number, !!cur && cur.number === m.number) + '><summary>' +
           '<span class="mlabel">' + esc(m.label) + '</span><span class="mtitle">' + esc(m.title) + (st.pill ? ' ' + badge(st.pill[0], st.pill[1]) : '') + '</span>' +
           '<span class="mcount">' + st.read + ' of ' + st.total + '</span>' + bar(st) + '</summary>' +
           '<ol class="lessons">' + m.lessons.map(function (l) { return lessonRow(idx.bySlug[l.slug], p, o); }).join('') + missionRow(m, p, st.track) + checkpointRow(idx, m, p) + '</ol>' +
@@ -1676,6 +1839,22 @@
     }
     return h;
   };
+
+  // Before the first lesson (January 1, 2027, R-17): how long it takes, what computer it needs and where to begin.
+  function startCard(idx, tr, step, sizeNote, fine) {
+    const need = {};
+    (idx.C.lab.check || []).forEach(function (x) { need[x.id] = x; });
+    const w = need.wsl, g = need.guest, big = need.three, first = step.lesson, m0 = idx.byModule['0'];
+    const time = !tr ? sizeNote : '<p class="small size-note">Your ' + esc(tr.title) + ' track is ' + tr.lessons.length + ' lessons, about ' + Math.round(tr.minutes / 60) + ' hours of lessons and about ' +
+      hourRange(missionTime(idx.modules.filter(function (m) { return tr.kept[m.number]; }))) + ' of Missions. ' + link('tracks', 'How long is that for me?') + '</p>';
+    return '<section class="start-card" id="before-you-start"><h2>Before you start</h2><dl><dt>Your time</dt><dd>' + time + '</dd>' +
+      '<dt>Your computer</dt><dd><p class="small">' + (w ? 'Most labs run in WSL2, which is Linux inside Windows: ' + w.fits + ' GB of memory is enough. ' : '') +
+      (g ? 'Some need a virtual machine: a whole computer in a window, run by the program VirtualBox. The course calls it a lab machine. One fits with ' + g.fits + ' GB' + (g.tight ? '; ' + g.tight + ' GB is tight' : '') + '. ' : '') +
+      (big ? 'A few labs need ' + (big.tight || big.fits) + ' GB or more. ' : '') + TRIED_ON + ' ' +
+      link(sectionRoute(docRoute(idx.C.lab.setupDoc), 'What computer you need'), 'What computer you need') + '. Every Mission says what to do when yours can&#39;t run a virtual machine.</p></dd>' +
+      '<dt>Your first step</dt><dd><p class="small">' + (first ? 'Open ' + link('lesson/' + first.slug, 'Lesson ' + esc(first.number + ': ' + first.title)) + (first.minutes ? ' (about ' + first.minutes + ' minutes)' : '') + '. You need nothing installed to read it.' : 'Press the button above.') +
+      (m0 && first && first.module === m0 ? ' Already work in IT support? Set this first module aside on ' + link('module/0', 'its page') + '.' : '') + '</p></dd></dl>' + fine + '</section>';
+  }
 
   views.module = function (ctx, n) {
     const idx = ctx.idx, p = ctx.progress, m = idx.byModule[n], st = moduleState(idx, p, m);
@@ -1703,16 +1882,24 @@
     const before = moduleBeside(idx, p, n, -1), after = moduleBeside(idx, p, n, 1);
     return crumbs([['Roadmap', 'home'], [m.label, '']]) +
       '<header class="page-head"><p class="kicker">' + esc(m.part) + ' · ' + esc(m.level) + '</p><h1>' + esc(m.label + ': ' + m.title) + '</h1>' +
-      (m.number === '0' ? '<p class="skip-note">Already work in IT support? You can skip this module and start at Module 1.</p>' : '') +
+      asideBox(p, m, st) +
       '<p>' + plural(m.lessons.length, 'lesson') + ', about ' + Math.round(minutes / 60) + ' hours of reading and practice, then ' + esc(m.mission.title) + (m.mission.time ? ' (about ' + hourRange(m.mission.time) + ')' : '') + '.' +
       (extra.length ? ' ' + (extra.length === 1 ? 'One lesson is' : extra.length + ' lessons are') + ' marked optional, about ' + plural(Math.round(sumMinutes(extra) / 60), 'hour') + ': no Mission, capstone, track or needed lesson builds on ' + (extra.length === 1 ? 'it' : 'them') + '. Read ' + (extra.length === 1 ? 'it' : 'them') + ' for depth, now or later.' + (examNames.length ? ' The ' + examNames.join(' and the ') + (examNames.length === 1 ? ' names' : ' name') + (extra.length === 1 ? ' it.' : ' some of them.') : '') : '') +
       (st.track && st.total < m.lessons.length ? ' Your ' + esc(st.track.title) + ' track uses ' + st.total + ' of them.' : st.outside ? ' This module is not in your ' + esc(trackOf(idx, p).title) + ' track.' : '') + '</p>' + bar(st) +
-      '<p class="small">' + st.read + ' of ' + st.total + (st.track ? ' track' : '') + ' lessons read.' + (st.pill && !st.outside ? ' ' + badge(st.pill[0], st.pill[1]) : '') + '</p></header>' +
+      '<p class="small">' + st.read + ' of ' + st.total + (st.track ? ' track' : '') + ' lessons read.' + (st.pill && (!st.outside || st.aside) ? ' ' + badge(st.pill[0], st.pill[1]) : '') + '</p></header>' +
       lessonCard + testCard + missionCard + checkpointCard(ctx, m, head) + myWorkCard(ctx, m) +
       '<p class="small">' + link(docRoute(m.overview), 'Module overview as a document') + ' · ' + link('glossary/' + m.number, 'Key terms for this module') + '</p>' +
       '<nav class="pager" aria-label="Module navigation">' + (before ? moduleLink(before, '← ', '', 'btn') : link('home', '← Roadmap', 'btn')) +
       (after ? moduleLink(after, 'Next: ', ' →', 'btn') : link('home', 'Roadmap →', 'btn')) + '</nav>';
   };
+  // MF-67: the learner sets a module aside, or brings it back. Not offered once the module is done.
+  function asideBox(progress, m, st) {
+    const btn = function (on, label) { return '<button type="button" class="btn" data-action="aside" data-on="' + on + '" data-module="' + esc(m.number) + '">' + label + '</button>'; };
+    if (st.aside) return '<div class="note aside-note"><p>You set this module aside on ' + dayOf(progress.modules[m.number].aside.on) + '. Continue passes it over. Nothing in it is marked read, and it does not count as done.</p><p class="actions">' + btn('0', 'Undo: bring this module back') + '</p></div>';
+    if (st.complete) return '';
+    return '<div class="skip-note">' + (m.number === '0' ? '<p>Already work in IT support? You can skip this module and start at ' + link('module/1', 'Module 1') + '.</p>' : '') +
+      '<p class="actions">' + btn('1', 'I already know this module') + '<span class="small">Continue then passes it over. Nothing is marked read, and you can undo it here.</span></p></div>';
+  }
   function checkpointCard(ctx, m, head) {
     const c = (ctx.idx.checkpointAfter || {})[m.number];
     if (!c) return '';
@@ -1725,10 +1912,10 @@
 
   views.checkpoint = function (ctx, k) {
     const idx = ctx.idx, c = idx.byCheckpoint[k], b = checkpointBlock(idx, k), st = blockState(idx, ctx.progress, b);
-    const m = idx.byModule[c.after], after = moduleBeside(idx, ctx.progress, c.after, 1);
+    const m = idx.byModule[c.after], after = nextModule(idx, ctx.progress, c.after);
     return crumbs([['Roadmap', 'home'], [m.label, 'module/' + m.number], ['Checkpoint ' + c.number, '']]) +
       '<header class="page-head"><p class="kicker">Checkpoint ' + c.number + '</p><h1>' + esc(checkpointLabel(c)) + '</h1>' +
-      '<p>' + plural(c.questions.length, 'question') + ', all new and all auto-graded, drawn from every module from ' + esc(idx.byModule[c.covers[0]].label) + ' to ' + esc(m.label) + ' and weighted toward the newest. Each question names the lesson that teaches it, so a miss tells you what to reread.' + optionalNote(idx, c.questions) + '</p>' +
+      '<p>' + plural(c.questions.length, 'question') + ', all new and all auto-graded, drawn from every module from ' + esc(moduleName(idx.byModule[c.covers[0]])) + ' to ' + esc(moduleName(m)) + ' and weighted toward the newest. Each question names the lesson that teaches it, so a miss tells you what to reread.' + optionalNote(idx, c.questions) + '</p>' +
       '<p class="small">Practice only: the score is kept in your progress apart from module tests and counts toward no module.</p>' +
       '<p class="small">' + scoreLine(checkpointScore(ctx.progress, c.number), 'Checkpoint ' + c.number, Date.now()) + '</p></header>' +
       '<section class="card check test">' + quizBlock(b, st, idx) + '</section>' +
@@ -1751,14 +1938,23 @@
     // A track may put a lesson of a later module first (3.1 before 2.3), so "next" follows the track, and the Mission comes
     // after the track's last lesson of its module.
     const ends = function (i) { return tr.last[tr.lessons[i].module.number] === i; };
-    const inModule = m.lessons.map(function (x) { return idx.bySlug[x.slug]; }), pos = inModule.indexOf(l), later = mine ? tr.lessons[at + 1] : null;
+    const inModule = m.lessons.map(function (x) { return idx.bySlug[x.slug]; }), pos = inModule.indexOf(l), later = mine ? tr.lessons.slice(at + 1).filter(function (x) { return x.module === m || !isAside(ctx.progress, x.module.number); })[0] : null; // as Continue does, past modules set aside
     const prev = (mine ? (at > 0 && (tr.lessons[at - 1].module === m || !ends(at - 1)) ? tr.lessons[at - 1] : null) : inModule[pos - 1]) || null;
     const next = (mine ? (ends(at) ? null : later) : inModule[pos + 1]) || null;
     const lessonTo = function (x) { return link('lesson/' + x.slug, 'Lesson ' + esc(x.number + ': ' + x.title) + ' →', 'btn primary'); };
     const prevLink = prev && prev.doc ? link('lesson/' + prev.slug, '← Lesson ' + esc(prev.number + ': ' + prev.title), 'btn') : link('module/' + m.number, '← ' + esc(m.label) + ' page', 'btn');
-    const nextLink = next && next.doc ? lessonTo(next)
-      : m.mission.doc && (!mine || tr.kept[m.number]) ? link('mission/' + m.number, esc(m.mission.title) + ' →', 'btn primary')
-      : later && later.doc ? lessonTo(later) : mine ? link('tracks/' + tr.id, 'Your track →', 'btn primary') : link('module/' + m.number, esc(m.label) + ' page →', 'btn');
+    // After the module's last lesson: the module test, then the Mission, as on the module page (MF-74). The one to do now is
+    // the main button. The Mission is it when the test was taken, or when a followed track teaches under half of the test.
+    const tsaved = ((ctx.progress.modules || {})[m.number] || {}).test, share = trackShare(idx, mine ? tr : null, m), hasMission = m.mission.doc && (!mine || tr.kept[m.number]);
+    const testLink = function (cls) { return link('module/' + m.number + '/test', 'Module test' + (tsaved ? ', ' + esc(scoreShort(tsaved)) : '') + (cls === 'btn' ? '' : ' →'), cls); };
+    const testFirst = share.all && !share.few && !tsaved, missionLink = function (cls) { return link('mission/' + m.number, esc(m.mission.title) + (cls === 'btn' ? '' : ' →'), cls); };
+    // The last needed lesson of a module that goes on with optional ones ends it too: the optional lesson stands beside the test.
+    const last = !mine && !l.optional && inModule.slice(pos + 1).every(function (x) { return x.optional; }), onward = later && later.doc ? later : null;
+    const extraLesson = last && hasMission && next && next.doc ? link('lesson/' + next.slug, 'Optional: Lesson ' + esc(next.number + ': ' + next.title), 'btn') : '';
+    const nextLink = next && next.doc && !extraLesson ? lessonTo(next)
+      : hasMission ? extraLesson + (!share.all ? '' : testFirst ? missionLink('btn') : testLink('btn')) + (testFirst ? testLink('btn primary') : missionLink('btn primary'))
+      : mine && testFirst ? (onward ? link('lesson/' + onward.slug, 'Lesson ' + esc(onward.number + ': ' + onward.title), 'btn') : link('tracks/' + tr.id, 'Your track', 'btn')) + testLink('btn primary')
+      : onward ? lessonTo(onward) : mine ? link('tracks/' + tr.id, 'Your track →', 'btn primary') : link('module/' + m.number, esc(m.label) + ' page →', 'btn');
     const back = tr && !mine ? nextLesson(idx, ctx.progress) : null;
     const trackNote = !tr ? '' : '<p class="small track-note">' + (mine ? link('tracks/' + tr.id, esc(tr.title) + ' track') + ': lesson ' + (at + 1) + ' of ' + tr.lessons.length
       : 'This lesson is not in your ' + esc(tr.title) + ' track.' + (back ? ' Next in your track: ' + link('lesson/' + back.slug, 'Lesson ' + esc(back.number + ': ' + back.title)) : '')) + '</p>';
@@ -1801,15 +1997,42 @@
       '<nav class="pager" aria-label="Lesson navigation">' + prevLink + toggle + nextLink + '</nav>';
   };
 
+  function testLine(ctx, m, st) { // the test comes before the Mission, so its page says how the test stands (MF-74)
+    if (!moduleBlock(ctx.idx, m.number)) return '';
+    const sc = ((ctx.progress.modules || {})[m.number] || {}).test, share = trackShare(ctx.idx, st.track, m);
+    return '<p class="small test-line">Module test: ' + (sc ? esc(scoreShort(sc)) : 'not taken') + '. ' + link('module/' + m.number + '/test', sc ? 'Open the module test' : 'Take the module test') +
+      (share.few ? '. Your track teaches ' + share.held + ' of its ' + share.all + ' questions, so you can leave it.' : '') + '</p>';
+  }
+  // The seed each Mission's page works through, read from the Mission texts on January 1, 2027. first: the tasks begin with
+  // that seed and ask for another one after it. test_app.py compares this list with the texts.
+  const WORKED_SEED = { '0': 0, '6': 0, '8': 4127, '9': 5120, '10': 7788, '11': 7788, '12': 7788, '13': 8, '14': 8, '15': 8, '16': 8, '17': 8, '18': 8, '19': 8, '20': 8, '21': 8,
+    '22': 36, '23': 5, '24': 264, '25': 299, '26': 42, '27': 47, '28': 145, 'A': 220, 'B': 458 };
+  const WORKED_FIRST = ['22', '23', '24', '25', '26', '27', '28', 'A', 'B'];
+  function seedOption(n, seed) { return (n === '14' ? 'SEED=' : '--seed ') + seed; } // Mission 14 sets a variable, and its commands read that
+  // MF-93: the seed where the work starts, not only in the card at the end of the page.
+  function seedLine(ctx, m) {
+    if (!m.mission.seeded) return '';
+    const n = m.number, list = attemptsOf(ctx.progress, n), x = list[list.length - 1], has = x && x.seed !== null, done = x && x.status === 'handed-in';
+    const opt = has ? seedOption(n, x.seed) : '', w = WORKED_SEED[n];
+    const start = '<button type="button" class="btn' + (x ? '' : ' primary') + '" data-action="mission-start" data-module="' + esc(n) + '">Start a new attempt</button>';
+    return '<div class="seed-line" id="my-seed"><p class="actions">' + (has ? '<span>Your ' + (done ? 'last ' : '') + 'attempt: seed <b>' + x.seed + '</b>' + (done ? ', handed in' : '') + '</span><code>' + esc(opt) + '</code>' +
+        '<button type="button" class="btn" data-action="copy-seed" data-copy="' + esc(opt) + '" aria-label="Copy ' + esc(opt) + '">Copy</button>' + (done ? start : '')
+        : '<span>' + (x ? 'Your attempt has no seed.' : 'This Mission makes its data from a seed.') + '</span>' + start + '<span class="small">gives you a seed of your own.</span>') + '</p>' +
+      (WORKED_FIRST.indexOf(n) >= 0 ? '<p class="small">First do the tasks with seed ' + w + ', the one printed on this page with its results. Then run <code>make</code> again with your own seed and a new folder' +
+        (has ? ': <code>python3 mission' + esc(n) + '.py make --seed ' + x.seed + ' --out state-' + x.seed + '</code>. In the commands after it, use that folder in place of <code>state</code>.' : '.') + '</p>'
+        : (has ? '<p class="small">' + (n === '14' ? 'Put it in place of the <code>SEED=8</code> line in "Set up the shift".' : 'Put it in the <code>make</code> command, in place of the seed printed there.') + '</p>' : '') +
+          (w === undefined ? '' : '<p class="small">Seed ' + w + ' is the worked example: this page prints its results. Use your own seed for your hand-in.</p>')) + '</div>';
+  }
+
   views.mission = function (ctx, n) {
     const idx = ctx.idx, m = idx.byModule[n], doc = idx.A.docs[m.mission.doc];
     const split = splitSections(fillTables(doc.html, tablesOf(ctx.progress, 'mission:' + n), 'mission:' + n));
-    const st = moduleState(idx, ctx.progress, m), last = st.lessons[st.lessons.length - 1], after = moduleBeside(idx, ctx.progress, n, 1);
+    const st = moduleState(idx, ctx.progress, m), last = st.lessons[st.lessons.length - 1], after = nextModule(idx, ctx.progress, n);
     const cp = trackOf(idx, ctx.progress) ? null : (idx.checkpointAfter || {})[n]; // a checkpoint asks about every module so far, so not in a track
     return crumbs([['Roadmap', 'home'], [m.label, 'module/' + m.number], [m.mission.title, '']]) +
       '<header class="page-head"><p class="kicker">' + esc(m.label + ': ' + m.title) + ' · Mission</p><h1>' + esc(m.mission.title + ': ' + m.mission.assignment.replace(/\.$/, '')) + '</h1>' +
       '<p class="meta-line">Hands-on work, not auto-graded. Your hand-in goes to your portfolio.' + (m.mission.seeded ? ' ' + badge('fresh data each attempt', 'ok') : '') + '</p>' +
-      sectionChips(split.sections) + '</header>' +
+      testLine(ctx, m, st) + seedLine(ctx, m) + sectionChips(split.sections, [['my-attempts', 'Your attempts']]) + '</header>' +
       '<article class="lesson mission">' + sectionCards(split.sections, [], null, { last: split.sections.length - 1, before: function (b) { return trackNotes(b, trackOf(idx, ctx.progress), 'mission-' + n, idx.C.marks); }, extra: function (heading) {
         return heading === 'What to hand in' ? { after: handinCard(ctx, m) } : null;
       } }) + '</article>' + attemptsCard(ctx, m) + publishCard(ctx, m) +
@@ -1850,9 +2073,9 @@
     const readyAll = readyWriteups(idx, ctx.progress), ready = readyAll.length, readyLabs = readyAll.filter(function (m) { return !m.cap; }).length;
     let h = '<header class="page-head"><p class="kicker">Portfolio</p><h1>Capstones and hand-ins</h1><p>What you build to show an employer: the capstone projects, and the hand-in from each module’s Mission.</p></header>';
     h += '<section class="card publish"><h2>Publish your work on GitHub</h2>' +
-      '<p>Turn a finished Mission or capstone into a write-up an employer can read: what you built, what you found, the evidence and what you learned. The app fills in what it knows from the course and your hand-in; you add the rest, your scripts and your screenshots.</p>' +
-      '<ol class="steps"><li><b>Write it up.</b> Open a write-up below. A Mission&#39;s starts filled in from the Mission and your hand-in boxes, a capstone&#39;s from its brief.</li>' +
-      '<li><b>Check it.</b> Export first checks your write-ups and your files for passwords, keys, hashes, your user name and real addresses.</li>' +
+      '<p>Turn a finished Mission or capstone into a write-up an employer can read: what you built, what you found, the evidence and what you learned. The app gives you the headings, a question for each part and your hand-in as evidence; you write the rest and add your scripts and screenshots. Only what you wrote or picked is published.</p>' +
+      '<ol class="steps"><li><b>Write it up.</b> Open a write-up below. A Mission&#39;s has one box per task and takes over your hand-in boxes, a capstone&#39;s has one box per part of its brief.</li>' +
+      '<li><b>Check it.</b> Export first checks your write-ups and the text files in your export folder for passwords, keys and tokens in the forms it knows, and for user names in paths, email addresses, phone numbers and public IP addresses. It names every file it could not read. It does not know names of people, companies or servers: give it your own list, and read everything yourself.</li>' +
       '<li><b>Export.</b> The app writes a ready-to-publish folder where you choose, with a front page that links every write-up.</li>' +
       '<li><b>Publish.</b> Follow ' + guideLink(idx, 'Publish your portfolio with GitHub Desktop') + ': click by click, no command line. The app never asks for your GitHub password.</li></ol>' +
       '<p class="actions">' + link('portfolio/export', 'Check and export (' + ready + ' ready)', 'btn primary') + guideLink(idx, 'Publishing guide', 'btn') + '</p></section>';
@@ -1881,48 +2104,92 @@
       }).join('') + '</tbody></table></section>';
     return h;
   };
-  function findingRow(x, i, fixable) {
+  // from: 'field' (a write-up box or the front page), 'file' (the export folder) or 'add' (Add files). A button carries
+  // what the finding is (findingId), so it never acts on another one when the list has changed in the meantime.
+  function findingRow(x, from) {
     const cls = x.level === 'block' ? 'k-block' : x.level === 'warn' ? 'k-warn' : 'k-info';
-    const lab = x.level === 'block' ? 'Must fix' : x.level === 'warn' ? 'Look at' : 'Note';
-    const shown = x.kind === 'Private key' || x.level === 'block' ? x.match.slice(0, 18) + (x.match.length > 18 ? '...' : '') : x.match;
-    return '<li class="flag"><span class="kind ' + cls + '">' + lab + '</span><span><b>' + esc(x.kind) + '</b> in ' + esc(x.where) + '<br><code>' + esc(shown) + '</code></span><span class="act">' +
-      (fixable && x.fix !== null ? '<button type="button" class="btn" data-action="wu-fix" data-i="' + i + '">Replace with ' + esc(x.fix.length > 28 ? x.fix.slice(0, 25) + '...' : x.fix) + '</button>' : '') +
-      (x.key && x.key.indexOf('portfolio:') === 0 ? link('portfolio', 'Go to it', 'btn') : x.module !== undefined && x.key ? link('writeup/' + x.module, 'Go to it', 'btn') : '') + '</span></li>';
+    const lab = x.passed ? 'You checked' : x.level === 'block' ? 'Must fix' : x.level === 'warn' ? 'Look at' : 'Note';
+    const max = x.level === 'block' ? 18 : 120, shown = x.more ? x.more + ' ' + x.match : (x.match.length > max ? x.match.slice(0, max) + '...' : x.match) + (x.times > 1 ? ' (' + x.times + ' times)' : '');
+    const line = x.row ? ', line ' + x.row : '', id = findingId(x), about = ': ' + x.kind + ' in ' + x.where + line;
+    const btn = function (action, text) { return '<button type="button" class="btn" data-action="' + action + '" data-from="' + from + '" data-id="' + id + '" aria-label="' + esc(text + about) + '">' + esc(text) + '</button>'; };
+    return '<li class="flag"><span class="kind ' + cls + '">' + lab + '</span><span><b>' + esc(x.kind) + '</b> in ' + esc(x.where) + line + '<br><code>' + esc(shown) + '</code>' +
+      (x.made === 2 ? '<br><span class="small">A hash from your own computer can be cracked.</span>' : '') + '</span><span class="act">' +
+      (from === 'field' && x.fix !== null ? btn('wu-fix', 'Replace with ' + (x.fix.length > 28 ? x.fix.slice(0, 25) + '...' : x.fix)) : '') +
+      (x.level === 'block' && passId(x) ? btn('find-pass', x.more ? (x.made ? 'I made all of these passwords up for a lab' : 'I checked all of these lines, none is a secret') : x.made ? 'I made this password up for a lab' : 'I checked this, it is not a secret') : '') +
+      (from === 'field' ? link(x.module === undefined ? 'portfolio' : 'writeup/' + x.module, 'Go to it', 'btn') : '') + '</span></li>';
   }
-  function exportFindings(idx, progress) { // findings in the ready write-ups' own fields, for the export page
+  // What Add files found in each file (MF-124): on the write-up page, because the next export may be far away.
+  function addResultView(ui, n) {
+    const a = ui.addResult;
+    if (!a || a.n !== String(n)) return '';
+    return '<div id="add-result" tabindex="-1"><h3>Add files: what the app found</h3>' + a.files.map(function (f) {
+      const list = applyPassed(f.findings, ui.passed), stop = list.some(function (x) { return x.level === 'block'; });
+      return '<p><b>' + esc(f.name) + '</b>: ' + (f.copied ? 'copied into <code>' + esc(f.path) + '</code>.' : f.no ? 'not copied, ' + esc(f.no) + '.' : 'not copied. ' + (stop ? 'Take the secret out of the file and add it again' + (list.some(function (x) { return x.level === 'block' && passId(x); }) ? ', or press the button if the line is not a secret' : '') + '.' : 'Add it again.')) +
+        (f.why ? ' <b>Not read by the app</b> (' + esc(f.why) + '): open it yourself and look for names, addresses and passwords.' + (/^picture/.test(f.why) ? ' ' + HIDDEN_DATA : '') : f.copied && !list.length ? ' Nothing found in a form the app knows.' : '') + '</p>' +
+        (list.length ? '<ul class="flags">' + byLevel(list).slice(0, 200).map(function (x) { return findingRow(x, 'add'); }).join('') + '</ul>' : '');
+    }).join('') + '</div>';
+  }
+  const HIDDEN_DATA = 'A picture can also hold hidden data, such as the place where a photo was taken, a name or a device: the app does not read that either.';
+  function exportFindings(idx, progress, words, passed) { // findings in the ready write-ups' own fields, for the export page
     const out = [];
     readyWriteups(idx, progress).forEach(function (m) {
-      scrubWriteup(idx, progress, m).forEach(function (x) { out.push(Object.assign({ where: wuWhere(m) + ', ' + x.label, module: m.number }, x)); });
+      scrubWriteup(idx, progress, m, words).forEach(function (x) { out.push(Object.assign({ where: wuWhere(m) + ', ' + x.label, module: m.number }, x)); });
     });
-    return byLevel(out.concat(scrubPortfolio(progress)));
+    return byLevel(applyPassed(out.concat(scrubPortfolio(progress, words)), passed));
   }
   function portfolioExportView(ctx) {
-    const idx = ctx.idx, list = readyWriteups(idx, ctx.progress), found = exportFindings(idx, ctx.progress), last = (ctx.ui || {}).exportResult;
+    const ui = ctx.ui || {}, words = ui.ownWords || '', code = function (x) { return '<code>' + esc(x) + '</code>'; };
+    const idx = ctx.idx, list = readyWriteups(idx, ctx.progress), found = exportFindings(idx, ctx.progress, words, ui.passed), last = ui.exportResult;
+    const gaps = list.map(function (m) { return { m: m, parts: writeupGaps(idx, ctx.progress, m) }; }).filter(function (x) { return x.parts.length; });
     const blocks = found.filter(function (x) { return x.level === 'block'; }).length, warns = found.filter(function (x) { return x.level === 'warn'; }).length;
     let h = crumbs([['Portfolio', 'portfolio'], ['Check and export', '']]) +
       '<header class="page-head"><p class="kicker">Portfolio · Export</p><h1>Check before you publish</h1>' +
-      '<p>Everything you export becomes public once you push it to a public repository, and stays in its history. The app checks your ready write-ups now, and the files in your export folder when you export. It cannot read text inside screenshots: look at each one yourself for names, addresses and passwords.</p></header>';
+      '<p>Everything you export becomes public once you push it to a public repository, and stays in its history. The app checks your ready write-ups now, and every file in your export folder when you export. It names each file it cannot read, such as a screenshot, a PDF, a Word file or a zip: open those yourself and look for names, addresses and passwords. ' + HIDDEN_DATA + '</p></header>';
     if (!list.length) return h + '<section class="card"><h2>No write-up is ready yet</h2><p>Open a write-up from the ' + link('portfolio', 'Portfolio') + ' page, fill it in and click Mark ready.</p></section>';
-    h += '<section class="card"><h2>Safety check: ' + plural(blocks, 'must fix', 'must fix') + ', ' + plural(warns, 'to look at', 'to look at') + '</h2>' +
-      (found.length ? '<ul class="flags">' + found.map(function (x, i) { return findingRow(x, i, true); }).join('') + '</ul>' : '<p>Nothing found in ' + plural(list.length, 'ready write-up') + '.</p>') +
-      '<p class="small">Checked for private keys, passwords and secrets, password hashes, cloud keys and access tokens, your Windows user name in paths, email addresses, public IP addresses and long hashes. Export stays locked until every "Must fix" is gone. It misses secrets in forms it does not know, so read your write-ups yourself too, and scan the finished folder with Gitleaks before you push' + (idx.bySlug['secrets-in-code'] ? ' (' + link('lesson/secrets-in-code', 'Lesson ' + esc(idx.bySlug['secrets-in-code'].number)) + ' shows how)' : '') + '.</p></section>';
-    h += '<section class="card"><h2>What the export writes</h2><p class="small">To a folder you pick outside the course folder, for example the folder GitHub Desktop made for your portfolio repository. It never deletes anything, and never replaces a README.md, NOTES.md or CAPSTONE.md you wrote yourself.</p>' +
+    h += '<section class="card" id="export-findings"><h2>Safety check: ' + plural(blocks, 'must fix', 'must fix') + ', ' + plural(warns, 'to look at', 'to look at') + '</h2>' +
+      (found.length ? '<ul class="flags">' + found.map(function (x) { return findingRow(x, 'field'); }).join('') + '</ul>' : '<p>Nothing found in ' + plural(list.length, 'ready write-up') + '.</p>') +
+      '<p class="small">Checked for private keys, passwords and secrets, password hashes, cloud keys and access tokens, user names in Windows, WSL and Linux paths and in prompts, computer names that Windows gives out, email addresses, phone numbers in common forms, hardware addresses, public IP addresses and long hashes. Export stays locked until every "Must fix" is gone. It misses secrets in forms it does not know, so read your write-ups yourself too, and scan the finished folder with Gitleaks before you push' + (idx.bySlug['secrets-in-code'] ? ' (' + link('lesson/secrets-in-code', 'Lesson ' + esc(idx.bySlug['secrets-in-code'].number)) + ' shows how)' : '') + '.</p></section>';
+    h += '<section class="card" id="own-words"><h2>Your own words to look for</h2><p class="small">No rule can know the names of people, companies, schools or servers. List yours here, one per line: your full name, your user name, your employer, the name of your home network. Leave your name off the list if it is meant to be public, for example in your title or a LICENSE file. The export stops when one of them stands in a write-up, in a text file or in a file name.</p>' +
+      '<div class="wu-item"><label for="own-words-box">Words that must not go out (<span id="own-words-count">' + plural(linesOf(words).length, 'word') + '</span>)</label><textarea id="own-words-box" data-ownwords rows="4" maxlength="' + MAX_OWN_WORDS + '" autocomplete="off" spellcheck="false">' + esc(words) + '</textarea></div>' +
+      '<p class="actions"><button type="button" class="btn" data-action="own-words-check">Check with these words</button><button type="button" class="btn" data-action="own-words-forget">Forget this list</button></p>' +
+      '<p class="small">The list stays in this browser only. It is not in the export, not in your progress file and not in the course folder, so a second computer needs its own. Clear progress does not remove it: use Forget this list, above all on a computer you share.</p></section>';
+    h += '<section class="card"><h2>What the export writes</h2><p class="small">To a folder you pick outside the course folder, for example the folder GitHub Desktop made for your portfolio repository. It never deletes anything, and never replaces a README.md, NOTES.md or CAPSTONE.md that you wrote or edited yourself, unless you tell it to.</p>' +
+      (gaps.length ? '<div id="export-gaps"><p><b>Not written yet.</b> These parts are empty and will be left out:</p><ul>' + gaps.map(function (x) { return '<li>' + link('writeup/' + x.m.number, esc(wuName(x.m))) + ': ' + esc(x.parts.join(', ')) + '</li>'; }).join('') + '</ul></div>' : '') +
       '<pre class="tree">your-portfolio\\\n  README.md            front page: about you, skills, one row per write-up\n  .gitignore\n' + list.map(function (m) {
         if (m.cap && m.lead) return '  ' + writeupFolder(m) + '\\\n    CAPSTONE.md      ' + m.label + ', next to the Mission write-up it builds on';
-        return '  ' + writeupFolder(m) + '\\\n    README.md\n' + (m.cap ? '' : '    NOTES.md\n') + '    files\\          your scripts, rules, configs\n    screenshots\\    your images';
+        return '  ' + writeupFolder(m) + '\\\n    README.md\n' + (m.cap || !/\n- /.test(notesMarkdown(idx, ctx.progress, m)) ? '' : '    NOTES.md\n') + '    files\\          your scripts, rules, configs\n    screenshots\\    your images';
       }).join('\n') + '</pre>' +
-      '<p class="actions"><button type="button" class="btn primary" data-action="portfolio-export"' + (blocks ? ' disabled' : '') + '>' + (blocks ? 'Export (fix ' + plural(blocks, 'item') + ' first)' : 'Export ' + plural(list.length, 'write-up')) + '</button>' +
+      '<p class="actions" id="export-go"><button type="button" class="btn primary" data-action="portfolio-export"' + (blocks ? ' disabled' : '') + '>' + (blocks ? 'Export (fix ' + plural(blocks, 'item') + ' first)' : 'Export ' + plural(list.length, 'write-up') + (gaps.length ? ' without the parts named above' : '')) + '</button>' +
       guideLink(idx, 'Publishing guide', 'btn') + '</p></section>';
     if (last) {
       h += '<section class="card" id="export-result"><h2>' + (last.blocked ? 'Not exported: fix the files below first' : 'Exported') + '</h2>';
-      const ff = last.findings.filter(function (x) { return !x.key; });
-      if (ff.length) h += '<p>Found in files in your export folder. Open each file, remove the secret, save it, then export again.</p><ul class="flags">' + ff.map(function (x, i) { return findingRow(x, i, false); }).join('') + '</ul>';
+      const ff = last.findings.filter(function (x) { return !x.key; }), pick = function (test) { return ff.filter(test); };
+      const must = pick(function (x) { return x.level === 'block'; }), look = pick(function (x) { return x.level === 'warn'; }), waved = pick(function (x) { return x.passed; });
+      const rows = function (l) { return '<ul class="flags">' + l.slice(0, 200).map(function (x) { return findingRow(x, 'file'); }).join('') + '</ul>' + (l.length > 200 ? '<p>And ' + (l.length - 200) + ' more: fix these first, then export again.</p>' : ''); };
+      if (last.again) h += '<p><b>Nothing stops the export any more.</b> Press Export again: the app reads the folder once more and then writes.</p>';
+      if (must.length) h += '<p><b>These files stop the export.</b> Move a key or password file out of the folder. In a text file, remove the secret and save it. Then export again. If a line only looks like a password, read it, then press the button next to it. Was it a real key or password, and is it already in a commit? Then replace it: deleting the file does not take it out of the history.</p>' + rows(must);
+      else if (last.blocked && !last.again) h += '<p>A write-up or your front page holds something that must go: see the list at the top of this page.</p>';
+      if (look.length) h += '<p><b>Look at these lines</b> in your files: fine in a lab, not fine if they are yours.</p>' + rows(look);
+      if (waved.length) h += '<p><b>Not a secret, as you said</b>, for these lines and until you close or reload this page:</p>' + rows(waved);
+      h += '<p>' + plural(last.checked.length, 'file') + ' in the folder read without a "Must fix": the app found no secret there in a form it knows' + (waved.length ? ', apart from the lines you said are none' : '') + '. That is a help, not a proof: scan the folder with Gitleaks too.</p>';
+      if (last.unread.length) {
+        const why = {}; last.unread.forEach(function (x) { (why[x.why] = why[x.why] || []).push(x.path || 'the folder itself'); });
+        h += '<div id="export-unread"><p><b>Not read by the app: ' + plural(last.unread.length, 'entry', 'entries') + '.</b> Open each one yourself before you publish:</p><ul>' + Object.keys(why).sort().map(function (k) { return '<li>' + esc(k) + ': ' + why[k].map(code).join(', ') + '</li>'; }).join('') + '</ul></div>';
+      }
+      if (last.unread.some(function (x) { return /^picture/.test(x.why); })) h += '<p class="small">' + HIDDEN_DATA + '</p>';
+      if (last.edited.length) h += '<div id="export-edited"><p><b>Your edited files.</b> ' + (last.edited.some(function (x) { return x.old; }) ? 'These differ from what the app would write, and an older version of the app made them without a mark, so it cannot tell whether you edited them.' : 'You changed these after the app wrote them.') +
+        ' They keep your text. Press the button only if the text from the app should take its place: what you typed in the file is then gone, unless it is in your repository already.</p><ul class="flags">' + last.edited.map(function (x) {
+        const on = !!(ui.replace && own(ui.replace, x.id)), text = on ? 'Keep my edited file' : 'Replace my edited file';
+        return '<li class="flag"><span class="kind ' + (on ? 'k-warn' : 'k-info') + '">' + (on ? 'Replace' : 'Kept') + '</span><span>' + code(x.path) + (on ? '<br>The next export replaces it.' : '') + '</span><span class="act"><button type="button" class="btn" data-action="file-replace" data-id="' + x.id + '" aria-label="' + esc(text + ': ' + x.path) + '">' + text + '</button></span></li>';
+      }).join('') + '</ul></div>';
+      if (last.earlier.length) h += '<p><b>Left from an earlier export:</b> ' + last.earlier.map(code).join(', ') + '. This export does not write them again, so they keep their old text. Delete them if that write-up should not be public.</p>';
       if (!last.blocked) h += '<p>' + plural(last.written.length, 'file') + ' written, ' + last.same.length + ' unchanged.' +
+        (last.replaced.length ? ' Of these, replaced with the new text: ' + last.replaced.map(code).join(', ') + '.' : '') +
         (last.skipped.length ? ' Not replaced, because the app did not write them: ' + last.skipped.map(esc).join(', ') + '.' : '') + '</p>';
       if (last.alone && last.alone.length) h += '<p><b>A capstone without its Mission:</b> ' + last.alone.map(function (x) { return '<code>' + esc(x) + '</code>'; }).join(', ') + ' holds CAPSTONE.md but no README.md yet. Mark that Mission&#39;s write-up ready too and export again, so the folder has its front page.</p>';
       if (last.missing.length) h += '<p><b>Missing files</b> your write-ups name: ' + last.missing.map(function (x) { return '<code>' + esc(x) + '</code>'; }).join(', ') + '. Add them with Add files on the write-up, or fix the name.</p>';
       if (last.binaries.length) h += '<p><b>Look at these before you publish:</b> ' + last.binaries.map(function (x) { return '<code>' + esc(x) + '</code>'; }).join(', ') + '. Programs, archives, captures, disk images and course lab kit files do not belong in a portfolio: move them out of the folder.</p>';
-      if (!last.blocked) h += '<p>Next: in GitHub Desktop, commit and push. ' + guideLink(idx, 'Publishing guide') + ' shows each click.</p>';
+      if (!last.blocked) h += '<p>Next: in GitHub Desktop, commit and push. ' + guideLink(idx, 'Publishing guide') + ' shows each click. Nothing found does not mean nothing is there: read the folder once as a stranger would.</p>';
       h += '</section>';
     }
     return h;
@@ -1941,10 +2208,37 @@
   };
 
   // ------------------------------------------------------------------ search
+  // The app's own pages, found by name and exam code (MF-73): [{ route, title, about, words }], the exam maps first.
+  // A search word finds a page when one of the page's words begins with it.
+  const EXAM_WORDS = { 'SY0-801': 'security+ sec+ sy0-701 sy0701 v8 plus', 'CS0-004': 'cysa+ cs0-003 cs0003 cybersecurity analyst plus', 'SC-200': 'sentinel defender' };
+  function examMaps(idx) { // [{ route, S }] in the order of the page Exam maps
+    const E = idx.C.exammaps || {}, S = idx.C.secplus;
+    return (S && S.objectives ? [{ route: 'secplus', S: S }] : []).concat(Object.keys(E).map(function (k) { return { route: 'exam/' + k, S: E[k] }; }));
+  }
+  function examName(S) { return S.examName + ' ' + S.exam; }
+  function appPages(idx) {
+    if (idx._pages) return idx._pages;
+    const add = function (route, title, about, more) {
+      const t = (title + ' ' + (more || '')).toLowerCase();
+      return { route: route, title: title, about: about, words: t.split(/[\s,?&()]+/).concat(t.replace(/-/g, '').split(/[\s,?&()]+/)).filter(Boolean) };
+    };
+    return (idx._pages = examMaps(idx).map(function (x) { return add(x.route, examName(x.S) + ' map', 'Each exam objective with the lessons that teach it.', 'exam maps certification objectives ' + (EXAM_WORDS[x.S.exam] || '')); }).concat([
+      add('exams', 'Exam maps', 'The maps for ' + examMaps(idx).map(function (x) { return x.S.exam; }).join(', ') + '.', 'certification certificate'),
+      add('tracks', 'Role tracks', 'Shorter routes through the course, one for each kind of entry-level job.', 'job career hours time')],
+      (idx.C.tracks || []).map(function (t) { return add('tracks/' + t.id, t.title + ' track', t.summary, 'role tracks ' + t.id); }), [
+      add('flashcards', 'Flashcards', 'Recall the key terms of every lesson.', 'cards practice'),
+      add('lab', 'PC & lab setup', 'What to install for each module, and what the PC check found.', 'check computer memory ram virtualbox wsl2 tools install'),
+      add('portfolio', 'Portfolio', 'Capstones, hand-ins and the export for GitHub.', 'capstones hand-ins export github'),
+      add('home', 'Module tests and checkpoints', 'Both stand on the roadmap: a test on the page of each module, and a checkpoint after some of them.', 'tests quiz questions score'),
+      add('progress', 'Progress & backup', 'Save, export and import your progress.', 'save export import'),
+      add('library', 'Library', 'The lab toolkit and the reference library.', 'reference toolkit'),
+      add('glossary', 'Glossary', 'Every key term, with the lesson that teaches it.', 'terms definitions')],
+      idx.A.docs[STUCK_DOC] ? [add('stuck', idx.A.docs[STUCK_DOC].title, 'How to search, where to ask, and who can review your work.', 'help ask question community review')] : []));
+  }
   function searchCourse(idx, query, limit) {
     const words = String(query || '').toLowerCase().split(/\s+/).filter(function (w) { return w.length > 1; });
     if (!words.length) return [];
-    const A = idx.A, out = [];
+    const A = idx.A, out = [], pages = appPages(idx).filter(function (p) { return words.every(function (w) { return p.words.some(function (x) { return x.indexOf(w) === 0; }); }); });
     if (!idx._search) {
       idx._search = Object.keys(A.docs).filter(function (k) { return SEARCH_ROOTS.some(function (r) { return k.indexOf(r) === 0; }); })
         .map(function (k) { return { key: k, title: A.docs[k].title, t: A.docs[k].title.toLowerCase(), x: A.docs[k].text.toLowerCase(), raw: A.docs[k].text }; });
@@ -1960,15 +2254,19 @@
     }
     out.sort(function (a, b) { return b.score - a.score || (a.title < b.title ? -1 : 1); });
     const terms = (idx.C.glossary || []).filter(function (r) { const t = r[0].toLowerCase() + ' ' + r[1].toLowerCase(); return words.every(function (w) { return t.indexOf(w) >= 0; }); });
-    return { docs: out.slice(0, limit || 50), total: out.length, terms: terms.slice(0, 20) };
+    return { docs: out.slice(0, limit || 50), total: out.length, terms: terms.slice(0, 20), pages: pages };
   }
   views.search = function (ctx, q) {
     const r = searchCourse(ctx.idx, q, 50);
     let h = '<header class="page-head"><p class="kicker">Search</p><h1>Search the course</h1>' +
       '<form class="searchbox" data-search><label>Words to find <input type="search" name="q" value="' + esc(q || '') + '" placeholder="Try phishing, VLAN, hashing"></label><button class="btn primary" type="submit">Search</button></form>' +
-      '<p class="small">Searches lessons, module overviews, Missions, capstones and the glossary.</p></header>';
+      '<p class="small">Searches lessons, module overviews, Missions, capstones and the glossary, and the names of the app&#39;s own pages, such as the exam maps.</p></header>';
     if (!q) return h;
-    if (!r.total && !(r.terms && r.terms.length)) return h + '<p>No matches for “' + esc(q) + '”.</p>';
+    if (!r.total && !(r.terms && r.terms.length) && !(r.pages && r.pages.length)) return h + '<p>No matches for “' + esc(q) + '”.</p>';
+    if (r.pages && r.pages.length) {
+      h += '<section class="card app-pages"><h2>Pages in the app</h2><ul class="results">' + r.pages.map(function (x) { return '<li>' + link(x.route, esc(x.title)) + '<p class="small">' + esc(x.about) + '</p></li>'; }).join('') + '</ul></section>';
+      if (!r.total && !r.terms.length) return h;
+    }
     if (r.terms && r.terms.length) {
       h += '<section class="card"><h2>Glossary</h2><dl class="glossary">' + r.terms.map(function (t) {
         return '<dt>' + inlineMd(t[0]) + '</dt><dd>' + inlineMd(t[1]) + ' ' + link('lesson/' + t[2], 'Lesson ' + esc(ctx.idx.bySlug[t[2]].number)) + '</dd>';
@@ -2001,7 +2299,7 @@
     const lead = m ? 'The Key terms from every lesson of ' + esc(m.label + ': ' + m.title) + ', in lesson order.'
       : az ? 'Every term from every lesson’s Key terms list, A to Z, with the lesson that teaches it.'
       : 'Every term from every lesson’s Key terms list, grouped by module. Select a module’s title to open its terms, or type in Filter to search all of them.';
-    let h = '<header class="page-head"><p class="kicker">Glossary</p><h1>' + rows.length + ' key terms' + (m ? ' in ' + esc(m.label) : az ? ', A to Z' : ', by module') + '</h1>' +
+    let h = '<header class="page-head"><p class="kicker">Glossary</p><h1>' + rows.length + ' key terms' + (m ? ' in ' + esc(moduleName(m)) : az ? ', A to Z' : ', by module') + '</h1>' +
       '<p>' + lead + '</p>' +
       '<div class="gl-tools"><label class="filter">Show <select data-action="gl-module"><option value="all"' + (m || az ? '' : ' selected') + '>By module, in folding sections (' + all.length + ')</option>' +
       '<option value="az"' + (az ? ' selected' : '') + '>All terms, A to Z (' + all.length + ')</option>' +
@@ -2092,7 +2390,7 @@
     for (const part of idx.C.parts) {
       h += '<section class="card"><h2>' + esc(part.title) + '</h2><table class="progress"><tbody>' + part.modules.map(function (pm) {
         const m = idx.byModule[pm.number], st = moduleStats(m, p);
-        return '<tr><th scope="row">' + link('module/' + m.number, esc(m.label + ': ' + m.title)) + '</th><td>' + st.read + ' of ' + st.total + '</td><td>' + bar(st) + '</td></tr>';
+        return '<tr><th scope="row">' + link('module/' + m.number, esc(m.label + ': ' + m.title)) + (isAside(p, m.number) ? ' ' + badge('set aside', 'muted') : '') + '</th><td>' + st.read + ' of ' + st.total + '</td><td>' + bar(st) + '</td></tr>';
       }).join('') + '</tbody></table></section>';
     }
     const cps = idx.C.checkpoints || [];
@@ -2112,6 +2410,45 @@
     const vz = raw.hardware && raw.hardware.virtualizationReportedEnabled;
     out.hardware.virtualizationReportedEnabled = typeof vz === 'boolean' ? vz : null;
     return out;
+  }
+  // MF-167: what the report's figures mean for each kind of lab. rows: computer_needs.json "check" (course-v3.js lab.check).
+  // Memory there is the size a computer is sold with, in GB. Windows reports less than that, because the firmware and the
+  // graphics chip keep a part for themselves. PC_MARGIN allows an eighth: 7 GiB reported still counts as an 8 GB PC and
+  // 14 GiB as a 16 GB one. That eighth is a judgment, not a measurement: no 8 GB PC was tried.
+  const PC_MARGIN = 7 / 8, NO_VM = "If your computer can't run a VM";
+  const TRIED_ON = 'We ran all labs but one on a PC with 32 GB; the smaller sizes are worked out.';
+  // The way without a virtual machine for a row of computer_needs.json "check": a Mission, or a lesson and its section. A row
+  // that is not named here gets the lab list of the setup page, which has the way for every lab.
+  const LAB_LIST = 'Every lab with a virtual machine or a container';
+  const NO_VM_WAYS = { wsl: ['mission/1'], guest: ['mission/1'], win11: ['mission/7'], domain: ['mission/11'], siem: ['mission/14'], three: ['lesson/firewalls/Before you start', 'mission/C'] };
+  function noVmWays(idx, id) {
+    const out = (own(NO_VM_WAYS, id) ? NO_VM_WAYS[id] : []).map(function (w) {
+      const p = w.split('/');
+      if (p[0] === 'mission') { const m = idx.byModule[p[1]]; return m && m.mission.doc ? link(sectionRoute('mission/' + m.number, NO_VM), esc(m.mission.title + ', "' + NO_VM + '"')) : ''; }
+      const l = idx.bySlug[p[1]]; return l && l.doc ? link(sectionRoute('lesson/' + l.slug, p[2]), esc('Lesson ' + l.number + ', "' + p[2] + '"')) : '';
+    }).filter(Boolean);
+    return out.length ? out.join(' and ') : link(sectionRoute(docRoute(idx.C.lab.setupDoc), LAB_LIST), LAB_LIST);
+  }
+  function labFit(row, hw) { // { kind: 'fits' | 'tight' | 'no' | 'unknown', why: 'memory' | 'disk' | '' }
+    const ram = hw && hw.ramGiB, disk = hw && hw.courseDiskFreeGiB, has = function (gb) { return ram >= gb * PC_MARGIN; };
+    if (ram === null || ram === undefined || disk === null || disk === undefined) return { kind: 'unknown', why: '' };
+    if (!has(row.tight || row.fits)) return { kind: 'no', why: 'memory' };
+    if (row.disk && disk < row.disk) return { kind: 'no', why: 'disk' };
+    return { kind: has(row.fits) ? 'fits' : 'tight', why: '' };
+  }
+  function labFitList(idx, hw) {
+    const rows = idx.C.lab.check || [], word = { fits: 'fits', tight: 'tight', no: 'does not fit', unknown: 'unknown' }, cls = { fits: 'ok', tight: 'next', no: 'draft', unknown: 'muted' };
+    if (!rows.length) return '';
+    return '<h3>Which labs fit this PC</h3><ul class="lab-fit">' + rows.map(function (x) {
+      const f = labFit(x, hw);
+      return '<li data-fit="' + x.id + '">' + badge(word[f.kind], cls[f.kind]) + ' <b>' + esc(x.name) + '</b>' +
+        (f.kind === 'unknown' ? '<p class="small">The report has no figure for ' + (hw.ramGiB == null ? 'memory' + (hw.courseDiskFreeGiB == null ? ' or free space' : '') : 'free space') + '.</p>'
+          : f.kind === 'fits' ? ''
+          : '<p class="small">' + (f.kind === 'tight' ? 'The least is ' + x.tight + ' GB of memory. Close other programs first, and run nothing else beside it. It fits on a PC with ' + x.fits + ' GB of memory.'
+            : (f.why === 'memory' ? 'It needs a PC with ' + (x.tight || x.fits) + ' GB of memory or more.' : 'It needs about ' + x.disk + ' GB of free space, and the course drive has ' + hw.courseDiskFreeGiB + ' GiB. Free some space, or keep the lab on another drive with enough.') +
+              ' Another way to do the work: ' + noVmWays(idx, x.id) + '.') + '</p>') + '</li>';
+    }).join('') + '</ul><p class="small">Worked out from the memory and the free space above. Free space is measured on the drive that holds the course, and no other drive. ' + TRIED_ON + ' ' +
+      link(sectionRoute(docRoute(idx.C.lab.setupDoc), 'What computer you need'), 'What computer you need') + ' has the whole list.</p>';
   }
   function toolReadiness(t, report) {
     if (t.where === 'web') return { kind: 'manual', text: 'Online resource: open the guide; account access is not checked.' };
@@ -2158,14 +2495,14 @@
       const age = Math.max(0, Math.floor((now - Date.parse(report.checkedAt)) / 3600000)), hw = report.hardware;
       const v = hw.virtualizationReportedEnabled;
       h += '<p>Windows launcher report. Checked ' + esc(new Date(report.checkedAt).toLocaleString()) + '. Report age: ' + age + ' hour(s).</p>' +
-        '<p>RAM: ' + (hw.ramGiB == null ? 'unknown' : hw.ramGiB) + ' GiB · logical CPUs: ' + (hw.cpuThreads == null ? 'unknown' : hw.cpuThreads) + ' · free space on the course drive: ' + (hw.courseDiskFreeGiB == null ? 'unknown' : hw.courseDiskFreeGiB) + ' GiB.</p>' +
+        '<p>RAM: ' + (hw.ramGiB == null ? 'unknown' : hw.ramGiB) + ' GiB · logical CPUs: ' + (hw.cpuThreads == null ? 'unknown' : hw.cpuThreads) + ' · free space on the course drive: ' + (hw.courseDiskFreeGiB == null ? 'unknown' : hw.courseDiskFreeGiB) + ' GiB.</p>' + labFitList(idx, hw) +
         '<p class="small">Firmware virtualization report: ' + (v === true ? 'enabled' : v === false ? 'not reported enabled; confirm in Task Manager or your hypervisor' : 'unavailable') + '. This does not prove that a VM or nested virtualization will start.</p>' +
         (age > 24 ? '<p class="warn-line">This report is more than a day old. Reopen the Windows launcher after installation or hardware changes.</p>' : '');
     } else {
       h += '<p>No local report yet. Close and reopen Northstar Mission Academy.exe in the course folder to check this Windows PC. Opening the HTML file alone cannot inspect installed software.</p>';
     }
     h += '<p class="small">The launcher checks selected installation registrations, standard executable locations, RAM, CPU count, virtualization reporting and free space. It does not run installers, inspect documents, probe networks, verify accounts or inspect VM contents, and it cannot see inside WSL2.</p>' +
-      '<p class="actions">' + link(docRoute(lab.setupDoc), 'Read the shared VM and evidence guide', 'btn') + '</p></section>';
+      '<p class="actions">' + link(docRoute(lab.setupDoc), 'What computer you need, and how the labs work', 'btn') + '</p></section>';
     h += '<section class="card lab-needs"><h2>Platforms and downloads</h2><p class="small">In the order the course first needs them.</p>';
     for (const n of lab.needs || []) {
       const t = n.tool && byId[n.tool];
@@ -2212,13 +2549,13 @@
   function lessonRefs(idx, slugs) { return slugs.map(function (s) { return lessonRef(idx, s); }).join(', '); }
   function m0Button(full, progress) { // full: the track with Module 0, if it has one
     if (!full.light) return '';
-    const out = trackIs(progress, 'out');
+    const out = trackIs(progress, 'out') || isAside(progress, '0');
     return '<button type="button" class="btn" data-action="track-m0" data-m0="' + (out ? 'in' : 'out') + '">' + (out ? 'Put Module 0 back' : 'Leave Module 0 out') + '</button>';
   }
   function trackIs(progress, v) { return ((progress && progress.settings) || {}).m0 === v; }
   views.tracks = function (ctx, id) {
     const idx = ctx.idx, list = idx.C.tracks || [], p = ctx.progress;
-    const t = list.filter(function (x) { return x.id === id; })[0], mine = trackOf(idx, p), next = nextLesson(idx, p);
+    const t = list.filter(function (x) { return x.id === id; })[0], mine = trackOf(idx, p), step = nextStep(idx, p), next = step.lesson;
     if (!t) {
       return '<header class="page-head"><p class="kicker">Role tracks</p><h1>Choose a track</h1>' +
         '<p>A track is a shorter route through the same lessons, chosen for one kind of entry-level job. It holds every lesson that its lessons and its Missions need, and says plainly what it leaves out. It covers what it lists; it is not a qualification, and the whole course still teaches more.</p>' +
@@ -2243,8 +2580,8 @@
       '<p class="meta-line">' + total + ' lessons · about ' + hours(tr.minutes) + ' hours of reading and labs (the lessons\' own estimates added up), and ' + hourRange(missionTime(idx.modules.filter(function (m) { return tr.kept[m.number]; }))) + ' of Missions. ' + link('tracks', 'How long is that for me?') + (noM0 ? ' · without Module 0' : '') + ' · aimed at the NICE work roles ' +
       t.roles.map(function (r) { return esc(r.name + ' (' + r.id + ')'); }).join(' and ') + ', named in Lesson 1.2.</p>' +
       bar({ read: read, total: total, pct: Math.round(100 * read / total) }, read + ' of ' + total + ' track lessons read') +
-      '<p class="actions">' + (own ? (next ? link('lesson/' + next.slug, esc((read ? 'Continue: Lesson ' : 'Start: Lesson ') + next.number + ' ' + next.title), 'btn primary') : '') + trackButton('all', 'Switch to the whole course') + m0Button(idx.tracks[t.id], p) + badge('you follow this track', 'ok')
-        : trackButton(t.id, 'Follow this track', 'primary') + '<span class="small">Continue, the next buttons and your lesson count then stay on this track.</span>') + '</p></header>';
+      '<p class="actions">' + (own ? stepButtons(step) + trackButton('all', 'Switch to the whole course') + m0Button(idx.tracks[t.id], p) + badge('you follow this track', 'ok')
+        : trackButton(t.id, 'Follow this track', 'primary') + '<span class="small">Continue, the next buttons and your lesson count then stay on this track.</span>') + '</p>' + (own ? stepNote(idx, p, step) : '') + '</header>';
     h += '<section class="card"><h2>Is this track for you?</h2>' + listHtml(t.start.map(esc)) +
       '<p><b>What you can do after it.</b> A Mission of this track lets you show each of these, and under it stands what that Mission does not show:</p>' + listHtml(t.abilities.filter(function (x) { return tr.kept[x.mission]; }).map(function (x) { const m = idx.byModule[x.mission]; return esc(x.can) + ' ' + (m && m.mission.doc ? link('mission/' + x.mission, 'Mission&nbsp;' + esc(x.mission)) : 'Mission ' + esc(x.mission)) + '<br><span class="small">' + esc(x.limits) + '</span>'; })) +
       '<p><b>First job.</b> ' + esc(t.job) + '</p><p><b>What this track does not teach.</b> ' + esc(t.lacks) + '</p></section>';
@@ -2256,7 +2593,7 @@
       const m = tr.lessons[i].module, run = [];
       while (i < total && tr.lessons[i].module === m) run.push(tr.lessons[i++]);
       const all = tr.lessons.filter(function (l) { return l.module === m; }).length, ends = tr.last[m.number] === i - 1;
-      h += '<h3>' + link('module/' + m.number, esc(m.label + ': ' + m.title)) + (seen[m.number] ? ', continued' : '') + ' <span class="meta">' + (run.length < all ? run.length + ' here, ' : '') + all + ' of ' + m.lessons.length + ' lessons in this track</span></h3>' +
+      h += '<h3>' + link('module/' + m.number, esc(m.label + ': ' + m.title)) + (seen[m.number] ? ', continued' : '') + (isAside(p, m.number) ? ' ' + badge('set aside', 'muted') : '') + ' <span class="meta">' + (run.length < all ? run.length + ' here, ' : '') + all + ' of ' + m.lessons.length + ' lessons in this track</span></h3>' +
         '<ol class="lessons">' + run.map(function (l) { return lessonRow(l, p, own && next ? { next: next.slug } : null); }).join('') + (ends && tr.kept[m.number] ? missionRow(m, p) : '') + '</ol>';
       seen[m.number] = true;
     }
@@ -2314,7 +2651,7 @@
     let h = '<header class="page-head"><p class="kicker">Exam map</p><h1>' + esc(o.title) + '</h1>' +
       S.notices.map(function (n) { return '<p>' + esc(n) + '</p>'; }).join('') +
       '<p class="small">Source: ' + esc(S.document) + ', read ' + esc(S.read) + '. ' + esc(S.coverageRule) + '</p>' +
-      '<p class="actions">' + '<a class="btn" href="' + esc(S.source) + '" target="_blank" rel="noopener noreferrer">' + esc(o.sourceLabel) + '</a>' + link('tracks', 'Role tracks', 'btn') + o.more + '</p></header>';
+      '<p class="actions">' + '<a class="btn" href="' + esc(S.source) + '" target="_blank" rel="noopener noreferrer">' + esc(o.sourceLabel) + '</a>' + link('exams', 'All exam maps', 'btn') + link('tracks', 'Role tracks', 'btn') + o.more + '</p></header>';
     h += '<section class="card"><h2>Summary</h2><p>' + sum.items + ' items under ' + sum.objectives + ' objectives: <b>' + sum.full + '</b> full, <b>' + sum.partial + '</b> partial, <b>' + sum.none + '</b> not covered.</p>' +
       '<table class="progress"><thead><tr><th>Domain</th><th>Exam weight</th><th>Full</th><th>Partial</th><th>None</th></tr></thead><tbody>' +
       S.domains.map(function (d) { const c = sum.domains[d.number]; return '<tr><td>' + esc(d.number + ' ' + d.title) + '</td><td>' + weightText(d.weight) + '</td><td>' + c.full + '</td><td>' + c.partial + '</td><td>' + c.none + '</td></tr>'; }).join('') + '</tbody></table></section>';
@@ -2331,6 +2668,20 @@
     }
     return h;
   }
+  views.exams = function (ctx) { // January 1, 2027 (MF-73): the menu entry; each map keeps its own address
+    const maps = examMaps(ctx.idx);
+    return '<header class="page-head"><p class="kicker">Exam maps</p><h1>Which exam objectives this course teaches</h1>' +
+      '<p>Each map takes the official list for one exam and names the lessons that teach each item, and the gaps. The maps are this course&#39;s own work, not material from CompTIA or Microsoft, and the course does not give you the certificate.</p></header>' +
+      (maps.length ? '' : '<p>The maps are not in this copy of the course.</p>') +
+      maps.map(function (x) {
+        const S = x.S, c = S.summary;
+        return '<section class="card exam-card"><h2>' + link(x.route, esc(S.examName)) + ' ' + badge(S.exam, 'ok') + '</h2>' +
+          '<p>Of ' + c.items + ' items the course teaches <b>' + c.full + '</b> in full and <b>' + c.partial + '</b> in part. <b>' + c.none + '</b> ' + (c.none === 1 ? 'is' : 'are') + ' not covered.</p>' +
+          '<p class="small">Official list read on ' + esc(S.read) + '. Check the exam&#39;s own page for a newer one before you book.</p>' +
+          '<p class="actions">' + link(x.route, 'Open the ' + esc(S.exam) + ' map', 'btn primary') + '</p></section>';
+      }).join('') + (maps.length ? '<p class="small">Does your exam have another code than the one shown here? Then it is another version with other objectives, and the map does not fit it.</p>' : '') +
+      '<p class="actions">' + link('tracks', 'Role tracks', 'btn') + '</p>';
+  };
   views.secplus = function (ctx) {
     return examMapPage(ctx.idx, ctx.idx.C.secplus, { name: 'Security+ SY0-801 map', title: 'Security+ SY0-801 objectives and this course',
       heading: 'CompTIA heading', sourceLabel: 'CompTIA Security+ V8 page', more: examLinks(ctx.idx, 'secplus') });
@@ -2347,11 +2698,11 @@
 
   function attemptsCard(ctx, m) {
     const list = attemptsOf(ctx.progress, m.number), st = missionStatus(ctx.progress, m.number);
-    return '<section class="card handin attempts"><p class="kicker">Your attempts</p><h2>' + esc(m.mission.title) + ': ' + esc(st.state) + '</h2>' +
+    return '<section class="card handin attempts" id="my-attempts"><p class="kicker">Your attempts</p><h2>' + esc(m.mission.title) + ': ' + esc(st.state) + '</h2>' +
       (list.length ? '<ol class="attempts">' + list.map(function (x, i) {
         return '<li>Attempt ' + (i + 1) + ', started ' + esc(x.started.slice(0, 10)) + (x.seed === null ? '' : ', seed <code>' + x.seed + '</code>') + ': ' + esc(x.status === 'handed-in' ? 'handed in' + (x.handed ? ' ' + dayOf(x.handed) : '') : 'started') + '</li>';
       }).join('') + '</ol>' : '<p class="small">No attempt recorded yet.</p>') +
-      (m.mission.seeded ? '<p class="small">Each new attempt gets its own seed. Give that number to this Mission&#39;s generator with <code>--seed</code> so your data belongs to that attempt.</p>' : '') +
+      (m.mission.seeded ? '<p class="small">Each new attempt gets its own seed. Give that number to this Mission&#39;s generator with <code>' + (m.number === '14' ? 'SEED=' : '--seed') + '</code> so your data belongs to that attempt.</p>' : '') +
       '<p class="small">Put your hand-in files in <code>My_Work\\' + esc(handInFolder(m)) + '\\</code>. Use Progress &amp; backup, Save to course folder, to write your attempt record there too.</p>' +
       handinActions(ctx, m, false) + '</section>';
   }
@@ -2360,15 +2711,15 @@
   // result, skills, tools, lab setup, steps, findings, detection, what I learned, next steps) and on the course's
   // portfolio card (Lesson 28.3: What it is, Reproduce, Evidence, Skills shown, What it does not show). Saved per Mission
   // as progress.modules[n].writeup = { f: { field: text }, ready: 'YYYY-MM-DD' }; the front page's name and about text
-  // as progress.portfolio = { name, about }. A field never typed in shows the course's starting text (writeupDefault).
+  // as progress.portfolio = { name, about }. January 1, 2027 (MF-122): the course fills in only the title, the learner's
+  // own hand-in and links to write-ups that are ready. Everything else is a question (ask), which is never exported.
   const MAX_WRITEUP_TEXT = 40000;     // characters of written write-up per Mission (all its fields)
   const MAX_PORTFOLIO_NAME = 100, MAX_PORTFOLIO_ABOUT = 2000;
   const WRITEUP_KEY_RE = /^(title|summary|result|tools|skills|setup|isolation|evidence|files|detect|notshow|reproduce|learned|next|wrong|check|step(?:0|[1-9][0-9]?)|rubric[0-9])$/;
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-  const EXPORT_MARK = '<!-- northstar-export: written by the Northstar Mission Academy app; exporting again replaces this file -->';
+  const EXPORT_MARK = '<!-- northstar-export: written by the Northstar Mission Academy app; exporting again replaces this file, unless you edited it -->';
   const PUBLISH_GUIDE = 'Reference_Library/09_Publish_your_portfolio_on_GitHub.html';
   const IMAGE_EXT = /\.(png|jpe?g|gif|webp)$/i;
-  const TEXT_EXT = /\.(md|txt|py|sh|bash|ps1|psm1|psd1|bat|cmd|js|ts|json|ya?ml|toml|ini|cfg|conf|config|xml|csv|tsv|log|sql|kql|spl|rules?|yar|yara|sigma|tf|hcl|dockerfile|env|html?|css|rb|go|rs|java|c|h|cpp|cs|php|pl|r|ipynb|reg|service|timer|j2)$/i;
   const BINARY_EXT = /\.(exe|dll|sys|so|dylib|bin|elf|msi|zip|7z|rar|tar|gz|tgz|xz|iso|img|ova|ovf|vdi|vmdk|qcow2|pcap|pcapng|evtx|dmp|mem|raw|jar|class|apk|docm|xlsm)$/i;
   const LABKIT_NAME = /(lab-kit|setup-mission-|mission\d*-seed|generator)/i;
 
@@ -2510,7 +2861,9 @@
     const groups = [
       { group: 'Title and summary', fields: [
         { key: 'title', label: 'Title', line: true },
-        { key: 'summary', label: 'Summary: what you did, and in what kind of lab', rows: 4 },
+        { key: 'summary', label: 'Summary: what you did, and in what kind of lab', rows: 4,
+          ask: 'Say in your own words: what was the task, what did you do yourself, and where did it run (a lab you built, or on paper only)? Say that the data was made for practice. ' +
+            (m.cap ? 'The project: ' + m.title + '.' : 'The task was: ' + m.mission.assignment.replace(/\.?$/, '.')) },
         { key: 'result', label: 'Headline result: one sentence, with a number if you can', line: true, hint: 'For example: 3 problems found and fixed; the report kept running.' },
         { key: 'tools', label: 'Tools used, separated by commas', line: true, hint: 'For example: VirtualBox, Ubuntu 24.04, systemctl, journalctl' }] },
       { group: 'Lab setup', fields: [
@@ -2521,13 +2874,16 @@
         { key: 'files', label: 'Evidence files: file name | what it shows', rows: 4, hint: 'check_ports.py | the script that compares ports with the baseline' },
         { key: 'evidence', label: 'Findings: tables, before and after, what you saw', rows: 10 }] },
       { group: 'Skills shown', fields: [
-        { key: 'skills', label: 'One skill per line, with the evidence that shows it, as in Least privilege for a service (E1, E2)', rows: 5 }] },
+        { key: 'skills', label: 'One skill per line, with the evidence that shows it, as in Least privilege for a service (E1, E2)', rows: 5, pick: true,
+          ask: 'List only what you did here and could explain in an interview.' }] },
       { group: 'Detection and monitoring (optional)', fields: [
         { key: 'detect', label: 'What a defender would see, and any rule or alert you built', rows: 3 }] },
       { group: 'What it does not show', fields: [
-        { key: 'notshow', label: 'One limit per line: be honest about what this lab is not', rows: 3 }] },
+        { key: 'notshow', label: 'One limit per line: be honest about what this lab is not', rows: 3,
+          ask: 'Ask yourself: was it a real company or practice data? Did you build the lab, or was it given to you? What was left out?' }] },
       { group: 'Reproduce', fields: [
-        { key: 'reproduce', label: 'How someone could run it again: the command in backticks, and what it should print', rows: 3 }] },
+        { key: 'reproduce', label: 'How someone could run it again: the command in backticks, and what it should print', rows: 3,
+          ask: 'Say also which files come from the course and are not in your folder.' }] },
       { group: 'What I learned and next steps', fields: [
         { key: 'learned', label: 'What I learned', rows: 3 },
         { key: 'next', label: 'Next steps', rows: 2 },
@@ -2541,11 +2897,11 @@
     return groups;
   }
   function writeupKeys(idx, m) { return writeupFields(idx, m).reduce(function (a, g) { return a.concat(g.fields.map(function (f) { return f.key; })); }, []); }
-  // Starting text from the course for a field the learner has not typed in ('' when the course has none).
-  function capstoneDefault(idx, progress, m, key) {
+  // The starting texts of Release 13 and older. They were claims in the learner's name, and were shown and exported in every
+  // field never typed in. Kept to know them again: a stored text equal to one counts as untouched (writeupMine).
+  function oldCapstoneStart(idx, m, key) {
     const mine = function (s) { return s.replace(/\byour\b/g, 'my').replace(/\bYour\b/g, 'My').replace(/\byou\b/g, 'I'); };
     const missions = m.parts.filter(function (p) { return p.mission && idx.byModule[p.mission]; });
-    if (key === 'title') return m.title + ' (course capstone, FAKE data)';
     if (key === 'summary') return 'A capstone project from my cybersecurity training: ' + (m.brief ? mine(m.brief) : m.sections.length ?
       'one troubleshooting ticket on a running copy of a small company network, with no checker and no hints. I investigated, fixed the problem, proved the fix and wrote a report.' : m.title + '.') +
       ' It ran in my own isolated lab, on data made for practice.';
@@ -2570,33 +2926,67 @@
       ' This repository holds only my own work, not the course\'s lab kit.';
     return '';
   }
-  function writeupDefault(idx, progress, m, key) {
-    if (m.cap) return capstoneDefault(idx, progress, m, key);
-    if (key === 'title') return m.mission.assignment.replace(/\.$/, '') + ' (course lab, FAKE data)';
+  function oldStartingText(idx, m, key) {
+    if (m.cap) return oldCapstoneStart(idx, m, key);
     if (key === 'summary') return 'A hands-on lab from ' + m.label + ' (' + m.title + ') of my cybersecurity training: ' +
       m.mission.assignment.charAt(0).toLowerCase() + m.mission.assignment.slice(1).replace(/\.?$/, '.') + ' It ran in my own isolated lab, on data made for practice.';
     if (key === 'skills') return m.lessons.filter(function (l) { return l.doc; }).map(function (l) { return l.title; }).join('\n');
-    if (key === 'evidence') {
-      const h = handinMarkdown(idx, progress, m);
-      return h ? h.replace(/^# .*\n+/, '').replace(/^## /gm, '### ').replace(/^### [^\n]*\n\n\(not written yet\)\n*/gm, '').replace(/\n+$/, '') : '';
-    }
     if (key === 'notshow') return 'Work in a lab I set up myself, not on a production system\nPractice data, not a real organization\'s data';
     if (key === 'reproduce') return 'The lab comes from ' + m.mission.title + ' of ' + m.label + ' in the course. This repository holds only my own work, not the course\'s lab kit.';
     return '';
   }
-  function writeupValue(idx, progress, m, key) {
-    const f = writeupOf(progress, m.number).f || {};
-    return own(f, key) ? f[key] : writeupDefault(idx, progress, m, key);
+  const OLD_CLAIMS = [/It ran in my own isolated lab/, /I investigated, fixed the problem, proved the fix and wrote a report/, /Work in a lab I set up myself/,
+    /This repository holds only my own work/];
+  // What the app fills in by itself: the title, the learner's own hand-in as evidence, and links to write-ups that are ready.
+  function writeupDefault(idx, progress, m, key) {
+    if (key === 'title') return m.cap ? m.title + ' (course capstone, FAKE data)' : m.mission.assignment.replace(/\.$/, '') + ' (course lab, FAKE data)';
+    const st = /^step(\d+)$/.exec(key), p = m.cap && st ? m.parts[Number(st[1])] : null;
+    if (p && p.mission && idx.byModule[p.mission] && writeupOf(progress, p.mission).ready) {
+      const f = 'module-' + missionCode(p.mission);
+      return f === m.folder ? 'Write-up of this part: [README.md](README.md) in this folder.' : 'Write-up of this part: [' + f + '](../' + f + '/README.md).';
+    }
+    if (key === 'evidence' && !m.cap) {
+      const h = handinMarkdown(idx, progress, m);
+      return h ? h.replace(/^# .*\n+/, '').replace(/^## /gm, '### ').replace(/^### [^\n]*\n\n\(not written yet\)\n*/gm, '').replace(/\n+$/, '') : '';
+    }
+    return '';
   }
+  // A learner may type exactly the old starting text. Blank space at its end, which no page or export shows, then says that
+  // it was typed here. It is part of the text, so Release 13, saving and importing carry it along (_authoring/PROGRESS_RECORD.md).
+  const TYPED_MARK = '\n \n';
+  function typeWriteupField(idx, progress, m, key, text) {
+    const start = oldStartingText(idx, m, key), flat = function (t) { return t.replace(/\s+/g, ' ').trim(); };
+    return setWriteupField(progress, m.number, key, start && flat(text) === flat(start) ? text.replace(/\s+$/, '') + TYPED_MARK : text);
+  }
+  function writeupMine(idx, progress, m, key) { // what the learner typed or picked in a field, null when it is untouched
+    const f = writeupOf(progress, m.number).f || {}, flat = function (t) { return t.replace(/\s+/g, ' ').trim(); };
+    if (!own(f, key)) return null;
+    const start = oldStartingText(idx, m, key);
+    return start && f[key].slice(-TYPED_MARK.length) !== TYPED_MARK && flat(f[key]) === flat(start) ? null : f[key];
+  }
+  function writeupValue(idx, progress, m, key) {
+    const mine = writeupMine(idx, progress, m, key);
+    return mine === null ? writeupDefault(idx, progress, m, key) : mine;
+  }
+  // The lesson titles to pick skills from: of the Mission's module, or of the parts a capstone is built on.
+  function skillIdeas(idx, m) {
+    return linesOf(oldStartingText(idx, m, 'skills'));
+  }
+  function skillName(s) { return s.replace(/^[-*] /, '').replace(/\s*\((E\d+(,\s*)?)+\)\s*$/, '').trim(); }
   function writeupFolder(m) { return m.cap ? m.folder : 'module-' + missionCode(m.number); }
-  function writeupProgressCount(idx, progress, m) { // filled parts out of the 9 groups
-    const groups = writeupFields(idx, m);
-    let done = 0;
-    groups.forEach(function (g) {
-      if (/optional/.test(g.group)) return;
-      if (g.fields.some(function (f) { return writeupValue(idx, progress, m, f.key).trim(); })) done++;
-    });
-    return { done: done, total: groups.filter(function (g) { return !/optional/.test(g.group); }).length };
+  // A part is filled when the learner typed or picked something in it. A title alone is no summary, and a link the app
+  // made is not the learner's text; the evidence may come from the hand-in boxes, which are.
+  function writeupGaps(idx, progress, m) { // the names of the parts that are still empty
+    return writeupFields(idx, m).filter(function (g) {
+      return !/optional/.test(g.group) && !g.fields.some(function (f) {
+        if (f.key === 'title') return false;
+        return (f.key === 'evidence' ? writeupValue(idx, progress, m, f.key) : writeupMine(idx, progress, m, f.key) || '').trim();
+      });
+    }).map(function (g) { return g.group === 'Title and summary' ? 'Summary and result' : g.group; }); // the title is never missing
+  }
+  function writeupProgressCount(idx, progress, m) { // filled parts out of all that are not optional
+    const total = writeupFields(idx, m).filter(function (g) { return !/optional/.test(g.group); }).length;
+    return { done: total - writeupGaps(idx, progress, m).length, total: total };
   }
   function linesOf(v) { return String(v || '').replace(/\r\n/g, '\n').split('\n').map(function (l) { return l.trim(); }).filter(Boolean); }
   function bulletsOf(v) { return linesOf(v).map(function (l) { return /^[-*] /.test(l) ? '- ' + l.slice(2) : '- ' + l; }); }
@@ -2611,20 +3001,22 @@
       return { id: 'E' + (i + 1), path: evidencePath(name), desc: desc };
     }).filter(function (x) { return x.path !== 'files/'; });
   }
-  // The write-up as README.md. Its section names include the five the course's portfolio check looks for.
+  // The write-up as README.md. Its section names include the five the course's portfolio check looks for (Lesson 28.3);
+  // a section with nothing in it is left out, and Mark ready has named it before.
   function writeupMarkdown(idx, progress, m) {
     const v = function (k) { return writeupValue(idx, progress, m, k).replace(/\r\n/g, '\n').replace(/\s+$/, ''); };
     let out = '# ' + (v('title') || (m.cap ? m.title : m.mission.assignment.replace(/\.$/, ''))) + '\n\n';
-    out += '## What it is\n\n' + (v('summary') ? v('summary') + '\n\n' : '');
+    let what = v('summary') ? v('summary') + '\n\n' : '';
     if (!m.cap) (idx.capstones || []).forEach(function (c) { // the line each capstone brief asks for in its Mission's README
       if (c.folder !== writeupFolder(m) || !writeupOf(progress, c.number).ready) return;
-      const others = c.parts.filter(function (p) { return p.mission && idx.byModule[p.mission] && 'module-' + missionCode(p.mission) !== c.folder; })
+      const others = c.parts.filter(function (p) { return p.mission && idx.byModule[p.mission] && 'module-' + missionCode(p.mission) !== c.folder && writeupOf(progress, p.mission).ready; })
         .map(function (p) { const f = 'module-' + missionCode(p.mission); return '[' + f + '](../' + f + '/README.md)'; });
-      out += 'This folder also holds ' + c.label + ', ' + c.title + ': see [CAPSTONE.md](CAPSTONE.md).' +
+      what += 'This folder also holds ' + c.label + ', ' + c.title + ': see [CAPSTONE.md](CAPSTONE.md).' +
         (others.length ? (others.length === 1 ? ' Its other half is ' : ' Its other parts are ') + others.join(' and ') + '.' : '') + '\n\n';
     });
-    if (v('result')) out += '**Result:** ' + v('result') + '\n\n';
-    if (v('tools')) out += '**Tools used:** ' + v('tools') + '\n\n';
+    if (v('result')) what += '**Result:** ' + v('result') + '\n\n';
+    if (v('tools')) what += '**Tools used:** ' + v('tools') + '\n\n';
+    if (what) out += '## What it is\n\n' + what;
     const machines = linesOf(v('setup')).map(function (l) { return l.split('|').map(function (x) { return x.trim(); }); });
     if (machines.length || v('isolation')) {
       out += '## Lab setup\n\n';
@@ -2642,28 +3034,25 @@
       steps.forEach(function (f, i) { out += '### ' + (f.numbered === false ? '' : (i + 1) + '. ') + f.step + '\n\n' + v(f.key) + '\n\n'; });
     }
     const ev = evidenceItems(v('files'));
-    out += '## Evidence\n\n';
+    if (ev.length || v('evidence')) out += '## Evidence\n\n';
     if (ev.length) out += ev.map(function (x) { return '- ' + x.id + ' `' + x.path + '`' + (x.desc ? ' ' + x.desc : ''); }).join('\n') + '\n\n';
     if (v('evidence')) out += v('evidence') + '\n\n';
-    if (!ev.length && !v('evidence')) out += '(not written yet)\n\n';
     if (v('detect')) out += '## Detection and monitoring\n\n' + v('detect') + '\n\n';
-    out += '## Skills shown\n\n' + (bulletsOf(v('skills')).join('\n') || '(not written yet)') + '\n\n';
+    if (v('skills')) out += '## Skills shown\n\n' + bulletsOf(v('skills')).join('\n') + '\n\n';
     const scored = m.cap ? m.rubric.map(function (r, i) { return [r, v('rubric' + i)]; }).filter(function (x) { return x[1]; }) : [];
     if (scored.length) out += '## Rubric self-score\n\n| Rubric line | Points | My score and evidence |\n| --- | --- | --- |\n' + scored.map(function (x) {
       return '| ' + mdCell(x[0].name) + ' | ' + x[0].points + ' | ' + mdCell(x[1].replace(/\s+/g, ' ')) + ' |';
     }).join('\n') + '\n\n';
-    out += '## What it does not show\n\n' + (bulletsOf(v('notshow')).join('\n') || '(not written yet)') + '\n\n';
-    out += '## Reproduce\n\n' + (v('reproduce') || '(not written yet)') + '\n\n';
+    if (v('notshow')) out += '## What it does not show\n\n' + bulletsOf(v('notshow')).join('\n') + '\n\n';
+    if (v('reproduce')) out += '## Reproduce\n\n' + v('reproduce') + '\n\n';
     if (v('learned')) out += '## What I learned\n\n' + v('learned') + '\n\n';
     if (v('next')) out += '## Next steps\n\n' + v('next') + '\n\n';
     return out + EXPORT_MARK + '\n';
   }
   function notesMarkdown(idx, progress, m) { // NOTES.md, five lines: the course asks for five lines or fewer
     const v = function (k) { return writeupValue(idx, progress, m, k).replace(/\s+/g, ' ').trim(); };
-    return '# Notes: ' + (v('title') || m.mission.title) + ' ' + EXPORT_MARK + '\n\n' +
-      '- What I did: ' + (v('result') || v('summary') || '(not written yet)') + '\n' +
-      '- What went wrong: ' + (v('wrong') || '(not written yet)') + '\n' +
-      '- What I would check next: ' + (v('check') || '(not written yet)') + '\n';
+    const lines = [['What I did', v('result') || v('summary')], ['What went wrong', v('wrong')], ['What I would check next', v('check')]].filter(function (x) { return x[1]; });
+    return '# Notes: ' + (v('title') || m.mission.title) + ' ' + EXPORT_MARK + '\n' + (lines.length ? '\n' + lines.map(function (x) { return '- ' + x[0] + ': ' + x[1] + '\n'; }).join('') : '');
   }
   function readyWriteups(idx, progress) { // the Missions' first, then the capstones'
     return idx.modules.filter(function (m) { return m.mission.doc && writeupOf(progress, m.number).ready; })
@@ -2672,7 +3061,7 @@
   function portfolioMarkdown(idx, progress) {
     const p = progress.portfolio || {}, list = readyWriteups(idx, progress), skills = [], seen = {};
     let out = '# ' + (p.name ? p.name.trim() + ': security lab portfolio' : 'Security lab portfolio') + '\n\n';
-    out += (p.about ? p.about.trim() : 'Hands-on security labs I built and wrote up while working through a self-paced cybersecurity course.') + '\n\n';
+    out += (p.about ? p.about.trim() : 'Write-ups from a self-paced cybersecurity course, with practice data.') + '\n\n';
     const row = function (m) {
       const t = writeupValue(idx, progress, m, 'title').replace(/\s*\(course (lab|capstone), FAKE data\)\s*$/, '') || (m.cap ? m.title : m.mission.title);
       return '| [' + mdCell(t).replace(/[\[\]]/g, '') + '](' + writeupFolder(m) + '/' + wuFile(m) + ') | ' + mdCell(writeupValue(idx, progress, m, 'result').replace(/\s+/g, ' ')) + ' |';
@@ -2682,12 +3071,12 @@
     if (caps.length) out += '## Capstone projects\n\n| Project | Result |\n| --- | --- |\n' + caps.map(row).join('\n') + '\n\n';
     list.forEach(function (m) {
       linesOf(writeupValue(idx, progress, m, 'skills')).forEach(function (s) {
-        const k = s.replace(/^[-*] /, '').replace(/\s*\((E\d+(,\s*)?)+\)\s*$/, '').trim();
+        const k = skillName(s);
         if (k && !seen[k.toLowerCase()]) { seen[k.toLowerCase()] = true; skills.push(k); }
       });
     });
     if (skills.length) out += '## Skills\n\n' + skills.map(function (s) { return '- ' + s; }).join('\n') + '\n\n';
-    out += '## How these were made\n\nEach write-up is lab work on machines I set up myself, with data made for practice. Every one says what it does not show.\n\n';
+    if (p.about) out += '## Where these come from\n\nWrite-ups from a self-paced cybersecurity course, with practice data.\n\n';
     return out + EXPORT_MARK + '\n';
   }
 
@@ -2699,120 +3088,479 @@
     return a[0] === 0 || a[0] >= 224 || (a[0] === 100 && a[1] >= 64 && a[1] <= 127) || (a[0] === 192 && a[1] === 0 && a[2] === 2) ||
       (a[0] === 198 && a[1] === 51 && a[2] === 100) || (a[0] === 203 && a[1] === 0 && a[2] === 113) || (a[0] === 198 && (a[1] === 18 || a[1] === 19));
   }
-  // A value that stands for a secret instead of being one: a variable, a call, a placeholder. ${NAME:-x} is one only when x is empty.
-  // quoted: the value stood in quotes, where os.getenv(...) would be plain text, so only code outside quotes counts as a call.
-  function isPlaceholder(v, quoted) {
+  // A value that stands for a secret instead of being one: a variable, a command, a placeholder. ${NAME:-x} is one only when x is empty.
+  function isPlaceholder(v) {
     v = String(v || '').trim();
-    if (/^(\[redacted[^\]]*\]?|<[^>]*>|<[a-z_-]+|%\w+%|\*+|x+|\.{3,}|none|null|false|true|required|prompt|changeme-in-lab|missing|present|valid|invalid|expired|absent|empty|unset|\{\{.*|\$\{\{.*)$/i.test(v)) return true;
+    if (/^(\[redacted[^\]]*\]?|<[^>]*>|<[a-z_-]+|%\w+%|[*•●]+|x+|\.{3,}|\(?(none|null|nil|false|true|sensitive|undefined)[)\]}\/]*|required|optional|inherit|prompt|hidden|masked|unknown|blank|unchanged|string|changeme-in-lab|missing|present|valid|invalid|wrong|expired|absent|empty|unset|allow|block|deny|enabled|disabled|(removed|redacted)(&.*)?|\{\{.*|\$\{\{.*|#\{.*|\{\w+\}|[A-Za-z]*-?%0?\d*[dsx])$/i.test(v)) return true;
     // your-password-here, YOUR_API_KEY: letters only and a word that says what belongs there; your-Summer2026 is a password
     if (/^your([-_ ][a-z]+){1,5}$/i.test(v) && /pass|secret|token|key|value|credential/i.test(v)) return true;
-    // $NAME, $env:NAME, $(command), ${NAME}, ${NAME:?text}, ${NAME:-}, ${NAME:-$OTHER}
-    if (/^\$(\w+|env:\w+|\w+\.\w+|\([^)]*\)?|\{\w+\}|\{\w+:?[?+][^}]*\}?|\{\w+:?-(\$\{?\w+\}?)?\})$/i.test(v)) return true;
-    if (quoted) return false;
-    return /^(os\.(environ|getenv)|process\.env|getpass)\b/.test(v) || /^(secrets|env|config|settings|self|args)\.[A-Za-z_][\w.[\]()]*$/.test(v) ||
-      /^([A-Za-z_][A-Za-z_.]*\(\)?|[A-Za-z_][\w.]*\([A-Za-z_][\w.]*\)?)$/.test(v) || /^\(?(Read-Host|Get-[A-Z]\w+|ConvertTo-SecureString)\)?$/i.test(v);
+    if (/^\$[A-Z][a-z]+\d{2,}/.test(v)) return false; // $Winter2026 is no name of a variable
+    // $NAME, $env:NAME, $(command), ${NAME}, ${NAME:?text}, ${NAME:-}, ${NAME:-$OTHER}, $args[0], $c.Password
+    return /^\$(\w+|env:\w+|\w+\.\w+|\([^)]*\)?|\{\w+\}|\{\w+:?[?+][^}]*\}?|\{\w+:?-(\$\{?\w+\}?)?\}|\w+\[\$?\w*\]?|\w+(\.\w+(\(\))?)+[)}]?)$/i.test(v);
   }
+  // Program text that fetches a secret: a call, a member, an index, also cut off at its first quote. 'skip', 'code' (looks
+  // like it, and could be a password all the same: config.Hunter22) or '' (no program text).
+  function codeValue(v, key) {
+    if (/^\(?(Read-Host|Get-[A-Z]\w+|ConvertTo-SecureString)\)?$/i.test(v)) return 'skip';
+    if (/^[([]/.test(v)) return /[\d!]/.test(v) ? 'code' : 'skip';
+    if (/^\{/.test(v) && !/\d/.test(v)) return 'skip';
+    if (/^[A-Z]+(_[A-Z]+)+[)}]?$/.test(v)) return 'skip';                                       // a constant
+    const m = /^&?[A-Za-z_]\w*((?:\??\.[A-Za-z_]\w*|\([^()!]{0,80}\)?|\[[^\[\]!]{0,80}\]?)+)[)}\]:;]*$/.exec(v);
+    if (!m) return '';
+    const names = v.replace(/\([^()]*\)?|\[[^\[\]]*\]?/g, ' ').match(/[A-Za-z_]\w*/g) || [], calls = /[(\[]/.test(m[1]);
+    if (/^[A-Za-z]+\d{2,}\(\)$/.test(v)) return /^[a-z]/.test(v) ? 'skip' : '';                 // Winter2026()
+    if (/\(\d[^)]*\)?$/.test(v) && /^[A-Z]/.test(v)) return '';                                // Winter(2026)
+    if (names.some(function (n) { return /^[A-Z][a-z]+\d{2,}|\d{4}/.test(n); }) || (calls && /^[A-Z][a-z]+$/.test(names[0]) && names.length === 1)) return 'code';
+    if (calls || /pass|token|secret|key|pwd|cred/i.test(names[names.length - 1]) || /^(os|process|secrets|env|config|settings|self|this|args|var|local|module|params|request|req|ctx|data|form|user|sys|cfg|opts|options)$/.test(names[0])) return 'skip';
+    return 'code';                                                                               // correct.horse
+  }
+  // A password that says itself that it is made up (the course's own lab values; RkFLR is FAKE in base64). It may well go out: look at, not must fix.
+  // correct-horse, blue-kettle-42 and the names with lab in them stand in the lessons.
+  function saysFake(v) { return /^lab[-_]?pass|[-_]lab[-_]|^lab-demo-|^(correct-horse|blue-kettle-42)$/i.test(v) || /FAKE|\bfake\b|not[-_ ]?(an?[-_ ])?(real|secret)|(training|teaching|lab|test|demo|dev)[-_ ]only|placeholder|^lab-[a-z-]+$|^ns-(demo|lab)-|^RkFLR/i.test(v) && !/[a-z]fake|fake[a-z]/.test(v); }
+  function isStrong(v) { // letters with a digit or a sign: no plain word, no date, no name of a method
+    return v.length >= 6 && /[A-Za-z]/.test(v) && /[\d!@#$%^&*+=?]/.test(v) && !/^(sha|aes|md|rsa|rc|des|3des|bcrypt|scrypt|pbkdf|argon|ntlm|tls|utf)[-_]?v?\d/i.test(v) && !/^[\d:.,\/-]+([a-z]{0,2}|e[+-]?\d+)$/i.test(v) && !isPlaceholder(v);
+  }
+  // What a "name = value" pair is: 'skip', 'warn', 'code' (look at it, no Replace button: it may be program text) or
+  // 'block'. m: [all, name, sign, "value", 'value', bare value]
+  // What closes the code or bold text around a value in Markdown, or a written \n, is not part of the value.
+  const VALUE_TAIL = /(?:`[`)\]*.:]*|\*\*[.:)]*|(?:\\[nr])+)$/;
+  function secretPair(m, text) {
+    const key = m[1], sign = m[2], bare = m[5] && m[5].replace(VALUE_TAIL, ''), v = m[3] || m[4] || bare, end = text.charAt(m.index + m[0].length), core = (bare || '').replace(/[)}\]:,.]+$/, '');
+    const after = text.slice(m.index + m[0].length, m.index + m[0].length + 3);
+    if (bare !== m[5] && bare.length < 4) return 'skip';
+    if (isPlaceholder(v) || isPlaceholder(core)) return 'skip';
+    if (bare && (/^(yes|no|exit|n\/a|\d{1,3})$/i.test(core) || /^L(java|android|javax)\//.test(v))) return 'skip';
+    if (bare && /["']/.test(sign) && /^[a-z_]+$/.test(core) && key.toLowerCase().indexOf(core) < 0) return 'code';                                        // {'secrets': secrets_out}
+    if (bare && /^[A-Za-z_][\w.]*\($/.test(bare) && /["']/.test(end)) return 'skip';
+    // DB_PASS and SMTP_PASS hold passwords; first-pass, low_pass and checks_pass do not
+    if (/[_-]pass$/i.test(key) && !/(^|[_.-])(db|sql|mysql|pg|postgres|smtp|mail|ftp|ldap|redis|admin|root|user|api|app|become|ssh|sudo)[_-]pass$/i.test(key) && (!/_PASS$/.test(key) || /^\d{1,5}$/.test(bare || ''))) return 'skip';
+    if (/(^|[^_-])(pass|pw)$/i.test(key)) { if (!isStrong(v)) return 'skip'; if (/PASS$/.test(key) && /:/.test(sign)) return 'code'; }   // "PASS: 12 of 12"
+    if (/passcode$/i.test(key) && !/^\d{4,}$|[A-Za-z].*\d/.test(v)) return 'skip';
+    if (/token$/i.test(key) && /^\d{1,5}$/.test(bare || '')) return 'skip';
+    if (/id-token$/i.test(key) && /^(write|read|none)$/.test(v)) return 'skip';                                    // permissions of a GitHub workflow
+    if (/(passphrase|password)s?$/i.test(key) && /^\d+(\.\d+)?e[+-]?\d+$/i.test(bare || '')) return 'skip';                  // a count of passphrases
+    if (/nopasswd$/i.test(key) || /^\\[nrst]\W*$|^\\s/.test(v) || /^=/.test(v) || (/\{$/.test(text.charAt(m.index - 1)) && /^\?/.test(v))) return 'skip';   // sudo's NOPASSWD:, a comparison, ${NAME:?text}
+    if (/(pwd|passwd)["']?$/i.test(key) && (/^~?\/(usr|etc|bin|home|root|var|opt|tmp|mnt|srv)?(\/|$)|^[A-Za-z]:\\|^\.\//.test(v) || /:x:\d/.test(v))) return 'skip'; // the folder PWD, /etc/passwd
+    if (/^(~|\/(run|etc|home|root|var|opt|tmp|usr|mnt))\/[\w./-]+$/.test(v) || /^[\w-]+\.(log|txt|json|ya?ml|conf|py|sh|md|csv|pem|key)$/i.test(v)) return 'skip'; // a file that holds it
+    if (/^https?:\/\/[^\s@]*$/i.test(v) || /^[a-z-]+(\/[a-z-]+)+$/.test(v) || /^\d{1,4}\/\d{1,4}$/.test(v)) return 'skip';                       // an address, a path in a vault, 9/10
+    if (!bare && /^(,|\)|\s)/.test(v) && !/\s$/.test(sign)) return 'skip';                                        // the quote ends a printed label
+    if (bare && /^(!\w+|await|new|return|lambda|not|async|typeof|from)$/.test(v) && /^[ \t]/.test(after) || /^!(ENV|env_var|vault|secret|Ref|Sub|GetAtt)$/.test(v)) return 'skip'; // !vault |, await getToken()
+    if (/^`/.test(v) && (!bare || /^ /.test(after))) return 'skip';                                               // `command`
+    if (bare && core && /^[A-Za-z_]+$/.test(core) && key.toLowerCase().indexOf(core.toLowerCase()) >= 0) return 'skip'; // token=token
+    // **Password:** and then plain words is a sentence
+    if (sign.indexOf('*') >= 0 && (/^(sha|aes|md|rsa|rc|des|3des|bcrypt|scrypt|pbkdf|argon)-?\d*\w{0,2}$/i.test(bare || '') || !/[0-9!@#$%^&_+=]/.test(v))) return 'skip';
+    if (bare) { const c = codeValue(v, key); if (c) return c; }
+    if (saysFake(v)) return 'warn';
+    if (/^(removed|redacted)[-_]|\.{3}|…/i.test(v)) return 'code';
+    if (/^(wrong|invalid)[-_ ][a-z]+$/i.test(v)) return 'skip';
+    if (/^(change[-_]?me|change[-_]?it|example|default|password|secret|admin|root|guest|test|dev|write|read|weak)$/i.test(v)) return 'code';        // the word everybody uses
+    if (/(^|[^A-Za-z_])secret["']?$/i.test(key) && /^[a-z]+(-[a-z]+)+$/.test(v)) return 'code';                     // the name of a Kubernetes secret
+    if (/:/.test(sign) && !bare && /^[A-Za-z']+( [A-Za-z']+){2,}\W*$/.test(v)) return 'warn';                      // "password": "can reset the password of"
+    if (bare && /^([A-Z]?[a-z]+|\d{1,8})$/.test(v) && /:\s+$/.test(sign) && /^[,;]? [A-Za-z]/.test(after)) return 'code'; // password: type it twice
+    if (bare && /^[A-Z]{2,5}$/.test(v)) return 'code';                                                               // passphrase:SSID
+    if (bare && /[)}]:?$/.test(v) && /^[A-Za-z_.]+$/.test(core)) return 'code';                                     // (self, token=value)
+    return 'block';
+  }
+  const SECRET_KEYS = 'pass4symmkey|misp[_-]?(?:auth)?[_-]?key|(?:password|passwd|passphrase|secret)s?\\d{0,2}|passcode|passwort|kennwort|pwd|psk|pw|pass|token|api[_-]?key|secret[_-]?access[_-]?key|shared[_-]?access[_-]?key|access[_-]?key[_-]?secret|secret[_-]?key(?:[_-]base)?|account[_-]?key|[_-]pass';
+  // The first bytes behind a run of base64, without atob so that it also runs outside a browser.
+  function fromBase64(s, max) {
+    const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/', out = [];
+    let bits = 0, n = 0;
+    for (let i = 0; i < s.length && out.length < (max || 400); i++) { const v = abc.indexOf(s.charAt(i)); if (v < 0) break; bits = (bits << 6 | v) & 0xffffff; n += 6; if (n >= 8) { n -= 8; out.push(bits >> n & 255); } }
+    return out;
+  }
+  function asText(bytes) { return bytes.map(function (c) { return String.fromCharCode(c); }).join(''); }
+  function userAndPassword(b64) { return /^[\x20-\x7e]+:[\x20-\x7e]+$/.test(asText(fromBase64(b64))); }
+  // DER: a private key or a .pfx starts with a version number, a certificate or public key with another sequence; an
+  // encrypted private key names a password method first.
+  function isKeyDer(b) {
+    const head = function (i) { return b[i + 1] < 0x80 || b[i + 1] === 0x80 ? i + 2 : i + 2 + (b[i + 1] & 0x7f); };
+    if (b[0] !== 0x30 || b.length < 30) return false;
+    const at = head(0);
+    if (at > 5) return false;
+    if (b[at] === 2 && b[at + 1] === 1) { const v = b[at + 2], next = b[at + 3]; return (v === 0 && (next === 0x30 || next === 2)) || (v === 1 && (next === 4 || next === 0x30)) || (v === 3 && next === 0x30); }
+    if (b[at] !== 0x30) return false;
+    const oid = head(at);
+    return [6, 9, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 1].every(function (x, i) { return b[oid + i] === x; }) && (b[oid + 9] === 5 || b[oid + 9] === 12);
+  }
+  function hidesKey(run) { const b = fromBase64(run), t = asText(b); return /-----BEGIN [A-Z0-9 ]{0,40}PRIVATE/.test(t) || /^(openssh-key-v1\0|PuTTY-User-Key-File)/.test(t) || isKeyDer(b) || (b[0] === 3 && b[1] === 0xd9 && b[2] === 0xa2 && b[3] === 0x9a); }
+  // A heading alone ("the file starts with -----BEGIN ...") is no key. One is there when key text follows, whatever stands
+  // in front of each line (a # , a line number, a file name, a log time, echo, <br>): a run of 24 letters and digits, or an
+  // END line with something between the two that is not plain words. The last test finds a short line of key text alone.
+  function keyFollows(m, text) {
+    const after = text.slice(m.index + m[0].length, m.index + m[0].length + 8000).replace(/\\r/g, '').replace(/\\n/g, '\n'), near = after.slice(0, 1000);
+    if (/PuTTY/.test(m[0])) return /^: *(ssh|ecdsa)-/.test(after);
+    if ((near.match(/[A-Za-z0-9+\/]{24,}/g) || []).some(function (x) { return x.indexOf('/') < 0 || (/\d/.test(x) && /[a-z]/.test(x) && /[A-Z]/.test(x)); })) return true; // not the path of a file
+    const end = after.search(/---- ?END [A-Z0-9 ]{0,40}PRIVATE KEY/), body = end < 0 ? '' : after.slice(0, end);
+    if (/[A-Za-z0-9+\/=]{16}/.test(body) || (body.match(/[A-Za-z0-9+\/=]{8,}/g) || []).filter(function (x) { return /\d/.test(x) || /[a-z][A-Z]/.test(x); }).length > 2) return true;
+    return /^[ \t"'+,]{0,9}\r?\n(?:[\s>|"'+]{0,20}(?:(?:Version|Comment|Proc-Type|DEK-Info|Subject)\b|[A-Za-z0-9+\/=]{4,}["',\\]{0,3}[ \t+}\]]{0,20}(?:\r?\n|$)))/.test(near);
+  }
+  const LAB_USER = /^(public|shared|default|default user|all users|learner|analyst|kali|remnux|ubuntu|vagrant|vagrant\b.*|administrator.*|adminis?t?r?a?~\d.*|labadmin|testuser|svc-[\w-]+|service|root|you|user|username|name|your-?name|\[you\]|[%$].*|\.+)$/i;
+  const NAME_END = /[\\\/"<>|]/;    // after one of these a folder name is over; after anything else the rest may still belong to it
+  const LAB_MAC = /^(08:00:27|0a:00:27|52:54:00|00:15:5d|00:0c:29|00:50:56|00:05:69|00:1c:42|02:42|00:00:00|ff:ff:ff|01:00:5e|33:33|01:80:c2)/i; // VirtualBox, QEMU, Hyper-V and WSL, VMware, Parallels, Docker, groups
+  function isPublicV6(s) { // 2000::/3, written out correctly, and not one of the two documentation ranges
+    const two = s.split('::'), groups = s.split(':').filter(Boolean);
+    if (two.length > 2 || (two.length === 1 && groups.length !== 8) || (two.length === 2 && groups.length > 7) || /:::|[^:]:$/.test(s) || groups.some(function (g) { return g.length > 4; })) return false;
+    const a = parseInt(groups[0], 16), b = two[0].split(':').length > 1 ? parseInt(groups[1], 16) : 0;
+    return a >= 0x2000 && a <= 0x3fff && !(a === 0x2001 && b === 0xdb8) && !(a === 0x3fff && b < 0x1000);
+  }
+  // The one table of rules. Each: level (block: the export refuses; warn: look at it; info: a note), kind, re, skip (not a
+  // finding after all), soft (only worth a look), fix (what Replace writes; null: no button). Every repeat in a pattern has
+  // an upper limit, so that one very long line cannot stop the page (app_export_check.js times a line of 1 MB).
   const SCRUB_RULES = [
-    { level: 'block', kind: 'Private key', re: /-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----/g, fix: null },
+    { level: 'block', kind: 'Private key', re: /(?:-[ \t]?){5}BEGIN(?:[\s>]{1,6}[A-Z0-9]{1,12}){0,4}?[\s>]{1,6}PRIVATE[\s>]{1,6}KEY(?:[\s>]{1,6}BLOCK)?(?:-----)?|---- BEGIN SSH2 [A-Z ]{0,20}PRIVATE KEY ----|PuTTY-User-Key-File-\d/g, soft: function (m, text) { return !keyFollows(m, text); }, fix: null },
+    { level: 'block', kind: 'Private key', re: /BEGIN OpenVPN Static key V1-----(?:[ \t>]{0,9}(?:\r?\n|\\n)){1,3}[ \t>]{0,9}[a-f0-9]{16}/gi, fix: null },
+    { level: 'block', kind: 'Private key', re: /\b((?:\w{0,40}private[ _-]?key|preshared[ _-]?key)["']?[ \t]{0,9}[:=][ \t]{0,9}["']?)([A-Za-z0-9+\/]{42,43}=|(?:0x)?[a-f0-9]{64}(?![a-f0-9]))/gi, fix: function (m) { return m[1] + '[REDACTED]'; } }, // WireGuard
     // a word may stand before the keyword (DB_PASSWORD, PGPASSWORD, aws_secret_access_key); a longer word after it is something else (max_tokens)
-    { level: 'block', kind: 'Looks like a password or secret', re: /\b([A-Za-z0-9_.-]{0,64}(?:password|passwd|passphrase|pwd|secret|token|api[_-]?key|secret[_-]?access[_-]?key|access[_-]?key[_-]?secret|secret[_-]?key|account[_-]?key|[_-]pass))\b(["'*]{0,3}\s*(?::=|=>|[:=])\*{0,2}\s*)(?:"([^"\n]{4,})"|'([^'\n]{4,})'|([^\s"',;]{4,}))/gi,
-      skip: function (m, text) { return isPlaceholder(m[3] || m[4] || m[5], !m[5]) || (/^[A-Za-z_][\w.]*\($/.test(m[5] || '') && /["']/.test(text.charAt(m.index + m[0].length))) ||
-        // DB_PASS and SMTP_PASS hold passwords; first-pass, low_pass and checks_pass do not
-        (/[_-]pass$/i.test(m[1]) && !/(^|[_.-])(db|sql|mysql|pg|postgres|smtp|mail|ftp|ldap|redis|admin|root|user|api|app)[_-]pass$/i.test(m[1]) && (!/_PASS$/.test(m[1]) || /^\d{1,5}$/.test(m[5] || ''))) || (/token$/i.test(m[1]) && /^\d{1,5}$/.test(m[5] || '')) ||
-        (m[2].indexOf('*') >= 0 && (/^(sha|aes|md|rsa|rc|des|3des|bcrypt|scrypt|pbkdf|argon)-?\d*\w{0,2}$/i.test(m[5] || '') || !/[0-9!@#$%^&_+=]/.test(m[3] || m[4] || m[5]))); }, // **Password:** and then plain words is a sentence
-      fix: function (m) { const q = m[3] ? '"' : m[4] ? "'" : ''; return m[1] + m[2] + q + '[REDACTED]' + q; } },
-    { level: 'block', kind: 'Password typed on a command line', re: /(\bsshpass\s+-p\s*|(?:^|[^\w-])--password[= ]|\bmysql(?:dump|admin)?\s(?:[^\n]*?\s)?-p)(\S+)/gm,
-      skip: function (m) { return /^\[redacted\]/i.test(m[2]) || /^[\-$<%]/.test(m[2]) || (/--password[= ]$/.test(m[1]) && isPlaceholder(m[2].replace(/['\"]/g, ''))) || (/--password $/.test(m[1]) && /^[a-z]+[.,;:)]?$/.test(m[2])); },
+    { level: 'block', guess: true, kind: 'Looks like a password or secret', re: new RegExp('(?<![A-Za-z0-9_.-])([A-Za-z0-9_.-]{0,200}?(?:' + SECRET_KEYS + '))\\b(["\'*]{0,3}[ \\t]{0,40}(?::=|=>|::(?= )|[:=])\\*{0,2}[ \\t]{0,40})(?:"([^"\\n]{4,400})"|\'([^\'\\n]{4,400})\'|([^\\s"\',;]{4,400}))', 'gi'),
+      skip: function (m, text) { return secretPair(m, text) === 'skip'; }, soft: function (m, text) { return secretPair(m, text) !== 'block'; },
+      fix: function (m, text) { const q = m[3] ? '"' : m[4] ? "'" : ''; return secretPair(m, text) === 'code' || (/(word|wd|phrase|secret)s$/i.test(m[1]) && !q) ? null : m[1] + m[2] + q + '[REDACTED]' + (q || (VALUE_TAIL.exec(m[5]) || [''])[0]); } },
+    { level: 'block', guess: true, kind: 'Password typed on a command line', re: /(\bsshpass[ \t]{1,9}-p[ \t]{0,9}|(?:^|[^\w-])--(?:password|passphrase)[= ]|\bmysql(?:dump|admin)?[ \t](?:[^\n]{0,200}?[ \t])?-p)(\S{1,400})/gm,
+      skip: function (m) { return /^\[redacted\]/i.test(m[2]) || (/mysql/.test(m[1]) && /\(/.test(m[1])) || /^([\-$<%]|["']{2}$)/.test(m[2]) || (/--pass\w+[= ]$/.test(m[1]) && isPlaceholder(m[2].replace(/['\"]/g, ''))) || (/--pass\w+ $/.test(m[1]) && /^[a-z]+[.,;:)]?$/.test(m[2])); },
+      soft: function (m) { return saysFake(m[2].replace(/['\"]/g, '')) || (/mysql/.test(m[1]) && /^[a-z]{2,6}$/.test(m[2])); },
       fix: function (m) { return m[1] + '[REDACTED]'; } },
-    { level: 'block', kind: 'Password typed on a command line', re: /\b(net1?(?:\.exe)?\s+user[ \t]+(?:\/\w+[ \t]+)*(?:"[^"\n]+"|[^\s"\/|<>&;]+)[ \t]+)("[^"\n]+"|[^\s"\/][^\s"]*)/gi,
+    { level: 'block', guess: true, kind: 'Password typed on a command line', re: /\b(net1?(?:\.exe)?[ \t]{1,9}user[ \t]{1,9}(?:\/\w{1,20}[ \t]{1,9}){0,6}(?:"[^"\n]{1,64}"|[^\s"\/|<>&;]{1,64})[ \t]{1,9})("[^"\n]{1,130}"|[^\s"\/][^\s"]{0,130})/gi,
       // "net user jlee to check" is a sentence and "| findstr" a pipe; a plain word is a password only when a switch belongs to the command
-      skip: function (m, text) { return isPlaceholder(m[2].replace(/"/g, '')) || /^([\/*]|\d?[|<>&;])/.test(m[2]) || /[.,;:]\s+$/.test(m[1]) ||
+      skip: function (m, text) { return m[2].length < 3 || isPlaceholder(m[2].replace(/"/g, '')) || /^([\/*]|\d?[|<>&;])/.test(m[2]) || /[.,;:]\s+$/.test(m[1]) ||
         (/^[a-z]+[.,;:)]?$/.test(m[2]) && !/\s\/\w+\s/.test(m[1]) && !/^\s*\/\w/.test(text.slice(m.index + m[0].length, m.index + m[0].length + 40))); },
       fix: function (m) { return m[1] + '[REDACTED]'; } },
-    { level: 'block', kind: 'Password typed on a command line', re: /\b(curl(?:\.exe)?\s(?:[^\n|;]*?\s)?(?:-[a-zA-Z]*u|--user)[= ]?["']?[^\s"':]+:)([^\s"']+)/g,
-      skip: function (m) { return isPlaceholder(m[2]); },
+    { level: 'block', guess: true, kind: 'Password typed on a command line', re: /\b(curl(?:\.exe)?[ \t](?:[^\n|;]{0,300}?[ \t])?(?:-[a-zA-Z]{0,9}u|--user)[= ]?["']?[^\s"':]{1,100}:|\bsplunk[ \t][^\n|;]{0,300}?[ \t]-auth[ \t]{1,9}["']?[^\s"':]{1,100}:)([^\s"']{1,300})/g,
+      skip: function (m) { return isPlaceholder(m[2]); }, soft: function (m) { return saysFake(m[2]) || (/^[a-z]+$/.test(m[2]) && m[1].slice(-m[2].length - 1) === m[2] + ':'); }, // admin:admin
       fix: function (m) { return m[1] + '[REDACTED]'; } },
-    { level: 'block', kind: 'Password typed on a command line', re: /(ConvertTo-SecureString\s+(?:-(?:String|AsPlainText|Force)(?::\$\w+)?\s+)*)("[^"\n]+"|'[^'\n]+'|[^\s"'$(-][^\s"']*)/gi,
-      skip: function (m, text) { return isPlaceholder(m[2].replace(/["']/g, ''), true) ||
+    { level: 'block', guess: true, kind: 'Password typed on a command line', re: /(ConvertTo-SecureString[ \t]{1,9}(?:-(?:String|AsPlainText|Force)(?::\$\w{1,20})?[ \t]{1,9}){0,4})("[^"\n]{1,300}"|'[^'\n]{1,300}'|[^\s"'$(-][^\s"']{0,300})/gi,
+      skip: function (m, text) { return isPlaceholder(m[2].replace(/["']/g, '')) ||
         (/^[a-z]+[.,;:)]?$/.test(m[2]) && !/\s-/.test(m[1]) && !/^\s*-[A-Za-z]/.test(text.slice(m.index + m[0].length, m.index + m[0].length + 40))); }, // "with care" is a sentence
       fix: function (m) { return m[1] + "'[REDACTED]'"; } },
-    { level: 'block', kind: 'Password in a web address', re: /\b([a-z][a-z0-9+.-]*:\/\/[^\s\/:@"'<>]*:)([^\s\/@"']+)(?=@)/gi,
-      skip: function (m) { return isPlaceholder(m[2]); },
+    { level: 'block', guess: true, kind: 'Password in a database command', re: /\b((?:IDENTIFIED(?: WITH \w{1,40})? BY|(?:USER|ROLE)[ \t]{1,9}[\w"`'@%.-]{1,80}[ \t]{1,9}(?:WITH[ \t]{1,9})?(?:LOGIN[ \t]{1,9})?PASSWORD)[ \t]{1,9})'([^'\n]{1,200})'/gi,
+      skip: function (m) { return isPlaceholder(m[2]); }, soft: function (m) { return saysFake(m[2]); },
+      fix: function (m) { return m[1] + "'[REDACTED]'"; } },
+    { level: 'block', guess: true, kind: 'Password in a web address', re: /(?<![A-Za-z0-9+.-])([a-z][a-z0-9+.-]{0,30}:\/\/[^\s\/:@"'<>]{0,200}:)([^\s\/@"']{1,300})(?=@)/gi,
+      skip: function (m) { return isPlaceholder(m[2]) || (/^\d{1,5}$/.test(m[2]) && /\/\/[\w-]+(\.[\w-]+)+:$/.test(m[1])); }, // http://127.0.0.1:8080@host: a port
+      soft: function (m) { return saysFake(m[2]); },
       fix: function (m) { return m[1] + '[REDACTED]'; } },
-    { level: 'block', kind: 'Access token', re: /\b(Bearer\s+)([A-Za-z0-9._~+\/-]{16,}=*)/g, // sixteen characters or more: "Bearer token" in a sentence is not one
-      skip: function (m) { return isPlaceholder(m[2]) || !/[0-9]/.test(m[2]); },
+    { level: 'block', kind: 'Access token', re: /\b(Bearer[ \t]{1,9})([A-Za-z0-9._~+\/-]{16,4000}={0,3})/g, // sixteen characters or more: "Bearer token" in a sentence is not one
+      skip: function (m) { return isPlaceholder(m[2]) || !/[0-9]/.test(m[2]); }, soft: function (m) { return saysFake(m[2]) || /your[-_]|[-_]here|x{8}/i.test(m[2]); },
       fix: function (m) { return m[1] + '[REDACTED TOKEN]'; } },
-    { level: 'warn', kind: 'A sentence that may give a password away', re: /\b((?:password|passphrase|pass phrase|pin)\s+(?:is|was)\s+(?:set to\s+|now\s+|still\s+)?)(["'`]?)([^\s"'`,;]{4,})\2/gi,
-      skip: function (m) { const v = m[3].replace(/[.!?)]+$/, ''); return isPlaceholder(v) || (!m[2] && !/[0-9!@#$%^&*_+=]/.test(m[3].replace(/[.!?)]+$/, ''))); },
+    { level: 'warn', kind: 'A sentence that may give a password away', re: /\b((?:password|passphrase|pass phrase|pin)[ \t\n]{1,9}(?:is|was)[ \t\n]{1,9}(?:set to[ \t\n]{1,9}|now[ \t\n]{1,9}|still[ \t\n]{1,9})?)(["'`]?)([^\s"'`,;]{4,200})\2/gi,
+      skip: function (m) { const v = m[3].replace(/[.!?)]+$/, ''); return isPlaceholder(v) || (!m[2] && !/[0-9!@#$%^&*_+=]/.test(v)); },
       fix: function (m) { return m[1] + '[REDACTED]'; } },
-    { level: 'block', kind: 'Cloud access key', re: /\b(AKIA|ASIA)[0-9A-Z]{16}\b/g, fix: function () { return '[REDACTED KEY]'; } },
-    { level: 'block', kind: 'Access token', re: /\b(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|xox[abprs]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9_-]{20,})\b/g, fix: function () { return '[REDACTED TOKEN]'; } },
-    { level: 'block', kind: 'Password hash', re: /\$(1|2[abxy]|5|6|y|7|argon2id?)\$[^\s:'"]{8,}/g, fix: function () { return '[REDACTED HASH]'; } },
-    { level: 'warn', kind: 'Your Windows user name in a path', re: /\b([A-Za-z]):\\Users\\([^\\\s"'<>|]+)/g,
-      skip: function (m) { return /^(public|default|all users|learner|%username%|\[you\]|you|user|name)$/i.test(m[2]); },
-      fix: function () { return '%USERPROFILE%'; } },
-    { level: 'warn', kind: 'Email address', re: /\b[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}\b/g,
-      skip: function (m) { return /@(([\w-]+\.)*example\.(com|org|net)|users\.noreply\.github\.com|[\w.-]+\.(test|invalid|example|local|lab|internal))$/i.test(m[0]); },
+    { level: 'block', kind: 'Cloud access key', re: /\b(AKIA|ASIA)[0-9A-Z]{16}\b/g, soft: function (m) { return /FAKE/.test(m[0]); }, fix: function () { return '[REDACTED KEY]'; } },
+    { level: 'block', kind: 'Cloud access key', re: /\bAIza[A-Za-z0-9_-]{35}(?![A-Za-z0-9_-])/g, fix: function () { return '[REDACTED KEY]'; } },
+    { level: 'block', kind: 'Access token', re: /\b(gh[pousr]_[A-Za-z0-9]{30,255}|github_pat_[A-Za-z0-9_]{30,255}|glpat-[A-Za-z0-9_-]{20,255}|npm_[A-Za-z0-9]{36}|xox[abprs]-[A-Za-z0-9-]{10,255}|sk_live_[A-Za-z0-9]{16,255}|sk-[A-Za-z0-9_-]{20,255})\b/g, soft: function (m) { return saysFake(m[0]); }, fix: function () { return '[REDACTED TOKEN]'; } },
+    { level: 'block', kind: 'Access token', re: /\bhttps:\/\/(?:hooks\.slack\.com\/services|(?:\w{1,20}\.)?discord(?:app)?\.com\/api\/webhooks)\/[\w\/-]{10,255}/g, fix: function () { return '[REDACTED WEBHOOK]'; } },
+    { level: 'block', guess: true, made: true, kind: 'Password hash', re: /\$(1|apr1|2[abxy]|5|6|y|7|argon2id?)\$[A-Za-z0-9.\/$,=+_-]{8,300}/g,
+      skip: function (m, text) { return /^\$\w+\$[^$]*\$$/.test(m[0]) || /pass4symmkey[ \t]{0,9}=[ \t]{0,9}$/i.test(text.slice(Math.max(0, m.index - 32), m.index)); }, // only the salt; a key with its own rule
+      own: function (m, text) { return /^[\w.$-]{1,64}:$/.test(text.slice(Math.max(text.lastIndexOf('\n', m.index) + 1, m.index - 66), m.index)) && /^:\d{0,9}:/.test(text.slice(m.index + m[0].length, m.index + m[0].length + 12)); }, // a line of /etc/shadow
+      fix: function () { return '[REDACTED HASH]'; } },
+    { level: 'block', guess: true, made: true, kind: 'Password hash', re: /\b[a-f0-9]{32}:[a-f0-9]{32}:::/gi, own: function () { return true; }, fix: function () { return '[REDACTED HASH]'; } }, // a Windows password dump
+    // January 1, 2027, second reader's list. guess: a finding by its look only; the learner can say that it is no secret
+    { level: 'block', kind: 'Private key, written as base64', re: /(?<![A-Za-z0-9+\/=_-])[A-Za-z0-9+\/]{40}[A-Za-z0-9+\/]{0,500}={0,2}/g, skip: function (m) { return !hidesKey(m[0]); }, fix: null },
+    { level: 'block', kind: 'Private key', re: /\bAGE-SECRET-KEY-1[A-Z0-9]{20,80}\b/g, fix: null },
+    { level: 'warn', kind: 'Long block without a heading: could be the inside of a key', re: /(?<![A-Za-z0-9+\/=\n])\n?(?:[A-Za-z0-9+\/]{64}\r?\n){4}|^(?:[A-Za-z0-9+\/]{64}\r?\n){4}/g,
+      skip: function (m, text) { return /^[\sa-f0-9]+$/i.test(m[0]) || /^\s*(.)\1{9}/.test(m[0]) || hidesKey(m[0].trim()) || text.lastIndexOf('-----BEGIN', m.index) > text.lastIndexOf('-----END', m.index); }, fix: null },
+    { level: 'block', guess: true, made: true, kind: 'User name and password in base64', re: /(\bAuthorization["']?[ \t]{0,3}[:=][ \t]{0,3}["']?Basic[ \t]{1,3}|"auth"[ \t]{0,3}:[ \t]{0,3}"|\b_auth[ \t]{0,3}=[ \t]{0,3}["']?)([A-Za-z0-9+\/]{8,400}={0,2})/gi,
+      skip: function (m) { return !userAndPassword(m[2]); }, soft: function (m) { return saysFake(asText(fromBase64(m[2]))); }, fix: function (m) { return m[1] + '[REDACTED]'; } },
+    { level: 'block', kind: 'Access token', re: /(\bAuthorization["']?[ \t]{0,3}:[ \t]{0,3}["']?(?:Token|ApiKey|Splunk)[ \t]{1,3})([A-Za-z0-9._-]{16,400})/gi, skip: function (m) { return !/\d/.test(m[2]); }, fix: function (m) { return m[1] + '[REDACTED TOKEN]'; } },
+    { level: 'block', guess: true, kind: 'Password in a login file', re: /(\blogin[ \t]{1,9}\S{1,100}\s{1,20}password[ \t]{1,9})(\S{4,200})/g, skip: function (m) { return isPlaceholder(m[2]) || !isStrong(m[2]); }, soft: function (m) { return saysFake(m[2]); }, fix: function (m) { return m[1] + '[REDACTED]'; } },
+    { level: 'block', guess: true, kind: 'Password in a login file', re: /^([\w.*-]{1,200}:(?:54\d\d|6432|\*):[^:\s]{1,64}:[^:\s]{1,64}:)([^\s:]{3,200})$/gm, skip: function (m) { return isPlaceholder(m[2]); }, fix: function (m) { return m[1] + '[REDACTED]'; } }, // .pgpass
+    { level: 'block', guess: true, kind: 'Wi-Fi password', re: /(\bKey Content[ \t]{1,20}:[ \t]{1,9})(\S[^\r\n]{3,70})/g, skip: function (m) { return isPlaceholder(m[2]); }, fix: function (m) { return m[1] + '[REDACTED]'; } },
+    { level: 'block', guess: true, kind: 'Looks like a password or secret', re: /(<(?:[\w:]{0,30}(?:password|passwd|passphrase|secret)|keyMaterial)(?:[ \t][^<>\n]{0,100})?>(?:\s{0,20}<Value>)?)([^<\s][^<\n]{3,200})(?=<\/)/gi,
+      skip: function (m) { return isPlaceholder(m[2]) || /[*]{3}|SENSITIVE/.test(m[2]) || /^[A-Z]?[a-z]+( [a-z]+)*$/.test(m[2]) && !/keyMaterial/i.test(m[1]); }, soft: function (m) { return saysFake(m[2]); }, fix: function (m) { return m[1] + '[REDACTED]'; } },
+    { level: 'block', guess: true, kind: 'Looks like a password or secret', re: /(\b(?:key|name)="[\w.:-]{0,40}(?:password|passwd|secret)"[ \t]{1,9}value=")([^"\n]{4,200})(?=")/gi, skip: function (m) { return isPlaceholder(m[2]); }, soft: function (m) { return saysFake(m[2]); }, fix: function (m) { return m[1] + '[REDACTED]'; } },
+    { level: 'block', guess: true, kind: 'Looks like a password or secret', re: /(\|[ \t*`]{0,9}(?:password|passphrase|pw|secret|api key|token)[ \t*`]{0,9}\|[ \t`]{0,9})([^\s|`]{4,200})(?=[ \t`]{0,9}\|)/gi, skip: function (m) { return !isStrong(m[2]); }, soft: function (m) { return saysFake(m[2]); }, fix: function (m) { return m[1] + '[REDACTED]'; } },
+    { level: 'block', guess: true, kind: 'Looks like a password or secret', re: /(\b(?:password|passwd|passphrase|pw)s?(?:[ \t]{1,3}(?:for|of)[ \t]{1,3}[^\s:]{1,60}|[ \t]{0,3}\([^()\n]{1,40}\)|[ \t]{1,3}is)[ \t]{0,3}[:=][ \t]{0,9}["'`]?|\b(?:password|passphrase)[ \t]{1,3}-[ \t]{1,3})([^\s"'`]{4,200})/gi,
+      skip: function (m) { return !isStrong(m[2]) || codeValue(m[2], '') !== '' || /[ \t](of|for)[ \t].*\w=$/i.test(m[1]); }, soft: function (m) { return saysFake(m[2]); }, fix: function (m) { return m[1] + '[REDACTED]'; } },
+    { level: 'block', kind: 'Access token', re: /(?<![\w.-])(SG\.[\w-]{16,64}\.[\w-]{16,90}|hv[sb]\.[\w-]{20,255}|pypi-[\w-]{20,255}|hf_[A-Za-z0-9]{30,80}|ya29\.[\w-]{20,500}|dckr_pat_[\w-]{20,80}|tskey-[a-z]{2,10}-[\w-]{16,120}|\d{8,10}:AA[\w-]{28,40})(?![\w-])/g, soft: function (m) { return saysFake(m[0]); }, fix: function () { return '[REDACTED TOKEN]'; } },
+    { level: 'block', guess: true, made: true, kind: 'Password hash', re: /\$krb5(?:tgs|asrep)\$[^\s"']{12,400}|\{S?SHA(?:256|512)?\}[A-Za-z0-9+\/]{27,200}={0,2}|(?<![\w.-])[\w.$-]{1,64}::[\w.-]{0,64}:[a-f0-9]{16}:[a-f0-9]{32}:[a-f0-9]{16,2000}/gi, own: function (m) { return m[0].charAt(0) !== '{'; }, fix: function () { return '[REDACTED HASH]'; } },
+    { level: 'warn', kind: 'Sign-in token (JWT): fine when it is made up or has run out', re: /(?<![\w.-])eyJ[\w-]{10,2000}\.eyJ[\w-]{10,4000}\.[\w-]{16,1000}/g, skip: function (m, text) { return /(token|secret|password)["']?\s{0,3}[:=]\s{0,3}["']?$|Bearer\s{1,3}$/i.test(text.slice(Math.max(0, m.index - 24), m.index)); }, fix: function () { return '[REDACTED TOKEN]'; } },
+    { level: 'warn', kind: 'Session cookie: whoever has it is signed in as you', re: /(\b(?:\w{0,20}sess(?:ion)?(?:_?id)?|sid|connect\.sid|user_session)=)([A-Za-z0-9%._-]{16,400})/gi, skip: function (m) { return !/\d/.test(m[2]) || saysFake(m[2]) || isPlaceholder(m[2]); }, fix: function (m) { return m[1] + '[REDACTED]'; } },
+    { level: 'warn', kind: 'Session cookie: whoever has it is signed in as you', re: /^\S{3,200}\t(?:TRUE|FALSE)\t\S{1,200}\t(?:TRUE|FALSE)\t\d{1,12}\t\S{1,100}\t\S{8,4000}/gm, fix: null },
+    { level: 'warn', kind: 'Signed link: whoever has it can open the file', re: /([?&]sig=)([A-Za-z0-9%+\/]{20,200}(?:=|%3D)?)/gi, fix: function (m) { return m[1] + '[REDACTED]'; } },
+    { level: 'warn', kind: 'A password on the next line?', re: /(?<![A-Za-z])((?:password|passphrase|passwd|secret[_-]?(?:access[_-]?)?key)["']?[ \t]{0,9}[:=][ \t]{0,9}[|>\\]?[+-]?[ \t]{0,9}\r?\n[ \t]{0,40}["']?)([^\s"']{6,200})(?=["']?[ \t]{0,9},?(?:\r?\n|$))/gi,
+      skip: function (m) { return !isStrong(m[2]) || /[:=(){}<>]/.test(m[2].replace(/=+$/, '')); }, fix: function (m) { return m[1] + '[REDACTED]'; } },
+    { level: 'warn', kind: 'A command that may hold a password', re: new RegExp('(' + [
+      '\\bredis-cli[ \\t](?:[^\\n|;]{0,200}?[ \\t])?-a[ \\t]{1,9}', '\\b(?:docker|podman|az|mongosh?|evil-winrm|crackmapexec|cme|nxc|netexec|useradd|usermod)[ \\t](?:[^\\n|;]{0,200}?[ \\t])?-p[ \\t]{1,9}', '\\b(?:sqlcmd|unzip|zip)[ \\t][^\\n|;]{0,200}?[ \\t]?-P[ \\t]{0,9}', '\\b7za?[ \\t][^\\n|;]{0,200}?[ \\t]-p(?=\\S)',
+      '\\bldap\\w{3,8}[ \\t][^\\n|;]{0,200}?[ \\t]-w[ \\t]{1,9}', '\\b(?:smbclient|rpcclient|smbmap)[ \\t][^\\n|;]{0,200}?-U[ \\t]{0,9}["\']?[\\w.\\\\\\/-]{1,64}%', '\\bnet1?(?:\\.exe)?[ \\t]{1,9}use[ \\t][^\\n|]{0,200}?/user:\\S{1,64}[ \\t]{1,9}',
+      '[ \\t]/(?:p|pass|password):', '[ \\t]/rp[ \\t]{1,9}', '\\bhtpasswd[ \\t]{1,9}-\\w{0,5}b\\w{0,5}[ \\t]{1,9}\\S{1,200}[ \\t]{1,9}\\S{1,64}[ \\t]{1,9}', '[ \\t]-pass(?:in|out)?[ \\t]{1,9}pass:', '(?<![A-Za-z])secret_access_key[ \\t]{1,9}(?=[A-Za-z0-9+/]{30})',
+      '\\bkinit[ \\t][^\\n|;]{0,100}?<<<[ \\t]{0,9}["\']?', '\\b(?:requirepass|enable secret|password(?:[ \\t]{1,3}\\d)?)[ \\t]{1,9}["\']?'].join('|') + ')([^\\s"\'|;]{4,200})', 'gi'),
+      skip: function (m) { return /^[-$<%(]|^[a-z]+=\w+$/i.test(m[2]) || isPlaceholder(m[2]) || !isStrong(m[2]) || codeValue(m[2], '') !== '' || saysFake(m[2]); }, fix: function (m) { return m[1] + '[REDACTED]'; } },
+    { level: 'warn', kind: 'A command that may hold a password', re: /(\b(?:echo|printf)[ \t]{1,9}(?:-n[ \t]{1,9})?["']?(?:[\w.-]{1,64}:)?)([^\s"'|]{4,200})(?=["']?[ \t]{0,9}\|[ \t]{0,9}(?:sudo[ \t]{1,9})?(?:-S\b|chpasswd|kinit|docker[ \t]{1,9}login|podman[ \t]{1,9}login|passwd|sudo[ \t]{1,9}-S|cryptsetup))/g,
+      skip: function (m) { return isPlaceholder(m[2]) || saysFake(m[2]); }, fix: function (m) { return m[1] + '[REDACTED]'; } },
+    // The third reader's list. It ends here: a pattern check is a help and never complete, and the page says so.
+    { level: 'block', guess: true, kind: 'Looks like a password or secret', re: /("name"[ \t]{0,3}:[ \t]{0,3}"[\w.-]{0,40}(?:password|passwd|pwd|pass|secret|token|api_?key)"[^{}]{0,200}?"value"[ \t]{0,3}:[ \t]{0,3}")([^"\n]{4,4000})(?=")/gi,
+      skip: function (m) { return isPlaceholder(m[2]); }, soft: function (m) { return saysFake(m[2]) || !isStrong(m[2]); }, fix: function (m) { return m[1] + '[REDACTED]'; } }, // a HAR file, a browser's storage
+    { level: 'block', guess: true, made: true, kind: 'User name and password in base64', re: /("name"[ \t]{0,3}:[ \t]{0,3}"Authorization"[^{}]{0,200}?"value"[ \t]{0,3}:[ \t]{0,3}"Basic[ \t]{1,3})([A-Za-z0-9+\/]{8,400}={0,2})/gi, skip: function (m) { return !userAndPassword(m[2]); }, fix: function (m) { return m[1] + '[REDACTED]'; } },
+    { level: 'warn', kind: 'Session cookie: whoever has it is signed in as you', re: /("name"[ \t]{0,3}:[ \t]{0,3}"(?:\w{0,20}sess(?:ion)?(?:_?id)?|sid|connect\.sid|user_session)"[^{}]{0,200}?"value"[ \t]{0,3}:[ \t]{0,3}")([\w%.-]{16,400})(?=")/gi, skip: function (m) { return !/\d/.test(m[2]) || saysFake(m[2]); }, fix: function (m) { return m[1] + '[REDACTED]'; } },
+    { level: 'block', kind: 'Access token', re: /(\bAuthorization["']?[ \t]{0,3}[:=][ \t]{0,3}["']?)([A-Za-z0-9]{40})(?![A-Za-z0-9])/gi, skip: function (m) { return !/\d/.test(m[2]); }, soft: function (m) { return saysFake(m[2]); }, fix: function (m) { return m[1] + '[REDACTED TOKEN]'; } }, // MISP
+    { level: 'block', kind: 'Access token', re: /(--token[= ][ \t]{0,3})([a-z0-9]{6}\.[a-z0-9]{16})\b/g, soft: function (m) { return /^abcdef\.0123456789abcdef$/.test(m[2]); }, fix: function (m) { return m[1] + '[REDACTED TOKEN]'; } }, // kubeadm join; the soft one stands in its manual
+    { level: 'block', guess: true, kind: 'Looks like a password or secret', re: /(\b(?:password|passphrase)[ \t]{1,3}(?:for|of)[ \t]{1,3}(?:[\w.@"'`-]{1,40}[ \t]{1,3}){1,4}is[ \t]{1,3}["'`]?)([^\s"'`]{4,200})/gi,
+      skip: function (m) { return !isStrong(m[2].replace(/[.,;:!?)]+$/, '')); }, soft: function (m) { return saysFake(m[2]); }, fix: function (m) { return m[1] + '[REDACTED]'; } },
+    { level: 'block', kind: 'BitLocker recovery key', re: /(?<![\d-])(?:\d{6}-){7}\d{6}(?![\d-])/g, fix: function () { return '[REDACTED KEY]'; } },
+    { level: 'block', guess: true, kind: 'Looks like a password or secret', re: /(<(?:api_?key|key)>[ \t]{0,9})([A-Za-z0-9]{24,200})(?=[ \t]{0,9}<\/)/g, skip: function (m) { return !/\d/.test(m[2]); }, soft: function (m) { return saysFake(m[2]); }, fix: function (m) { return m[1] + '[REDACTED]'; } }, // ossec.conf
+    // January 1, 2027 (MF-125): names in paths and prompts. A Windows name may hold spaces, so it goes on to the next
+    // backslash on its line; without one nobody can tell where the name ends, and there is no Replace button.
+    { level: 'warn', kind: 'Your Windows user name in a path', re: /(\b[A-Za-z]:|\\\\[\w.$-]{1,64}|(?<![\w.:\/])\/(?:mnt\/|cygdrive\/)?[a-z](?=\/Users))(?:\\{1,4}|\/{1,2})Users(?:\\{1,4}|\/{1,2})((?:[^\\\/:*?"<>|\r\n\t]|\\ ){1,80})/gi,
+      skip: function (m, text) { const n = m[2].trim(), open = !NAME_END.test(text.charAt(m.index + m[0].length)); return !n || LAB_USER.test(n) || LAB_USER.test(n.replace(/['`).,;]+$/, '')) || (open && LAB_USER.test(n.split(/[\s'`]/)[0].replace(/[.,;)]+$/, ''))); },
+      fix: function (m, text) { return !NAME_END.test(text.charAt(m.index + m[0].length)) ? null : /^[A-Za-z]:\\/.test(m[0]) ? '%USERPROFILE%' : m[0].slice(0, m[0].length - m[2].length) + '[you]'; } },
+    { level: 'warn', kind: 'Your user name in a path', re: /(?<![\w.:\/])(\/(?:home|Users)\/)((?:[^\s\/\\:*?"'`<>|,;()\[\]{}$=&#]|\\ ){1,64})/g,
+      skip: function (m) { return LAB_USER.test(m[2].replace(/[.!]+$/, '')); },
+      fix: function (m) { return m[1] + '[you]' + (/[.!]+$/.exec(m[2]) || [''])[0]; } },
+    { level: 'warn', kind: 'Your user and computer name in a prompt', re: /(?<![\w.@-])([A-Za-z_][\w.-]{0,31})@([A-Za-z][\w-]{0,62})(?::(?=[~\/][^\n$#]{0,200}[$#])|(?= [^\]\n]{1,80}\][$#]))/g,
+      skip: function (m) { return LAB_USER.test(m[1]) && !/^(desktop|laptop)-/i.test(m[2]) || /^(computername|localhost)$/i.test(m[2]); },
+      fix: function (m) { return 'user@lab' + (/:$/.test(m[0]) ? ':' : ''); } },
+    { level: 'warn', kind: 'Your computer name', re: /\b((?:DESKTOP|LAPTOP)-[A-Z0-9]{1,15}|WIN-[A-Z0-9]{11})\b(?:\\{1,4}([^\s\\\/:*?"<>|,;)]{1,64}))?/gi,
+      skip: function (m) { return !/\d/.test(m[1]) && !/^[A-Z-]+$/.test(m[1]) || /^DESKTOP-(EXAMPLE|FAKE|LAB)/i.test(m[1]); },
+      fix: function (m, text) { return m[2] && /^ [^\s\d(]/.test(text.slice(m.index + m[0].length, m.index + m[0].length + 2)) ? null : m[2] ? 'LAB-PC\\[you]' : 'LAB-PC'; } },
+    { level: 'warn', kind: 'Email address', re: /(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}@(?:[A-Za-z0-9-]{1,63}\.){1,8}[A-Za-z]{2,24}\b/g,
+      skip: function (m) { return /@(([\w-]+\.)*example\.(com|org|net)|users\.noreply\.github\.com|[\w.-]+\.(test|invalid|example|local|localhost|lab|internal|service)|openssh\.com)$/i.test(m[0]) || /^git@/.test(m[0]); },
       fix: function () { return 'name@example.com'; } },
+    { level: 'warn', kind: 'Looks like a phone number', re: /(?<![\w+.-])\+[1-9]\d{0,2}[ .(-]{0,2}\d(?:[ .()-]{0,2}\d){6,12}(?![\w-])|(?<![\w.()-])(?:\(\d{3}\) ?|\d{3}[-.])\d{3}[-.]\d{4}(?![\w.-]*\d)|\b(?:phone|tel|telephone|mobile|cell)(?: number)?[ \t]{0,3}[:=]?[ \t]{0,3}\(?\d(?:[ .()\/-]{0,2}\d){6,13}(?![\w-])/gi,
+      skip: function (m) { return /^\+\d+(-\d\d-\d\d.*|\.\d+)$/.test(m[0]) || /\b555[-. ]?01\d\d$/.test(m[0]) || /^\+\d{9,}$/.test(m[0]) && /^\+[12][67]\d{8}$/.test(m[0]); }, // a changed line with a date, a fraction, the made-up 555-01xx numbers, a time in seconds
+      fix: function () { return '[PHONE]'; } },
+    { level: 'warn', kind: 'Hardware address of a network card (MAC address)', re: /(?<![0-9a-f][:-]?)(?:[0-9a-f]{2}:){5}[0-9a-f]{2}(?![:-]?[0-9a-f])|(?<![0-9a-f][:-]?)(?:[0-9a-f]{2}-){5}[0-9a-f]{2}(?![:-]?[0-9a-f])/gi,
+      skip: function (m) { return /^.[26ae]/i.test(m[0]) || LAB_MAC.test(m[0].replace(/-/g, ':')); }, // second digit 2, 6, A or E: made up by software, not the number of a real card
+      fix: function () { return '02:00:00:00:00:01'; } },
     { level: 'warn', kind: 'Long hash: fine for a file hash, never for a password hash', re: /\b[a-fA-F0-9]{32,128}\b/g,
       fix: function (m) { return m[0].slice(0, 8) + '...' + m[0].slice(-4); } },
     { level: 'warn', kind: 'Public IP address', re: /\b(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\b/g,
       skip: function (m, text) {
-        const a = m.slice(1, 5).map(Number);
+        const a = m.slice(1, 5).map(Number), end = m.index + m[0].length;
         if (a.some(function (x) { return x > 255; }) || isPrivateV4(a) || isSpecialV4(a)) return true;
         const before = text.slice(Math.max(0, m.index - 12), m.index);
-        return /(version|ver|v|release|build|kernel|\d\.)\s*$/i.test(before) || text.charAt(m.index + m[0].length) === '.';
+        return /(version|ver|v|release|build|kernel|\d\.)\s*$/i.test(before) || /^(\.\d|-[A-Za-z])/.test(text.slice(end, end + 2)) || /^2\.5\.29\./.test(m[0]); // a longer version number, 6.18.54.1-microsoft, a certificate field; a full stop ends a sentence
       },
       fix: function () { return '203.0.113.10'; } },
+    { level: 'warn', kind: 'Public IP address', re: /(?<![\w:.])[23][0-9a-f]{3}:[0-9a-f:]{1,34}(?![\w:])/gi,
+      skip: function (m) { return !isPublicV6(m[0]); }, fix: function () { return '2001:db8::10'; } },
     { level: 'info', kind: 'Private lab address: fine for an isolated lab; never publish your home network\'s', re: /\b(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\b/g,
       skip: function (m) { const a = m.slice(1, 5).map(Number); return a.some(function (x) { return x > 255; }) || !isPrivateV4(a) || a[0] === 127; }, fix: null }
   ];
-  function scrubText(text) {
-    const t = String(text || ''), out = [];
-    SCRUB_RULES.forEach(function (r) {
+  // The learner's own list of words that must not go out: names of people, companies, servers. One per line, at least two
+  // characters. A name of several words is also found as jane.doe, Jane_Doe and janedoe; a word of one to three letters
+  // only when it stands alone.
+  // One way to write each letter (an u with two dots can be one sign or two), and no invisible signs inside a word.
+  function tidyText(t) { return String(t).normalize('NFC').replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, ''); }
+  const MAX_OWN_WORDS = 4000, OWN_WORDS_KEY = 'nma-words-not-to-publish';
+  function ownWordRules(words) {
+    return linesOf(tidyText(String(words || '').slice(0, MAX_OWN_WORDS))).filter(function (w) { return w.length >= 2; }).map(function (w) {
+      const body = w.split(/[\s._-]+/).filter(Boolean).map(function (x) { return x.replace(/[\\^$.*+?()[\]{}|\/]/g, '\\$&'); }).join('[\\s._-]{0,3}');
+      return body ? { level: 'block', kind: 'A word on your own list', re: new RegExp(w.length < 4 ? '(?<![\\p{L}\\p{N}])' + body + '(?![\\p{L}\\p{N}])' : body, 'giu'), fix: function () { return '[REMOVED]'; } } : null;
+    }).filter(Boolean);
+  }
+  // A short name for a text: it tells two texts apart, and is no protection (53 bits).
+  function textId(t) {
+    let a = 0xdeadbeef, b = 0x41c6ce57;
+    for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return ('0000000' + (b >>> 0).toString(16)).slice(-8) + ('0000000' + (a >>> 0).toString(16)).slice(-8);
+  }
+  // Every finding in one text. Each different match is listed once per kind, with how often it stands there; a guess once
+  // per line, because the learner can wave it through for that line only. all: every place on its own, for Replace.
+  // Of one rule and level the first MAX_LISTED are listed; a last row counts the others. Where those are guesses, its
+  // button covers all of that kind in this one text (sum), so that a log of many lines is no dead end.
+  const MAX_LISTED = 100;
+  function scrubText(text, words, all) {
+    const t = String(text || ''), lists = findAll(t, words, all);
+    return all ? [].concat.apply([], lists) : cutLists(lists, t);
+  }
+  function findAll(t, words, all) { // one list per rule, with every finding
+    const lists = SCRUB_RULES.concat(ownWordRules(words)).map(function (r) {
+      const seen = Object.create(null), mine = [];
+      let m, row = 1, upTo = 0, end = -1, next = t.indexOf('\n');
+      if (next < 0) next = t.length;
       r.re.lastIndex = 0;
-      let m;
       while ((m = r.re.exec(t)) !== null) {
         if (m[0] === '') { r.re.lastIndex++; continue; }
         if (r.skip && r.skip(m, t)) continue;
-        out.push({ level: r.level, kind: r.kind, match: m[0], fix: r.fix ? r.fix(m) : null, at: m.index });
-        if (out.length > 200) return;
+        while (next < m.index) { row++; upTo = next + 1; next = t.indexOf('\n', upTo); if (next < 0) next = t.length; }
+        const x = { level: r.soft && r.soft(m, t) ? 'warn' : r.level, kind: r.kind, match: m[0], fix: r.fix ? r.fix(m, t) : null, at: m.index, row: row };
+        if (r.guess && x.level === 'block') { // its line; of a very long one the 500 characters before and after
+          if (end < m.index) end = (t.indexOf('\n', m.index) + 1 || t.length + 1) - 1;
+          x.line = t.slice(Math.max(upTo, m.index - 500), Math.min(Math.max(end, m.index + m[0].length), m.index + m[0].length + 500));
+          if (r.made) x.made = r.own && r.own(m, t) ? 2 : 1;
+        }
+        const k = x.match + '\n' + x.fix + '\n' + (x.line === undefined ? '' : x.line);
+        if (!all && seen[k]) { seen[k].times = (seen[k].times || 1) + 1; continue; }
+        seen[k] = x; mine.push(x);
       }
+      return mine;
+    });
+    if (all) return lists;
+    // the name next to a value says what it is: then it is no "long hash" as well
+    const known = [].concat.apply([], lists).filter(function (x) { return x.level === 'block' && /^(Looks|Private key|Access|Password|BitLocker|Cloud)/.test(x.kind); }).sort(function (a, b) { return a.at - b.at; });
+    return lists.map(function (list) {
+      let k = 0, end = -1;
+      return list.filter(function (x) {
+        if (!/^Long hash/.test(x.kind)) return true;
+        for (; k < known.length && known[k].at <= x.at; k++) end = Math.max(end, known[k].at + known[k].match.length);
+        return x.times || end < x.at + x.match.length;
+      });
+    });
+  }
+  function cutLists(lists, t) {
+    const out = [];
+    let sum = '';
+    lists.forEach(function (list, no) {
+      const n = {}, more = {}, mine = [];
+      list.forEach(function (x) {
+        n[x.level] = (n[x.level] || 0) + 1;
+        if (n[x.level] <= MAX_LISTED) mine.push(x); else (more[x.level] = more[x.level] || { first: x, n: 0 }).n++;
+      });
+      Object.keys(more).forEach(function (level) {
+        const x = more[level].first, guess = x.line !== undefined;
+        if (guess) { sum = sum || textId(t); mine.forEach(function (y) { if (y.line !== undefined) y.sum = sum + '.' + no; }); } // one button per rule: it covers what its own row counts
+        mine.push({ level: level, kind: x.kind, match: 'more like these' + (x.row ? ', from line ' + x.row + ' on' : ''), fix: null, at: x.at, row: x.row, more: more[level].n, line: guess ? '' : undefined, sum: guess ? sum + '.' + no : undefined, made: x.made });
+      });
+      mine.forEach(function (x) { out.push(x); });
     });
     return out;
   }
-  function scrubWriteup(idx, progress, m) { // [{ key, label, level, kind, match, fix }] over every field that will be exported
+  // In a notebook or a JSON file a quote is written \" and a new line \n: read such a text a second time without them.
+  // Read it again, too, when letters are written in two parts or hold invisible signs. What only a later reading finds is
+  // added before the lists are cut, so the last row counts it, and no button covers a finding that nobody saw or counted.
+  function scrubDeep(text, words) {
+    const t = String(text || ''), plain = function (s) { return s.replace(/\\([\\"'\/nrt])/g, function (_, c) { return c === 'n' || c === 'r' ? '\n' : c === 't' ? '\t' : c; }); };
+    const lists = findAll(t, words), had = Object.create(null), LONG = 500, key = function (x) { return x.level + x.kind + plain(tidyText(x.match)); };
+    const note = function (x) { // the same finding: the same match and, for a guess, the same line
+      const k = key(x), h = had[k] = had[k] || { long: false, lines: Object.create(null) };
+      if (x.line === undefined || x.line.length > LONG) { h.long = true; return; }
+      const l = tidyText(x.line); [l].concat(plain(l).split('\n')).forEach(function (p) { h.lines[p.trim()] = true; });
+    };
+    [/\\["']/.test(t) ? plain(t) : t, tidyText(t)].forEach(function (again) {
+      if (again === t) return;
+      lists.forEach(function (list) { list.forEach(note); });
+      findAll(again, words).forEach(function (list, i) {
+        list.forEach(function (x) {
+          const h = had[key(x)];
+          if (h && (h.long || x.line === undefined || x.line.length > LONG || h.lines[tidyText(x.line).trim()])) return;
+          lists[i].push(Object.assign(x, { fix: null, at: -1, row: 0 }));
+        });
+      });
+    });
+    return cutLists(lists, t);
+  }
+  // What a finding is, for its buttons: the box or file it stands in, kind, match, line. Never its number in the list,
+  // because the list is made again at each click. "I checked this" holds for exactly that, and is forgotten with the page.
+  function findingPlace(x) { return x.key ? (x.module === undefined ? '' : x.module) + '|' + x.key : x.where; }
+  function findingId(x) { return textId([findingPlace(x), x.kind, x.match, x.fix, x.line === undefined ? '-' : x.line, x.more ? x.sum : ''].join('\n')); }
+  function passId(x) { return x.line === undefined ? '' : findingId(x); }
+  function groupId(x) { return textId(['all', findingPlace(x), x.kind, x.sum].join('\n')); }
+  function applyPassed(list, passed) {
+    return list.map(function (x) { const id = passId(x); return id && passed && (own(passed, id) || (x.sum && own(passed, groupId(x)))) ? Object.assign({}, x, { level: 'info', passed: true }) : x; });
+  }
+  function withPass(passed, x) { const out = Object.assign({}, passed); out[x.more ? groupId(x) : passId(x)] = true; return out; }
+  function replaceFinding(text, match, fix, words) { // changes only the places the rule found, never half of a longer name
+    const at = scrubText(text, words, true).filter(function (x) { return x.match === match && x.fix === fix; }).map(function (x) { return x.at; }).sort(function (a, b) { return b - a; });
+    return at.reduce(function (t, i) { return t.slice(0, i) + fix + t.slice(i + match.length); }, text);
+  }
+  function scrubWriteup(idx, progress, m, words) { // [{ key, label, level, kind, match, fix }] over every field that will be exported
     const out = [], labels = {};
-    writeupFields(idx, m).forEach(function (g) { g.fields.forEach(function (f) { labels[f.key] = f.label.replace(/:.*$/, ''); }); });
+    writeupFields(idx, m).forEach(function (g) { g.fields.forEach(function (f) { const l = f.label.replace(/:.*$/, ''); labels[f.key] = Object.keys(labels).some(function (k) { return labels[k] === l; }) || /^For NOTES/.test(l) ? f.label : l; }); });
     Object.keys(labels).forEach(function (k) {
-      scrubText(writeupValue(idx, progress, m, k)).forEach(function (x) { out.push(Object.assign({ key: k, label: labels[k] }, x)); });
+      const v = writeupValue(idx, progress, m, k), list = scrubDeep(v, words);
+      OLD_CLAIMS.forEach(function (re) { const c = re.exec(v); if (c) list.push({ level: 'warn', kind: 'A sentence the course wrote for you: keep it only if it is true', match: c[0], fix: null }); });
+      if (k === 'skills') { // Release 13 filled this box with every lesson title; what is picked here starts with a dash
+        const titles = skillIdeas(idx, m), left = linesOf(v).filter(function (l) { return titles.indexOf(l) >= 0; });
+        if (left.length > 1) list.push({ level: 'warn', kind: 'Skills that are still lesson titles: keep only what your evidence shows', match: left.join(', '), fix: null });
+      }
+      (v.match(/\]\(\.\.\/module-[\w-]{1,20}\/README\.md\)/g) || []).forEach(function (l, i, a) {
+        const to = idx.modules.filter(function (x) { return writeupFolder(x) === l.slice(5, -11); })[0];
+        if (a.indexOf(l) === i && to && !writeupOf(progress, to.number).ready) list.push({ level: 'warn', kind: 'A link to a write-up that is not marked ready', match: l.slice(2, -1), fix: null });
+      });
+      list.forEach(function (x) { out.push(Object.assign({ key: k, label: labels[k] }, x)); });
     });
     return out;
   }
-  function scrubPortfolio(progress) { // the front page's name and about text
+  function scrubPortfolio(progress, words) { // the front page's name and about text
     const out = [];
     ['name', 'about'].forEach(function (k) {
-      scrubText((progress.portfolio || {})[k]).forEach(function (x) { out.push(Object.assign({ key: 'portfolio:' + k, label: 'Your front page', where: 'your front page' }, x)); });
+      scrubDeep((progress.portfolio || {})[k] || '', words).forEach(function (x) {
+        if (k === 'name' && x.kind === 'A word on your own list') x = Object.assign(x, { level: 'warn' }); // the learner chose to show this name
+        out.push(Object.assign({ key: 'portfolio:' + k, label: 'Your front page', where: 'your front page' }, x));
+      });
     });
     return out;
   }
   const LEVEL_ORDER = { block: 0, warn: 1, info: 2 };
   function byLevel(list) { return list.map(function (x, i) { return [x, i]; }).sort(function (a, b) { return LEVEL_ORDER[a[0].level] - LEVEL_ORDER[b[0].level] || a[1] - b[1]; }).map(function (p) { return p[0]; }); }
-  function fixWriteupFinding(idx, progress, m, key, match, fix) { // replaces every copy of match in one field
+  function fixWriteupFinding(idx, progress, m, key, match, fix, words) { // replaces every copy of match in one field
     if (fix === null || fix === undefined) return progress;
-    const cur = writeupValue(idx, progress, m, key);
-    if (cur.indexOf(match) < 0) return progress;
-    return setWriteupField(progress, m.number, key, cur.split(match).join(fix)) || progress;
+    const cur = writeupValue(idx, progress, m, key), next = replaceFinding(cur, match, fix, words);
+    return next === cur ? progress : setWriteupField(progress, m.number, key, next) || progress;
   }
 
   // ------------------------------------------------------------------ writing the portfolio folder (browser folder handles)
   async function fileText(fh, max) { const f = await fh.getFile(); return f.size > max ? null : await f.text(); }
-  async function walkFiles(dir, prefix, depth, out) {
-    if (depth > 4 || out.length > 2000) return out;
-    for await (const h of dir.values()) {
-      if (h.kind === 'directory') { if (h.name !== '.git') await walkFiles(h, prefix + h.name + '/', depth + 1, out); }
-      else out.push({ path: prefix + h.name, handle: h });
+  // January 1, 2027 (MF-124): every file in the folder ends up checked, blocked or named as not read, with the reason.
+  const MAX_SCAN = 10000000, MAX_SCAN_DEPTH = 12, MAX_SCAN_FILES = 5000;
+  const KEY_EXT = /\.(ppk|pfx|p12|kdbx?|jks|keystore)$/i; // files that exist to hold private keys or passwords
+  async function walkFiles(dir, prefix, depth, out, unread) { // .git is never opened
+    try {
+      for await (const h of dir.values()) {
+        if (h.name.toLowerCase() === '.git') continue;
+        if (out.length >= MAX_SCAN_FILES) { unread.push({ path: prefix, why: 'more than ' + MAX_SCAN_FILES + ' files in the folder: the rest was not read' }); return out; }
+        if (h.kind !== 'directory') out.push({ path: prefix + h.name, handle: h });
+        else if (depth >= MAX_SCAN_DEPTH) unread.push({ path: prefix + h.name + '/', why: 'folder too deep: nothing in it was read' });
+        else if (await walkFiles(h, prefix + h.name + '/', depth + 1, out, unread) && unread.some(function (x) { return /^more than/.test(x.why); })) return out;
+      }
+    } catch (e) { unread.push({ path: prefix || './', why: 'the folder could not be opened' }); }
+    return out;
+  }
+  // What the bytes are, whatever the name says: { text } or { why }. key: a container of private keys.
+  function readBytes(b) {
+    const starts = function (list) { return list.every(function (x, i) { return b[i] === x; }); }, word = function (s, at) { return s.split('').every(function (c, i) { return b[(at || 0) + i] === c.charCodeAt(0); }); };
+    if (starts([0x03, 0xd9, 0xa2, 0x9a])) return { key: 'KeePass password file' };
+    if (isKeyDer(b)) return { key: 'Private key file' };
+    if (starts([0x89, 0x50, 0x4e, 0x47]) || starts([0xff, 0xd8, 0xff]) || word('GIF8') || (word('RIFF') && word('WEBP', 8)) || word('BM') && b[5] === 0 && b[6] === 0) return { why: 'picture: look at it yourself' };
+    if (word('%PDF')) return { why: 'PDF' };
+    if (word('PK') && b[2] < 9) return { why: 'zip, Word, Excel or similar file' };
+    if (starts([0xd0, 0xcf, 0x11, 0xe0])) return { why: 'old Word or Excel file' };
+    const noText = { why: 'not a text file' };
+    const odd = function (t) { let n = 0; for (let i = 0; i < t.length; i++) { const c = typeof t === 'string' ? t.charCodeAt(i) : t[i]; if (c < 32 && c && (c < 7 || c > 13) && c !== 27) n++; } return n > t.length / 100 + 1; };
+    const noZero = function () { return b.filter(function (c) { return c !== 0; }); }, ansi = function (x) { return new TextDecoder('windows-1252').decode(x); };
+    if (starts([0xff, 0xfe]) || starts([0xfe, 0xff])) { // UTF-16: what > writes in Windows PowerShell 5.1
+      const t = new TextDecoder(b[0] === 0xff ? 'utf-16le' : 'utf-16be').decode(b);
+      // text of another kind added later with >> reads as Chinese signs: read such a file the other way too
+      return odd(t) ? noText : { text: /[\u2000-\u7e7e]{3}|\ufffd/.test(t) ? t + '\n' + ansi(noZero()) : t };
     }
+    if (odd(b)) return noText;
+    let zero = 0, pair = 0;
+    for (let i = 0; i < b.length; i++) if (b[i] === 0) { zero++; if (b[i + 1] === 0) pair++; }
+    if (zero > b.length * 0.6) return noText;
+    const plain = zero ? noZero() : b; // UTF-16 without its mark, or added to another file: every second byte is zero
+    let text;
+    try { text = new TextDecoder('utf-8', { fatal: true }).decode(plain); } catch (e) { // a stray byte, a letter cut in two at the size limit, or the older Windows code
+      const t = new TextDecoder('utf-8').decode(plain), good = (t.match(/[^\x00-\x7f\ufffd]/g) || []).length;
+      text = good ? t + '\n' + ansi(plain) : ansi(plain);
+    }
+    return pair > zero / 50 ? { text: text, why: 'not a plain text file: only the text in it was read' } : { text: text };
+  }
+  // One file: { path, findings, why }. why is set when the app could not read all of it.
+  async function checkFile(handle, path, words, named) {
+    const name = path.split('/').pop(), out = { path: path, findings: [], why: '', text: null };
+    const block = function (kind) { out.findings.push({ level: 'block', kind: kind, match: name, fix: null, where: path, key: null }); };
+    path.split('/').forEach(function (part, i, all) { // names are published too: each folder's once, by its first file
+      const folder = i < all.length - 1, at = all.slice(0, i + 1).join('/');
+      if (folder && named) { if (own(named, at)) return; named[at] = true; }
+      scrubDeep(part, words).forEach(function (x) { if (x.level !== 'info') out.findings.push(Object.assign(x, { kind: x.kind + (folder ? ', in a folder name' : ', in the file name'), fix: null, where: at + (folder ? '/' : ''), key: null, row: 0 })); });
+    });
+    if (KEY_EXT.test(name)) { block('Key or password file'); return out; }
+    let f, b;
+    try {
+      f = await handle.getFile();
+      b = new Uint8Array(await (f.size > MAX_SCAN ? f.slice(0, MAX_SCAN) : f).arrayBuffer());
+    } catch (e) { out.why = 'could not be opened: close it in other programs and export again'; return out; }
+    const r = readBytes(b);
+    if (r.key) { block(r.key); return out; }
+    out.why = r.why || '';
+    if (r.text === undefined) {
+      // a key can lie as it is in an archive, a capture or a database
+      if (!/^picture/.test(r.why) && /(-----BEGIN [A-Z0-9 ]{0,40}PRIVATE KEY(?: BLOCK)?-----\s{1,4}[A-Za-z0-9+\/=:, -]{16}|PuTTY-User-Key-File-\d: )/.test(new TextDecoder('windows-1252').decode(b))) block('Private key inside');
+      return out;
+    }
+    if (f.size > MAX_SCAN) out.why = 'too big: only the first ' + MAX_SCAN / 1000000 + ' MB were read';
+    out.text = r.text;
+    scrubDeep(r.text, words).forEach(function (x) { if (x.level !== 'info') out.findings.push(Object.assign({ where: path, key: null }, x)); });
     return out;
   }
   async function hasEntry(dir, name, kind) {
@@ -2823,57 +3571,86 @@
     if (dir.name === 'My_Work' || dir.name === 'App') return true;
     return (await hasEntry(dir, 'App', 'directory')) && ((await hasEntry(dir, 'Start_Here.html', 'file')) || (await hasEntry(dir, 'My_Work', 'directory')));
   }
-  async function writeGenerated(dir, name, text) { // 'written', 'same' or 'skipped' (a file the app did not write)
-    let fh = null;
+  // The marker line of a file the app writes holds a short name for the rest of its text (textId). When the two no longer
+  // fit, the learner has edited the file, and it is theirs. Git on Windows turns every line end into CR LF: no edit.
+  const MARK_LINE = /<!-- northstar-export:[^\n]*?-->/g;
+  function bareFile(t) { return String(t).replace(/^\ufeff/, '').replace(/\r\n/g, '\n').replace(MARK_LINE, '<!-- -->'); }
+  function sealFile(text) {
+    const at = text.lastIndexOf(EXPORT_MARK);
+    return at < 0 ? text : text.slice(0, at) + EXPORT_MARK.replace(/ -->$/, ' [check ' + textId(bareFile(text)) + '] -->') + text.slice(at + EXPORT_MARK.length);
+  }
+  // 'same', 'ours' (as the app wrote it), 'edited', 'old' (from before the check was there, and different) or 'theirs'
+  function fileState(old, text) {
+    const marks = old === null ? null : old.match(MARK_LINE);
+    if (!marks) return 'theirs';
+    const bare = bareFile(old), sum = /\[check ([0-9a-f]{16})\]/.exec(marks[marks.length - 1]);
+    if (bare === bareFile(text)) return sum ? 'same' : 'ours';
+    return !sum ? 'old' : sum[1] === textId(bare) ? 'ours' : 'edited';
+  }
+  function editId(path, old) { return textId(path + '\n' + old); } // the learner's "replace" holds for this text of this file
+  // 'written', 'replaced', 'same', 'edited' (left alone) or 'skipped' (a file the app did not write). may(old): replace an edited one
+  async function writeFile(dir, name, text, may) {
+    let fh = null, out = 'written';
     try { fh = await dir.getFileHandle(name); } catch (e) { fh = null; }
     if (fh) {
-      const old = await fileText(fh, 2000000);
-      if (old === text) return 'same';
-      if (old === null || old.indexOf('northstar-export:') < 0) return 'skipped';
+      const old = await fileText(fh, 2000000), s = fileState(old, text);
+      if (s === 'same') return 'same';
+      if (s === 'theirs') return 'skipped';
+      if (s !== 'ours' && !may(old)) return 'edited';
+      out = 'replaced';
     } else fh = await dir.getFileHandle(name, { create: true });
     const w = await fh.createWritable();
-    try { await w.write(text); await w.close(); } catch (e) { try { await w.abort(); } catch (ignore) { /* closed */ } throw e; }
-    return 'written';
+    try { await w.write(sealFile(text)); await w.close(); } catch (e) { try { await w.abort(); } catch (ignore) { /* closed */ } throw e; }
+    return out;
   }
-  // Checks every ready write-up and every file already in its export folder, then writes the folder. Writes nothing when
-  // a "block" finding remains. Never deletes, and never replaces a file the app did not write.
-  async function exportPortfolio(dir, idx, progress) {
+  // Checks every ready write-up and every file already in the export folder, then writes the folder. Writes nothing when
+  // a "block" finding remains. Never deletes, and never replaces a file the app did not write or the learner edited (replace:
+  // the editIds of those that may go).
+  async function exportPortfolio(dir, idx, progress, words, passed, replace) {
     if (await isCourseFolder(dir)) throw Error('Pick a folder outside the course, for example a new folder in Documents. A course update could overwrite anything inside the course folder.');
     const list = readyWriteups(idx, progress);
     if (!list.length) throw Error('No write-up is marked ready yet. Open one from the Portfolio page and click Mark ready.');
-    const res = { written: [], same: [], skipped: [], findings: [], files: [], binaries: [], missing: [], alone: [], blocked: false };
-    for (const m of list) scrubWriteup(idx, progress, m).forEach(function (x) { res.findings.push(Object.assign({ where: wuWhere(m) + ', ' + x.label, module: m.number }, x)); });
-    scrubPortfolio(progress).forEach(function (x) { res.findings.push(x); });
-    const scanned = {}; // a capstone can share its Mission's folder: check each folder once
-    for (const m of list) {
-      if (scanned[writeupFolder(m)]) continue;
-      scanned[writeupFolder(m)] = true;
-      let sub = null;
-      try { sub = await dir.getDirectoryHandle(writeupFolder(m)); } catch (e) { sub = null; }
-      const all = sub ? await walkFiles(sub, writeupFolder(m) + '/', 0, []) : [];
-      for (const f of all) {
-        const name = f.path.split('/').pop();
-        if (name === 'README.md' || name === 'NOTES.md' || name === 'CAPSTONE.md') continue;
-        res.files.push(f.path);
-        if (BINARY_EXT.test(name) || LABKIT_NAME.test(name)) { res.binaries.push(f.path); continue; }
-        if (IMAGE_EXT.test(name) || !(TEXT_EXT.test(name) || name.indexOf('.') < 0)) continue;
-        const text = await fileText(f.handle, 1000000);
-        if (text === null) continue;
-        scrubText(text).forEach(function (x) { if (x.level !== 'info') res.findings.push(Object.assign({ where: f.path, module: m.number, key: null }, x)); });
+    const res = { written: [], replaced: [], edited: [], same: [], skipped: [], findings: [], checked: [], unread: [], earlier: [], binaries: [], missing: [], alone: [], blocked: false };
+    for (const m of list) scrubWriteup(idx, progress, m, words).forEach(function (x) { res.findings.push(Object.assign({ where: wuWhere(m) + ', ' + x.label, module: m.number }, x)); });
+    scrubPortfolio(progress, words).forEach(function (x) { res.findings.push(x); });
+    const named = {};
+    // Files this export writes again: an old secret in one is replaced, so it must not lock the export for ever.
+    const mine = { 'README.md': portfolioMarkdown(idx, progress) };
+    list.forEach(function (m) { mine[writeupFolder(m) + '/' + wuFile(m)] = writeupMarkdown(idx, progress, m); if (!m.cap) mine[writeupFolder(m) + '/NOTES.md'] = notesMarkdown(idx, progress, m); });
+    const may = function (path, old) { return !!(replace && own(replace, editId(path, old))); };
+    for (const f of await walkFiles(dir, '', 0, [], res.unread)) {
+      const name = f.path.split('/').pop(), marked = /^(README|NOTES|CAPSTONE)\.md$/i.test(name);
+      if (own(mine, f.path)) {
+        let old = null;
+        try { old = await fileText(f.handle, 2000000); } catch (e) { /* named below as not read */ }
+        const s = fileState(old, mine[f.path]);
+        if (s === 'same' || s === 'ours') continue;
+        if (s !== 'theirs') res.edited.push({ path: f.path, id: editId(f.path, old), old: s === 'old' }); // named until it is written, so that the learner can still change their mind
+        if (s !== 'theirs' && may(f.path, old)) continue; // the others stay, so they are checked like any other file
       }
+      const r = await checkFile(f.handle, f.path, words, named);
+      res.findings = res.findings.concat(r.findings);
+      if (r.why) res.unread.push({ path: f.path, why: r.why }); else if (!applyPassed(r.findings, passed).some(function (x) { return x.level === 'block'; })) res.checked.push(f.path);
+      if (marked && !own(mine, f.path) && r.text !== null && r.text.indexOf('northstar-export:') >= 0) res.earlier.push(f.path);
+      if (BINARY_EXT.test(name) || LABKIT_NAME.test(name)) res.binaries.push(f.path);
     }
-    res.findings = byLevel(res.findings);
+    res.findings = byLevel(applyPassed(res.findings, passed));
     res.blocked = res.findings.some(function (x) { return x.level === 'block'; });
     if (res.blocked) return res;
-    const note = function (path, r) { res[r === 'written' ? 'written' : r === 'same' ? 'same' : 'skipped'].push(path); };
+    const note = function (path, r) { if (r === 'replaced') { res.replaced.push(path); res.edited = res.edited.filter(function (x) { return x.path !== path; }); r = 'written'; } if (r !== 'edited') res[r].push(path); };
+    let at = '';
+    const writeGenerated = function (d, name, text) { return writeFile(d, name, text, function (old) { return may(at + name, old); }); };
     for (const m of list) {
       const sub = await dir.getDirectoryHandle(writeupFolder(m), { create: true });
+      at = writeupFolder(m) + '/';
       await sub.getDirectoryHandle('files', { create: true });
       await sub.getDirectoryHandle('screenshots', { create: true });
       const readme = writeupMarkdown(idx, progress, m);
       note(writeupFolder(m) + '/' + wuFile(m), await writeGenerated(sub, wuFile(m), readme));
-      if (!m.cap) note(writeupFolder(m) + '/NOTES.md', await writeGenerated(sub, 'NOTES.md', notesMarkdown(idx, progress, m)));
-      else if (m.lead && !list.some(function (x) { return !x.cap && writeupFolder(x) === m.folder; }) && !(await hasEntry(sub, 'README.md', 'file'))) res.alone.push(m.folder);
+      if (!m.cap) { // with nothing in it, NOTES.md is written only over an older one of the app
+        const notes = notesMarkdown(idx, progress, m);
+        if (/\n- /.test(notes) || (await hasEntry(sub, 'NOTES.md', 'file'))) note(writeupFolder(m) + '/NOTES.md', await writeGenerated(sub, 'NOTES.md', notes));
+      } else if (m.lead && !list.some(function (x) { return !x.cap && writeupFolder(x) === m.folder; }) && !(await hasEntry(sub, 'README.md', 'file'))) res.alone.push(m.folder);
       const wanted = {};
       (readme.match(/\]\((screenshots\/[^)\s]+)\)/g) || []).forEach(function (s) { wanted[s.slice(2, -1)] = true; });
       evidenceItems(writeupValue(idx, progress, m, 'files')).forEach(function (x) { wanted[x.path] = true; });
@@ -2884,6 +3661,7 @@
         if (!ok || !(await hasEntry(d, parts[parts.length - 1], 'file'))) res.missing.push(writeupFolder(m) + '/' + p);
       }
     }
+    at = '';
     note('README.md', await writeGenerated(dir, 'README.md', portfolioMarkdown(idx, progress)));
     if (!(await hasEntry(dir, '.gitignore', 'file'))) note('.gitignore', await writeGenerated(dir, '.gitignore', '# northstar-export: Windows folder files that do not belong in the repository\ndesktop.ini\nThumbs.db\n'));
     return res;
@@ -2941,7 +3719,7 @@
   function writeupState(idx, progress, m) {
     const w = writeupOf(progress, m.number);
     if (w.ready) return { text: 'ready ' + w.ready, cls: 'ok', ready: true };
-    if (w.f && Object.keys(w.f).length) { const c = writeupProgressCount(idx, progress, m); return { text: 'draft: ' + c.done + ' of ' + c.total + ' parts', cls: '', draft: true }; }
+    if (Object.keys(w.f || {}).some(function (k) { return writeupMine(idx, progress, m, k) !== null; })) { const c = writeupProgressCount(idx, progress, m); return { text: 'draft: ' + c.done + ' of ' + c.total + ' parts', cls: '', draft: true }; }
     if (m.cap) return { text: 'no write-up yet', cls: 'muted' };
     const st = missionStatus(progress, m.number);
     if (st.state === 'handed in') return { text: 'handed in, no write-up yet', cls: 'muted' };
@@ -2952,8 +3730,8 @@
     const s = writeupState(ctx.idx, ctx.progress, m);
     return '<section class="card publish" id="publish"><p class="kicker">Show your work</p><h2>Publish it on GitHub</h2>' +
       '<p>An employer can&#39;t see your hand-in. A write-up on GitHub shows what you built, what you found, the evidence and what you learned.</p>' +
-      '<ol class="steps"><li><b>Write it up.</b> The write-up starts filled in from this Mission and your hand-in boxes. Add your commands, your scripts and screenshots.</li>' +
-      '<li><b>Mark it ready, then export.</b> The Portfolio page checks it for passwords, keys, hashes, your user name and real addresses, then writes a ready-to-publish folder where you choose.</li>' +
+      '<ol class="steps"><li><b>Write it up.</b> The write-up has a box for each task and takes over your hand-in boxes as evidence. Say what you did, and add your commands, scripts and screenshots.</li>' +
+      '<li><b>Mark it ready, then export.</b> The Portfolio page checks it and the text files in your export folder for passwords, keys and tokens in the forms it knows, and for user names in paths, email addresses, phone numbers and public IP addresses, then writes a folder where you choose. Read it yourself before you publish: no check finds everything.</li>' +
       '<li><b>Publish.</b> ' + guideLink(ctx.idx, 'Publish your portfolio with GitHub Desktop') + ': click by click, no command line. The course never asks for your GitHub password.</li></ol>' +
       '<p class="small">Only your own work, on lab or FAKE data. Do not publish the course&#39;s lab kit code, sample binaries or anything that works as attack tooling: publish the report, your scripts and your detections. Write-up: ' + badge(s.text, s.cls) + '</p>' +
       '<p class="actions">' + link('writeup/' + m.number, s.ready || s.draft ? 'Edit the write-up' : 'Start the write-up', 'btn primary') + link('portfolio', 'Portfolio', 'btn') + '</p></section>';
@@ -2962,50 +3740,60 @@
   function capstonePublishCard(ctx, key) {
     const idx = ctx.idx, c = (idx.capstones || []).filter(function (x) { return x.doc === key; })[0];
     if (!c) return '<section class="card publish"><p class="kicker">Show your work</p><h2>Publish it on GitHub</h2>' +
-      '<p>Every capstone has a write-up that starts filled in from its brief. Open one from the ' + link('portfolio', 'Portfolio') + ' page. Before it exports, the app checks it for passwords, keys, hashes, your Windows user name, email addresses and real IP addresses. ' +
+      '<p>Every capstone has a write-up with one box per part of its brief. Open one from the ' + link('portfolio', 'Portfolio') + ' page. Before it exports, the app checks it for passwords, keys and tokens in the forms it knows, and for user names in paths, email addresses, phone numbers and public IP addresses. No check finds everything: read it yourself too. ' +
       guideLink(idx, 'Publish your portfolio with GitHub Desktop') + ' shows how to publish, click by click.</p></section>';
     const s = writeupState(idx, ctx.progress, c);
     return '<section class="card publish"><p class="kicker">Show your work</p><h2>Publish it on GitHub</h2>' +
-      '<p>An employer can&#39;t see your notes. A write-up on GitHub shows what you built, what you found, the evidence and what you learned. This one starts filled in from the brief: its parts, the evidence it asks for' + (c.rubric.length ? ' and the rubric lines to score yourself on' : '') + '.</p>' +
+      '<p>An employer can&#39;t see your notes. A write-up on GitHub shows what you built, what you found, the evidence and what you learned. This one brings the headings from the brief: its parts, the evidence it asks for' + (c.rubric.length ? ' and the rubric lines to score yourself on' : '') + '.</p>' +
       '<ol class="steps"><li><b>Write it up.</b> ' + (c.lead ? 'It goes in your <code>' + esc(c.folder) + '</code> folder as <code>' + esc(c.file) + '</code>, next to the Mission write-up this capstone builds on, as the brief says: nothing is copied twice. Each part can link its Mission&#39;s write-up.'
         : 'It gets its own <code>' + esc(c.folder) + '</code> folder, with your scripts in files and your images in screenshots.') + '</li>' +
-      '<li><b>Mark it ready, then export.</b> The Portfolio page checks it for passwords, keys, hashes, your user name and real addresses, then writes it into your portfolio folder.</li>' +
+      '<li><b>Mark it ready, then export.</b> The Portfolio page checks it and the text files in your export folder for passwords, keys and tokens in the forms it knows, and for user names in paths, email addresses, phone numbers and public IP addresses, then writes it into your portfolio folder. Read it yourself before you publish: no check finds everything.</li>' +
       '<li><b>Publish.</b> ' + guideLink(idx, 'Publish your portfolio with GitHub Desktop') + ': click by click, no command line. The course never asks for your GitHub password.</li></ol>' +
       '<p class="small">Only your own work, on lab or FAKE data. Do not publish the course&#39;s lab kit code or anything that works as attack tooling.' +
       (c.sections.length ? ' Your report names the problem behind your ticket, and other learners can get the same one: publishing it is your call.' : '') + ' Write-up: ' + badge(s.text, s.cls) + '</p>' +
       '<p class="actions">' + link('writeup/' + c.number, s.ready || s.draft ? 'Edit the write-up' : 'Start the write-up', 'btn primary') + link('portfolio', 'Portfolio', 'btn') + '</p></section>';
   }
-  function writeupField(idx, progress, m, f) {
-    const wf = writeupOf(progress, m.number).f || {}, mine = own(wf, f.key), def = writeupDefault(idx, progress, m, f.key);
-    const val = mine ? wf[f.key] : def, id = 'wu-' + esc(m.number) + '-' + esc(f.key), data = esc(m.number + '|' + f.key);
-    const tag = !mine && def ? ' <span class="wu-src">from the course</span>' : mine && def && wf[f.key] !== def ?
-      ' <button type="button" class="btn wu-reset" data-action="wu-default" data-module="' + esc(m.number) + '" data-key="' + esc(f.key) + '">Use the course text</button>' : '';
-    return '<div class="wu-item"><label for="' + id + '">' + esc(f.label) + '</label>' + tag +
+  function writeupField(idx, progress, m, f, pickOpen) {
+    const wrote = writeupMine(idx, progress, m, f.key), def = writeupDefault(idx, progress, m, f.key);
+    const val = wrote === null ? def : wrote, id = 'wu-' + esc(m.number) + '-' + esc(f.key), data = esc(m.number + '|' + f.key), src = f.key === 'evidence' ? 'from your hand-in' : 'from the course';
+    const tag = wrote === null && def ? ' <span class="wu-src">' + src + '</span>' : def && wrote !== def ?
+      ' <button type="button" class="btn wu-reset" data-action="wu-default" data-module="' + esc(m.number) + '" data-key="' + esc(f.key) + '">Use the text ' + src + '</button>' : '';
+    const have = f.pick ? linesOf(val).map(function (l) { return skillName(l).toLowerCase(); }) : [], ideas = f.pick ? skillIdeas(idx, m).filter(function (t) { return have.indexOf(t.toLowerCase()) < 0; }) : [];
+    const pick = ideas.length ? '<details' + (pickOpen ? ' open' : '') + '><summary>Pick from the lesson titles (' + ideas.length + ')</summary><p class="small">A lesson title is not a skill yet. Pick one only if your evidence shows it, then put it in your own words.</p><p class="actions">' +
+      ideas.map(function (t) { return '<button type="button" class="btn" data-action="wu-skill" data-module="' + esc(m.number) + '" data-skill="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</p></details>' : '';
+    return '<div class="wu-item"><label for="' + id + '">' + esc(f.label) + '</label>' + tag + (f.ask ? '<p class="small" id="' + id + '-ask">' + esc(f.ask) + '</p>' : '') +
       (f.line ? '<input type="text" id="' + id + '" data-writeup="' + data + '" value="' + esc(val) + '"' + (f.hint ? ' placeholder="' + esc(f.hint) + '"' : '') + '>'
-        : '<textarea id="' + id + '" data-writeup="' + data + '" rows="' + (f.rows || 3) + '"' + (f.hint ? ' placeholder="' + esc(f.hint) + '"' : '') + '>' + esc(val) + '</textarea>') + '</div>';
+        : '<textarea id="' + id + '" data-writeup="' + data + '" rows="' + (f.rows || 3) + '"' + (f.ask ? ' aria-describedby="' + id + '-ask"' : '') + (f.hint ? ' placeholder="' + esc(f.hint) + '"' : '') + '>' + esc(val) + '</textarea>') + pick + '</div>';
   }
   views.writeup = function (ctx, n) {
     const idx = ctx.idx, m = wuSubject(idx, n), w = writeupOf(ctx.progress, n), c = writeupProgressCount(idx, ctx.progress, m);
-    const groups = writeupFields(idx, m);
+    const groups = writeupFields(idx, m), ui = ctx.ui || {}, gaps = writeupGaps(idx, ctx.progress, m);
     let h = crumbs([['Portfolio', 'portfolio'], [wuName(m) + ' write-up', '']]) +
       '<header class="page-head"><p class="kicker">' + esc(m.cap ? m.heading : m.label + ': ' + m.title) + ' · ' + (m.cap ? 'Capstone' : 'Lab') + ' write-up</p><h1>Write up ' + esc(m.cap ? m.title : m.mission.title) + ' for GitHub</h1>' +
       '<p class="meta-line"><span class="meter" aria-hidden="true"><span style="width:' + Math.round(100 * c.done / c.total) + '%"></span></span>' + c.done + ' of ' + c.total + ' parts filled · saves as you type' +
       (w.ready ? ' · ' + badge('ready ' + w.ready, 'ok') : '') + '</p>' +
-      '<p class="small">Parts marked <span class="wu-src">from the course</span> are starting text from ' + (m.cap ? 'this capstone&#39;s brief' : 'this Mission and your hand-in') + ': change anything. Write for a stranger: someone who has never seen this course. ' +
+      '<p class="small">A box marked <span class="wu-src">from the course</span>' + (m.cap ? '' : ' or <span class="wu-src">from your hand-in</span>') + ' is filled in for you: change anything. Every other box is yours to write, and the questions above them are never published. A part you leave empty is left out. Write for a stranger: someone who has never seen this course. ' +
       (m.cap ? link(docRoute(m.doc), 'Back to the capstone') + '</p><p class="small">It goes in <code>' + esc(m.folder + '\\' + m.file) + '</code> in your portfolio folder' +
         (m.lead ? ', next to the Mission write-up it builds on.' : '.') : link('mission/' + n, 'Back to the Mission')) + '</p></header><div class="wu-grid"><div class="wu-form">';
     groups.forEach(function (g, gi) {
       h += '<fieldset class="wu-group"><legend>' + (gi + 1) + '. ' + esc(g.group) + '</legend>' + (g.note ? g.note.split('\n\n').map(function (t) { return '<p class="small">' + esc(t) + '</p>'; }).join('') : '') +
-        g.fields.map(function (f) { return writeupField(idx, ctx.progress, m, f); }).join('') +
+        g.fields.map(function (f) { return writeupField(idx, ctx.progress, m, f, ui.skillsOpen === String(n)); }).join('') +
         (g.group === 'Evidence' ? '<p class="actions"><button type="button" class="btn" data-action="wu-addfiles" data-module="' + esc(n) + '">Add files</button></p>' +
-          '<p class="small">Add files copies scripts, rules, configs and images into <code>' + esc(writeupFolder(m)) + '\\files</code> or <code>' + esc(writeupFolder(m)) + '\\screenshots</code> in your portfolio folder and lists them above. Only your own work: not the course&#39;s lab kit, sample binaries or attack tooling.</p>' : '') +
+          '<p class="small">Add files copies scripts, rules, configs and images into <code>' + esc(writeupFolder(m)) + '\\files</code> or <code>' + esc(writeupFolder(m)) + '\\screenshots</code> in your portfolio folder and lists them above. Only your own work: not the course&#39;s lab kit, sample binaries or attack tooling.</p>' + addResultView(ui, n) : '') +
         '</fieldset>';
     });
+    const preview = function () {
+      return '</div><section class="wu-preview" aria-label="' + wuFile(m) + ' preview"><p class="wu-ph"><span>' + wuFile(m) + ' preview, close to how GitHub shows it</span></p><div class="wu-pb" id="wu-preview">' +
+        mdPreview(writeupMarkdown(idx, ctx.progress, m)) + '</div></section></div>';
+    };
+    if (!w.ready && ui.askReady === String(n) && gaps.length) {
+      return h + '<section class="card warn" id="ready-ask" tabindex="-1"><h2>' + (c.done ? 'Some parts are still empty' : 'Nothing is written yet') + '</h2><p>These parts hold nothing of yours and will be left out of the exported page:</p><ul>' + gaps.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>' +
+        '<p>An employer reads what is there. ' + (c.done ? 'You can mark it ready now and add the rest later.' : 'As it is, the page holds a title and no work of yours.') + '</p><p class="actions"><button type="button" class="btn primary" data-action="wu-ready" data-module="' + esc(n) + '" data-ready="0">Keep it a draft</button>' +
+        '<button type="button" class="btn" data-action="wu-ready" data-module="' + esc(n) + '" data-ready="1" data-sure="' + esc(gaps.join('|')) + '">Mark ready without these parts</button></p></section>' + preview();
+    }
     h += '<p class="actions">' + (w.ready ? '<button type="button" class="btn" data-action="wu-ready" data-module="' + esc(n) + '" data-ready="0">Mark as draft again</button>'
       : '<button type="button" class="btn primary" data-action="wu-ready" data-module="' + esc(n) + '" data-ready="1">Mark ready</button>') + link('portfolio/export', 'Check and export', 'btn') + link('portfolio', 'Portfolio', 'btn') + '</p>';
-    h += '</div><section class="wu-preview" aria-label="' + wuFile(m) + ' preview"><p class="wu-ph"><span>' + wuFile(m) + ' preview, close to how GitHub shows it</span></p><div class="wu-pb" id="wu-preview">' +
-      mdPreview(writeupMarkdown(idx, ctx.progress, m)) + '</div></section></div>';
-    return h;
+    return h + preview();
   };
 
   function renderRoute(ctx, hash) {
@@ -3021,6 +3809,7 @@
     if (r.view === 'checkpoint') return checkpointLabel(idx.byCheckpoint[r.arg]);
     if (r.view === 'doc') return idx.A.docs[r.arg].title;
     if (r.view === 'notfound') return 'Page not found';
+    if (r.view === 'secplus' || r.view === 'exam') { const S = r.view === 'exam' ? idx.C.exammaps[r.arg] : idx.C.secplus; return S && S.exam ? examName(S) + ' map' : 'Exam map'; }
     const n = NAV.filter(function (x) { return x[0] === r.view; })[0];
     return n ? n[1] : 'Search';
   }
@@ -3042,12 +3831,16 @@
     let saving = null;                              // while a folder save runs: { start: the record it began with, cleared }
     function rawStored() { try { return win.localStorage.getItem(PROGRESS_KEY); } catch (e) { return seenRaw; } }
     let partsRaw = null;                            // the text stored under PARTS_KEY
+    let asideRaw = null;                            // the text stored under ASIDE_KEY
+    // Without a record the key counts for nothing, but it is not deleted here: another window may have written it just now, as the
+    // first part of its first save. Clear deletes it, and so does the next save here.
+    function readAside(raw) { try { asideRaw = raw === null ? null : win.localStorage.getItem(ASIDE_KEY); } catch (e) { asideRaw = null; } return asideRaw; }
     function readParts(raw) { // the newer parts beside the record; when the record is gone, so are they
       try { if (raw === null) win.localStorage.removeItem(PARTS_KEY); partsRaw = win.localStorage.getItem(PARTS_KEY); } catch (e) { partsRaw = null; }
       return partsRaw;
     }
     seenRaw = rawStored();
-    try { progress = fillScores(idx, readRecord(seenRaw, readParts(seenRaw), idx)); } catch (e) { progress = emptyProgress(); }
+    try { progress = fillScores(idx, readRecord(seenRaw, readParts(seenRaw), idx, readAside(seenRaw))); } catch (e) { progress = emptyProgress(); }
     const content = doc.getElementById('content'), status = doc.getElementById('status');
     const foot = doc.querySelector && doc.querySelector('footer');   // which copy of the course this is, on every page (MF-261)
     if (foot && src.C.release) { const v = doc.createElement('span'); v.className = 'which-copy'; v.textContent = ' This copy: ' + src.C.release.label + '.'; foot.appendChild(v); }
@@ -3225,7 +4018,7 @@
     }
     function readStored(raw) { // the record another window stored; null: it was cleared there
       let next = null;
-      try { next = readRecord(raw, readParts(raw), idx); } catch (e) { return false; }
+      try { next = readRecord(raw, readParts(raw), idx, readAside(raw)); } catch (e) { return false; }
       // An older copy of the app clears by storing an empty record without the common state.
       const none = canon(emptyProgress());
       if (saving && (raw === null || (!next.base && canon(next) === none && canon(withoutBase(saving.start)) !== none))) saving.cleared = true;
@@ -3233,7 +4026,10 @@
       return true;
     }
     function store() {
-      const raw = recordText(progress), put = function () { win.localStorage.setItem(PROGRESS_KEY, raw); seenRaw = raw; };
+      const aside = asideText(progress) || null;
+      let apart = true; // this key first: the other windows read both when the record changes
+      try { if (aside === null) win.localStorage.removeItem(ASIDE_KEY); else if (aside !== asideRaw) win.localStorage.setItem(ASIDE_KEY, aside); asideRaw = aside; } catch (e) { apart = false; asideRaw = null; }
+      const raw = recordText(progress, !apart), put = function () { win.localStorage.setItem(PROGRESS_KEY, raw); seenRaw = raw; };
       try {
         // The second copy of the answers never takes the room the record itself needs.
         try { put(); } catch (e) {
@@ -3311,12 +4107,14 @@
     // S7-17 (Owner, after human run 1): a Copy button on every code block, so a template or a command needs no hand selection.
     // The button sits in a wrapper beside the pre, never inside it, so its own label is never part of what is copied.
     function copyFallback(text) {
-      const ta = doc.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+      const had = doc.activeElement, ta = doc.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
       ta.style.position = 'fixed'; ta.style.left = '-9999px'; (folderBox && folderBox.open ? folderBox : doc.body).appendChild(ta); // the page behind an open window cannot be selected
       ta.select();
       let ok = false;
       try { ok = !!(doc.execCommand && doc.execCommand('copy')); } catch (e) { ok = false; }
-      ta.remove(); return ok;
+      ta.remove();
+      if (had && had !== doc.body && had.isConnected && had.focus) had.focus({ preventScroll: true }); // back to the button that was pressed
+      return ok;
     }
     function copyText(text, done) {
       const nav = win.navigator;
@@ -3360,8 +4158,8 @@
       readyMarks();
       readyCopy();
       doc.title = titleFor(idx, out.route) + ' · Northstar Mission Academy';
-      const navKey = { module: 'home', lesson: 'home', mission: 'home', checkpoint: 'home' }[out.route.view] || out.route.view;
-      doc.querySelectorAll('[data-nav]').forEach(function (a) { a.setAttribute('aria-current', a.getAttribute('data-nav') === navKey ? 'page' : 'false'); });
+      const nav = navKey(out.route);
+      doc.querySelectorAll('[data-nav]').forEach(function (a) { a.setAttribute('aria-current', a.getAttribute('data-nav') === nav ? 'page' : 'false'); });
       const cur = doc.querySelector ? doc.querySelector('[data-nav][aria-current="page"]') : null;
       groupBtns.forEach(function (b) { b.parentNode.classList.toggle('current', !!cur && b.parentNode.contains(cur)); });
       setGroup(null);
@@ -3372,9 +4170,26 @@
       const box = doc.getElementById('header-search');
       if (box && out.route.view !== 'search') box.value = '';
       // On the first page of a visit focus stays at the top of the page, so Tab reaches the skip link, search and menu first.
-      if (!keepScroll && hash !== lastHash) { win.scrollTo(0, traversal ? (scrollAt[histPos] || 0) : 0); if (lastHash !== null) focusPage(); }
+      if (!keepScroll && hash !== lastHash) {
+        if (traversal || !out.route.at || !showAt(out.route.at)) { win.scrollTo(0, traversal ? (scrollAt[histPos] || 0) : 0); if (lastHash !== null) focusPage(); }
+      }
       else if (keep) refocus(keep);
       lastHash = hash;
+    }
+    // A route that names a part of its page (parseRoute, at): that card opens, and the page and the focus go there.
+    function showAt(at) {
+      if (!content.querySelectorAll) return false;
+      const words = function (x) { return String(x.textContent).replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim(); };
+      const slug = at.heading && at.heading.charAt(0) === '#' ? at.heading.slice(1) : null;
+      const head = at.id ? null : Array.prototype.filter.call(content.querySelectorAll(slug ? 'h1, h2, h3, h4' : 'h2'), function (x) {
+        const t = words(x.querySelector('.fold-title') || x); return slug ? headingSlug(t) === slug : t === at.heading; })[0];
+      const box = at.id ? doc.getElementById(at.id) : head && head.closest('.card');
+      if (box && box.classList.contains('folded')) setFold(box, true, true);
+      const more = head && head.closest('details'); if (more) more.open = true;
+      const card = box && (!head || head.tagName === 'H2') ? box : head; // a smaller heading is shown itself, not the top of its card
+      if (!card) return false;
+      card.scrollIntoView({ block: 'start' }); card.setAttribute('tabindex', '-1'); card.focus({ preventScroll: true });
+      return true;
     }
     function quizForm(id) { return Array.prototype.filter.call(content.querySelectorAll('form[data-quiz]'), function (f) { return f.getAttribute('data-quiz') === id; })[0] || null; }
     function formAnswers(form) {
@@ -3421,7 +4236,11 @@
       if (next !== progress) { progress = next; store(); }
       return true;
     }
-    function go(route) { if (win.location.hash === '#' + route) render(); else win.location.hash = route; }
+    function go(route) {
+      if (win.location.hash !== '#' + route) { win.location.hash = route; return; }
+      render();
+      const r = parseRoute(idx, route); if (r.at) showAt(r.at); // the same link again: back to its section
+    }
     function download(name, text) {
       const url = win.URL.createObjectURL(new win.Blob([text], { type: 'application/json' })), dl = doc.createElement('a');
       dl.href = url; dl.download = name; doc.body.appendChild(dl); dl.click(); dl.remove();
@@ -3514,6 +4333,50 @@
     function cancelFolder() { if (saving) saving.canceled = true; closeFolderBox(); say('Save canceled. Your progress is unchanged.'); }
     function closeFolderBox() { if (folderBox && folderBox.open) { if (folderBox.close) folderBox.close(); else folderBox.removeAttribute('open'); } }
 
+    // The learner's own words to look for (MF-125). They lie under a key of their own that no export, save or "Download old
+    // progress" reads (those take northstar- keys or the progress record), and are read again each time they are used.
+    let wordsHere = null;
+    function setOwnWords(text) {
+      wordsHere = String(text || '').slice(0, MAX_OWN_WORDS);
+      try { if (wordsHere.trim()) win.localStorage.setItem(OWN_WORDS_KEY, wordsHere); else win.localStorage.removeItem(OWN_WORDS_KEY); wordsHere = null; return true; } catch (e) { return false; }
+    }
+    Object.defineProperty(ui, 'ownWords', { get: function () { if (wordsHere !== null) return wordsHere; try { return win.localStorage.getItem(OWN_WORDS_KEY) || ''; } catch (e) { return ''; } } });
+    // The list follows the words as they are typed; the box itself, and the place in it, stay as they are.
+    let wordsTimer = 0;
+    function redrawExport() {
+      wordsTimer = 0;
+      if (!doc.getElementById('own-words-box')) return;
+      const now = doc.createElement('div');
+      now.innerHTML = renderRoute(ctx(), '#portfolio/export').html;
+      ['export-findings', 'export-go', 'own-words-count'].forEach(function (id) { const was = doc.getElementById(id), is = now.querySelector('#' + id); if (was && is) was.parentNode.replaceChild(is, was); });
+    }
+    // Checks the files and copies those with nothing that must go; each file's row says what happened. Returns the message.
+    async function addFiles(res, files, dir) {
+      const m = wuSubject(idx, res.n), sub = await dir.getDirectoryHandle(writeupFolder(m), { create: true }), added = [], kept = [];
+      for (const x of files) {
+        const into = IMAGE_EXT.test(x.name) ? 'screenshots' : 'files';
+        x.path = writeupFolder(m) + '/' + into + '/' + x.name; x.copied = false; x.no = x.why = '';
+        let f = null;
+        try { f = await x.handle.getFile(); } catch (e) { x.no = 'it could not be opened: close it in other programs'; kept.push(x.name + ' (could not be opened)'); continue; }
+        if (f.size > 25000000) { x.no = 'it is over 25 MB'; kept.push(x.name + ' (over 25 MB)'); continue; }
+        const d = await sub.getDirectoryHandle(into, { create: true });
+        if (await hasEntry(d, x.name, 'file')) { x.no = 'a file of that name is there already'; kept.push(x.name + ' (already there)'); continue; }
+        const c = await checkFile(x.handle, x.path, ui.ownWords), bad = applyPassed(c.findings, ui.passed).filter(function (y) { return y.level === 'block'; })[0]; // the folder may be published without another export
+        x.findings = c.findings; x.why = c.why;
+        if (bad) { kept.push(x.name + ' (must fix: ' + bad.kind.toLowerCase() + ')'); continue; }
+        const out = await d.getFileHandle(x.name, { create: true }), w = await out.createWritable();
+        await w.write(f); await w.close();
+        x.copied = true; added.push(into + '/' + x.name);
+      }
+      if (added.length) {
+        const cur = writeupValue(idx, progress, m, 'files').replace(/\s+$/, '');
+        const next = setWriteupField(progress, res.n, 'files', (cur ? cur + '\n' : '') + added.map(function (p) { return p + ' | '; }).join('\n'));
+        if (next) { progress = next; store(); }
+      }
+      render(true);
+      return (added.length ? 'Copied ' + plural(added.length, 'file') + ' into ' + writeupFolder(m) + ': say what each shows after its | in Evidence files.' : 'Nothing copied.') +
+        (kept.length ? ' Not copied: ' + kept.join(', ') + '. See the list under Add files.' : '');
+    }
     async function portfolioDir(pick) { // the portfolio folder (outside the course); remembered for Add files
       let d = pick ? null : await idb('readonly', function (st) { return st.get('portfolio'); });
       if (d && d.requestPermission && (await d.requestPermission({ mode: 'readwrite' })) !== 'granted') d = null;
@@ -3615,9 +4478,20 @@
         }
         if (a === 'track-m0') {
           const way = act.getAttribute('data-m0');
-          progress = setSetting(progress, 'm0', way); ui.road = {};
+          progress = setM0(progress, way, new Date().toISOString()); ui.road = {};
           if (store()) say(way === 'out' ? 'Module 0 is left out of your track. Nothing you did in it is lost.' : 'Module 0 is back in your track.');
           render(true); return;
+        }
+        if (a === 'aside') {
+          const n = act.getAttribute('data-module'), on = act.getAttribute('data-on') === '1';
+          if (!idx.byModule[n]) return;
+          progress = setAside(progress, n, on, new Date().toISOString()); ui.road = {};
+          if (store()) say(on ? moduleName(idx.byModule[n]) + ' is set aside. Continue passes it over. Nothing is marked read.' : moduleName(idx.byModule[n]) + ' is back. Nothing you did in it is lost.');
+          render(true); return;
+        }
+        if (a === 'copy-seed') {
+          copyText(act.getAttribute('data-copy'), function (ok) { say(ok ? 'Copied: ' + act.getAttribute('data-copy') : 'This browser blocked copying: select the text and press Ctrl+C.'); });
+          return;
         }
         if (a === 'quiz-submit') { submitQuiz(act.getAttribute('data-quiz')); return; }
         if (a.indexOf('tbl-') === 0) { tableAction(a, act); return; }
@@ -3680,8 +4554,9 @@
             if (open && win.confirm && !win.confirm(open + ' of ' + plural(items.length, 'hand-in box', 'hand-in boxes') + (open === 1 ? ' is' : ' are') + ' empty. That is fine when the work is in files. Mark this Mission handed in anyway?')) return;
             progress = handInLatest(progress, n, new Date().toISOString(), seed); if (store()) say('Marked handed in.');
           }
-          const card = act.closest('section'), where = card && card.id === 'my-handin' ? '#my-handin ' : '.attempts ';
+          const atHead = !!act.closest('#my-seed'), card = act.closest('section'), where = card && card.id === 'my-handin' ? '#my-handin ' : '.attempts ';
           render(true);
+          if (a === 'mission-start' && atHead) { const c = content.querySelector('[data-action="copy-seed"]'); if (c) c.focus({ preventScroll: true }); }
           if (a !== 'mission-start') { // the pressed button is gone: go on at the one that took its place
             const b2 = content.querySelector(where + '[data-action="' + (a === 'mission-undo' ? 'mission-handin' : 'mission-undo') + '"]') || content.querySelector(where + '[data-action^="mission-"]');
             if (b2) b2.focus({ preventScroll: true });
@@ -3728,7 +4603,16 @@
         if (a === 'wu-ready') {
           const n = act.getAttribute('data-module');
           if (!wuSubject(idx, n)) return;
-          const on = act.getAttribute('data-ready') === '1';
+          const on = act.getAttribute('data-ready') === '1', gaps = on ? writeupGaps(idx, progress, wuSubject(idx, n)) : [];
+          if (gaps.length && act.getAttribute('data-sure') !== gaps.join('|')) { // name what is missing first (MF-122)
+            ui.askReady = n; render(true);
+            const ask = doc.getElementById('ready-ask');
+            if (ask) { ask.scrollIntoView({ block: 'nearest' }); ask.focus({ preventScroll: true }); }
+            say('Not marked ready yet: ' + plural(gaps.length, 'part is', 'parts are') + ' empty. See the list.'); return;
+          }
+          const asked = ui.askReady === n;
+          ui.askReady = null;
+          if (!on && asked && !writeupOf(progress, n).ready) { say('Still a draft.'); render(true); return; }
           progress = setWriteupReady(progress, n, on ? new Date().toISOString().slice(0, 10) : null);
           if (store()) say(on ? 'Marked ready. Check and export it from the Portfolio page.' : 'Marked as a draft again.');
           render(true); return;
@@ -3737,25 +4621,73 @@
           const n = act.getAttribute('data-module');
           if (!wuSubject(idx, n)) return;
           progress = resetWriteupField(progress, n, act.getAttribute('data-key'));
-          if (store()) say('Back to the course text.');
+          if (store()) say('The text the app filled in is back.');
           render(true); return;
         }
+        // the finding a button was drawn for, in the list as it is now; when it is no longer there, nothing is changed
+        const here = function (x) { return findingId(x) === act.getAttribute('data-id'); };
+        const gone = function () { render(true); say('The list had changed, so nothing was done. Look at it again, then press the button.'); };
+        if (a === 'find-pass') { // this place, line and match only, and only until the page is closed
+          const from = act.getAttribute('data-from'), r = ui.exportResult, file = from === 'add' && ui.addResult && ui.addResult.files.filter(function (f) { return f.findings.some(here); })[0];
+          const x = (from === 'add' ? (file ? file.findings : []) : from === 'file' ? (r ? r.findings : []) : exportFindings(idx, progress, ui.ownWords, ui.passed)).filter(here)[0];
+          if (!x || !passId(x) || x.passed) { gone(); return; }
+          ui.passed = withPass(ui.passed, x);
+          if (r) { r.findings = byLevel(applyPassed(r.findings, ui.passed)); r.again = r.blocked && !r.findings.some(function (y) { return y.level === 'block'; }); }
+          const done = 'Counted as ' + (x.made ? 'made up' : 'not a secret') + ', for ' + (x.more ? 'these lines' : 'this line') + ' and until you close or reload the page.';
+          if (file && !applyPassed(file.findings, ui.passed).some(function (y) { return y.level === 'block'; })) {
+            portfolioDir(false).then(function (dir) { return addFiles(ui.addResult, [file], dir); }).then(function (t) { say(done + ' ' + t); })
+              .catch(function (err) { render(true); say(done + ' Not copied: ' + (err && err.name === 'AbortError' ? 'canceled. Add the file again.' : err && err.message)); });
+            return;
+          }
+          render(true);
+          const go = content.querySelector('[data-action="find-pass"][data-from="' + from + '"]') || content.querySelector('[data-action="find-pass"]') || content.querySelector('[data-action="portfolio-export"]'); if (go) go.focus({ preventScroll: true });
+          say(done + (r && r.again ? ' Press Export again.' : '')); return;
+        }
+        if (a === 'file-replace') {
+          const r = ui.exportResult, id = act.getAttribute('data-id'), x = r && r.edited.filter(function (y) { return y.id === id; })[0];
+          if (!x) { gone(); return; }
+          ui.replace = Object.assign({}, ui.replace);
+          const on = !own(ui.replace, id);
+          if (on) ui.replace[id] = true; else delete ui.replace[id];
+          render(true);
+          const b = content.querySelector('[data-action="file-replace"][data-id="' + id + '"]'); if (b) b.focus({ preventScroll: true });
+          say(on ? 'The next export replaces ' + x.path + '. Press Export again.' : x.path + ' keeps your text.'); return;
+        }
+        if (a === 'wu-skill') { // the dash marks it as picked: a list equal to the old starting text counts as untouched
+          const n = act.getAttribute('data-module'), m = wuSubject(idx, n);
+          if (!m) return;
+          const cur = writeupValue(idx, progress, m, 'skills').replace(/\s+$/, ''), next = typeWriteupField(idx, progress, m, 'skills', (cur ? cur + '\n' : '') + '- ' + act.getAttribute('data-skill'));
+          if (!next) { say('This write-up is full (' + MAX_WRITEUP_TEXT + ' characters). Shorten a part first.'); return; }
+          progress = next; ui.skillsOpen = n;
+          if (store()) say('Added to your skills. Put it in your own words, and name the evidence.');
+          render(true);
+          const more = content.querySelector('[data-action="wu-skill"]') || content.querySelector('[data-writeup="' + n + '|skills"]'); if (more) more.focus({ preventScroll: true });
+          return;
+        }
+        if (a === 'own-words-check' || a === 'own-words-forget') {
+          const kept = a === 'own-words-check' || setOwnWords('');
+          render(true);
+          say(a === 'own-words-check' ? 'Checked with ' + plural(linesOf(ui.ownWords).length, 'word') + ' of your own.' : kept ? 'The list is gone from this browser.' : 'This browser refused to remove the list.');
+          return;
+        }
         if (a === 'wu-fix') {
-          const x = exportFindings(idx, progress)[Number(act.getAttribute('data-i'))];
-          if (!x || x.fix === null) return;
-          if (x.key.indexOf('portfolio:') === 0) { const k = x.key.slice(10); progress = setPortfolio(progress, k, String((progress.portfolio || {})[k] || '').split(x.match).join(x.fix)); }
-          else progress = fixWriteupFinding(idx, progress, wuSubject(idx, x.module), x.key, x.match, x.fix);
+          const x = exportFindings(idx, progress, ui.ownWords, ui.passed).filter(here)[0];
+          if (!x || x.fix === null) { gone(); return; }
+          if (x.key.indexOf('portfolio:') === 0) { const k = x.key.slice(10); progress = setPortfolio(progress, k, replaceFinding(String((progress.portfolio || {})[k] || ''), x.match, x.fix, ui.ownWords)); }
+          else progress = fixWriteupFinding(idx, progress, wuSubject(idx, x.module), x.key, x.match, x.fix, ui.ownWords);
           if (store()) say('Replaced in the write-up.');
-          render(true); return;
+          render(true);
+          const go = content.querySelector('[data-action="wu-fix"]') || content.querySelector('[data-action="portfolio-export"]:not([disabled])'); if (go) go.focus({ preventScroll: true });
+          return;
         }
         if (a === 'portfolio-export') {
           act.disabled = true; say('Pick your portfolio folder...');
-          portfolioDir(true).then(function (dir) { say('Checking and exporting...'); return exportPortfolio(dir, idx, progress); })
+          portfolioDir(true).then(function (dir) { say('Checking and exporting...'); return exportPortfolio(dir, idx, progress, ui.ownWords, ui.passed, ui.replace); })
             .then(function (r) {
               ui.exportResult = r; render(true);
               const sec = doc.getElementById('export-result');
               if (sec) { sec.setAttribute('tabindex', '-1'); sec.scrollIntoView({ block: 'start' }); sec.focus({ preventScroll: true }); }
-              say(r.blocked ? 'Not exported: a file in the folder holds a secret. See the list.' : 'Exported: ' + plural(r.written.length, 'file') + ' written.');
+              say(r.blocked ? 'Not exported: something must be fixed first. See the list.' : 'Exported: ' + plural(r.written.length, 'file') + ' written.' + (r.edited.length ? ' ' + plural(r.edited.length, 'file') + ' you edited kept.' : ''));
             })
             .catch(function (err) { act.disabled = false; say(err && err.name === 'AbortError' ? 'Export canceled.' : 'Not exported: ' + (err && err.message)); });
           return;
@@ -3767,35 +4699,18 @@
           let picked = null;
           win.showOpenFilePicker({ multiple: true, id: 'northstar-evidence' })
             .then(function (hs) { picked = hs; say('Pick your portfolio folder (once; the app remembers it)...'); return portfolioDir(false); })
-            .then(async function (dir) {
-              const sub = await dir.getDirectoryHandle(writeupFolder(m), { create: true }), added = [], kept = [];
-              for (const fh of picked) {
-                const f = await fh.getFile(), into = IMAGE_EXT.test(f.name) ? 'screenshots' : 'files';
-                if (f.size > 25000000) { kept.push(f.name + ' (over 25 MB)'); continue; }
-                const d = await sub.getDirectoryHandle(into, { create: true });
-                let exists = true;
-                try { await d.getFileHandle(f.name); } catch (e) { exists = false; }
-                if (exists) { kept.push(f.name + ' (already there)'); continue; }
-                const out = await d.getFileHandle(f.name, { create: true }), w = await out.createWritable();
-                await w.write(f); await w.close();
-                added.push(into + '/' + f.name);
-              }
-              if (added.length) {
-                const cur = writeupValue(idx, progress, m, 'files').replace(/\s+$/, '');
-                const next = setWriteupField(progress, n, 'files', (cur ? cur + '\n' : '') + added.map(function (p) { return p + ' | '; }).join('\n'));
-                if (next) { progress = next; store(); }
-              }
-              render(true);
-              say((added.length ? 'Copied ' + plural(added.length, 'file') + ' into ' + writeupFolder(m) + ': say what each shows after its | in Evidence files.' : 'Nothing copied.') +
-                (kept.length ? ' Not copied: ' + kept.join(', ') + '.' : ''));
+            .then(function (dir) {
+              ui.addResult = { n: String(n), files: picked.map(function (fh) { return { handle: fh, name: fh.name, path: '', findings: [] }; }) };
+              return addFiles(ui.addResult, ui.addResult.files, dir);
             })
+            .then(function (t) { say(t); const box = doc.getElementById('add-result'); if (box) { box.scrollIntoView({ block: 'nearest' }); box.focus({ preventScroll: true }); } })
             .catch(function (err) { say(err && err.name === 'AbortError' ? 'Canceled.' : 'Not copied: ' + (err && err.message)); });
           return;
         }
         if (a === 'reset') {
           if (win.confirm('Clear lessons read, answers, notes and Mission attempts in this browser? Export a backup first if you want to keep them. The course-folder copy is not touched, and the next Save to course folder brings its progress back.')) {
             // The stored record is removed, not replaced by an empty one, so another window can tell Clear from deleted texts.
-            try { win.localStorage.removeItem(PROGRESS_KEY); seenRaw = null; readParts(null); } catch (err) { say('This browser refused to clear the progress.'); return; }
+            try { win.localStorage.removeItem(PROGRESS_KEY); seenRaw = null; readParts(null); win.localStorage.removeItem(ASIDE_KEY); asideRaw = null; } catch (err) { say('This browser refused to clear the progress.'); return; }
             progress = emptyProgress();
             if (saving) saving.cleared = true;
             say('Progress cleared.'); render(true);
@@ -3805,14 +4720,16 @@
       }
       const link = e.target.closest('a');
       if (!link || link.target === '_blank') return;
+      const href = link.getAttribute('href') || '', frag = href.indexOf('#') > 0 ? href.slice(href.indexOf('#') + 1) : '';
       let key = link.getAttribute('data-doc');
       if (!key) {
-        const href = link.getAttribute('href') || '';
         // <base href="App/"> makes a bare "#x" link load App/#x (the folder), so hash links are routed here.
         if (href.charAt(0) === '#') {
           e.preventDefault();
           if (href === '#content') { content.focus(); return; }
-          go(href.slice(1) || 'home'); return;
+          // "#heading" in a page's own text is no address of the app: that heading on this page.
+          const here = (win.location.hash || '').replace(/^#/, '').split('/~')[0], part = fragmentRoute(here, href.slice(1));
+          go(part !== here && parseRoute(idx, href).view === 'notfound' ? part : href.slice(1) || 'home'); return;
         }
         if (!href || /^[a-z]+:/i.test(href)) return;
         const url = new win.URL(href, doc.baseURI), base = new win.URL('../', doc.baseURI);
@@ -3820,7 +4737,7 @@
         key = decodeURIComponent(url.pathname.slice(base.pathname.length)).replace(/\.md$/, '.html');
       }
       const route = routeOfDoc(idx, key);
-      if (route) { e.preventDefault(); go(route); }
+      if (route) { let f = frag; try { f = decodeURIComponent(frag); } catch (err) { /* as written */ } e.preventDefault(); go(fragmentRoute(route, f)); }
     });
     doc.addEventListener('change', function (e) {
       const a = e.target.getAttribute && e.target.getAttribute('data-action');
@@ -3880,13 +4797,14 @@
       if (wu) {
         const bar = wu.lastIndexOf('|'), n = wu.slice(0, bar), m = wuSubject(idx, n);
         if (!m) return;
-        const next = setWriteupField(progress, n, wu.slice(bar + 1), e.target.value);
+        const next = typeWriteupField(idx, progress, m, wu.slice(bar + 1), e.target.value);
         if (!next) { say('This write-up is full (' + MAX_WRITEUP_TEXT + ' characters). Shorten a part; long outputs can go in files.'); return; }
         progress = next; store();
         const pv = content.querySelector('#wu-preview');
         if (pv) pv.innerHTML = mdPreview(writeupMarkdown(idx, progress, m));
         return;
       }
+      if (e.target.hasAttribute && e.target.hasAttribute('data-ownwords')) { if (!setOwnWords(e.target.value)) say('This browser refused to keep the list: it is used until you close this page.'); win.clearTimeout(wordsTimer); wordsTimer = win.setTimeout(redrawExport, 250); return; }
       const pfk = e.target.getAttribute && e.target.getAttribute('data-pf');
       if (pfk) { progress = setPortfolio(progress, pfk, e.target.value); store(); return; }
       if (draftQuiz(e.target)) return;
@@ -3941,6 +4859,7 @@
     // Audit November 19, 2026: another window of the course saved progress (windows of one browser profile share this
     // storage). Take its copy, so the next change here does not overwrite that window's work with an older record.
     win.addEventListener('storage', function (e) {
+      if (e.key === ASIDE_KEY && e.newValue !== asideRaw && seenRaw !== null && rawStored() === seenRaw && readStored(seenRaw)) say('Progress updated from another window of the course.'); // only a module set aside changed
       if (e.key !== PROGRESS_KEY) return;
       // What is stored now counts, not the message: when this window stored something newer meanwhile, the message is old.
       const raw = rawStored();
@@ -3964,17 +4883,19 @@
     cleanHandin: cleanHandin, handinOf: handinOf, setHandin: setHandin, handinItems: handinItems, handinFile: handinFile,
     handinMarkdown: handinMarkdown, handinCard: handinCard, MAX_HANDIN_TEXT: MAX_HANDIN_TEXT,
     MAX_TABLE_TEXT: MAX_TABLE_TEXT, MAX_TABLE_ROWS: MAX_TABLE_ROWS, MAX_TABLE_COLS: MAX_TABLE_COLS, WORK_PAGE: WORK_PAGE,
+    isAside: isAside, setAside: setAside, setM0: setM0, nextStep: nextStep, nextModule: nextModule, trackShare: trackShare, sectionRoute: sectionRoute, fragmentRoute: fragmentRoute, headingSlug: headingSlug, navKey: navKey, appPages: appPages,
+    labFit: labFit, seedOption: seedOption, WORKED_SEED: WORKED_SEED, WORKED_FIRST: WORKED_FIRST, STUCK_DOC: STUCK_DOC,
     moduleStats: moduleStats, nextLesson: nextLesson, trackOf: trackOf, calendar: calendar, moduleState: moduleState, moduleBeside: moduleBeside, defaultDeck: defaultDeck, PART_GOALS: PART_GOALS, NAV_GROUPS: NAV_GROUPS, splitSections: splitSections, dropBuildNav: dropBuildNav,
     highlightTerms: highlightTerms, termNeedles: termNeedles, searchCourse: searchCourse, deckFor: deckFor,
     normalize: normalize, optionOrder: optionOrder, gradeItem: gradeItem, scoreBlock: scoreBlock, lessonBlocks: lessonBlocks, moduleBlock: moduleBlock, checkpointBlock: checkpointBlock, setCheckpointScore: setCheckpointScore, checkpointScore: checkpointScore, partLabel: partLabel, partKey: partKey,
     questionsOf: questionsOf, blockState: blockState, setDraft: setDraft, reopenBlock: reopenBlock, unanswered: unanswered, lostAnswers: lostAnswers, dropAnswer: dropAnswer, isGraded: isGraded, MAX_ANSWER: MAX_ANSWER, MAX_SHORT: MAX_SHORT,
-    PARTS_KEY: PARTS_KEY, recordText: recordText, partsText: partsText, readRecord: readRecord, undoHandIn: undoHandIn, scoreLine: scoreLine, scoreShort: scoreShort, dayOf: dayOf,
+    PARTS_KEY: PARTS_KEY, ASIDE_KEY: ASIDE_KEY, asideText: asideText, recordText: recordText, partsText: partsText, readRecord: readRecord, undoHandIn: undoHandIn, scoreLine: scoreLine, scoreShort: scoreShort, dayOf: dayOf,
     submitBlock: submitBlock, setQuizScore: setQuizScore, setTestScore: setTestScore, quizBlock: quizBlock, sectionCards: sectionCards,
     cleanWriteup: cleanWriteup, cleanPortfolio: cleanPortfolio, setPortfolio: setPortfolio, writeupOf: writeupOf,
     setWriteupField: setWriteupField, resetWriteupField: resetWriteupField, setWriteupReady: setWriteupReady, missionTasks: missionTasks,
     writeupFields: writeupFields, writeupKeys: writeupKeys, capstoneOf: capstoneOf, wuSubject: wuSubject, writeupDefault: writeupDefault, writeupValue: writeupValue, writeupFolder: writeupFolder,
     writeupMarkdown: writeupMarkdown, notesMarkdown: notesMarkdown, portfolioMarkdown: portfolioMarkdown, readyWriteups: readyWriteups,
-    scrubText: scrubText, scrubWriteup: scrubWriteup, scrubPortfolio: scrubPortfolio, fixWriteupFinding: fixWriteupFinding, exportFindings: exportFindings, exportPortfolio: exportPortfolio,
+    scrubText: scrubText, scrubDeep: scrubDeep, SCRUB_RULES: SCRUB_RULES, writeupGaps: writeupGaps, writeupMine: writeupMine, oldStartingText: oldStartingText, typeWriteupField: typeWriteupField, skillIdeas: skillIdeas, OWN_WORDS_KEY: OWN_WORDS_KEY, scrubWriteup: scrubWriteup, scrubPortfolio: scrubPortfolio, fixWriteupFinding: fixWriteupFinding, exportFindings: exportFindings, passId: passId, withPass: withPass, findingId: findingId, sealFile: sealFile, EXPORT_MARK: EXPORT_MARK, exportPortfolio: exportPortfolio,
     isCourseFolder: isCourseFolder, mdPreview: mdPreview, publishCard: publishCard, evidenceItems: evidenceItems, MAX_WRITEUP_TEXT: MAX_WRITEUP_TEXT, PUBLISH_GUIDE: PUBLISH_GUIDE,
     validPcReport: validPcReport, toolReadiness: toolReadiness, extLink: extLink, views: views, renderRoute: renderRoute, titleFor: titleFor, boot: boot, dataSources: dataSources
   };

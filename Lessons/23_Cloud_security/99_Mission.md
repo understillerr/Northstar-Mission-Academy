@@ -408,7 +408,9 @@ if __name__ == '__main__':
 
 The checker starts your program as `python3 -I probe.py public.json` (with full paths) from a temporary folder in `/tmp`. `-I` is Python's isolated mode: it ignores `PYTHON*` environment variables and your user site-packages and does not put your script's own folder on the import path, so `probe.py` must be one file that uses only the standard library and reads only the file it is given. It runs under a limit of 4 seconds of CPU time with no core dump (a file of the program's memory written when some signals kill it), at a lowered priority, and with a 5-second wall timeout (5 seconds on the clock, which catches a program that sleeps or waits). It runs in its own process group, the set of processes made up of your program and any program it starts, and the checker kills that whole group when it finishes. These limits stop a runaway loop; they are not an operating-system sandbox, so run only code you wrote or read. On a busy VM a runaway program can take longer than 5 seconds to be stopped.
 
-Set up the mission folder from the lab kit. This block uses Python's own `zipfile` module, so nothing is installed and nothing outside `~/m23mission` changes. `python3 -m zipfile -e` prints nothing when it works, so the block lists the folder afterward.
+Set up the mission folder from the lab kit, [mission23-lab-kit.zip](../../Lab_Toolkit/Module23/mission23-lab-kit.zip). Reading online? Download the kit and use the path of your download below. In the course folder it's in `Lab_Toolkit`, `Module23`. Spaces in the path are fine. If it holds an apostrophe, copy the zip to `C:\Users\Public\Documents` first. In an Ubuntu VM, also on a Mac, copy the zip into the VM and use its full Linux path, such as `/home/you/Downloads/mission23-lab-kit.zip`.
+
+This block uses Python's own `zipfile` module, so nothing is installed and nothing outside `~/m23mission` changes. `python3 -m zipfile -e` prints nothing when it works, so the block lists the folder afterward.
 
 **Linux**
 
@@ -417,10 +419,20 @@ Set up the mission folder from the lab kit. This block uses Python's own `zipfil
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
+# Find mission23-lab-kit.zip in File Explorer, right-click it (in Windows 10, hold Shift while you right-click) and choose
+# Copy as path. Paste it between the single quotes; the double quotes around it may stay. Example:
+# KIT_WIN='"C:\Users\you\Downloads\mission23-lab-kit.zip"'
+KIT_WIN='<full path of the zip>'
+# Take the double quotes out of the path
+KIT_WIN="${KIT_WIN//\"/}"
+# Take away spaces and line ends before and after it
+KIT_WIN="$(printf '%s' "$KIT_WIN" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+# Put the Linux path in KIT: wslpath turns a Windows path into one WSL can open; a path that starts with / stays as it is
+case "$KIT_WIN" in /*) KIT="$KIT_WIN" ;; *) KIT="$(wslpath "$KIT_WIN")" ;; esac
 # Make the mission folder ~/m23mission if it is not there yet
 mkdir -p ~/m23mission
-# Unpack the lab kit into ~/m23mission with Python's zipfile module (-e = extract; wslpath turns the Windows path into a Linux one; put your user name in place of <you>)
-python3 -m zipfile -e "$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\Lab_Toolkit\Module23\mission23-lab-kit.zip')" ~/m23mission
+# Unpack the lab kit into ~/m23mission with Python's zipfile module (-e = extract)
+python3 -m zipfile -e "$KIT" ~/m23mission
 # List the folder (zipfile prints nothing when it works)
 ls ~/m23mission
 )
@@ -433,7 +445,7 @@ reference
 sample-seed5
 ```
 
-Replace `<you>` with your Windows user name. If the course folder is somewhere else, open `Lab_Toolkit\Module23` in File Explorer, click the address bar to see the full folder path, copy it and add `\mission23-lab-kit.zip`. In an Ubuntu VM, copy the zip into the VM first and put its Linux path in place of the whole `"$(wslpath '...')"` part. A wrong path ends in Python's `FileNotFoundError` and extracts nothing. Running the block again replaces the kit's own files with fresh copies; your `submission` folder is not in the kit, so it is left alone.
+A wrong path ends in Python's `FileNotFoundError` and extracts nothing: copy the path again. If `wslpath` says `Invalid argument`, the block got no full path: put yours between the single quotes and run it again. Running the block again replaces the kit's own files with fresh copies; your `submission` folder is not in the kit, so it is left alone.
 
 ## Your tasks
 
@@ -503,7 +515,13 @@ wrote public-test.json with 8 design files
 - `submission/checked-findings.json` and `submission/checked-report.md`, written by the checker after a PASS.
 - A short note for Pat: which two findings you would fix first and why, and one thing this static review cannot tell her.
 
-**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-23` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](../08_Scripting_automation_and_version_control/08-07_git.md) (Lesson 8.7) taught. Before anything is published, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
+**Portfolio record.** The folder this step makes is optional for the module and needed for your portfolio.
+
+Before you export or commit anything, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead.
+
+The app writes it for you: on the Portfolio page, open this Mission's write-up and fill in what is missing. The app copies your hand-in boxes into Evidence: read that text before you export. Click **Mark ready**, then open **Check and export** and follow [Publish your portfolio with GitHub Desktop](../../Reference_Library/09_Publish_your_portfolio_on_GitHub.md). The export needs Edge or Chrome. It makes the folder `module-23` with a `README.md` and the folders `files` and `screenshots`, and a `NOTES.md` if you filled in its lines. **Add files** on the write-up copies your scripts, notes and screenshots into them.
+
+**The other way, with Git.** Copy your hand-in files to a folder named `module-23` in your portfolio repository (a repository of your own work, private at first, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](../08_Scripting_automation_and_version_control/08-07_git.md) (Lesson 8.7) taught. Read it on GitHub as a stranger would before you make the repository public.
 
 ## Check your work
 

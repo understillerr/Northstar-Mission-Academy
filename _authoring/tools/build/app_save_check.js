@@ -10,6 +10,10 @@ function load(root) {
   return { App: ctx.NorthstarApp, idx: ctx.NorthstarApp.buildIndex(ctx.__C, ctx.__A), A: ctx.__A };
 }
 const { App, idx } = load(process.argv[2]);
+// The real app.js of a32d6cc1 (December 31, 2026), a copy between Release 13 and January 1, 2027: it knows the newer parts but not
+// a module set aside. Kept as a file, because a shallow clone does not have that commit.
+function appOf(text) { const ctx = { console: console }; vm.createContext(ctx); for (const f of ['App/academy-data.js', 'App/course-v3.js']) vm.runInContext(fs.readFileSync(path.join(process.argv[2], f), 'utf8'), ctx, { filename: f }); vm.runInContext(text, ctx); vm.runInContext('this.__A = ACADEMY; this.__C = COURSE_V3;', ctx); return { App: ctx.NorthstarApp, idx: ctx.NorthstarApp.buildIndex(ctx.__C, ctx.__A) }; }
+const MID = appOf(require('zlib').gunzipSync(fs.readFileSync(path.join(process.argv[2], '_authoring/tools/build/app_a32d6cc1.js.gz'))).toString('utf8'));
 const res = [];
 async function t(kind, name, fn) { let r; try { r = await fn(); } catch (e) { r = 'threw: ' + e.message; } res.push([kind, name, r === true, r]); }
 function fakeDir(name, files) {
@@ -285,7 +289,45 @@ const file = w => w.files['progress.json'];
   const older = p => { const x = JSON.parse(App.recordText(p)); delete x.parts; delete x.answers; delete x.cards;
     Object.values(x.lessons).forEach(l => { delete l.readOn; if (l.quiz) ['first', 'firstOn', 'on'].forEach(k => delete l.quiz[k]); }); Object.keys(x.lessons).forEach(k => { if (!Object.keys(x.lessons[k]).length) delete x.lessons[k]; });
     Object.values(x.checkpoints || {}).forEach(c => ['first', 'firstOn', 'on'].forEach(k => delete c[k]));
-    Object.values(x.modules).forEach(m => { if (m.test) ['first', 'firstOn', 'on'].forEach(k => delete m.test[k]); if (m.mission) m.mission.attempts.forEach(a => { delete a.handed; delete a.undone; }); }); return x; };
+    Object.values(x.modules).forEach(m => { if (m.test) ['first', 'firstOn', 'on'].forEach(k => delete m.test[k]); if (m.mission) m.mission.attempts.forEach(a => { delete a.handed; delete a.undone; }); delete m.aside; }); Object.keys(x.modules).forEach(n => { if (!Object.keys(x.modules[n]).length) delete x.modules[n]; }); return x; };
+  // A module set aside (January 1, 2027, MF-67): progress.modules[n].aside
+  const AS = (p, n, on, d) => App.setAside(p, n, on, T(d)), off = (p, n) => !App.isAside(p, n);
+  await t('NEW', 'J set aside survives a page load, export and import, and the folder save, also twice', async () => {
+    const p0 = AS(App.setRead(E(), s1, true), '0', true, 2), w = fakeDir('My_Work', {}); let p = await save(w, p0); p = await save(w, p);
+    const e = App.importProgress(App.exportFile(p0, {}), idx); return App.isAside(reload(p0), '0') && e.whole && App.isAside(e.progress, '0') && App.isAside(p, '0') && App.isAside(App.importProgress(file(w), idx).progress, '0') && App.isAside(App.setRead(App.setNotes(p, s0, 'x'), s0, true), '0') && !App.isRead(p, idx.byModule['0'].lessons[0].slug); });
+  await t('NEW', 'J the undo of "set aside" survives a load, an import of the older backup, and a folder save over the older file', async () => {
+    const p0 = AS(E(), '3', true, 2), backup = App.exportProgress(p0), un = AS(p0, '3', false, 3), w = fakeDir('My_Work', { 'progress.json': backup }); let p = await save(w, un);
+    p = await save(w, p); return off(reload(un), '3') && off(App.mergeProgress(un, App.importProgress(backup, idx).progress), '3') && off(App.mergeProgress(App.importProgress(backup, idx).progress, un), '3') && off(p, '3') && off(App.importProgress(file(w), idx).progress, '3'); });
+  await t('NEW', 'J set aside again after an undo counts, in both directions', () => { const a = AS(AS(AS(E(), '3', true, 2), '3', false, 3), '3', true, 4), b = AS(AS(E(), '3', true, 2), '3', false, 3); return App.isAside(App.mergeProgress(a, b), '3') && App.isAside(App.mergeProgress(b, a), '3'); });
+  await t('NEW', 'J set aside in one browser reaches the other one through the folder, and so does the undo', async () => {
+    const w = fakeDir('My_Work', {}); let p1 = await save(w, AS(App.setRead(E(), s1, true), '0', true, 2)), p2 = await save(w, E()); if (!App.isAside(p2, '0')) return 'did not arrive';
+    p2 = await save(w, AS(p2, '0', false, 3)); p1 = await save(w, p1); return off(p1, '0') || 'the undo did not arrive'; });
+  await t('NEW', 'J an older copy used in the same browser drops "set aside" and it comes back, and so does its undo', () => {
+    const go = p => { const x = older(p); if (has(x, 'aside')) return 'still there'; x.lessons[s1] = { notes: 'OLD COPY' }; return App.readRecord(JSON.stringify(x), App.partsText(p), idx, App.asideText(p)); };
+    const a = go(AS(E(), '0', true, 2)), b = go(AS(rich(), '1', true, 2)), c = go(AS(AS(rich(), '1', true, 2), '1', false, 3));
+    return App.isAside(a, '0') && has(a, 'OLD COPY') && App.isAside(b, '1') && b.modules['1'].test.first !== undefined && off(c, '1') && !!c.modules['1'].aside; });
+  // Two copies of the course in one browser: each stores as its boot() does, the record and the second copy, and this one the key for modules set aside
+  const put = (b, p) => { b.raw = App.recordText(p); b.parts = App.partsText(p) || null; b.aside = App.asideText(p) || null; }, get = b => App.readRecord(b.raw, b.parts, idx, b.aside);
+  const midUse = (b, f) => { const M = MID.App, p = f(M.readRecord(b.raw, b.parts, MID.idx), M); b.raw = M.recordText(p); b.parts = M.partsText(p) || null; if (has(b.raw, 'aside') || has(b.parts || '', 'aside')) throw new Error('that copy knows it'); };
+  await t('NEW', 'J the real app.js of a32d6cc1 in the same browser: a module set aside comes back, its own work stays', () => {
+    const b = {}; put(b, AS(AS(rich(), '3', true, 2), '0', true, 2)); midUse(b, (p, M) => M.setNotes(M.setRead(p, s1, true), s1, 'FROM THE OTHER COPY')); const r = get(b);
+    return App.isAside(r, '3') && App.isAside(r, '0') && has(r, 'FROM THE OTHER COPY') && has(r, 'MY WORDS') && r.modules['1'].test.firstOn === rich().modules['1'].test.firstOn || 'lost'; });
+  await t('NEW', 'J the real app.js of a32d6cc1: an undo stays an undo, and a module set aside again stays aside', () => {
+    const b = {}, c = {}; put(b, AS(AS(rich(), '3', true, 2), '3', false, 3)); midUse(b, p => p); put(c, AS(AS(AS(rich(), '3', true, 2), '3', false, 3), '3', true, 4)); midUse(c, p => p); const r = get(b); put(b, r); return off(r, '3') && off(get(b), '3') && App.isAside(get(c), '3'); });
+  await t('NEW', 'J the real app.js of a32d6cc1: an emptied text stays empty, and it keeps the common state of our record', async () => {
+    const w = fakeDir('My_Work', {}), sv = async p => (await App.saveProgressToFolder(w, p, idx, locks)).progress; let p = await sv(AS(App.setNotes(rich(), s1, 'TO BE EMPTIED'), '3', true, 2)); p = App.setNotes(p, s1, ''); const b = {}; put(b, p);
+    const seen = MID.App.readRecord(b.raw, b.parts, MID.idx); if (!seen.base) return 'that copy loses the common state'; midUse(b, (q, M) => M.setRead(q, s0, true)); p = await sv(get(b)); return !has(p, 'TO BE EMPTIED') && !has(file(w), 'TO BE EMPTIED') && App.isAside(p, '3') && App.isAside(App.importProgress(file(w), idx).progress, '3'); });
+  await t('NEW', 'J the real app.js of a32d6cc1 keeps the common state only when our record has parts: 1 and no aside in it', async () => {
+    const w = fakeDir('My_Work', {}), p = (await App.saveProgressToFolder(w, AS(rich(), '3', true, 2), idx, locks)).progress, v = JSON.parse(App.recordText(p)), base = x => !!MID.App.readRecord(JSON.stringify(x), App.partsText(p), MID.idx).base;
+    return v.parts === 1 && base(v) && !base(Object.assign({}, v, { parts: 2 })) && !base(JSON.parse(App.recordText(p, true))) && App.isAside(App.readRecord(App.recordText(p, true), null, idx), '3'); });
+  await t('NEW', 'J cleared in the other copy: a module set aside does not come back, and junk under its key is ignored', () => {
+    const b = {}; put(b, AS(rich(), '3', true, 2)); midUse(b, (p, M) => M.setRead(M.emptyProgress(), s1, true)); const bad = ['x', '[]', '{"modules":5}', '{"modules":{"3":5,"99":{"on":"2026-12-02T10:00:00.000Z"},"4":{"on":"soon"}}}', '{"modules":{"__proto__":{"on":"2026-12-02T10:00:00.000Z"}}}'];
+    return !has(get(b), 'aside') && bad.every(x => !has(App.readRecord(App.recordText(rich()), null, idx, x), 'aside')); });
+  await t('NEW', 'J Release 13 after that, without the second copies it does not know: both come back', () => {
+    const b = {}; put(b, AS(rich(), '3', true, 2)); const x = older(get(b)); x.lessons[s1] = { notes: 'R13' }; b.raw = JSON.stringify(x); const r = get(b); return App.isAside(r, '3') && has(r, 'MY WORDS') && has(r, 'R13'); });
+  await t('NEW', 'J a record of Release 13 with everything in it is taken over unchanged, and nothing is set aside', () => {
+    const r13 = older(App.setSetting(rich(), 'theme', 'light')), r = App.importProgress(JSON.stringify(r13), idx), flat = o => JSON.stringify(o).split('').sort().join('');
+    return r.whole && flat(r.progress) === flat(r13) && idx.modules.every(m => off(r.progress, m.number)); });
   await t('NEW', 'J an older copy used in the same browser: the answers, dates and first scores come back, its own note stays', () => {
     const p = rich(), x = older(p); x.lessons[s1] = { notes: 'WRITTEN IN THE OLD COPY' }; const r = App.readRecord(JSON.stringify(x), App.partsText(p), idx); if (!has(r, 'WRITTEN IN THE OLD COPY')) return 'note gone';
     r.lessons = Object.assign({}, r.lessons); delete r.lessons[s1]; const c = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, b) => (a[b] = v[b], a), {}) : v); return c(r) === c(p) || 'differs'; });

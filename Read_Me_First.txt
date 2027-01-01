@@ -5,10 +5,21 @@ THIS COPY: Working copy, newer than Release 13 (December 31, 2026)
 WHAT YOU GET
 You get skills and a portfolio, not a certificate or college credit. No teacher checks your work: scripts, rubrics and model answers help you check it yourself. We have no figures on how many people finish or find work.
 
-START THE APPLICATION
-Double-click Northstar Mission Academy.exe in this folder.
+START
+Without this folder: open https://understillerr.github.io/Northstar-Mission-Academy/ in your browser. Nothing to install.
+With this folder: extract the whole ZIP first, then open Start_Here.html in Edge or Chrome.
+Stay with one of the two: the online copy and the copy on your PC keep separate progress. To move, use Export progress file in the one and Import in the other, both in Progress & backup.
+Before you install anything for the labs, read What computer you need: Reference_Library/Lab_Setup/00_Shared_Setup.md, or PC & lab setup in the app. It lists memory, disk and every lab, with what to do on a smaller PC or a Mac. For Mission 1, 8 GB of memory is enough with everything else closed; later labs need more.
+
+START THE APPLICATION (WINDOWS, NOT REQUIRED)
+Double-click Northstar Mission Academy.exe in this folder. It opens the same course in its own window and fills the PC check on the PC & lab setup page. Nothing else needs it.
+What Windows may say: the program has no code-signing certificate. So Windows may show "Windows protected your PC" when you start it, because Microsoft's SmartScreen doesn't know the file. On some PCs Smart App Control may block it, and Microsoft gives no way to allow a single program there. If you see either message, close it and open Start_Here.html: it is the same course. Never turn off Windows protection for this program, or for any other.
 You can copy or move the launcher to your Desktop. Keep the rest of the course folder intact. The launcher finds the course beside itself, at its remembered location, or in nearby Desktop/Downloads folders. If necessary, it asks you to select the course folder once.
-The executable opens the academy in an application window of your default browser when that is Edge or Chrome, and in Edge (or Chrome) otherwise. No installation, administrator rights or background service is required. Start_Here.html is the browser fallback. Extract the ZIP before running the launcher.
+The executable opens the academy in an application window of your default browser when that is Edge or Chrome, and in Edge (or Chrome) otherwise. No installation, administrator rights or background service is required. Extract the ZIP before running the launcher.
+
+CHECK YOUR DOWNLOAD
+The page of each release prints the SHA-256 of its ZIP: https://github.com/understillerr/Northstar-Mission-Academy/releases
+In PowerShell, in the folder you downloaded to, run Get-FileHash and the name of the ZIP. Compare the long number with the one on the release page; capital and small letters don't matter. The same number means you have exactly the file that page offers, whole and unchanged. It doesn't prove that the file is harmless, and it can't help if someone changed the release page too. A different number means: delete the file and download it again.
 
 HOW THE COURSE IS ORGANIZED
 Part, then Module, then Lesson. Start here (Module 0: IT support fundamentals), Modules 1 to 28 and Electives A, B and C: 32 modules and 264 lessons. Every module ends with its Mission: hands-on work you hand in to your portfolio.
@@ -20,7 +31,7 @@ Numbering: Module 18 holds Lessons 18.1, 18.2 and so on, and ends with the Modul
 THE APP
 Roadmap: the home page. Every part folds, with its goal, hours and progress; the part you are in is open. Each module says what you have done: lessons read, Mission handed in, and your test score or that the test is not taken yet. Your answers to the check questions stay after you close the page, so you can do a lesson over several days.
 Role tracks: shorter routes through the same lessons, one for each kind of entry-level job. Follow a track and Continue, the next buttons and your lesson count stay on it.
-Menu: Learn (Roadmap, Role tracks, Security+ map), Practice (Flashcards, PC & lab setup), My work (Portfolio, Progress & backup) and Reference (Library, Glossary).
+Menu: Learn (Roadmap, Role tracks, Exam maps), Practice (Flashcards, PC & lab setup), My work (Portfolio, Progress & backup) and Reference (Library, Glossary, Stuck?).
 Display (top right): dark, light or sepia theme and four text sizes, kept with your progress. On a phone the page links sit behind the Menu button.
 Lesson pages: each section is its own card. Key terms are highlighted where the lesson first uses them (hover for the definition). Common mistakes and Try it are marked. Check your answers stays hidden until you open it. Mark a lesson as read at the bottom.
 Mission pages: the Mission brief, with the hand-in section marked.
@@ -33,6 +44,9 @@ PC & lab setup: the launcher's read-only PC check and a setup guide for every to
 
 SAVING
 Progress (lessons read, your lesson notes, Mission attempts) is kept in this browser. Save at the top of every page, or Save to course folder in Progress & backup, writes it to My_Work\progress.json (the browser asks you to pick the course folder the first time; the course shows you which one and uses no other); Export progress file makes a backup you can import in another browser or profile. The executable and a double-click on Start_Here.html share progress only when both open the same browser, which is the case when Edge or Chrome is your default browser. With any other default browser, always open the course with the executable, or move progress with Export and Import (Import adds the file to what is here; where both hold different text, yours stays in place and the other is listed in Progress & backup; only a longer text that contains all of yours takes its place). Put each Mission's hand-in in its module folder in My_Work.
+
+WHEN YOU ARE STUCK
+Reference_Library/10_When_you_are_stuck.md (Library in the app) says what to try first, how to ask other people without giving away answers or private data, where public groups meet, and how to find someone to read your work. Nobody can promise you an answer.
 
 FOLDERS
 Capstones: portfolio projects

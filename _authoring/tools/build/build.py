@@ -73,7 +73,8 @@ PREFIX = 'const ACADEMY = '
 # App source files the build may have patched (entry points to the lessons); rehashed every run.
 CAPSTONE_ROOT = 'Capstones'   # hand-written pages; the build re-embeds one only when its Markdown changed
 REFERENCE_ROOT = 'Reference_Library'   # Phase 4 P3: hand-written too (the safety guide); same rule as the capstones
-HAND_ROOTS = (CAPSTONE_ROOT, REFERENCE_ROOT)
+TOOLKIT_ROOT = 'Lab_Toolkit'   # MF-177 (January 1, 2027): its README is a hand-written page too; the kits beside it are only linked
+HAND_ROOTS = (CAPSTONE_ROOT, REFERENCE_ROOT, TOOLKIT_ROOT)
 # Phase 3 S2: the new shell (app.js, app.css), the page that loads it and the read-me are hashed here too.
 # Phase 3 S2b: the legacy app scripts (academy.js, search-experience.js and the rest) were removed from the package.
 # S5 M3 fix: the launcher exe is hashed by the build too (its folder marker was patched from academy.js to app.js).
@@ -83,6 +84,7 @@ APP_FILES = ['Start_Here.html', 'Read_Me_First.txt', 'App/app.js', 'App/app.css'
              'LICENSE', 'LICENSE-CONTENT.txt', 'THIRD-PARTY-NOTICES.md', 'README.md',   # open source licenses ship with every copy
              'index.html', '.nojekyll']   # GitHub Pages: index.html redirects to Start_Here.html; .nojekyll stops the Jekyll build
 LAB_TOOLS = os.path.join(L.AUTHORING, 'build', 'lab_tools.json')
+COMPUTER_NEEDS = os.path.join(L.AUTHORING, 'build', 'computer_needs.json')   # MF-167: what each kind of lab asks of a computer
 TRACKS = os.path.join(L.AUTHORING, 'build', 'tracks.json')             # Phase 5 step 1
 SECPLUS = os.path.join(L.AUTHORING, 'build', 'secplus_sy0-801.json')   # Phase 5 step 2
 EXAM_MAPS = {k: os.path.join(L.AUTHORING, 'build', v['file']) for k, v in T.EXAM_MAPS.items()}   # Phase G: CySA+, SC-200
@@ -164,6 +166,36 @@ def read_bytes(rel):
 
 def dump_crlf_json(obj):
     return json.dumps(obj, indent=2).replace('\n', '\r\n').encode('utf-8')
+
+
+MD_LINK = re.compile(r'\]\(([^)\s#]+)(?:#[^)\s]*)?\)')
+
+
+def real_file(rel, root=None):
+    """True when rel is a file of the course folder spelled exactly so: a web server minds capitals, Windows does not."""
+    at = root or ROOT
+    for part in rel.split('/'):
+        if not os.path.isdir(at) or part not in os.listdir(at):
+            return False
+        at = os.path.join(at, part)
+    return os.path.isfile(at)
+
+
+def kit_link_problems(rel, text, listed, root=None):
+    """MF-177: every link of page rel to a lab kit names a real file that a release ships. listed: the manifest's files."""
+    out = []
+    for target in MD_LINK.findall(text):
+        path = posixpath.normpath(posixpath.join(posixpath.dirname(rel), target))
+        if re.match(r'[a-z]+:', target) or path.endswith('.md') or not (TOOLKIT_ROOT + '/' in target or path.startswith(TOOLKIT_ROOT + '/')):
+            continue
+        where = '%s: lab kit link %s' % (rel, target)
+        if not path.startswith(TOOLKIT_ROOT + '/'):
+            out.append('%s points to %s, outside %s/' % (where, path, TOOLKIT_ROOT))
+        elif not real_file(path, root):
+            out.append(where + ': no such file (capitals count)')
+        elif path not in listed:
+            out.append('%s: the file is not in %s, so a release would leave it out' % (where, MANIFEST_REL))
+    return out
 
 
 class Build:
@@ -529,7 +561,10 @@ class Build:
     def lab_tools(self):
         with open(LAB_TOOLS, encoding='utf-8') as f:
             raw = json.load(f)
+        with open(COMPUTER_NEEDS, encoding='utf-8') as f:
+            check = json.load(f)['check']
         return {'setupDoc': raw['setupDoc'],
+                'check': [{k: c[k] for k in ('id', 'name', 'tight', 'fits', 'disk')} for c in check],                    # MF-167
                 'needs': [{k: n[k] for k in ('id', 'name', 'first', 'tool', 'url', 'what')} for n in raw['needs']],      # P3
                 'packages': [{k: p[k] for k in ('via', 'name', 'first', 'module', 'source')} for p in raw['packages']],  # P3
                 'tools': [{k: t[k] for k in ('id', 'name', 'where', 'url', 'setup', 'limits', 'doc', 'first', 'use')} for t in raw['tools']]}
@@ -588,6 +623,14 @@ class Build:
         for rel, text in self.outputs.items():
             if L.EM_DASH in text:
                 self.problems.append('%s: contains an em dash' % rel)
+        listed = set(json.loads(read_bytes(MANIFEST_REL)))
+        for rel, text in self.outputs.items():
+            self.problems += kit_link_problems(rel, text, listed)
+        for root in HAND_ROOTS:
+            for dirpath, _d, files in os.walk(p(root)):
+                for name in sorted(f for f in files if f.endswith('.md')):
+                    rel = os.path.relpath(os.path.join(dirpath, name), ROOT).replace(os.sep, '/')
+                    self.problems += kit_link_problems(rel, read_bytes(rel).decode('utf-8'), listed)
         self.course_js = self.course_index()
         if L.EM_DASH in self.course_js:
             self.problems.append('%s: contains an em dash' % COURSE_JS_REL)

@@ -378,7 +378,13 @@ The answer structure is shown with descriptive placeholders rather than invented
 
 Replace the placeholders, include all five original filename/hash pairs, all four timeline rows and Q1 through Q5. `carved_block: 0` above is a schema placeholder, not the answer. The custody list must name the actual gaps in your seed, or be empty if your seed has none. A correct JSON label without a defensible explanation is not a complete submission.
 
-**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-17` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](../08_Scripting_automation_and_version_control/08-07_git.md) (Lesson 8.7) taught. Before anything is published, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and your `answer.json` instead. The module is not finished until this folder exists.
+**Portfolio record.** The folder this step makes is optional for the module and needed for your portfolio.
+
+Before you export or commit anything, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and your `answer.json` instead.
+
+The app writes it for you: on the Portfolio page, open this Mission's write-up and fill in what is missing. The app copies your hand-in boxes into Evidence: read that text before you export. Click **Mark ready**, then open **Check and export** and follow [Publish your portfolio with GitHub Desktop](../../Reference_Library/09_Publish_your_portfolio_on_GitHub.md). The export needs Edge or Chrome. It makes the folder `module-17` with a `README.md` and the folders `files` and `screenshots`, and a `NOTES.md` if you filled in its lines. **Add files** on the write-up copies your scripts, notes and screenshots into them.
+
+**The other way, with Git.** Copy your hand-in files to a folder named `module-17` in your portfolio repository (a repository of your own work, private at first, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](../08_Scripting_automation_and_version_control/08-07_git.md) (Lesson 8.7) taught. Read it on GitHub as a stranger would before you make the repository public.
 
 ## Check your work
 
@@ -501,7 +507,58 @@ Tool references checked November 5, 2026: the e2fsprogs [debugfs manual](https:/
 
 ## If your computer can't run a VM
 
-The course includes `Lab_Toolkit/Module17/mission17-seed8.zip`, a generated seed-8 evidence package with a plainly labeled `read-only-extracts` directory. It holds the seed-8 evidence files and the real examiner output from a WSL2 run of the commands above (the same output as shown here). It doesn't include a copy of the setup script: save the printed one. You can review hashes, custody, the memory and flow records, claims and the supplied inode/carving results without installing a VM. Any ordinary Python environment can inspect the JSON and hash files. Its `read-only-extracts/answer.json` is the course's answer for seed 8, so for this package it works as a key: write your own answer and report first, then compare. On other seeds Q2, Q3, Q5 and the custody gaps can differ, and the checker compares exact reference lists.
+The course includes [mission17-seed8.zip](../../Lab_Toolkit/Module17/mission17-seed8.zip), a generated seed-8 evidence package with a plainly labeled `read-only-extracts` directory. Reading online? Download the kit and use the path of your download below. In the course folder it's in `Lab_Toolkit`, `Module17`. It holds the seed-8 evidence files and the real examiner output from a WSL2 run of the commands above (the same output as shown here). It doesn't include a copy of the setup script: save the printed one. You can review hashes, custody, the memory and flow records, claims and the supplied inode/carving results without installing a VM. Any ordinary Python environment can inspect the JSON and hash files. Its `read-only-extracts/answer.json` is the course's answer for seed 8, so for this package it works as a key: write your own answer and report first, then compare. On other seeds Q2, Q3, Q5 and the custody gaps can differ, and the checker compares exact reference lists.
+
+In WSL2 or Ubuntu, this block extracts the package into a folder of its own, `~/m17lab/mission-seed8`. Spaces in the path are fine. If it holds an apostrophe, copy the zip to `C:\Users\Public\Documents` first. In an Ubuntu VM, also on a Mac, copy the zip into the VM and use its full Linux path, such as `/home/you/Downloads/mission17-seed8.zip`. Without any Linux, extract the zip in File Explorer and open the text files there.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings and cd end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Find mission17-seed8.zip in File Explorer, right-click it (in Windows 10, hold Shift while you right-click) and choose
+# Copy as path. Paste it between the single quotes; the double quotes around it may stay. Example:
+# KIT_WIN='"C:\Users\you\Downloads\mission17-seed8.zip"'
+KIT_WIN='<full path of the zip>'
+# Take the double quotes out of the path
+KIT_WIN="${KIT_WIN//\"/}"
+# Take away spaces and line ends before and after it
+KIT_WIN="$(printf '%s' "$KIT_WIN" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+# Put the Linux path in KIT: wslpath turns a Windows path into one WSL can open; a path that starts with / stays as it is
+case "$KIT_WIN" in /*) KIT="$KIT_WIN" ;; *) KIT="$(wslpath "$KIT_WIN")" ;; esac
+# Make a folder for the package
+mkdir -p ~/m17lab/mission-seed8
+# Extract the package with Python's built-in zip tool
+python3 -m zipfile -e "$KIT" ~/m17lab/mission-seed8
+# List what arrived
+cd ~/m17lab/mission-seed8 && ls . state read-only-extracts
+)
+```
+
+```text
+.:
+README.txt
+read-only-extracts
+state
+
+read-only-extracts:
+acquisition-note.txt
+actual-run.txt
+answer.json
+recovered.tar
+
+state:
+acquisition.json
+custody.json
+disk.img
+flows.jsonl
+manifest.json
+memory.bin
+```
+
+If Python stops with `FileNotFoundError`, the path is wrong: copy it again and rerun the block. If `wslpath` says `Invalid argument`, the block got no full path: put yours between the single quotes and run it again.
 
 This supplied-data route does not count as independently running ext4 inspection or carving, and the full checker still needs `debugfs`. Mark those tasks as reviewed from supplied output, not executed. Ask for an authorized Linux course environment when you are ready to perform them. Do not mount, repair or modify a real disk to substitute for this image exercise.
 

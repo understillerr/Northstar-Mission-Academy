@@ -20,7 +20,7 @@ It cannot tell whether your memo would convince anyone. That part is yours, with
 
 Complete Lessons 27.1 to 27.6. The memo uses risk owners, ranged loss estimates, treatment and exceptions from [Risk registers and treatment](lesson:risk-management), the evidence record and the difference between a control that is designed and one that operates from [Policies and controls](lesson:policies), the SP 800-53 catalog and its control enhancements from [Security frameworks](lesson:security-frameworks), and population, sample and evidence checks from [Audits and metrics](lesson:audits). You need Python 3; the Mission script uses the standard library only and installs nothing. You may compute the facts by hand, in a spreadsheet or with your own script: the checker never runs your code, it only reads the two files you hand in. It was tested on November 13, 2026 on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) with Python 3.12.3; other systems were not tested.
 
-Work in your Linux home folder. The lab kit `Lab_Toolkit/Module27/mission27-lab-kit.zip` holds this script as `mission27.py`, the pinned subset `sp800-53-r5.2.0-subset.json`, the reference program `reference/solve.py`, the script that built the subset from NIST's OSCAL files, `build-800-53-subset.py` (you do not need it; it needs the OSCAL files, which the kit does not include), the seed 47 files for readers who cannot run Python (`case-seed47/` and `reference-seed47/`), a `README.txt` and a checksum file, `SHA256SUMS`. Extract it into `~/m27mission` and check it. Replace `<you>` with your Windows user name; the path is the course folder on your Windows Desktop, as in [Network forensics](lesson:network-forensics).
+Work in your Linux home folder. The lab kit is [mission27-lab-kit.zip](../../Lab_Toolkit/Module27/mission27-lab-kit.zip). Reading online? Download the kit and use the path of your download below. In the course folder it's in `Lab_Toolkit`, `Module27`. It holds this script as `mission27.py`, the pinned subset `sp800-53-r5.2.0-subset.json`, the reference program `reference/solve.py`, the script that built the subset from NIST's OSCAL files, `build-800-53-subset.py` (you do not need it; it needs the OSCAL files, which the kit does not include), the seed 47 files for readers who cannot run Python (`case-seed47/` and `reference-seed47/`), a `README.txt` and a checksum file, `SHA256SUMS`. The block extracts it into `~/m27mission` and checks it, and takes the zip's path the same way as the block in [Network forensics](lesson:network-forensics). Spaces in the path are fine. If it holds an apostrophe, copy the zip to `C:\Users\Public\Documents` first. In an Ubuntu VM, also on a Mac, copy the zip into the VM and use its full Linux path, such as `/home/you/Downloads/mission27-lab-kit.zip`.
 
 **Linux**
 
@@ -29,12 +29,20 @@ Work in your Linux home folder. The lab kit `Lab_Toolkit/Module27/mission27-lab-
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Put the lab kit zip's Linux path in K (wslpath turns the Windows path into one WSL can open; replace <you>)
-K="$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\Lab_Toolkit\Module27\mission27-lab-kit.zip')"
+# Find mission27-lab-kit.zip in File Explorer, right-click it (in Windows 10, hold Shift while you right-click) and choose
+# Copy as path. Paste it between the single quotes; the double quotes around it may stay. Example:
+# KIT_WIN='"C:\Users\you\Downloads\mission27-lab-kit.zip"'
+KIT_WIN='<full path of the zip>'
+# Take the double quotes out of the path
+KIT_WIN="${KIT_WIN//\"/}"
+# Take away spaces and line ends before and after it
+KIT_WIN="$(printf '%s' "$KIT_WIN" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+# Put the Linux path in KIT: wslpath turns a Windows path into one WSL can open; a path that starts with / stays as it is
+case "$KIT_WIN" in /*) KIT="$KIT_WIN" ;; *) KIT="$(wslpath "$KIT_WIN")" ;; esac
 # Make the mission folder ~/m27mission if it is not there yet
 mkdir -p ~/m27mission
 # Extract the lab kit into ~/m27mission with Python's built-in zip tool
-python3 -m zipfile -e "$K" ~/m27mission
+python3 -m zipfile -e "$KIT" ~/m27mission
 # Work in the mission folder
 cd ~/m27mission
 # Check every extracted file against the checksums in SHA256SUMS (each should say OK)
@@ -46,7 +54,7 @@ sha256sum -c SHA256SUMS
 sp800-53-r5.2.0-subset.json: OK
 ```
 
-`wslpath` turns the Windows path into the path Linux sees under `/mnt/c`. `python3 -m zipfile -e` extracts the zip with Python's standard library, so nothing is installed. `sha256sum -c` hashes each file listed in `SHA256SUMS` and prints `OK` after its name if it matches. Expected: an `OK` line for every file listed and no `FAILED`. If it differs: `No such file` means the path in `K` is wrong (check `<you>` and where your course folder is); in the lab guest there is no `wslpath`, so copy the zip into the guest and set `K` to its Linux path instead; a `FAILED` line means the copy is damaged or changed, so copy the kit again before you go on. Running the block twice is safe: it writes the same files over the old ones and does not touch `state` or `submission`.
+`wslpath` turns the Windows path into the path Linux sees under `/mnt/c`. `python3 -m zipfile -e` extracts the zip with Python's standard library, so nothing is installed. `sha256sum -c` hashes each file listed in `SHA256SUMS` and prints `OK` after its name if it matches. Expected: an `OK` line for every file listed and no `FAILED`. If it differs: `No such file` means the path in `KIT_WIN` is wrong, so copy it again; a `FAILED` line means the copy is damaged or changed, so copy the kit again before you go on. If `wslpath` says `Invalid argument`, the block got no full path: put yours between the single quotes and run it again. Running the block twice is safe: it writes the same files over the old ones and does not touch `state` or `submission`.
 
 The script below is the kit's `mission27.py`, printed so you can read it before you run it. `make` checks the subset's SHA-256 against the value pinned in the script before it reads it, then writes the case pack and a manifest of SHA-256 digests. `check` verifies the manifest and the subset, reads `submission/facts.json` and `submission/memo.md`, and grades them. The expected answers live in the package's `truth.json`, which the checker never prints; reading it yourself would defeat the exercise.
 
@@ -682,7 +690,13 @@ The checker treats your files as data. It refuses a `memo.md` or `facts.json` th
 - Your rubric scores, with one sentence per criterion saying why.
 - One short paragraph for Pat: what these numbers cannot tell the committee (for example how much loss the control would actually prevent, or whether the sample is large enough), and what you would measure next quarter.
 
-**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-27` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](lesson:git) taught. Before anything is published, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
+**Portfolio record.** The folder this step makes is optional for the module and needed for your portfolio.
+
+Before you export or commit anything, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead.
+
+The app writes it for you: on the Portfolio page, open this Mission's write-up and fill in what is missing. The app copies your hand-in boxes into Evidence: read that text before you export. Click **Mark ready**, then open **Check and export** and follow [Publish your portfolio with GitHub Desktop](../../Reference_Library/09_Publish_your_portfolio_on_GitHub.md). The export needs Edge or Chrome. It makes the folder `module-27` with a `README.md` and the folders `files` and `screenshots`, and a `NOTES.md` if you filled in its lines. **Add files** on the write-up copies your scripts, notes and screenshots into them.
+
+**The other way, with Git.** Copy your hand-in files to a folder named `module-27` in your portfolio repository (a repository of your own work, private at first, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](lesson:git) taught. Read it on GitHub as a stranger would before you make the repository public.
 
 ## Check your work
 
@@ -926,7 +940,7 @@ These all failed:
 
 These passed: the reference answer on both seeds, and a submission that carries a script and a memo with a shell command in it, which the checker read as text and never ran (a tripwire file the code would create never appeared).
 
-**Self-assessment rubric (the part a script cannot grade).** Score your memo 0, 1 or 2 on each line, then ask someone who is not in security to read only the Decision asked section and tell you what they would decide and why.
+**Self-assessment rubric (the part a script cannot grade).** Score your memo 0, 1 or 2 on each line, then ask someone who is not in security to read only the Decision asked section and tell you what they would decide and why. Nobody to ask? [When you are stuck, and who can look at your work](../../Reference_Library/10_When_you_are_stuck.md) says where to look.
 
 - **Answer first.** 2: the first section states the decision, your recommendation, the cost and the owner, and a reader could stop there. 1: all four are present but the recommendation comes last. 0: the reader has to reach the end to learn what you recommend.
 - **Business terms.** 2: risk is in money, time and people affected; technical words appear only when you explain them in the same sentence. 1: mostly plain, with one or two unexplained terms. 0: the memo reads like a configuration review.

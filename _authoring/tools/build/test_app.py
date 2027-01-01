@@ -432,14 +432,20 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         self.assertIn(head, page, 'header counts do not match the course')
         self.assertNotIn('LEGACY', page.upper().replace('LEGACY_', ''))
         self.assertEqual(re.findall(r'data-nav="([^"]+)"', page),
-                         ['home', 'tracks', 'secplus', 'flashcards', 'lab', 'portfolio', 'progress', 'library', 'glossary'])
-        # December 23, 2026: the same nine links, in four groups; each group is a button that controls its own links
+                         ['home', 'tracks', 'exams', 'flashcards', 'lab', 'portfolio', 'progress', 'library', 'glossary', 'stuck'])
+        # December 23, 2026: the same links, in four groups; each group is a button that controls its own links
         groups = re.findall(r'<span class="navgroup" role="group" aria-label="([^"]+)"><button type="button" class="navgroup-btn" data-navgroup '
                             r'aria-expanded="false" aria-controls="([^"]+)">([^<]+)<span class="navchev" aria-hidden="true"></span></button>'
                             r'<span class="navgroup-name" aria-hidden="true">([^<]+)</span><span class="navgroup-links" id="([^"]+)">(.*?)</span></span>', page)
         self.assertEqual([(g[0], re.findall(r'data-nav="([^"]+)"', g[5])) for g in groups],
-                         [('Learn', ['home', 'tracks', 'secplus']), ('Practice', ['flashcards', 'lab']),
-                          ('My work', ['portfolio', 'progress']), ('Reference', ['library', 'glossary'])])
+                         [('Learn', ['home', 'tracks', 'exams']), ('Practice', ['flashcards', 'lab']),
+                          ('My work', ['portfolio', 'progress']), ('Reference', ['library', 'glossary', 'stuck'])])
+        # January 1, 2027 (MF-73): the page holds the app's own menu, label for label, and Read_Me_First names it
+        js = self.read_course('App/app.js').decode('utf-8')
+        app = re.search(r'const NAV_GROUPS = \[(.*?)\n  \];', js, re.S).group(1)
+        links = re.findall(r'<a href="#([^"]+)" data-nav="([^"]+)">([^<]+)</a>', page)
+        self.assertEqual([(a, c.replace('&amp;', '&')) for a, b, c in links if a == b], re.findall(r"\['([a-z]+)', '([^']+)'\]", app))
+        self.assertIn('Learn (Roadmap, Role tracks, Exam maps)', self.read_course('Read_Me_First.txt').decode('utf-8'))
         for g in groups:
             self.assertEqual((g[0], g[1]), (g[2], g[4]))
             self.assertEqual(g[2], g[3])
@@ -474,6 +480,11 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         lab = self.course['lab']
         src = json.load(open(build.LAB_TOOLS, encoding='utf-8'))
         self.assertEqual(lab['setupDoc'], src['setupDoc'])
+        needs = json.load(open(build.COMPUTER_NEEDS, encoding='utf-8'))['check']   # MF-167: the PC check's figures
+        self.assertEqual(lab['check'], needs)
+        self.assertEqual([c['id'] for c in needs], ['wsl', 'guest', 'win11', 'onion', 'domain', 'siem', 'three'])
+        for c in needs:
+            self.assertTrue(c['fits'] > (c['tight'] or 0) and c['disk'] > 0, c)
         self.assertEqual([t['id'] for t in lab['tools']], [t['id'] for t in src['tools']])
         self.assertIn(lab['setupDoc'], self.docs)
         ids = [t['id'] for t in lab['tools']]
@@ -598,7 +609,17 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         r = subprocess.run([node, os.path.join(HERE, 'app_save_check.js'), L.COURSE], capture_output=True, text=True, timeout=170)
         self.assertEqual(r.returncode, 0, '\n'.join(x for x in r.stdout.splitlines() if not x.startswith('PASS')) + r.stderr[-2000:])
         self.assertRegex(r.stdout, r'(?m)^(\d+) of \1 pass')
-        self.assertGreaterEqual(r.stdout.count('PASS '), 98, 'a saving test was removed')
+        self.assertGreaterEqual(r.stdout.count('PASS '), 110, 'a saving test was removed')
+
+    def test_14d_export_check(self):
+        """January 1, 2027 (MF-122 to MF-125): no key, password or claim the learner did not write leaves in a portfolio
+        export, and every file in the folder is checked, blocked or named as not read (app_export_check.js)."""
+        node = shutil.which('node')
+        self.assertIsNotNone(node, 'node not found')
+        r = subprocess.run([node, os.path.join(HERE, 'app_export_check.js'), L.COURSE], capture_output=True, text=True, encoding='utf-8', timeout=170)
+        self.assertEqual(r.returncode, 0, '\n'.join(x for x in r.stdout.splitlines() if not x.startswith('PASS')) + r.stderr[-2000:])
+        self.assertRegex(r.stdout, r'(?m)^(\d+) of \1 pass')
+        self.assertGreaterEqual(r.stdout.count('PASS '), 850, 'an export test was removed')
 
     def test_14c_saved_places(self):
         """December 31, 2026 (MF-48): no hand-in box, table, write-up step, rubric line or lesson moves away from the work

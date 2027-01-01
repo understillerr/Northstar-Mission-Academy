@@ -3,6 +3,9 @@
 Validated by re-rendering existing docs and comparing against their stored HTML.
 Link rule: a relative .md link is resolved against the doc's folder and becomes
 href="../<path>.html" data-doc="<path>.html". External links open in a new tab.
+Kit rule (MF-177, January 1, 2027): a relative link to a file under Lab_Toolkit/ is resolved the same way and becomes
+href="../Lab_Toolkit/<path>" download. The app's page has <base href="App/">, so the path starts from App/, online and
+from the disk. In the Markdown the link stays relative to the page, which is what GitHub follows.
 Image rule (Phase 4 P4, N5): a line holding only ![alt](<path>.svg|.png) becomes a figure. When render() is given
 assets (path relative to the course root -> bytes) and the image is among them, the picture is embedded as a data:
 URI, so the app and a release need no separate image files; otherwise src is the path as written.
@@ -11,6 +14,9 @@ import base64
 import html
 import posixpath
 import re
+
+
+KIT_ROOT = 'Lab_Toolkit/'
 
 
 def esc(s):
@@ -46,6 +52,8 @@ def inline(text, doc_dir):
                 p = resolve(doc_dir, base)
                 href = '../' + p + ('#' + frag if frag else '')
                 out.append('<a href="%s" data-doc="%s">%s</a>' % (esc(href), esc(p), label))
+            elif resolve(doc_dir, url).startswith(KIT_ROOT):
+                out.append('<a href="%s" download>%s</a>' % (esc('../' + resolve(doc_dir, url)), label))
             else:
                 out.append('<a href="%s">%s</a>' % (esc(url), label))
         elif m.group(4) is not None:

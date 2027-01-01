@@ -1,7 +1,7 @@
 // Renders every app view in node (no DOM) and checks every link the app draws. Prints one JSON line.
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const root = process.argv[1];
-const ctx = { console: console }; vm.createContext(ctx);
+const ctx = { console: console, TextDecoder: TextDecoder }; vm.createContext(ctx);
 for (const f of ['App/academy-data.js', 'App/course-v3.js', 'App/app.js'])
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 vm.runInContext('this.__A = ACADEMY; this.__C = COURSE_V3;', ctx);
@@ -17,7 +17,7 @@ const half = { version: 4, lessons: {} };
 idx.lessons.forEach((l, i) => { if (i % 2 === 0) half.lessons[l.slug] = { read: true }; });
 function mk(progress, fc) { return { idx: idx, A: A, progress: progress, ui: { fc: fc || { deck: 'all', i: 0, flipped: false, order: null } }, pc: pc, now: Date.parse('2026-11-15T21:00:00Z') }; }
 const routes = ['home', 'portfolio', 'library', 'glossary', 'flashcards', 'progress', 'lab', 'search/', 'search/phishing', 'search/zzqqxx', 'search/' + encodeURIComponent('least privilege')];
-routes.push('tracks', 'secplus'); for (const t of C.tracks || []) routes.push('tracks/' + t.id);   // Phase 5
+routes.push('tracks', 'exams', 'stuck', 'secplus'); for (const t of C.tracks || []) routes.push('tracks/' + t.id);   // Phase 5
 for (const k of Object.keys(C.exammaps || {})) routes.push('exam/' + k);   // Phase G
 for (const c of C.checkpoints || []) routes.push('checkpoint/' + c.number);                          // Phase 5 step 3
 for (const m of idx.modules) { routes.push('module/' + m.number); if (m.mission.doc) routes.push('mission/' + m.number); }
@@ -188,8 +188,13 @@ ok('pc report rejects junk', App.validPcReport({ schema: 2 }, C.lab.tools) === n
       const cur = idx.bySlug[t.lessons[i]], nx = idx.bySlug[t.lessons[i + 1]];
       if (/^lesson\//.test(out1) && t.lessons.indexOf(out1.slice(7)) < 0) stray.push(cur.number + ' -> ' + out1);
       const keeps = t.missions.some(m => m.keep && m.module === cur.module.number) && cur.module.mission.doc;
-      const last = !t.lessons.slice(i + 1).some(s => idx.bySlug[s].module === cur.module);   // the Mission follows the track's last lesson of its module
-      const want = nx && nx.doc && !last ? 'lesson/' + nx.slug : keeps && last ? 'mission/' + cur.module.number : nx && nx.doc ? 'lesson/' + nx.slug : 'tracks/' + t.id;
+      const last = !t.lessons.slice(i + 1).some(s => idx.bySlug[s].module === cur.module);   // the test and the Mission follow the track's last lesson of its module
+      // MF-74: the module test first, except when the track teaches under half of its questions
+      const mq = cur.module.test || [], test = mq.length > 0 && mq.filter(x => t.lessons.indexOf(x.lesson) >= 0).length * 2 >= mq.length, end = pager(page(p, 'lesson/' + t.lessons[i]));
+      if (keeps && last && end.indexOf('href="#mission/' + cur.module.number + '"') < 0) wrongNext.push(cur.number + ' has no Mission button');
+      if (keeps && last && mq.length && end.indexOf('href="#module/' + cur.module.number + '/test"') < 0) wrongNext.push(cur.number + ' has no test button');
+      if (!keeps && last && test && nx && nx.doc && end.indexOf('href="#lesson/' + nx.slug + '" class="btn"') < 0) wrongNext.push(cur.number + ' has no next lesson beside the test');
+      const want = nx && nx.doc && !last ? 'lesson/' + nx.slug : !keeps && last && test ? 'module/' + cur.module.number + '/test' : keeps && last ? (test ? 'module/' + cur.module.number + '/test' : 'mission/' + cur.module.number) : nx && nx.doc ? 'lesson/' + nx.slug : 'tracks/' + t.id;
       if (out1 !== want) wrongNext.push(cur.number + ' -> ' + out1 + ', not ' + want);
       p = App.setRead(p, t.lessons[i], true);
     }
@@ -266,7 +271,181 @@ ok('pc report rejects junk', App.validPcReport({ schema: 2 }, C.lab.tools) === n
   // 6. flashcards
   ok('UX flashcards: the module opened last, else the next lesson\'s', App.defaultDeck(idx, E, '5') === (App.deckFor(idx, '5').length ? '5' : 'all') && App.defaultDeck(idx, E, null) === first.module.number && App.defaultDeck(idx, readAll(E, idx.lessons), null) === 'all');
   // 7. menu
-  ok('UX menu groups hold the nine pages once', App.NAV.length === 9 && new Set(App.NAV.map(x => x[0])).size === 9 && App.NAV_GROUPS.map(g => g[0]).join() === 'Learn,Practice,My work,Reference');
+  ok('UX menu groups hold the ten pages once', App.NAV.length === 10 && new Set(App.NAV.map(x => x[0])).size === 10 && App.NAV.every(x => App.parseRoute(idx, '#' + x[0]).view !== 'notfound' && App.navKey(App.parseRoute(idx, '#' + x[0])) === x[0]) && App.NAV_GROUPS.map(g => g[0]).join() === 'Learn,Practice,My work,Reference');
+})();
+// January 1, 2027 (audit R-17, MF-167): a learner can start and go on. What is expected is worked out from this copy's
+// pages, so a release with some modules passes too.
+(function () {
+  const E = App.emptyProgress(), at = (p, r, pc1) => App.renderRoute({ idx, A, progress: p, ui: {}, pc: pc1 || null, now: Date.parse('2026-12-30T00:00:00Z') }, '#' + r).html;
+  const T = h => '2026-12-' + h + 'T10:00:00.000Z', readAll = (p, ls) => ls.filter(l => l.doc).reduce((a, l) => App.setRead(a, l.slug, true), p);
+  const handIn = (p, n) => App.handInLatest(App.startAttempt(p, n, null, T('23')), n, T('24')), aside = (p, n) => App.setAside(p, n, true, T('25'));
+  const main = h => [...h.split('</header>')[0].split('class="stats"')[0].matchAll(/<(a|span|button)([^>]*class="btn primary"[^>]*|[^>]*class="btn"[^>]*)>/g)];
+  const mainOf = h => { const a = [...h.matchAll(/<a href="#([^"]+)" class="btn primary">([^<]*)</g)]; return a.length ? [a[0][1], a[0][2]] : null; };
+  const full = idx.lessons.every(l => l.doc) && idx.modules.every(m => m.mission.doc);
+  // MF-73: exam maps
+  const ex = at(E, 'exams'), maps = [['secplus', C.secplus]].concat(Object.keys(C.exammaps || {}).map(k => ['exam/' + k, C.exammaps[k]]));
+  ok('R17 Exam maps lists each map with its code, the date read and the coverage', maps.length === 3 && maps.every(([r, S]) => { const c = (ex.split('class="card exam-card"').find(x => x.indexOf('href="#' + r + '"') >= 0) || ''); return c.indexOf(S.exam) > 0 && c.indexOf(S.read) > 0 && c.indexOf('Of ' + S.summary.items + ' items') > 0 && c.indexOf('<b>' + S.summary.full + '</b>') > 0 && c.indexOf('<b>' + S.summary.partial + '</b>') > 0 && c.indexOf('<b>' + S.summary.none + '</b>') > 0; }));
+  ok('R17 the menu is marked on every map page, and #secplus still opens its map', ['exams'].concat(maps.map(x => x[0])).every(r => App.navKey(App.parseRoute(idx, '#' + r)) === 'exams') && at(E, 'secplus').indexOf('Security+ SY0-801 objectives and this course') > 0 && App.titleFor(idx, App.parseRoute(idx, '#exam/sc200')).indexOf('SC-200') > 0);
+  const found = q => App.searchCourse(idx, q, 50).pages.map(x => x.route), firstLink = q => (/<section class="card[\s\S]*?href="#([^"]+)"/.exec(at(E, 'search/' + encodeURIComponent(q))) || [])[1];
+  const want = { 'SC-200': 'exam/sc200', 'sc200': 'exam/sc200', 'CySA': 'exam/cysa', 'CySA+': 'exam/cysa', 'CS0-004': 'exam/cysa', 'SY0-801': 'secplus', 'SY0-701': 'secplus', 'Security+': 'secplus', 'flashcards': 'flashcards', 'lab setup': 'lab', 'role tracks': 'tracks', 'exam map': 'secplus', 'backup': 'progress', 'sec+': 'secplus', 'module test': 'home', 'quiz': 'home' };
+  Object.keys(want).forEach(q => ok('R17 search "' + q + '" shows ' + want[q] + ' first', found(q)[0] === want[q] && firstLink(q) === want[q]));
+  ok('R17 search "test" finds a page about the tests', found('test').indexOf('home') >= 0 && found('tests').indexOf('home') >= 0);
+  ok('R17 search finds each track by name', C.tracks.every(t => found(t.title).indexOf('tracks/' + t.id) >= 0));
+  ok('R17 search: a word that no page has shows no app page', !found('zzqqxx').length && !/Pages in the app/.test(at(E, 'search/phishing')) && /No matches/.test(at(E, 'search/zzqqxx')));
+  // MF-246
+  ok('R17 the menu opens the page on being stuck', App.parseRoute(idx, '#stuck').arg === App.STUCK_DOC && App.navKey(App.parseRoute(idx, '#doc/' + encodeURIComponent(App.STUCK_DOC))) === 'stuck');
+  // MF-93: seeds
+  for (const m of idx.modules.filter(x => x.mission.doc)) {
+    const n = m.number, h0 = at(E, 'mission/' + n), head = h => h.split('</header>')[0], p1 = App.startAttempt(E, n, 123456, T('23')), h1 = head(at(p1, 'mission/' + n)), opt = n === '14' ? 'SEED=123456' : '--seed 123456';
+    if (!m.mission.seeded) { ok('R17 Mission ' + n + ' has no seed and no seed line', !/my-seed|copy-seed/.test(h0 + h1)); continue; }
+    ok('R17 Mission ' + n + ': the head offers a seed, then shows it with the option its commands use', /id="my-seed"[\s\S]*data-action="mission-start"/.test(head(h0)) && h1.indexOf('seed <b>123456</b>') > 0 && h1.indexOf('data-copy="' + opt + '"') > 0 && h1.indexOf('<code>' + opt + '</code>') > 0 && !/data-action="mission-start"/.test(h1));
+    ok('R17 Mission ' + n + ': the head names the worked example', head(h0).split('seed ' + App.WORKED_SEED[n] + ',').length + head(h0).split('Seed ' + App.WORKED_SEED[n] + ' is').length === 3);
+    const txt = A.docs[m.mission.doc].text;   // the form of the option and the worked seed are the ones in this Mission's own commands
+    ok('R17 Mission ' + n + ': its commands take the option as printed', n === '14' ? /^\s*SEED=8\b/m.test(txt) && /make --seed "\$SEED"/.test(txt) : new RegExp('python3 mission' + n + '\\.py make +--seed ' + App.WORKED_SEED[n] + '(?!\\d)').test(txt));
+    ok('R17 Mission ' + n + ': a handed-in attempt offers a new one', /handed in<\/span>[\s\S]*data-action="mission-start"/.test(head(at(App.handInLatest(p1, n, T('24')), 'mission/' + n))));
+  }
+  ok('R17 every Mission lists the attempt card among its section buttons', idx.modules.filter(m => m.mission.doc).every(m => { const h = at(E, 'mission/' + m.number); return (h.match(/data-target="my-attempts"/g) || []).length === 2 && h.indexOf('id="my-attempts"') > 0; }));
+  // MF-74: the module test at the end of a module
+  for (const m of idx.modules.filter(x => x.mission.doc && App.moduleBlock(idx, x.number) && x.lessons.every(l => l.doc))) {
+    const n = m.number, last = m.lessons[m.lessons.length - 1].slug, pg = p => (at(p, 'lesson/' + last).match(/<nav class="pager"[\s\S]*?<\/nav>/) || [''])[0], r = App.parseRoute(idx, '#module/' + n + '/test'), taken = App.setTestScore(E, n, 70, T('20'));
+    ok('R17 module ' + n + ': the test is the main button after the last lesson, the Mission is beside it', new RegExp('href="#module/' + n + '/test" class="btn primary"').test(pg(E)) && new RegExp('href="#mission/' + n + '" class="btn"').test(pg(E)));
+    ok('R17 module ' + n + ': once the test is taken the Mission is the main button', new RegExp('href="#mission/' + n + '" class="btn primary"').test(pg(taken)) && new RegExp('href="#module/' + n + '/test" class="btn">Module test, best 70%').test(pg(taken)));
+    ok('R17 module ' + n + ': the address of the test names its card, and the Mission page tells its state', r.view === 'module' && r.arg === n && r.at.id === 'module-test' && at(E, 'module/' + n + '/test').indexOf('id="module-test"') > 0 && /Module test: not taken\. <a href="#module\/[^"]+\/test"/.test(at(E, 'mission/' + n)) && /Module test: best 70%\. <a /.test(at(taken, 'mission/' + n)));
+  }
+  // MF-67: a module set aside
+  const m0 = idx.byModule['0'], m1 = idx.byModule['1'], a0 = aside(E, '0'), reload = p => App.cleanProgress(JSON.parse(JSON.stringify(p)), idx);
+  if (m0.lessons.every(l => l.doc) && m1.lessons.length > 3 && m1.lessons.every(l => l.doc)) {
+    const p = readAll(a0, m1.lessons.slice(0, 3)), h = at(p, 'home'), mo = at(a0, 'module/0');
+    ok('R17 Module 0 set aside and 1.1 to 1.3 read: Continue names Lesson 1.4', App.nextLesson(idx, p).number === '1.4' && mainOf(h)[0] === 'lesson/' + m1.lessons[3].slug && /Continue: Lesson 1\.4/.test(mainOf(h)[1]));
+    ok('R17 set aside: no lesson is read, never complete, badge "set aside", an undo on the page', /<b>0 \/ /.test(at(a0, 'home')) && at(a0, 'home').indexOf('>set aside</span>') > 0 && m0.lessons.every(l => !App.isRead(a0, l.slug)) && /data-action="aside" data-on="0"/.test(mo) && !/data-on="1"/.test(mo));
+    const everything = aside(handIn(readAll(E, m0.lessons), '0'), '0');
+    ok('R17 set aside wins over done in the badge, and the read count stays', App.moduleState(idx, everything, m0).pill[0] === 'set aside' && App.moduleState(idx, everything, m0).complete === false && App.moduleStats(m0, everything).read === m0.lessons.length);
+    const back = App.setAside(a0, '0', false, T('26'));
+    ok('R17 undo brings Module 0 back, also when the clock was set back', App.nextLesson(idx, back).slug === m0.lessons[0].slug && App.nextLesson(idx, App.setAside(a0, '0', false, T('01'))).slug === m0.lessons[0].slug && /data-on="1"/.test(at(back, 'module/0')));
+    ok('R17 the Module 0 page links to Module 1', /start at <a href="#module\/1">Module 1<\/a>/.test(at(E, 'module/0')));
+    ok('R17 the progress page does not count a module set aside as left', /1 module you set aside is not counted here/.test(at(a0, 'progress')) && at(a0, 'progress').indexOf('set aside</span></th>') > 0);
+    ok('R17 after a Mission the way on passes over modules set aside', App.nextModule(idx, aside(E, '1'), '0').number === '2' && App.nextModule(idx, E, '0').number === '1');
+    // the other switch, settings.m0
+    const t = C.tracks.find(x => x.lessons.some(s => idx.bySlug[s].module === m0)), tp = t && readAll(App.setSetting(E, 'track', t.id), t.lessons.map(s => idx.bySlug[s]).filter(l => l.module !== m0).slice(0, -1));   // left: Module 0 and one more lesson
+    if (t) {
+      const A0 = aside(tp, '0'), put = App.setM0(A0, 'in', T('27')), undone = App.setAside(App.setM0(A0, 'out', T('26')), '0', false, T('27'));
+      ok('R17 track with Module 0: set aside passes over it, and the track page offers to put it back', App.nextLesson(idx, A0).module !== m0 && /data-m0="in"/.test(at(A0, 'tracks/' + t.id)) && at(A0, 'home').indexOf('/ ' + t.lessons.length + '</b>') > 0);
+      ok('R17 the two switches never contradict each other', !App.isAside(put, '0') && App.nextLesson(idx, put).module === m0 && !App.isAside(undone, '0') && App.nextLesson(idx, undone).module === m0 && undone.settings.m0 === 'in' && /data-m0="out"/.test(at(undone, 'tracks/' + t.id)));
+    }
+  }
+  const junk = [{ on: 5 }, { off: T('01') }, 'x', [], null, { on: 'soon' }].map(x => App.cleanProgress({ version: 4, lessons: {}, modules: { 0: { aside: x } } }, idx).modules['0']);
+  ok('R17 junk in aside is dropped', junk.every(x => x === undefined));
+  // MF-69: every state of the home page and of a followed track has a main button that leads somewhere
+  const ready = (p, g) => App.setWriteupReady(App.setWriteupField(p, g, 'result', 'x'), g, '2026-12-30');
+  const good = (p, tr) => ['home'].concat(tr ? ['tracks/' + tr] : []).map(r => { const h = at(p, r), b = mainOf(h), head = h.split('class="stats"')[0].split('</header>')[0]; return !b ? r + ' has no main button' : App.parseRoute(idx, '#' + b[0].replace(/&amp;/g, '&')).view === 'notfound' ? r + ' leads to ' + b[0] : /<span class="btn/.test(head) ? r + ' has a dead button' : b[0] === App.nextStep(idx, p).main[0] ? '' : r + ' shows another step'; }).filter(Boolean).join('; ');
+  for (const id of [null].concat(C.tracks.map(t => t.id))) {
+    let p = id ? App.setSetting(E, 'track', id) : E, steps = 0, bad = '', kinds = [], order = [];
+    const limit = idx.lessons.length + 2 * idx.modules.length + 20, tk = App.trackOf(idx, p), taken = [];
+    const tests = idx.modules.filter(m => (m.test || []).length && (!tk || (tk.modules[m.number] && m.test.filter(x => tk.set[x.lesson]).length * 2 >= m.test.length)) && m.lessons.some(l => !tk || tk.set[l.slug])).map(m => m.number);
+    for (; steps < limit; steps++) {
+      const s = App.nextStep(idx, p); if (kinds[kinds.length - 1] !== s.kind) kinds.push(s.kind);
+      if (steps % 7 === 0 || s.kind !== 'lesson') bad = bad || good(p, id);
+      const beside = s.kind === 'portfolio' || s.kind === 'done' ? [s.also, s.more].find(x => x && /^module\/.*\/test$/.test(x[0])) : null;   // the test of a last module whose Mission the track does not keep
+      if (beside) { const n = beside[0].split('/')[1]; taken.push(n); p = App.setTestScore(p, n, 80, T('22')); continue; }
+      if (s.kind === 'done') break;
+      if (s.kind === 'lesson') p = App.setRead(p, s.lesson.slug, true);
+      else if (s.kind === 'test') { taken.push(s.module.number); if (s.main[0] !== 'module/' + s.module.number + '/test' || !s.also || (s.lesson && ![s.also, s.more].some(x => x && x[0] === 'lesson/' + s.lesson.slug)) || (App.missionStatus(p, s.module.number).state !== 'handed in' && (!tk || tk.kept[s.module.number]) && s.also[0] !== 'mission/' + s.module.number)) bad = bad || 'wrong buttons at the test of ' + s.module.number; p = App.setTestScore(p, s.module.number, 80, T('22')); }
+      else if (s.kind === 'mission') { order.push(s.module.number); if (s.lesson && (!s.also || s.also[0] !== 'lesson/' + s.lesson.slug)) bad = bad || 'no next lesson beside Mission ' + s.module.number; p = handIn(p, s.module.number); }
+      else p = ready(p, s.goal.number);
+    }
+    const tr = App.trackOf(idx, p), keep = idx.modules.filter(m => m.mission.doc && (!tr || tr.kept[m.number])).map(m => m.number);
+    ok('R17 ' + (id || 'whole course') + ': following the main button ends at "done" ' + bad, !bad && steps < limit && kinds[kinds.length - 1] === 'done');
+    ok('R17 ' + (id || 'whole course') + ': it offers each Mission of the route once ' + order.join(), order.slice().sort().join() === keep.slice().sort().join());
+    ok('R17 ' + (id || 'whole course') + ': it offers each test once whose questions the route teaches, none else ' + taken.join(), taken.slice().sort().join() === tests.slice().sort().join());
+    ok('R17 ' + (id || 'whole course') + ': no optional lesson was needed, and the note names them', idx.lessons.every(l => !l.optional || !App.isRead(p, l.slug)) && (!!id || !idx.lessons.some(l => l.optional && l.doc) || /optional lessons still unread, the first is/.test(at(p, 'home'))));
+    ok('R17 ' + (id || 'whole course') + ': at the end it says so', /You are done:/.test(at(p, 'home')) && mainOf(at(p, 'home'))[0] === 'portfolio');
+    const base = id ? App.setSetting(E, 'track', id) : E, allRead = readAll(base, tr ? tr.lessons : idx.lessons), sA = App.nextStep(idx, allRead);
+    const sB = App.nextStep(idx, tests.reduce((a, n) => App.setTestScore(a, n, 80, T('22')), allRead));
+    ok('R17 ' + (id || 'whole course') + ': all lessons read, the test and the Mission of the first open Mission are the buttons', !keep.length || (tests.indexOf(sA.module.number) >= 0 ? sA.kind === 'test' && sA.also[0] === 'mission/' + sA.module.number : sA.kind === 'mission') && sA.module.number === sB.module.number);
+    ok('R17 ' + (id || 'whole course') + ': all lessons read and tests taken, the first open Mission is the main button', !good(allRead, id) && (!keep.length || (sB.kind === 'mission' && sB.module.number === (tr ? tr.order.map(m => m.number).filter(n => keep.indexOf(n) >= 0) : keep)[0])));
+    // the same way for a learner who never takes a test: the second button at a test, the main one everywhere else
+    let q = base, seen = 0, n = 0, wrong = '';
+    for (; n < limit; n++) {
+      const s = App.nextStep(idx, q); wrong = wrong || good(q, id); if (s.kind === 'done') break;
+      const go = s.kind === 'test' ? s.also[0] : s.main[0];
+      if (s.kind === 'test') { seen++; if (go.indexOf('module/') === 0) wrong = wrong || 'nothing but the test at ' + s.main[0]; }
+      q = go.indexOf('lesson/') === 0 ? App.setRead(q, go.slice(7), true) : go.indexOf('mission/') === 0 ? handIn(q, go.slice(8)) : ready(q, s.goal.number);
+    }
+    const noT = tests.length, hN = at(q, 'home');
+    ok('R17 ' + (id || 'whole course') + ': a learner who takes no test reaches the end too, and the end names the tests ' + wrong, !wrong && n < limit && (!noT || (seen >= noT - 1 && hN.indexOf((noT === 1 ? 'One module test is' : noT + ' module tests are') + ' not taken: <a href="#module/' + tests[0] + '/test">') > 0 && !/You are done:/.test(hN))));
+    const allAside = idx.modules.reduce((q, m) => aside(q, m.number), base);
+    ok('R17 ' + (id || 'whole course') + ': everything set aside still has a main button', !good(allAside, id) && !/class="bar"[^>]*NaN/.test(at(allAside, 'home')) && at(allAside, 'progress').indexOf('nothing.') > 0);
+  }
+  if (full) {
+    const r0 = readAll(E, m0.lessons), hr = at(r0, 'home'), d0 = App.setTestScore(r0, '0', 80, T('20')), h = at(d0, 'home'), s = App.nextStep(idx, d0);
+    ok('R17 Module 0 read, no test taken: the test first, Mission 0 and Lesson 1.1 beside it, as on the last lesson', mainOf(hr)[0] === 'module/0/test' && hr.indexOf('<a href="#mission/0" class="btn">Mission 0<') > 0 && hr.indexOf('<a href="#lesson/' + m1.lessons[0].slug + '" class="btn">Next lesson: Lesson 1.1') > 0 && at(r0, 'lesson/' + m0.lessons[m0.lessons.length - 1].slug).indexOf('href="#module/0/test" class="btn primary"') > 0);
+    // a module that ends in optional lessons: its last needed lesson has the test, the optional one beside it
+    const tail = idx.modules.map(m => [m, m.lessons.map(l => idx.bySlug[l.slug])]).filter(([, ls]) => ls[ls.length - 1].optional), pager = (p, l) => (at(p, 'lesson/' + l.slug).match(/<nav class="pager"[\s\S]*?<\/nav>/) || [''])[0];
+    ok('R17 the last needed lesson before optional ones offers the test, and the Mission once it is taken: ' + tail.map(x => x[0].number).join(), tail.length >= 10 && tail.every(([m, ls]) => { const i = ls.length - 1 - ls.slice().reverse().findIndex(l => !l.optional), a = pager(E, ls[i]), b = pager(App.setTestScore(E, m.number, 70, T('20')), ls[i]), side = 'href="#lesson/' + ls[i + 1].slug + '" class="btn">Optional: Lesson ' + ls[i + 1].number;
+      return [a, b].every(x => x.indexOf(side) > 0) && a.indexOf('href="#module/' + m.number + '/test" class="btn primary"') > 0 && a.indexOf('href="#mission/' + m.number + '" class="btn"') > 0 && b.indexOf('href="#mission/' + m.number + '" class="btn primary"') > 0 && pager(E, ls[i - 1]).indexOf('/test"') < 0; }));
+    ok('R17 Module 0 read: Mission 0 first, Lesson 1.1 one click away', mainOf(h)[0] === 'mission/0' && s.also[0] === 'lesson/' + m1.lessons[0].slug && h.indexOf('<a href="#lesson/' + m1.lessons[0].slug + '" class="btn">Next lesson: Lesson 1.1') > 0);
+    const on = App.nextStep(idx, App.setRead(d0, m1.lessons[0].slug, true));
+    ok('R17 a learner who goes on to Module 1 keeps the lesson as main button and Mission 0 beside it', on.main[0] === 'lesson/' + m1.lessons[1].slug && on.also[0] === 'mission/0');
+    ok('R17 a Mission of a module set aside is passed over', App.nextStep(idx, aside(d0, '0')).main[0] === 'lesson/' + m1.lessons[0].slug && !App.nextStep(idx, aside(d0, '0')).also);
+    const five = idx.byModule['5'], opt = five.lessons.map(l => idx.bySlug[l.slug]).filter(l => l.optional), need = five.lessons.map(l => idx.bySlug[l.slug]).filter(l => !l.optional), before = idx.modules.slice(0, 5).reduce((q, m) => handIn(readAll(q, m.lessons), m.number), App.setTestScore(E, '5', 80, T('20'))), o5 = App.nextStep(idx, readAll(before, need));
+    ok('R17 an unread optional lesson does not hold up the Mission, and is named', opt.length === 1 && o5.main[0] === 'mission/5' && o5.optional.map(l => l.slug).join() === opt[0].slug && at(readAll(before, need), 'home').indexOf('Optional and still unread: <a href="#lesson/' + opt[0].slug + '"') > 0);
+    const end = idx.modules.reduce((q, m) => handIn(readAll(q, m.lessons), m.number), E), six = [1, 2, 3, 4, 5, 6].reduce((q, c) => ready(q, 'c' + c), end);
+    ok('R17 after the last Mission come the portfolio and the capstones, Capstone 7 with the release ZIP named', App.nextStep(idx, end).main[0] === 'portfolio' && /Capstone 1/.test(App.nextStep(idx, end).also[1]) && /^The Northstar range: (?!The Northstar range)/.test(App.nextStep(idx, six).also[1]) && /only from the release ZIP/.test(at(six, 'home')) && App.nextStep(idx, ready(six, 'c7')).kind === 'done');
+  }
+  // after the second reader: a project set aside is not "marked ready"; Module 0 by a name that reads in a sentence; the seed box
+  for (const t of C.tracks.filter(x => x.project && x.project.missions && x.project.missions.every(n => idx.byModule[n] && idx.byModule[n].mission.doc))) {
+    const base0 = idx.modules.filter(m => m.mission.doc).reduce((q, m) => handIn(q, m.number), readAll(App.setSetting(E, 'track', t.id), idx.lessons)), base = idx.modules.reduce((q, m) => App.setTestScore(q, m.number, 80, T('20')), base0), P = t.project.missions, all0 = P.reduce(ready, base0), off = P.reduce(aside, base), some = ready(aside(base, P[0]), P[1]), all = P.reduce(ready, base);
+    const note = p => (/class="small step-note">([\s\S]*?)<\/p>/.exec(at(p, 'home')) || [])[1] || '';
+    ok('R17 ' + t.id + ': tests not taken: the end does not say "You are done"', (n => App.nextStep(idx, all0).kind === 'done' && (full ? n > 1 : true) && (n ? !/You are done/.test(note(all0)) && /The needed work is done:[\s\S]*module tests? (is|are) not taken/.test(note(all0)) : /You are done:/.test(note(all0))))(App.nextStep(idx, all0).noTest.length));
+    ok('R17 ' + t.id + ': project Missions set aside and no write-up: not "marked ready", the project is named as set aside', App.nextStep(idx, off).kind === 'done' && !/marked ready|You are done/.test(note(off)) && P.every(n => note(off).indexOf('href="#module/' + n + '"') > 0) && /project is set aside/.test(note(off)));
+    ok('R17 ' + t.id + ': one project Mission set aside, the other ready: the project is not "marked ready"', App.nextStep(idx, some).kind === 'done' && !/marked ready|You are done/.test(note(some)) && /project is set aside in part/.test(note(some)));
+    ok('R17 ' + t.id + ': both write-ups ready: the project is marked ready, also when a module is set aside after that', /You are done:[\s\S]*its project is marked ready/.test(note(all)) && /its project is marked ready/.test(note(aside(all, P[0]))));
+  }
+  if (m0.lessons.every(l => l.doc) && m0.mission.doc) {
+    const name = 'Module 0 (' + m0.title + ')', d0 = readAll(E, m0.lessons);
+    ok('R17 in a sentence Module 0 is called by its number and subject', at(aside(E, '0'), 'home').indexOf('Set aside: <a href="#module/0">' + name + '</a>. Continue') > 0 && (!idx.byModule['1'].lessons[0].doc || at(d0, 'home').indexOf('You have read the lessons of ' + name + '.') > 0) && at(E, 'mission/0').indexOf('on the ' + name + ' page') > 0 &&
+      (C.checkpoints || []).filter(c => c.covers[0] === '0').every(c => at(E, 'checkpoint/' + c.number).indexOf('every module from ' + name + ' to ') > 0) && m0.title.length > 3);
+  }
+  for (const m of idx.modules.filter(x => x.mission.doc && App.WORKED_FIRST.indexOf(x.number) >= 0)) {
+    const n = m.number, w = App.WORKED_SEED[n], box = h => h.split('id="my-seed"')[1].split('</div>')[0], b = box(at(App.startAttempt(E, n, 123456, T('23')), 'mission/' + n));
+    ok('R17 Mission ' + n + ': the seed box says first the printed seed, then make again with the own seed in a new folder', b.indexOf('First do the tasks with seed ' + w + ', the one printed on this page') > 0 && b.indexOf('First do') < b.indexOf('<code>python3 mission' + n + '.py make --seed 123456 --out state-123456</code>') && !/in place of the seed printed/.test(b) && /First do the tasks with seed/.test(box(at(E, 'mission/' + n))));
+    ok('R17 Mission ' + n + ': --out is what its own make command uses', A.docs[m.mission.doc].text.indexOf('python3 mission' + n + '.py make --seed ' + w + ' --out state') >= 0);
+  }
+  // the card before the first lesson
+  const h0 = at(E, 'home'), card = (h0.split('id="before-you-start"')[1] || '').split('</section>')[0], ck = C.lab.check, g = ck.find(x => x.id === 'guest'), w = ck.find(x => x.id === 'wsl'), big = ck.find(x => x.id === 'three'), tried = 'We ran all labs but one on a PC with 32 GB; the smaller sizes are worked out.';
+  ok('R17 a new visitor sees the hours, the computer and the first step', /size-note">The whole course is long: [\s\S]*hours of lessons[\s\S]*of Missions/.test(card) && card.indexOf(w.fits + ' GB of memory is enough') > 0 && card.indexOf('One fits with ' + g.fits + ' GB; ' + g.tight + ' GB is tight.') > 0 && card.indexOf('A few labs need ' + (big.tight || big.fits) + ' GB or more') > 0 && card.indexOf(tried) > 0 && /WSL2, which is Linux inside Windows/.test(card) && /a virtual machine: a whole computer in a window, run by the program VirtualBox\. The course calls it a lab machine/.test(card) && card.indexOf('virtual machine') < card.indexOf('lab machine') && card.indexOf('00_Shared_Setup.html/~What computer you need') < 0 && /href="#doc\/[^"]*00_Shared_Setup/.test(card) && card.indexOf('href="#lesson/' + App.nextLesson(idx, E).slug + '"') > 0 && (h0.match(/size-note/g) || []).length === 1);
+  ok('R17 the two notes on what the course is stand on the page once, before and after the first lesson', [h0, at(App.setRead(E, s0, true), 'home')].every(h => (h.match(/level-note/g) || []).length === 1 && (h.match(/promise-note/g) || []).length === 1) && h0.indexOf('before-you-start') < h0.indexOf('level-note'));
+  const h1 = at(App.setRead(E, s0, true), 'home');
+  ok('R17 the card is gone once a lesson is read, and the hours stay on the page', h1.indexOf('before-you-start') < 0 && (h1.match(/size-note/g) || []).length === 1);
+  ok('R17 a new track learner sees the hours of the track', C.tracks.every(t => (at(App.setSetting(E, 'track', t.id), 'home').split('id="before-you-start"')[1] || '').indexOf(t.lessons.length + ' lessons, about ' + Math.round(t.minutes / 60) + ' hours') > 0));
+  // MF-167: the PC check judges
+  const rep = (ram, disk) => ({ schema: 1, academy: 'northstar', checkedAt: '2026-12-30T00:00:00Z', hardware: { ramGiB: ram, cpuThreads: 4, courseDiskFreeGiB: disk, virtualizationReportedEnabled: true }, tools: {} });
+  const fit = (ram, disk) => { const h = at(E, 'lab', rep(ram, disk)); return ck.map(x => (new RegExp('<li data-fit="' + x.id + '"><span class="badge [a-z]*">([^<]*)<').exec(h) || [])[1]).join(); };
+  // What is expected is worked out from the rows of computer_needs.json, whatever their number: a size in GB as sold.
+  const expect = (rows, gb, disk) => rows.map(x => gb >= x.fits && disk >= x.disk ? 'fits' : x.tight && gb >= x.tight && gb < x.fits && disk >= x.disk ? 'tight' : 'does not fit').join(), word = { fits: 'fits', tight: 'tight', no: 'does not fit', unknown: 'unknown' };
+  ok('R17 PC check: every row is judged by its own figures, at 4, 8, 16, 24 and 32 GiB', [4, 8, 16, 24, 32].every(r => [30, 50, 70, 100, 130, 200].every(d => fit(r, d) === expect(ck, r, d))) && new Set([4, 8, 16, 24].map(r => fit(r, 200))).size === 4 && fit(32, 200) === ck.map(() => 'fits').join());
+  const made = [{ id: 'x1', name: 'A row nobody has met', tight: null, fits: 16, disk: 150 }, { id: 'x2', name: 'No mark for tight', fits: 24, disk: 60 }, { id: 'constructor', name: 'No disk', tight: 8, fits: 16, disk: null }];
+  ok('R17 PC check: rows with new ids, without a tight size or a disk figure, work too', [4, 8, 16, 24].every(r => made.map(x => word[App.labFit(x, { ramGiB: r, courseDiskFreeGiB: 200 }).kind]).join() === expect(made, r, 200)) &&
+    (() => { const C2 = Object.assign({}, C, { lab: Object.assign({}, C.lab, { check: ck.concat(made) }) }), h = App.renderRoute({ idx: App.buildIndex(C2, A), A, progress: E, ui: {}, pc: rep(4, 200), now: 0 }, '#lab').html; return (h.match(/<li data-fit=/g) || []).length === ck.length + 3 && !/undefined|null GB|NaN/.test(h) && made.every(x => h.split('<li data-fit="' + x.id + '">')[1].split('</li>')[0].indexOf('Every lab with a virtual machine or a container</a>') > 0); })());
+  ok('R17 PC check: "tight" names the least and the size that fits, also on a PC between them', [4, 8, 12, 16, 20].every(r => { const h = at(E, 'lab', rep(r, 200)); return ck.filter(c => App.labFit(c, { ramGiB: r, courseDiskFreeGiB: 200 }).kind === 'tight').every(x => { const li = h.split('<li data-fit="' + x.id + '">')[1].split('</li>')[0]; return li.indexOf('The least is ' + x.tight + ' GB of memory') > 0 && li.indexOf('It fits on a PC with ' + x.fits + ' GB') > 0 && !/This is the least|not tried/.test(li); }); }) && expect(ck, 12, 200).indexOf('tight') > 0 && at(E, 'lab', rep(16, 200)).indexOf(tried) > 0);
+  ok('R17 PC check: a PC sold with 8 or 16 GB reports less and is still counted as that', fit(7.7, 200) === fit(8, 200) && fit(7, 200) === fit(8, 200) && fit(15.4, 200) === fit(16, 200) && fit(6, 200) !== fit(8, 200));
+  ok('R17 PC check: a missing figure is unknown and gives no advice', [fit(null, 200), fit(16, null), fit(null, null)].every(x => x === ck.map(() => 'unknown').join()) && !/Another way to do the work|Close other programs/.test(at(E, 'lab', rep(null, 200)) + at(E, 'lab', rep(16, null))));
+  const low = at(E, 'lab', rep(8, 30)), small = at(E, 'lab', rep(4, 3));
+  ok('R17 PC check: too little space does not fit, and says it is the course drive only', /course drive has 30 GiB/.test(low) && /measured on the drive that holds the course, and no other drive/.test(low) && /does not prove that a VM/.test(low) && /does not prove that a VM/.test(small));
+  const secs = [...small.split('class="lab-fit"')[1].split('</ul>')[0].matchAll(/href="#((mission|lesson|doc)\/[^"~]+)\/~([^"]+)"/g)].map(x => [x[1], decodeURIComponent(x[3].replace(/&#39;/g, "'"))]);
+  ok('R17 PC check: every "does not fit" links a section that is there', secs.length >= ck.length && secs.every(([r, t]) => { const q = App.parseRoute(idx, '#' + r + '/~' + encodeURIComponent(t)), key = q.view === 'mission' ? idx.byModule[q.arg].mission.doc : q.view === 'lesson' ? idx.bySlug[q.arg].doc : q.arg; return q.at && q.at.heading === t && A.docs[key].html.replace(/&#39;|&#x27;/g, "'").indexOf('<h2>' + t + '</h2>') > 0; }));
+  ok('R17 PC check: three machines that do not fit also name the way without them in Lesson 6.1', !full || /href="#lesson\/firewalls\/~Before%20you%20start">Lesson 6\.1,[\s\S]*Mission C/.test(small.split('<li data-fit="three">')[1].split('</li>')[0]));
+  // Continue and the lesson pager on a track agree about modules set aside
+  for (const t of C.tracks) { const tr = App.trackOf(idx, App.setSetting(E, 'track', t.id)), wrong = [];
+    for (const m of tr.order) { const p = aside(App.setSetting(E, 'track', t.id), m.number); tr.lessons.forEach(l => { if (l.module === m || !l.doc) return; const nav = (at(p, 'lesson/' + l.slug).match(/<nav class="pager"[\s\S]*?<\/nav>/) || [''])[0].split('data-action="toggle-read"')[1] || '', to = /href="#lesson\/([a-z0-9-]+)"/.exec(nav); if (to && idx.bySlug[to[1]].module === m) wrong.push(l.number + ' to ' + to[1]); }); }
+    ok('R17 track ' + t.id + ': no lesson goes on into a module set aside ' + wrong.slice(0, 3).join(), !wrong.length); }
+  { // a Markdown link page.md#heading opens that heading: every one in the course names a heading that is there
+    const links = Object.keys(A.docs).flatMap(k => [...A.docs[k].html.matchAll(/<a href="[^"]*#([^"]+)" data-doc="([^"]+)"/g)].map(x => [k, x[2], x[1]])), plain = h => h.replace(/<[^>]+>/g, '').replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+    const bad = links.filter(([, doc, frag]) => { const key = doc.replace(/\.md$/, '.html'), r = App.fragmentRoute(App.routeOfDoc(idx, key), frag), q = App.parseRoute(idx, '#' + r), d = A.docs[key]; return !d || !q.at || q.at.heading !== '#' + frag || ![...d.html.matchAll(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/g)].some(x => App.headingSlug(plain(x[1])) === frag); });
+    ok('R17 every link to a heading of another page names a heading that is there (' + links.length + ') ' + JSON.stringify(bad.slice(0, 3)), !bad.length && (!full || links.length >= 10));
+    ok('R17 a page without headings to open, and a link without a heading, keep their address', App.fragmentRoute('library', 'x') === 'library' && App.fragmentRoute('module/1', 'x') === 'module/1' && App.fragmentRoute('lesson/a', '') === 'lesson/a' && App.headingSlug("Mac, or Windows on an ARM processor") === 'mac-or-windows-on-an-arm-processor');
+  }
+  ok('R17 an address with a section of an unknown page is not found', App.parseRoute(idx, '#lesson/nope/~x').view === 'notfound' && App.parseRoute(idx, '#module/99/test').view === 'notfound');
 })();
 const sr2 = App.searchCourse(idx, 'phishing', 50);
 ok('search finds phishing', sr2.total > 0 && sr2.docs.every(d => d.route));
@@ -660,7 +839,7 @@ function wuDir(name, files, dirs) {
   files = files || {}; dirs = dirs || {};
   function fh(n) {
     return { kind: 'file', name: n,
-      getFile: async function () { const t = files[n]; return { size: Buffer.byteLength(t), text: async () => t }; },
+      getFile: async function () { const t = files[n]; return { size: Buffer.byteLength(t), text: async () => t, arrayBuffer: async () => new Uint8Array(Buffer.from(t)).buffer }; },
       createWritable: async function () { let buf = ''; return { write: async t => { buf += (typeof t === 'string' ? t : t.__text); }, close: async () => { files[n] = buf; }, abort: async () => {} }; } };
   }
   const d = { kind: 'directory', name: name, files: files, dirs: dirs,
@@ -668,6 +847,13 @@ function wuDir(name, files, dirs) {
     getDirectoryHandle: async function (n, o) { if (!dirs[n]) { if (!(o && o.create)) { const e = new Error('nf'); e.name = 'NotFoundError'; throw e; } dirs[n] = wuDir(n); } return dirs[n]; },
     values: async function* () { for (const n of Object.keys(dirs)) yield dirs[n]; for (const n of Object.keys(files)) yield fh(n); } };
   return d;
+}
+// The five sections of Lesson 28.3 stand in every write-up that has something in them, and in none that is untouched (MF-122)
+const wuFive = ['What it is', 'Reproduce', 'Evidence', 'Skills shown', 'What it does not show'];
+function wuHasFive(m) {
+  const E = App.emptyProgress(), full = ['summary', 'reproduce', 'evidence', 'skills', 'notshow'].reduce((p, k) => App.setWriteupField(p, m.number, k, 'my ' + k), E);
+  const md = App.writeupMarkdown(idx, full, m), none = App.writeupMarkdown(idx, E, m);
+  return wuFive.every(s => md.indexOf('\n## ' + s + '\n') >= 0) && !/^## /m.test(none);
 }
 const wuMissions = idx.modules.filter(m => m.mission.doc);
 const wuM = idx.byModule['3'] && idx.byModule['3'].mission.doc ? idx.byModule['3'] : wuMissions[0];
@@ -679,7 +865,7 @@ const wuM = idx.byModule['3'] && idx.byModule['3'].mission.doc ? idx.byModule['3
     if (/<section class="card publish" id="publish">/.test(h) && h.indexOf('href="#writeup/' + m.number + '"') >= 0) cards++;
     if (App.missionTasks(A.docs[m.mission.doc].text).length) steps++;
     const md = App.writeupMarkdown(idx, E, m);
-    if (['What it is', 'Reproduce', 'Evidence', 'Skills shown', 'What it does not show'].every(s => md.indexOf('\n## ' + s + '\n') >= 0)) five++;
+    if (wuHasFive(m)) five++;
     if (/course lab, FAKE data/.test(md.split('\n')[0]) && md.indexOf('northstar-export:') > 0 && md.indexOf('\u2014') < 0) fake++;
   }
   ok('WU every Mission page has the Publish it on GitHub card linking its write-up', cards === wuMissions.length);
@@ -711,33 +897,14 @@ const wuM = idx.byModule['3'] && idx.byModule['3'].mission.doc ? idx.byModule['3
   ok('WU front page links the ready write-up', front.indexOf('# Sam: security lab portfolio') === 0 && front.indexOf('](' + App.writeupFolder(wuM) + '/README.md)') > 0);
   const S = t => App.scrubText(t).map(x => x.level + ':' + x.kind.split(':')[0]);
   const has = (t, lv, kind) => App.scrubText(t).some(x => x.level === lv && x.kind.indexOf(kind) === 0);
-  ok('WU scrub blocks passwords, keys, hashes and tokens', has('password = Winter2026!', 'block', 'Looks like a password') && has('-----BEGIN OPENSSH PRIVATE KEY-----', 'block', 'Private key') &&
+  ok('WU scrub blocks passwords, keys, hashes and tokens', has('password = Winter2026!', 'block', 'Looks like a password') && has('-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXk', 'block', 'Private key') && has('-----BEGIN OPENSSH PRIVATE KEY-----', 'warn', 'Private key') &&
     has('root:$6$abcdefgh$xyzxyzxyzxyz:19000', 'block', 'Password hash') && has('AKIAIOSFODNN7EXAMPLE', 'block', 'Cloud access key') &&
     has('ghp_' + 'a'.repeat(36), 'block', 'Access token') && has('sshpass -p hunter22 ssh x', 'block', 'Password typed'));
   ok('WU scrub warns on user paths, emails, public IPs and long hashes', has('C:\\Users\\owner\\Desktop', 'warn', 'Your Windows user name') && has('mail sam@gmail.com', 'warn', 'Email') &&
     has('dns 8.8.8.8 answered', 'warn', 'Public IP') && has('d41d8cd98f00b204e9800998ecf8427e', 'warn', 'Long hash'));
   ok('WU scrub leaves lab and placeholder values alone', S('C:\\Users\\Public and sam@example.com and 203.0.113.5 and password: [REDACTED] and kernel 6.8.0.45 and password = $PASS').length === 0 &&
     S('target 192.168.56.10').join() === 'info:Private lab address');
-  // December 31, 2026 (MF-123): a keyword inside a longer name, the usual command lines and addresses; and what must stay silent
-  const mustBlock = ['DB_PASSWORD=Winter2026!', 'export PGPASSWORD=hunter22', 'PGPASSWORD="a b c d"', 'aws_secret_access_key = wJalrXUtnFEMI/K7MDENG', 'DB_PASSWORD=${DB_PASSWORD:-Winter2026!}',
-    'net user jlee Winter2026! /add', 'net user "Jordan Lee" Winter2026!', 'curl -u admin:Winter2026! https://db01.lab.test', 'curl -sk -u "admin:Winter2026!" https://db01', 'curl --user=admin:hunter22 http://x',
-    'git clone https://sam:hunter22@git.example.com/x.git', 'postgres://app:hunter22@db01/bookings', 'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0',
-    'ConvertTo-SecureString "Winter2026!" -AsPlainText -Force', 'ConvertTo-SecureString -String \'Winter2026!\' -AsPlainText -Force', '-----BEGIN PGP PRIVATE KEY BLOCK-----', '"db_password": "Winter2026!"', "$password = 'os.getenv'",
-    // the second reader's list, December 31, 2026
-    'password=your-Summer2026', 'password=Your_Real_Pass_99', 'password=<Winter2026!', 'Password=Winter2026()', 'ConvertTo-SecureString -AsPlainText "Winter2026!" -Force', 'mount --password Winter2026!', 'DB_PASS=Winter2026!',
-    'SECRET_KEY="a1b2c3d4e5"', '**Password:** Winter2026!', 'mysqldump -u root -pHunter22', 'net user /add jlee Winter2026!', 'net user jlee letmein /add', 'mysqladmin -phunter22 status',
-    'ConvertTo-SecureString -AsPlainText:$true "Winter2026!"', 'ConvertTo-SecureString letmein -AsPlainText -Force', 'SMTP_PASS=hunter22', 'mount --password "Winter2026!"', 'secret = Winter2026()'];
-  mustBlock.forEach(t => ok('WU scrub blocks: ' + t, App.scrubText(t).some(x => x.level === 'block')));
-  mustBlock.filter(t => !/PRIVATE KEY/.test(t)).forEach(t => ok('WU scrub fix leaves nothing to block: ' + t,
-    !App.scrubText(App.scrubText(t).filter(x => x.level === 'block' && x.fix !== null).reduce((a, x) => a.replace(x.match, () => x.fix), t)).some(x => x.level === 'block')));
-  ['password policy: minimum 14 characters', 'max_tokens=4096', 'password = $PASS', 'DB_PASSWORD=${DB_PASSWORD}', 'DB_PASSWORD=${DB_PASSWORD:?set it first}', 'DB_PASSWORD=${DB_PASSWORD:-}', 'password: [REDACTED]',
-    'password = os.environ["DB_PASSWORD"]', "token = os.getenv('API_TOKEN')", 'password = getpass.getpass()', 'secret = get_secret(name)', '$password = Read-Host -AsSecureString', 'curl -u "$USER:$PASS" https://db01',
-    'curl -s http://127.0.0.1:8000/login', 'net user jlee', 'net user jlee /delete', 'net user jlee *', 'https://$USER:$TOKEN@git.example.com', 'The Bearer token goes in the header', 'the password is required', 'http://localhost:8080/@me',
-    'ConvertTo-SecureString $plain -AsPlainText -Force', 'token: ${{ secrets.GITHUB_TOKEN }}',
-    'net user jlee | findstr Password', 'net user jlee > before.txt', 'net user jlee 2>&1', 'I ran net user jlee to check', 'id_token: missing', 'password = your-password-here', 'API_KEY=YOUR_API_KEY', 'password=<your password>',
-    'use --password only in a lab', '**Password:** kept in the vault',
-    'first-pass: quick triage', 'two-pass: slow', 'low_pass = 5000Hz', 'checks_pass: 1200', 'mount --password "$DB_PASS"', 'mount --password="$DB_PASS"', "mount --password '<password>'", 'secret = base64.b64decode(x)', 'token = sha256(data)',
-    'token = sha256("data")', 'password = hash_password2(pw)', '**Password:** SHA-256 hashed', '**Password:** AES-256 encrypted', 'net user jlee\nUser name    jlee', 'I ran net user jlee. The account was active.', 'Use ConvertTo-SecureString with care'].forEach(t => ok('WU scrub stays silent: ' + t, S(t).length === 0));
+  // every line that must be found and every line that must stay silent: app_export_check.js
   ok('WU scrub only looks at a sentence that names a password', S('The password is Winter2026!').join() === 'warn:A sentence that may give a password away');
   ok('WU scrub fixes', App.scrubText('password = Winter2026!')[0].fix === 'password = [REDACTED]' && App.scrubText('C:\\Users\\owner\\x')[0].fix === '%USERPROFILE%');
   const p2 = App.setWriteupField(p, n, 'learned', 'I used password = Winter2026! here'), f2 = App.exportFindings(idx, p2);
@@ -769,7 +936,7 @@ const wuM = idx.byModule['3'] && idx.byModule['3'].mission.doc ? idx.byModule['3
     if (wv.route.view === 'writeup' && App.writeupKeys(idx, c).every(k => wv.html.indexOf('data-writeup="' + c.number + '|' + k + '"') >= 0) &&
       /id="wu-preview"/.test(wv.html) && /data-action="wu-addfiles"/.test(wv.html) && wv.html.indexOf('href="#doc/') >= 0) editors++;
     const md = App.writeupMarkdown(idx, E, c);
-    if (['What it is', 'Reproduce', 'Evidence', 'Skills shown', 'What it does not show'].every(s => md.indexOf('\n## ' + s + '\n') >= 0)) five++;
+    if (wuHasFive(c)) five++;
     if (/course capstone, FAKE data/.test(md.split('\n')[0]) && md.indexOf('northstar-export:') > 0 && md.indexOf('\u2014') < 0 && wv.html.indexOf('\u2014') < 0) fake++;
     const n = (c.parts.length || c.sections.length);
     if (n >= 2 && App.writeupFields(idx, c)[2].fields.length === n) steps++;
@@ -796,10 +963,12 @@ const wuM = idx.byModule['3'] && idx.byModule['3'].mission.doc ? idx.byModule['3
     p.capstones['1'].writeup.f.result === 'Both checkers passed' && !p.modules['1']);
   ok('WC unknown capstones are dropped', !App.cleanProgress({ version: 4, lessons: {}, modules: {}, capstones: { '0': { writeup: { f: { title: 'x' } } }, '99': { writeup: { f: { title: 'x' } } } } }, idx).capstones &&
     App.parseRoute(idx, '#writeup/c99').view === 'notfound' && App.parseRoute(idx, '#writeup/c0').view === 'notfound' && App.parseRoute(idx, '#writeup/c').view === 'notfound');
-  const md = App.writeupMarkdown(idx, p, c1);
+  const both = ['10', '11'].reduce((q, k) => App.setWriteupReady(q, k, '2026-12-12'), p), md = App.writeupMarkdown(idx, both, c1);
+  ok('WC a capstone README links no write-up that is not ready', App.writeupMarkdown(idx, p, c1).indexOf('README.md)') < 0);
   ok('WC capstone README links each part to its Mission write-up and has the rubric table', md.indexOf('### Part A: ') > 0 && md.indexOf('](../module-10/README.md)') > 0 &&
     md.indexOf('[README.md](README.md)') > 0 && md.indexOf('| Scope and architecture | 20 | 18/20, see E1 |') > 0 && md.indexOf('**Result:** Both checkers passed') > 0);
-  ok('WC a ready capstone adds the line its brief asks for to its Mission README', App.writeupMarkdown(idx, p, m11).indexOf('see [CAPSTONE.md](CAPSTONE.md). Its other half is [module-10](../module-10/README.md).') > 0 &&
+  ok('WC a ready capstone adds the line its brief asks for to its Mission README', App.writeupMarkdown(idx, both, m11).indexOf('see [CAPSTONE.md](CAPSTONE.md). Its other half is [module-10](../module-10/README.md).') > 0 &&
+    App.writeupMarkdown(idx, p, m11).indexOf('see [CAPSTONE.md](CAPSTONE.md).\n') > 0 &&
     App.writeupMarkdown(idx, E, m11).indexOf('CAPSTONE.md') < 0);
   const front = App.portfolioMarkdown(idx, p);
   ok('WC front page lists ready capstones apart from labs', front.indexOf('## Capstone projects') > 0 && front.indexOf('](module-11/CAPSTONE.md)') > 0 && front.indexOf('## Lab write-ups') < 0 &&
@@ -824,13 +993,13 @@ async function wuCapExportTests() {
   pf.dirs['module-11'].dirs.files.files['notes.txt'] = 'fine\n';
   const r2 = await App.exportPortfolio(pf, idx, p);
   ok('WC export writes CAPSTONE.md into the Mission folder and a README.md into a capstone folder', !r2.blocked &&
-    pf.dirs['module-11'].files['CAPSTONE.md'] === App.writeupMarkdown(idx, p, c1) && !('README.md' in pf.dirs['module-11'].files) && !('NOTES.md' in pf.dirs['module-11'].files) &&
-    pf.dirs['capstone-02'].files['README.md'] === App.writeupMarkdown(idx, p, c2) && !('NOTES.md' in pf.dirs['capstone-02'].files) &&
-    r2.alone.join() === 'module-11' && r2.missing.join() === 'capstone-02/files/stream.txt' && pf.files['README.md'] === App.portfolioMarkdown(idx, p));
+    pf.dirs['module-11'].files['CAPSTONE.md'] === App.sealFile(App.writeupMarkdown(idx, p, c1)) && !('README.md' in pf.dirs['module-11'].files) && !('NOTES.md' in pf.dirs['module-11'].files) &&
+    pf.dirs['capstone-02'].files['README.md'] === App.sealFile(App.writeupMarkdown(idx, p, c2)) && !('NOTES.md' in pf.dirs['capstone-02'].files) &&
+    r2.alone.join() === 'module-11' && r2.missing.join() === 'capstone-02/files/stream.txt' && pf.files['README.md'] === App.sealFile(App.portfolioMarkdown(idx, p)));
   p = App.setWriteupReady(p, m11.number, '2026-12-12');
   const r3 = await App.exportPortfolio(pf, idx, p);
   ok('WC with its Mission ready too, the Mission README names the capstone', !r3.blocked && pf.dirs['module-11'].files['README.md'].indexOf('[CAPSTONE.md](CAPSTONE.md)') > 0 &&
-    r3.alone.length === 0 && pf.dirs['module-11'].files['CAPSTONE.md'] === App.writeupMarkdown(idx, p, c1));
+    r3.alone.length === 0 && pf.dirs['module-11'].files['CAPSTONE.md'] === App.sealFile(App.writeupMarkdown(idx, p, c1)));
 }
 async function wuExportTests() {
   const n = wuM.number, F = App.writeupFolder(wuM);
@@ -847,14 +1016,17 @@ async function wuExportTests() {
   const good = wuDir('pf', { 'README.md': 'my own front page' }, { [F]: wuDir(F, {}, { files: wuDir('files', { 'check.py': 'print(1)\n', 'tool.exe': 'MZ' }) }) });
   const r2 = await App.exportPortfolio(good, idx, p);
   ok('WU export writes the write-up, keeps a hand-written README, lists missing and binary files', !r2.blocked &&
-    good.dirs[F].files['README.md'] === App.writeupMarkdown(idx, p, wuM) && good.dirs[F].files['NOTES.md'] === App.notesMarkdown(idx, p, wuM) &&
+    good.dirs[F].files['README.md'] === App.sealFile(App.writeupMarkdown(idx, p, wuM)) && !('NOTES.md' in good.dirs[F].files) &&
     good.files['README.md'] === 'my own front page' && r2.skipped.indexOf('README.md') >= 0 && '.gitignore' in good.files &&
     r2.missing.join() === F + '/screenshots/shot.png' && r2.binaries.join() === F + '/files/tool.exe' && good.dirs[F].files['check.py'] === undefined && good.dirs[F].dirs.files.files['check.py'] === 'print(1)\n');
+  const pn = App.setWriteupField(p, n, 'wrong', 'I read the wrong log'), noted = wuDir('pf');
+  await App.exportPortfolio(noted, idx, pn);
+  ok('WU export writes NOTES.md when it holds something', noted.dirs[F].files['NOTES.md'] === App.sealFile(App.notesMarkdown(idx, pn, wuM)) && /- What went wrong: I read the wrong log\n/.test(noted.dirs[F].files['NOTES.md']));
   const r3 = await App.exportPortfolio(good, idx, p);
   ok('WU export again changes nothing', r3.written.length === 0 && r3.same.indexOf(F + '/README.md') >= 0);
   const fresh = wuDir('pf');
   await App.exportPortfolio(fresh, idx, p);
-  ok('WU export writes the front page into an empty folder', fresh.files['README.md'] === App.portfolioMarkdown(idx, p));
+  ok('WU export writes the front page into an empty folder', fresh.files['README.md'] === App.sealFile(App.portfolioMarkdown(idx, p)));
 }
 folderTests().then(wuExportTests).then(wuCapExportTests).catch(e => out.errors.push('S3 folder or WU export tests: ' + e.stack.split('\n').slice(0, 2).join(' '))).then(function () {
 out.counts = Object.assign(out.counts, { rendered: rendered, routes: routes.length, lessons: idx.lessons.length, modules: idx.modules.length, glossary: C.glossary.length, tools: C.lab.tools.length, pc: !!pc, noMarks: out.noMarks.length, searchPhishing: sr2.total });

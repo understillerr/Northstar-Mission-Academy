@@ -15,6 +15,9 @@
                    worked answer on its page, Refs.java of Lesson 26.11 against the calls it must find and the output
                    the page prints, and the course paths named in the range scripts.
   PartnersTool     MF-272. partners.py lists a changed answer with an unchanged quiz, and the other way round.
+  ComputerNeeds    MF-178, MF-182. _authoring/build/computer_needs.json, the tables of setup page 00 and the pages that state
+                   each figure agree; a page with a VM or container lab that the list leaves out fails. Also the links
+                   to page 00, to the 90-day list on page 70 and to the page for learners who are stuck.
 
 A missing tool (bash, javac, openssl, mkfs.ext4, debugfs, git, PyYAML) fails on the CI runner and is skipped with a message anywhere else.
 """
@@ -1165,6 +1168,269 @@ class KnownCases(unittest.TestCase):
                            ('a.ps1', "foreach ($f in 'a.ps1', 'range-gone.txt') { Get-Item (Join-Path $Here $f) }"),
                            ('c.py', "p = os.path.join(C, 'Capstones', 'None.md')"), ('c.py', 'p = COURSE / "Lessons" / "None.md"'), ('c.py', "# see Reference_Library/None.md")):
             self.assertEqual(len(range_path_problems({**good, name: good[name] + line + '\n'})), 1, line)
+
+NEEDS = 'Reference_Library/Lab_Setup/00_Shared_Setup.md'
+STUCK = 'Reference_Library/10_When_you_are_stuck.md'
+SIZES = (8, 16, 24, 32)    # memory a computer is sold with, GB
+# what a page says when the learner runs a virtual machine or a container there
+HEAVY = re.compile(r'podman run|kind create cluster|VBoxManage|To run the lab|PC & lab setup page "(?:Windows 11 lab VM|Proxmox VE|Security Onion|OPNsense|GNS3|Metasploitable 2)'
+                   r'|Windows lab VM|Wazuh (?:server )?VM|Win11-Eval|vrlab\.sh')
+MARKS = {'published, not tried here': '', 'not tried here': ' (not tried here)'}    # what page 00 prints; it says the first one once, above the table
+
+
+def gb(n):
+    return 'not stated' if n is None else ('%g MB' % (n * 1000) if n < 1 else '%g GB' % n)
+
+
+def size_for(mem, wsl=False):
+    """The one rule for memory: (tight, fits). fits leaves the learner's own computer as much as the machines take and at
+    least 8 GB, plus 4 GB for WSL2 beside them; 1 GB is let through. tight: the next smaller size, if half is still left."""
+    fits = [s for s in SIZES if s >= mem + max(mem, 8) + (4 if wsl else 0) - 1][0]
+    less = [s for s in SIZES if s < fits][-1:]
+    return less[0] if less and not wsl and less[0] >= 2 * mem - 1 else None, fits
+
+
+def short_rows(data):
+    """First two cells of page 00's short table: the largest disk of the labs that a computer of that size can run."""
+    out, labs = [['4 GB', gb([c for c in data['check'] if c['id'] == 'wsl'][0]['disk'])]], [l for l in data['labs'] if l['computer'] and l['disk']]
+    for size, name in ((8, '8 GB'), (16, '16 GB'), (24, '24 GB or more')):
+        here = sorted({(l['disk'], l['id']) for l in labs if l['kind'] == 'vm' and size == (l.get('tight') or l['computer']) or size == 24 and l['computer'] > 24})
+        alone = [d for d, i in here if i in ('win11', 'onion')]    # the two the table names beside the others
+        most = max(d for d, i in here if i not in ('win11', 'onion'))
+        out.append([name, gb(most) + (' (%s for %s)' % (gb(alone[0]), {8: 'the Windows 11 lab machine', 16: 'Security Onion'}[size]) if alone else '')])
+    return out
+
+
+def need_rows(data):
+    """The rows of page 00's two long tables, as computer_needs.json wants them. Labs with the same ARM answers share a row."""
+    first, same = [], {}
+    for l in data['labs']:
+        mem = gb(l['memory']) + ('' if l['memory'] is None else ' free' if l['kind'] != 'vm' else ' and WSL2' if l.get('wsl') else '')
+        comp = gb(l['computer']) + (' or more' if l['computer'] else '') + ('; %s is tight' % gb(l['tight']) if l.get('tight') else '')
+        disk = gb(l['disk']) + (', plus ' + l['disk_plus'] if l.get('disk_plus') else '')
+        first.append('| %s | %s | %s | %s | %s | %s |' % (l['name'], l['where'], mem, comp, disk, l['without']))
+        cells = tuple('**%s:** %s%s.' % (l[k]['how'], l[k]['note'], MARKS.get(l[k]['mark'], ' (?)')) for k in ('mac_arm', 'windows_arm'))
+        cells = (cells[0], 'The same.') if cells[0] == cells[1] else cells
+        same.setdefault(cells, []).append(l)
+    second = []
+    for cells, labs in same.items():
+        label = [data['arm_groups'][l['id']] for l in labs if l['id'] in data['arm_groups']]
+        second.append('| %s | %s | %s |' % ((label[0] if label else '; '.join(l['name'] for l in labs),) + cells))
+    return first, second
+
+
+def disk_of(l, ms):
+    """One rule for every lab with virtual machines: their disks plus each installer file once, up to the next 5 GB."""
+    disks = [ms[m]['disk'] for m in l['machines']]
+    files = {ms[m]['download'][0]: ms[m]['download'][1] for m in l['machines'] if ms[m].get('download')}
+    return None if not disks or None in disks else int(-(-(sum(disks) + sum(files.values())) // 5) * 5)
+
+
+def table(text, first_cell):
+    """Rows of the table whose heading row starts with that cell."""
+    lines = text.split('\n')
+    at = [i for i, x in enumerate(lines) if x.startswith('| %s |' % first_cell)]
+    if len(at) != 1:
+        return None
+    rows = []
+    for x in lines[at[0] + 2:]:
+        if not x.startswith('|'):
+            break
+        rows.append(x)
+    return rows
+
+
+def need_problems(data, get, heavy):
+    """Everything wrong between the list, page 00 and the pages named. get(rel) -> text; heavy: pages with such a lab."""
+    out, ms, page = [], data['machines'], get(NEEDS)
+    for who, e in [('machine ' + k, v) for k, v in ms.items()] + [('lab ' + l['id'], l) for l in data['labs']]:
+        for rel, words in e['says']:
+            if words not in get(rel):
+                out.append('%s: %s does not say "%s"' % (who, rel, words))
+    for k, m in ms.items():
+        said = ' '.join(w for _r, w in m['says'])
+        for n in (m['memory'], m['disk'], (m.get('download') or [0, 0])[1]):
+            if n and not re.search(r'(?<![\d.,])(?:%g GB|%g MB|%g MB)' % (n, n * 1024, n * 1000), said):
+                out.append('machine %s: no sentence states %s' % (k, gb(n)))
+    for l in data['labs']:
+        who = 'lab ' + l['id']
+        for k in ('mac_arm', 'windows_arm'):
+            if l[k]['how'] not in ('As printed', 'Other route', 'Not possible') or l[k]['mark'] not in MARKS or not l[k]['note']:
+                out.append('%s: %s needs one of the three answers and its mark' % (who, k))
+        if not (l['without'] and l['tried'] and l['pages']):
+            out.append(who + ': without, tried or pages is empty')
+        if l['kind'] == 'vm' and l['machines']:
+            mem = sum(ms[m]['memory'] for m in l['machines'])
+            tight, want = size_for(mem, l.get('wsl'))
+            if l.get('wsl'):    # by hand, and only the size below
+                if l.get('tight') not in (None, SIZES[SIZES.index(want) - 1]):
+                    out.append('%s: tight is %s, not the size below %s' % (who, l['tight'], want))
+            elif l.get('tight') != tight:
+                out.append('%s: tight is %s, its machines give %s' % (who, l.get('tight'), tight))
+            if (l['memory'], l['computer']) != (mem, want):
+                out.append('%s: memory and computer are %s and %s, its machines give %s and %s' % (who, l['memory'], l['computer'], mem, want))
+            know = disk_of(l, ms)
+            if l.get('disk_page'):
+                rel, words = l['disk_page']
+                if words not in get(rel) or not re.search(r'(?<![\d.])%g GB' % l['disk'], words) or (know or 0) > l['disk']:
+                    out.append('%s: disk is %s; the page named does not state it or the machines need more' % (who, gb(l['disk'])))
+            elif l.get('disk_plus'):
+                if l['disk'] != max(ms[m]['disk'] or 0 for m in l['machines']):
+                    out.append('%s: disk is %s' % (who, gb(l['disk'])))
+            elif l['disk'] != know:
+                out.append('%s: disk is %s, its machines and downloads give %s' % (who, gb(l['disk']), gb(know)))
+    named = {p for l in data['labs'] for p in l['pages']}
+    out += ['%s: has a lab with a virtual machine or a container and is not in computer_needs.json' % p for p in sorted(heavy - named)]
+    c, by = {x['id']: x for x in data['check']}, {l['id']: l for l in data['labs']}
+    if list(c) != ['wsl', 'guest', 'win11', 'onion', 'domain', 'siem', 'three']:
+        return out + ['check: the rows are %s' % list(c)]
+    for k, i in (('guest', 'ubuntu-guest'), ('win11', 'win11'), ('onion', 'onion'), ('domain', 'domain'), ('siem', 'wazuh')):
+        for f, g in (('tight', 'tight'), ('fits', 'computer'), ('disk', 'disk')):
+            if c[k][f] != by[i].get(g):
+                out.append('check %s: %s is %s, lab %s says %s' % (k, f, c[k][f], i, by[i].get(g)))
+    if c['wsl']['disk'] != max(l['disk'] or 0 for l in data['labs'] if l['kind'] != 'vm') or c['wsl']['fits'] != max(l['computer'] for l in data['labs'] if l['kind'] != 'vm'):
+        out.append('check wsl: the container labs say otherwise')
+    three = [l for l in data['labs'] if l['kind'] == 'vm' and len(l['machines']) > 2]
+    if (c['three']['tight'], c['three']['fits'], c['three']['disk']) != (max((l.get('tight') or 0 for l in three)) or None, max(l['computer'] for l in three), max(l['disk'] for l in three)):
+        out.append('check three: %s, the labs with three machines say otherwise' % c['three'])
+    has = lambda l, ids: bool(ids & set(l.get('machines') or []))
+    server = {l['id'] for l in data['labs'] if has(l, {'dc', 'member'})}
+    groups = {'domain': server, 'win11': {l['id'] for l in data['labs'] if has(l, {'win11'})} - server}
+    if set(data['arm_groups']) != set(groups):
+        out.append('arm_groups: %s' % sorted(data['arm_groups']))
+    for i, want in groups.items():
+        group = {l['id'] for l in data['labs'] if all(l[k] == by[i][k] for k in ('mac_arm', 'windows_arm'))}
+        if group != want:
+            out.append('arm_groups: "%s" stands for %s' % (data['arm_groups'].get(i), sorted(group)))
+    short = table(page, 'Memory in your computer') or []
+    heads = [[x.strip() for x in r.split('|')[1:3]] for r in short]
+    if heads != short_rows(data):
+        out.append('page 00: the short table says %s' % heads)
+    for n, names in ((16, 'C.5'), (24, 'C.6 and C.8')):    # the same labs with Kali (8 GB) in place of the 4 GB Linux machine
+        ids = {16: ['c5'], 24: ['c6', 'c8']}[n]
+        kali = {size_for(by[i]['memory'] + ms['kali']['memory'] - ms['ubuntu']['memory'])[1] for i in ids}
+        if {by[i]['computer'] for i in ids} != {n} or len(kali) != 1 or '%s needs %s' % (names, gb(min(kali))) not in page.replace('need ', 'needs '):
+            out.append('page 00: with Kali, %s: %s' % (names, sorted(kali)))
+    for first, want in zip(('Lab', 'Lab on ARM'), need_rows(data)):
+        rows = table(page, first)
+        if rows is None:
+            out.append('page 00: no single table "%s"' % first)
+            continue
+        if len(set(rows)) != len(rows):
+            out.append('page 00, table "%s": a row stands there twice' % first)
+        out += ['page 00, table "%s": missing or different: %s' % (first, r[:90]) for r in want if r not in rows]
+        out += ['page 00, table "%s": not in computer_needs.json: %s' % (first, r[:90]) for r in rows if r not in want]
+    return out
+
+
+class ComputerNeeds(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = json.loads(read(os.path.join(L.AUTHORING, 'build', 'computer_needs.json')))
+        cls.heavy = set()
+        for p in glob.glob(os.path.join(L.LESSONS_DIR, '*', '*.md')) + glob.glob(os.path.join(build.ROOT, 'Capstones', '*.md')):
+            if HEAVY.search(re.split(r'\n##+ Sources', read(p))[0]):
+                cls.heavy.add(os.path.relpath(p, build.ROOT).replace(os.sep, '/'))
+
+    @staticmethod
+    def get(rel):
+        return read(os.path.join(build.ROOT, *rel.split('/')))
+
+    def test_1_list_page_00_and_pages_agree(self):
+        self.assertGreater(len(self.heavy), 30)
+        self.assertEqual(need_problems(self.data, self.get, self.heavy), [])
+
+    def test_2_planted_faults_are_found(self):
+        def faults(change=None, page=None):
+            d = json.loads(json.dumps(self.data))
+            if change:
+                change(d)
+            return ' / '.join(need_problems(d, lambda r: page(self.get(r)) if page and r == NEEDS else self.get(r), self.heavy))
+
+        def lab(d, i):
+            return [l for l in d['labs'] if l['id'] == i][0]
+        self.assertIn('machine wazuh', faults(lambda d: d['machines']['wazuh'].update(memory=4)))
+        self.assertIn('lab domain: memory', faults(lambda d: lab(d, 'domain').update(computer=8)))
+        self.assertIn('does not say', faults(lambda d: lab(d, 'misp')['says'].append([NEEDS, 'about 99 GB of free disk space'])))
+        self.assertIn('not in computer_needs.json', faults(lambda d: d['labs'].remove(lab(d, 'proxmox'))))
+        self.assertIn('one of the three answers', faults(lambda d: lab(d, 'kind')['mac_arm'].update(mark='tried')))
+        self.assertIn('check siem: disk', faults(lambda d: d['check'][5].update(disk=75)))
+        self.assertIn('check siem: fits is 16', faults(lambda d: d['check'][5].update(fits=16)))
+        self.assertIn('check guest: tight', faults(lambda d: d['check'][1].update(tight=None)))
+        self.assertIn('check onion: disk', faults(lambda d: d['check'][3].update(disk=100)))
+        self.assertIn('check domain: fits', faults(lambda d: d['check'][4].update(fits=24)))
+        self.assertIn('check three', faults(lambda d: d['check'][6].update(tight=24, fits=32)))
+        self.assertIn('check: the rows', faults(lambda d: d['check'].pop(2)))
+        self.assertIn('lab ubuntu-guest: tight', faults(lambda d: lab(d, 'ubuntu-guest').pop('tight')))
+        self.assertIn('the short table', faults(page=lambda t: t.replace('(150 GB for Security Onion)', '')))
+        self.assertIn('with Kali', faults(page=lambda t: t.replace('C.5 needs 24 GB', 'C.5 needs 16 GB')))
+        self.assertIn('lab wazuh: memory', faults(lambda d: lab(d, 'wazuh').update(computer=16)))
+        self.assertIn('lab wazuh: tight', faults(lambda d: lab(d, 'wazuh').update(tight=8)))
+        self.assertIn('lab domain: tight', faults(lambda d: lab(d, 'domain').update(tight=8)))
+        self.assertIn('lab domain: disk', faults(lambda d: lab(d, 'domain').update(disk=75)))
+        self.assertIn('lab onion: disk', faults(lambda d: lab(d, 'onion').update(disk=110)))
+        self.assertIn('no sentence states 8 GB', faults(lambda d: d['machines']['dc']['says'].pop()))
+        self.assertIn('arm_groups', faults(lambda d: lab(d, 'c8')['mac_arm'].update(note='x')))
+        self.assertIn('04_SIEM_Detection_Lab.md: has a lab', faults(lambda d: [l['pages'].remove('Capstones/04_SIEM_Detection_Lab.md') for l in d['labs'] if 'Capstones/04_SIEM_Detection_Lab.md' in l['pages']]))
+        self.assertIn('stands there twice', faults(page=lambda t: re.sub(r'(?m)^(\| Proxmox VE \| \*\*.*\n)', r'\1\1', t)))
+        self.assertIn('missing or different', faults(page=lambda t: t.replace('| 12.5 GB |', '| 10 GB |')))
+        self.assertIn('the short table', faults(page=lambda t: t.replace('| 24 GB or more |', '| 20 GB or more |')))
+
+    def test_3_page_00_speaks_of_todays_app_and_one_network(self):
+        text = self.get(NEEDS)
+        heads = re.findall(r'(?m)^## (.+)$', text)
+        self.assertEqual(heads[0], 'What computer you need')
+        start = text[:text.index('\n## ' + heads[1])]
+        for h in ('Every lab with a virtual machine or a container', 'Mac, or Windows on an ARM processor'):    # further down: the first section must lead there
+            self.assertEqual(heads.count(h), 1, h)
+            self.assertEqual(start.count('](00_Shared_Setup.md#%s)' % re.sub(r'[^a-z -]', '', h.lower()).replace(' ', '-')), 1, h)
+        self.assertLess(len(start.split()), 450, 'the first section is what a beginner reads first')
+        arm = text[text.index('## Mac, or Windows on an ARM processor'):]
+        self.assertLess(arm.index('published, not tried here'), arm.index('| Lab on ARM |'))
+        self.assertIn('at least 16 GB of RAM', self.get('Reference_Library/Lab_Setup/26_autopsy.md'))
+        self.assertRegex(text, r'Autopsy[^|\n]*16 GB')
+        self.assertRegex(start, r'worked out, not tried')
+        self.assertRegex(text, r'`Sysmon64a\.exe`, not `Sysmon64\.exe`')
+        vm = self.get('Reference_Library/Lab_Setup/70_windows11.md')
+        self.assertIn('Get-FileHash', vm)
+        self.assertNotRegex(vm, r'publishes no hash')
+        old = [w for w in ('Guided lab', 'My workspace', 'Attach lab evidence', 'Plan your pace', 'Setup tab', 'Submit for grading',
+                           'Reload check results', 'Northstar-Lab', '10.77.') if w.lower() in text.lower()]
+        self.assertEqual(old, [], 'page 00 names parts of an app or a network that do not exist')
+        self.assertIn('Nobody has run a lab of this course on a Mac or on an ARM processor', text)
+        for rel in (NEEDS, 'Reference_Library/Lab_Setup/02_virtualbox.md', 'Reference_Library/Orientation/01_Safe_Lab_Setup.md'):
+            self.assertRegex(self.get(rel), r'[Hh]ost-only', rel)
+        app = self.get('App/app.js')
+        for label in ('PC &amp; lab setup', 'Local prerequisite check', 'Save to course folder', 'Progress &amp; backup'):
+            self.assertIn(label, app, 'page 00 names it and the app does not have it')
+            self.assertIn(label.replace('&amp;', '&'), text)
+
+    def test_4_the_pages_lead_there(self):
+        """README, the start text, the Missions and the lessons link the computer table, the 90-day list and the help page."""
+        def one(pattern):
+            got = glob.glob(os.path.join(L.LESSONS_DIR, *pattern.split('/')))
+            self.assertEqual(len(got), 1, pattern)
+            return read(got[0])
+        for rel in ('README.md', 'Read_Me_First.txt'):
+            text = self.get(rel)
+            for w in ('00_Shared_Setup', 'Start_Here.html', 'SHA-256', 'Get-FileHash', 'may ', 'Smart App Control', 'separate progress', 'Export'):
+                self.assertIn(w, text, rel)
+            self.assertLess(text.index('understillerr.github.io'), text.index('Northstar Mission Academy.exe'), rel + ': the program comes before the way without it')
+            self.assertNotRegex(text, r'(?i)(?<!not )(?<!never )(?<!Don.t )\b(turn|switch) (off|it off)', rel)
+        self.assertIn('10_When_you_are_stuck', self.get('Read_Me_First.txt'))
+        stuck, setup = '](../../%s)' % STUCK, '](../../%s' % NEEDS
+        for m in ('22-*', '27-*', '28-*', 'A-*', 'B-*', 'C-*'):
+            self.assertIn(stuck, one(m + '/mission.md'), m)
+        for p in ('01-*/01-02-*.md', '28-*/28-04-*.md'):
+            self.assertIn(stuck, one(p), p)
+        self.assertNotIn('course forum', one('28-*/28-04-*.md'))
+        self.assertIn(setup, one('01-*/01-07-*.md'))
+        self.assertIn('later labs need more', one('01-*/01-07-*.md'))
+        vm = '](../../Reference_Library/Lab_Setup/70_windows11.md#when-the-90-days-are-over)'
+        self.assertIn('## When the 90 days are over', self.get('Reference_Library/Lab_Setup/70_windows11.md'))
+        for p in ('07-*/07-05-*.md', '11-*/mission.md', '14-*/14-09-*.md', '14-*/14-10-*.md', '15-*/15-05-*.md', '17-*/17-05-*.md', '26-*/26-08-*.md', 'C-*/C-01-*.md'):
+            self.assertIn(vm, one(p), p)
+            self.assertIn('90', one(p), p)
 
 
 class PartnersTool(unittest.TestCase):

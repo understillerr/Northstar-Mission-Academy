@@ -21,7 +21,45 @@ Complete Lessons B.1 to B.5. Zones, conduits, Modbus function codes, passive mon
 
 You need Python 3; the Mission script uses the standard library only and installs nothing. Its outputs were confirmed on Ubuntu 24.04.5 on January 1, 2027 with Python 3.12.3; other systems were not tested. The optional graph at the end of Check your work uses graphviz; [Physical security and telecom dependencies](lesson:physical-security) shows how to install it. The core Mission does not need it.
 
-Work in your Linux home folder. Save this script as `~/missionB/missionB.py`, or extract the lab kit `Lab_Toolkit/ModuleB/missionB-lab-kit.zip` into `~/missionB`: it holds the same `missionB.py`, the reference program `reference/solve.py` that Check your work uses, the `seed458` and `reference-seed458` folders for the route without a VM, and a `README.txt`. If `unzip` is not installed, `python3 -m zipfile -e missionB-lab-kit.zip ~/missionB`, run from the folder that holds the zip, extracts it with Python alone. `make` writes the package (`brief.txt`, `rules.json`, `office-plan.json`, `service.json`, `flows.jsonl` and `dependencies.json`) plus `truth.json` and a manifest of SHA-256 digests. `check` verifies the manifest, then grades the four files in your submission folder. The expected answers and the held-out flows live in `truth.json`, which the checker never prints; reading it yourself would defeat the exercise.
+Get the lab kit first, [missionB-lab-kit.zip](../../Lab_Toolkit/ModuleB/missionB-lab-kit.zip). Reading online? Download the kit and use the path of your download below. In the course folder it's in `Lab_Toolkit`, `ModuleB`. It holds the script printed below, `missionB.py`, the reference program `reference/solve.py` that Check your work uses, the `seed458` and `reference-seed458` folders for the route without a VM, and a `README.txt`. Leave `reference/` and `reference-seed458/` closed until you have tried the tasks yourself. Spaces in the path are fine. If it holds an apostrophe, copy the zip to `C:\Users\Public\Documents` first. In an Ubuntu VM, also on a Mac, copy the zip into the VM and use its full Linux path, such as `/home/you/Downloads/missionB-lab-kit.zip`.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Find missionB-lab-kit.zip in File Explorer, right-click it (in Windows 10, hold Shift while you right-click) and choose
+# Copy as path. Paste it between the single quotes; the double quotes around it may stay. Example:
+# KIT_WIN='"C:\Users\you\Downloads\missionB-lab-kit.zip"'
+KIT_WIN='<full path of the zip>'
+# Take the double quotes out of the path
+KIT_WIN="${KIT_WIN//\"/}"
+# Take away spaces and line ends before and after it
+KIT_WIN="$(printf '%s' "$KIT_WIN" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+# Put the Linux path in KIT: wslpath turns a Windows path into one WSL can open; a path that starts with / stays as it is
+case "$KIT_WIN" in /*) KIT="$KIT_WIN" ;; *) KIT="$(wslpath "$KIT_WIN")" ;; esac
+# Make the mission folder ~/missionB if it is not there yet
+mkdir -p ~/missionB
+# Extract the kit into ~/missionB with Python's built-in zip tool (-e = extract)
+python3 -m zipfile -e "$KIT" ~/missionB
+# List what the kit holds
+ls ~/missionB
+)
+```
+
+```text
+README.txt
+missionB.py
+reference
+reference-seed458
+seed458
+```
+
+If Python stops with `FileNotFoundError`, the path is wrong: copy it again. If `wslpath` says `Invalid argument`, the block got no full path: put yours between the single quotes and run it again. Running the block again replaces the kit's own files with fresh copies; it does not touch `state` or `submission`.
+
+Work in your Linux home folder. The script below is the kit's `missionB.py`, printed so you can read it before you run it; without the kit, save it as `~/missionB/missionB.py`. `make` writes the package (`brief.txt`, `rules.json`, `office-plan.json`, `service.json`, `flows.jsonl` and `dependencies.json`) plus `truth.json` and a manifest of SHA-256 digests. `check` verifies the manifest, then grades the four files in your submission folder. The expected answers and the held-out flows live in `truth.json`, which the checker never prints; reading it yourself would defeat the exercise.
 
 ```python
 #!/usr/bin/env python3
@@ -980,7 +1018,13 @@ A failure message names the rule you broke and counts what went wrong by kind, n
 - Your rubric scores, with one sentence per criterion saying why.
 - One short paragraph for Pat and Kofi: what the plan does not fix (the allowlist works per zone, not per host; maintenance windows are enforced by people and tickets, not by the firewall; topics are enforced by the broker, not by the firewall; the legacy conduit should be removed, not just filtered; every single point of failure still needs money or a contract to fix), and what you would walk on site before signing off.
 
-**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-B` in your portfolio repository (a public repository of your own work, described in [Building a portfolio](lesson:portfolio)). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](lesson:git) taught. Before anything is published, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
+**Portfolio record.** The folder this step makes is optional for the module and needed for your portfolio.
+
+Before you export or commit anything, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead.
+
+The app writes it for you: on the Portfolio page, open this Mission's write-up and fill in what is missing. The app copies your hand-in boxes into Evidence: read that text before you export. Click **Mark ready**, then open **Check and export** and follow [Publish your portfolio with GitHub Desktop](../../Reference_Library/09_Publish_your_portfolio_on_GitHub.md). The export needs Edge or Chrome. It makes the folder `module-B` with a `README.md` and the folders `files` and `screenshots`, and a `NOTES.md` if you filled in its lines. **Add files** on the write-up copies your scripts, notes and screenshots into them.
+
+**The other way, with Git.** Copy your hand-in files to a folder named `module-B` in your portfolio repository (a repository of your own work, private at first, described in [Building a portfolio](lesson:portfolio)). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](lesson:git) taught. Read it on GitHub as a stranger would before you make the repository public.
 
 ## Check your work
 
@@ -993,7 +1037,7 @@ The worked example below uses seed 458, chosen from a scan of real output for se
     ```bash
     # Make the Mission folder ~/missionB with a reference folder in it, and move into ~/missionB
     mkdir -p ~/missionB/reference && cd ~/missionB
-    # copy missionB.py and reference/solve.py from the lab kit first
+    # missionB.py and reference/solve.py come from the lab kit: see Before you start
     python3 missionB.py make --seed 458 --out state
     # Write the reference answer for the package into reference
     python3 reference/solve.py state reference
@@ -1010,7 +1054,7 @@ The worked example below uses seed 458, chosen from a scan of real output for se
 
     The PASS line counts what the checker did. Twelve office controls became 25 decisions, one per control and kind of asset, and each was graded exactly. The 8 allowlist rules were compared with the functions, then applied to 33 flows from the log and 20 held-out flows, and none landed on the wrong side. "A verification step for 14 changed decisions" is the 2 adapted ones plus the 12 replaced ones. The last line is a reminder that the checker grades facts and decisions, not whether Kofi could act on the report.
 
-    If it differs: `can't open file` means `missionB.py` or `reference/solve.py` is not in `~/missionB` yet (extract the lab kit there). If the first line is `make failed: File exists (state)`, you already made seed 458 in task 1; that package is the same, so the other three lines still apply.
+    If it differs: `can't open file` means `missionB.py` or `reference/solve.py` is not in `~/missionB` yet (extract the lab kit there, as Before you start shows). If the first line is `make failed: File exists (state)`, you already made seed 458 in task 1; that package is the same, so the other three lines still apply.
 
 2. Read the package the way a reviewer would. The block prints, in order: the office controls (ID, name, practice, scope), the constraints (`never` means no `allowed_when`, `if-allowed` means one), the networked assets with their kinds, the conduits, the functions, and every flow in the log with its time (the last column is the change ticket, if any). A spec such as `%-17s` pads a value to 17 characters so the columns line up.
 
@@ -1376,7 +1420,7 @@ These pass: the reference answer on all three seeds, the same allowlist split in
 
 The reference also passed every one of seeds 1 to 500, solving from a copy of each package without `truth.json`. On every one of these seeds each of the eighteen spare rows failed when added alone, an allowlist without the PLCs' setpoint filter failed, one that shows the HMI only the logged topics failed, and a plan with one answer per whole control failed. On the 268 seeds with halls in the topics, every MQTT row narrowed to one hall failed. No control changed for a kind of asset that no constraint covers. The generator needed at most 7 attempts per seed (mean 1.71).
 
-**Self-assessment rubric (the part a script cannot grade).** Score `report.md` 0, 1 or 2 on each line, then ask someone who has not seen the package to read it and tell you what they would change first.
+**Self-assessment rubric (the part a script cannot grade).** Score `report.md` 0, 1 or 2 on each line, then ask someone who has not seen the package to read it and tell you what they would change first. Nobody to ask? [When you are stuck, and who can look at your work](../../Reference_Library/10_When_you_are_stuck.md) says where to look.
 
 - **Each decision is traceable.** 2: every adapted or replaced control names the constraint, the assets it covers and its exception, so Kofi can check it against `service.json`, and the report names the office rules to retire for another reason (the 90-day password change, the shared vendor account) and why. 1: IDs are there, the reason is missing for some. 0: a list of decisions.
 - **The verification steps would catch a failure, and the week's flows are acted on.** 2: each step names something you can read, replay or restore, and "Act now" has an order (call Kofi, safety controller if it was written to, stop the writes, restore and read back, save the evidence, ask who) with the flows, hosts and tickets from the log. 1: steps are generic ("monitor the network"), or the flows are only blocked from now on. 0: "verified by policy", or the flows are not mentioned.

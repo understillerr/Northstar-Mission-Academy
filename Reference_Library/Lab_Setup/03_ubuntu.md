@@ -10,7 +10,11 @@ Publisher pages and requirements can change. Review the current instructions bef
 
 ## Set it up
 
-1. From releases.ubuntu.com/24.04, Ubuntu's own download server, download the desktop image whose name ends in `desktop-amd64.iso` (about 6 GB). On an Apple silicon Mac, use an ARM64 (arm64) Ubuntu LTS image instead.
+1. From releases.ubuntu.com/24.04, Ubuntu's own download server, download the desktop image whose name ends in `desktop-amd64.iso` (about 6 GB). If the folder holds several, take the one with the highest number.
+
+   **On an Apple silicon Mac, or Windows on ARM (not tried here):** that file won't start. Open Ubuntu's server for other processors, [cdimage.ubuntu.com/releases/24.04/release](https://cdimage.ubuntu.com/releases/24.04/release/), and take the file whose name ends in `desktop-arm64.iso` (about 4 GB), again the one with the highest number.
+
+   Check the download either way. The same folder holds a file named `SHA256SUMS`. In the folder you downloaded to, run `Get-FileHash <file>` in PowerShell, or `shasum -a 256 <file>` in a Mac's Terminal. The long number must match the one next to your file's name in `SHA256SUMS`; capital and small letters don't matter. If it doesn't match, delete the file and download it again.
 
 2. Install it into a new VirtualBox guest as Mission 1, task 3 describes. In Ubuntu's installer, "Erase disk and install Ubuntu" means the VM's empty virtual disk (the review page names it VBOX HARDDISK), not your computer's drive. Close any offer to upgrade to a newer release, so the guest stays on 24.04.
 

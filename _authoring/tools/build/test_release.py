@@ -240,6 +240,7 @@ class Release(unittest.TestCase):
                 if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(f), link.replace('%20', ' ')))):
                     broken.append((f, link))
         self.assertEqual(broken, [])
+        self.assertEqual(dead_kit_links(docs, dest), [])
         dangling = sorted({d for doc in docs.values() for d in re.findall(r'data-doc="([^"]+)"', doc['html'])
                            if d not in docs and aliases.get(d) not in docs})
         self.assertEqual(dangling, [])
@@ -286,7 +287,7 @@ class Release(unittest.TestCase):
         # module page + every Mission + the one lesson + every doc
         self.assertEqual(cv3['checkpoints'], [], 'a one-lesson release ships no checkpoint')
         # December 11, 2026: + portfolio/export and one writeup/<n> route per Mission (lab write-ups)
-        self.assertEqual(c['routes'], 14 + len(cv3['exammaps']) + len(cv3['tracks']) + len(cv3['checkpoints']) + len(mods) + 2 * len([m for m in mods if m['mission']['doc']]) + 1 + n_docs)
+        self.assertEqual(c['routes'], 16 + len(cv3['exammaps']) + len(cv3['tracks']) + len(cv3['checkpoints']) + len(mods) + 2 * len([m for m in mods if m['mission']['doc']]) + 1 + n_docs)
         check_tracks_released(self, dest, cv3)
         probe = ("const fs=require('fs'),vm=require('vm'),path=require('path');const root=process.argv[1];"
                  "const ctx={console:console};vm.createContext(ctx);"
@@ -389,7 +390,7 @@ def make_fixture(top):
     shutil.copytree(L.LESSONS_DIR, os.path.join(root, '_authoring', 'lessons'),
                     ignore=shutil.ignore_patterns('__pycache__'))
     os.makedirs(os.path.join(root, '_authoring', 'build'))
-    for n in ('lab_tools.json', 'lesson_paths.json', 'tracks.json', 'prereq_marks.json', 'mission_times.json', 'minutes_reasons.json', 'secplus_sy0-801.json',   # P5 adds tracks and secplus
+    for n in ('lab_tools.json', 'computer_needs.json', 'lesson_paths.json', 'tracks.json', 'prereq_marks.json', 'mission_times.json', 'minutes_reasons.json', 'secplus_sy0-801.json',   # P5 adds tracks and secplus
               'exam_cysa_cs0-004.json', 'exam_sc-200.json', 'release.json', 'abilities.json'):   # Phase G; MF-269
         shutil.copyfile(os.path.join(L.AUTHORING, 'build', n), os.path.join(root, '_authoring', 'build', n))
     shutil.copytree(os.path.join(L.AUTHORING, 'build', 'checkpoints'), os.path.join(root, '_authoring', 'build', 'checkpoints'))   # P5-3
@@ -447,6 +448,12 @@ def release_reference_pages():
     manifest entry outside Lessons and the three build-written files)."""
     man = json.loads(read(os.path.join(L.COURSE, build.MANIFEST_REL)))
     return [k for k in man if k.startswith(REFERENCE_ROOT)]
+
+
+def dead_kit_links(docs, root):
+    """MF-177: the lab kit links of every doc, followed as the app's page follows them (base App/), that hit no file in root."""
+    return sorted({(k, h) for k, d in docs.items() for h in re.findall(r'href="([^"]*Lab_Toolkit/[^"]*)"(?! data-doc)', d['html'])
+                   if not h.startswith('../Lab_Toolkit/') or not build.real_file(posixpath.normpath('App/' + h), root)})
 
 
 class ReleaseFixture(unittest.TestCase):
@@ -523,6 +530,10 @@ class ReleaseFixture(unittest.TestCase):
         mods = [m for p in cv3['parts'] for m in p['modules']]
         ls = [l for m in mods for l in m['lessons']]
         n1 = m1['number']
+        # MF-177: the toolkit page ships, and every kit link in the release finds its file; a kit taken away is found
+        self.assertEqual(dead_kit_links(docs, dest), [])
+        self.assertIn('href="../Lab_Toolkit/Module27/mission27-lab-kit.zip" download', docs['Lab_Toolkit/README.html']['html'])
+        self.assertTrue(dead_kit_links(docs, os.path.join(dest, 'App')))
         # course index: exactly Module 1's lessons have docs; every other lesson is listed, unreleased, with no doc
         self.assertEqual(len(ls), len(self.lessons))
         self.assertEqual([l['slug'] for l in ls if l['doc']], slugs1)
@@ -589,6 +600,7 @@ class ReleaseFixture(unittest.TestCase):
                 if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(f), link.replace('%20', ' ')))):
                     broken.append((f, link))
         self.assertEqual(broken, [])
+        self.assertEqual(dead_kit_links(docs, dest), [])
         dangling = sorted({d for doc in docs.values() for d in re.findall(r'data-doc="([^"]+)"', doc['html'])
                            if d not in docs and aliases.get(d) not in docs})
         self.assertEqual(dangling, [])
@@ -627,7 +639,7 @@ class ReleaseFixture(unittest.TestCase):
         n_docs = len([k for k in docs if re.match(r'(Lessons|Capstones|03_Challenges|Lab_Toolkit|Reference_Library)/', k)])
         self.assertEqual(cv3['checkpoints'], [], 'P5-3: checkpoint 1 needs Modules 0 to 7, so a first-module release ships none')
         # December 11, 2026: + portfolio/export and one writeup/<n> route per Mission (lab write-ups)
-        self.assertEqual(c['routes'], 14 + len(cv3['exammaps']) + len(cv3['tracks']) + len(cv3['checkpoints']) + len(mods) + 2 * len([m for m in mods if m['mission']['doc']]) + len(slugs1) + n_docs)
+        self.assertEqual(c['routes'], 16 + len(cv3['exammaps']) + len(cv3['tracks']) + len(cv3['checkpoints']) + len(mods) + 2 * len([m for m in mods if m['mission']['doc']]) + len(slugs1) + n_docs)
         check_tracks_released(self, dest, cv3)
         # (c) the same script without "release": pure functions, boot, progress, safe save and S4 quiz/module-test
         # tests run on the release (they need lessons 1 and 2 released, which Module 1 gives)

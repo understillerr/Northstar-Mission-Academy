@@ -9,4 +9,4 @@ Blank templates for your Mission hand-ins. Keep these originals blank: copy one 
 - [Custody log template (CSV)](../My_Work/templates/custody.csv)
 - [Risk register template (CSV)](../My_Work/templates/risk-register.csv)
 
-Lab files for lessons and Missions are in Lab_Toolkit; the lesson or Mission that needs one names it.
+Lab files for lessons and Missions are in the [Lab toolkit](../Lab_Toolkit/README.md), with a page that lists every kit and shows how to give its path; the lesson or Mission that needs one names it.
