@@ -198,6 +198,20 @@
         "expected": "Address block: one outside address, undone by the timeout, automatic with a white list. Host isolation: one person can't work, undone by the timeout or a release, approval or automatic only for very high confidence and never on servers. File removal: a deleted file, not undone at all, approval or quarantine instead of deletion outside a lab.",
         "explanation": "Compare with the table in the lesson \"Automation and SOAR\"."
       }
+    ],
+    "Part 5: Put the lab back": [
+      {
+        "type": "choice",
+        "prompt": "The cleanup is done. Where can your VirusTotal key still be?",
+        "options": [
+          "In the three rule files of this lesson",
+          "In the Windows agent's response folder",
+          "In a snapshot or backup of the server taken since",
+          "Nowhere: removing vt.key removed every copy"
+        ],
+        "answer": 2,
+        "explanation": "The key stood in the server's ossec.conf. Delete the snapshot or get a new key."
+      }
     ]
   }
 }
