@@ -254,7 +254,7 @@
           "No: its request already fits, and the three are contacted directly"
         ],
         "answer": 3,
-        "explanation": "Phone the service desk if you entered your password."
+        "explanation": "It asks anyone who entered a password to phone the service desk. The number of new recipients stays with the team and leadership."
       },
       {
         "type": "self",
