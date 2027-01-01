@@ -78,6 +78,18 @@
       },
       {
         "type": "choice",
+        "prompt": "Why does each backup copy get its own age limit in check-backups.sh?",
+        "options": [
+          "One shared limit would make the script a good deal slower",
+          "A limit that suits the nightly copy would hide failed hourly jobs",
+          "The offline copy can't be checked by a script at all",
+          "jq can only compare one time per file"
+        ],
+        "answer": 1,
+        "explanation": "26 hours suits a nightly copy. An hourly copy that old means a day of uploads at risk."
+      },
+      {
+        "type": "choice",
         "prompt": "Why does validate.sh compare the live policy with main, not `jdoe`'s working copy?",
         "options": [
           "Joe's copy is always newer than main",
@@ -206,9 +218,9 @@
         "type": "choice",
         "prompt": "What does the November 8 run print?",
         "options": [
-          "Two PASS lines and one FAIL, exit 1",
-          "Three FAIL lines, exit 1",
-          "Three PASS lines, 0 failed, exit 0",
+          "Three PASS lines and one FAIL, exit 1",
+          "Four FAIL lines, exit 1",
+          "Four PASS lines, 0 failed, exit 0",
           "No output, exit 2"
         ],
         "answer": 2,
@@ -239,7 +251,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Both checks fail at 06:00 on November 7. Which do most teams fix first?",
+        "prompt": "The firewall and backup checks fail at 06:00 on November 7. Which do most teams fix first?",
         "options": [
           "The missed backup, since data matters most",
           "Neither until the auditor arrives",
@@ -247,7 +259,7 @@
           "The unreviewed SSH path, an open exposure now"
         ],
         "answer": 3,
-        "explanation": "Restart the backup job straight after; either order is defensible if argued."
+        "explanation": "Restart the backup jobs straight after; either order is defensible if argued."
       },
       {
         "type": "choice",

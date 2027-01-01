@@ -57,7 +57,7 @@ DHCP gave 10.20.30.41 to two workstations on the same day. Always name the host 
 
 ## Backups of portal01 in 16.5
 
-Nightly, 02:00 UTC. November 3 is the restore point; November 4 already holds the four attacker items. Uploads between Nov 3, 02:00 and Nov 4, 14:00 (36 hours) are lost from the backup. The ransomware case in 13.5 is a separate example.
+Nightly, 02:00 UTC. November 3 is the restore point; November 4 already holds the four attacker items. Uploads between Nov 3, 02:00 and Nov 4, 14:00 (36 hours) are lost from the backup. The ransomware case in 13.5 is a separate example, and so are the week in 13.6, the mail events in 15.2 and the shifts in Missions 14 and 15.
 
 ## Clock of the attack (UTC)
 
@@ -74,6 +74,7 @@ Nightly, 02:00 UTC. November 3 is the restore point; November 4 already holds th
 | 11:41:30 | Sign-in as `tgray` from 203.0.113.77 | 16.2 |
 | 11:44:10 | Export of lims-samples, 9,930 rows | 16.2 |
 | 11:46:05 to 11:53:02 | Staging and clean-up on files02 | 17.3 |
+| Nov 4, 08:31:58, 08:32:40 | Unknown phone registered on `dana`'s account, then a sign-in from 203.0.113.77. The team handles it as a case of its own that morning; the account is already disabled when 16.2 sets the scope | 15.1, 16.1, 16.3 |
 | Nov 4, 12:10 | Found: the daily check of the proxy log against a list of new lookalike domains. There was no alert on exports | 16.2, 16.6 |
 | Nov 4, 12:31:02 | Sign-in as `bcole` from 203.0.113.77 | 16.2 |
 | Nov 4, 12:55 | Portal exports switched off | 16.3, 16.4 |
@@ -103,8 +104,8 @@ Proposed corrections, from the course audit. Each waits for its own lesson edit.
 | Fact | Use this | Lessons that still differ |
 |---|---|---|
 | System of db01 | Windows server | 18.5 says Ubuntu 24.04 |
+| Phishing mail to Maya at 08:40:12, visits at 08:43:51 and 08:44:19 | November 3 | 14.5 dates the mail November 5, 08:41:02, and the visits November 5 |
 | System owner of portal01 and db01 | Joe. Dana is data owner of db01 | 18.1 and 18.4 name others |
-| Sign-in to Dana's account from 203.0.113.77 | Part of this case | 15.1 dates it November 5, after containment |
 
 ## Open questions
 

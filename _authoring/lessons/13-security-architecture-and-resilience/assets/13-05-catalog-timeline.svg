@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="940" height="500" viewBox="0 0 940 500" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
-<title>The backup catalog example on a timeline for November 5. The 02:00 offline full backup survives. The hourly same-host copies at 12:00, 13:00 and 14:00 are encrypted with the host, and the 14:00 copy to the second site had failed. Ransomware hits at 14:37, so the newest usable backup is 02:00: 757 minutes of data lost against a 60-minute RPO. The last full-size restore test took 3.25 hours of the 4-hour RTO, leaving 0.75 hours for everything else.</title>
+<title>The backup catalog example on a timeline for November 5. The 02:00 offline full backup survives. The same-host copies, a full one at 01:00 and then one every hour, are encrypted with the host. The second site has a full copy from 01:00, but every hourly copy there from 02:00 to 14:00 had failed. Ransomware hits at 14:37, so the newest surviving copy is 02:00, not yet shown clean: 757 minutes of data lost against a 60-minute RPO. The last full-size restore test took 3.25 hours of the 4-hour RTO, leaving 0.75 hours for everything else.</title>
 <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
 <defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
@@ -13,11 +13,11 @@
 <text x="360" y="258" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">06:00</text>
 <line x1="600" y1="236" x2="600" y2="244" stroke="#344054" stroke-width="2"/>
 <text x="600" y="258" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">10:00</text>
-<rect x="60" y="120" width="140" height="54" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<rect x="42" y="120" width="176" height="54" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
 <text x="130.0" y="143.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">02:00 offline</text>
-<text x="130.0" y="161.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">survives</text>
+<text x="130.0" y="161.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">survives, not yet checked</text>
 <line x1="120" y1="174" x2="120" y2="238" stroke="#067647" stroke-width="2"/>
-<text x="690" y="170" font-size="13" text-anchor="end" font-weight="normal" fill="#b42318">hourly same-host copies:</text>
+<text x="690" y="170" font-size="13" text-anchor="end" font-weight="normal" fill="#b42318">same-host copies, full 01:00, then hourly:</text>
 <text x="690" y="188" font-size="13" text-anchor="end" font-weight="normal" fill="#b42318">encrypted with the host</text>
 <rect x="694" y="156" width="52" height="40" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
 <text x="720.0" y="181.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">12:00</text>
@@ -28,10 +28,11 @@
 <rect x="814" y="156" width="52" height="40" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
 <text x="840.0" y="181.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">14:00</text>
 <line x1="840" y1="196" x2="840" y2="238" stroke="#b42318" stroke-width="2"/>
-<rect x="600" y="280" width="170" height="48" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
-<text x="685.0" y="300.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">14:00 second site</text>
-<text x="685.0" y="318.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">job FAILED</text>
-<line x1="770" y1="290" x2="840" y2="244" stroke="#b54708" stroke-width="2"/>
+<rect x="120" y="270" width="720" height="30" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="480.0" y="290.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">hourly copies to the second site, 02:00 to 14:00: all 13 jobs FAILED</text>
+<line x1="60" y1="240" x2="60" y2="312" stroke="#067647" stroke-width="2"/>
+<rect x="40" y="312" width="280" height="28" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="180.0" y="331.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">01:00 second site, full: survives, but older</text>
 <line x1="877" y1="70" x2="877" y2="330" stroke="#b42318" stroke-width="3"/>
 <text x="871" y="84" font-size="13" text-anchor="end" font-weight="bold" fill="#b42318">14:37 ransomware</text>
 <line x1="120" y1="360" x2="877" y2="360" stroke="#b42318" stroke-width="2" marker-end="url(#arr)"/>

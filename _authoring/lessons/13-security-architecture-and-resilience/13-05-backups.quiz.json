@@ -80,13 +80,25 @@
         "type": "choice",
         "prompt": "Which of Northstar's two problems is a detective control failure?",
         "options": [
-          "The failed 14:00 second-site copy that nobody noticed",
+          "The hourly second-site copies that kept failing without anyone noticing",
           "The slow 180 GB restore from the offline copy",
           "The same-host copies the attacker encrypted",
           "The 60-minute RPO target being too strict"
         ],
         "answer": 0,
         "explanation": "Alerting on every failed or missed backup job would fix it."
+      },
+      {
+        "type": "choice",
+        "prompt": "The filter calls the 02:00 offline copy \"not yet shown clean\". What must you find out before you restore it after an attack?",
+        "options": [
+          "Whether it was encrypted with AES256",
+          "When the intruder was first active, and whether this copy is from before that",
+          "How many files it holds compared with the last copy",
+          "Whether the hourly jobs have started working again"
+        ],
+        "answer": 1,
+        "explanation": "A copy made while the intruder was inside holds what they left behind. If it isn't older than their first activity, go back to an earlier copy."
       }
     ],
     "Snapshots and backups": [
@@ -241,7 +253,7 @@
     "Part 2: Achieved RPO if the second-site copy had worked": [
       {
         "type": "choice",
-        "prompt": "Which copy is used when the 14:00 second-site job is marked ok?",
+        "prompt": "Which copy is used when every hourly second-site job is marked ok?",
         "options": [
           "2026-11-05T02:00:00Z (offline)",
           "2026-11-05T14:00:00Z (same-host)",
@@ -253,9 +265,21 @@
       },
       {
         "type": "choice",
-        "prompt": "Which control would have made this the real outcome?",
+        "prompt": "Only the 14:00 second-site job is marked ok. Why is the loss still 757 minutes?",
         "options": [
-          "Monitoring that notices when the second-site job fails",
+          "The attacker encrypted the second site too",
+          "The filter ignores the second site",
+          "The 14:00 incremental needs the failed 13:00 one, and so on back to 02:00",
+          "A copy from 14:00 is too close to the attack to count"
+        ],
+        "answer": 2,
+        "explanation": "An incremental is only as good as every copy it's based on, back to the full one."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which control would have made the 37 minutes the real outcome?",
+        "options": [
+          "Monitoring that notices the first second-site job that fails",
           "More frequent same-host backups",
           "A larger NAS in the server room",
           "A longer RPO target of 120 minutes"

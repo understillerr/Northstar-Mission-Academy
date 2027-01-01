@@ -468,6 +468,43 @@ Run every command from `~/mission-14`: in a new terminal, run `cd ~/mission-14` 
 
 7. **Write the handoff.** One page, `handoff.md`, for Pat, in the style of [Alert triage and the SOC workflow](lesson:alert-triage): every open item with its priority, owner (`pwalsh`, or "Tier 2 on call", since no Tier 2 analyst is named here), state and next action with a time; what you closed and why; and the log-health problems. The silent source and the wrong clock are open items too: name who should fix each, and what the night shift can't see until they do. For each escalation, say what has been preserved and which containment actions are done or still waiting for approval, and whose approval. For the account case, remember from [Analyzing a phishing report](lesson:phishing-analysis) that revoking sessions doesn't end every token at once, so ask Pat to keep watching that account's sign-ins. If an escalation involves Pat's own account or workstation, say so first and give it to Tier 2: nobody investigates their own account (separation of duties, from [Controls and how defenders think](lesson:security-controls)).
 
+    End the page with a block headed **After you close it**. Disabling an account or isolating a computer limits the attack; it doesn't tell you what the attacker already did or still holds. Answer four questions for every alert you escalated:
+
+    | Question | What a good answer names |
+    | --- | --- |
+    | Was it used? | What the attacker did with it, the log that shows it and the `seq` numbers. If you find nothing, the log you searched and up to what time |
+    | What was exposed? | Every password, session, computer and set of data the attacker could reach |
+    | What must be replaced or ended? | For each account, computer and address: the action, who does it, and the check that proves it worked |
+    | What can't be known? | The question, which log is missing or doesn't record it, and who might still have the answer |
+
+    Give the actions in this order: save the evidence; disable the account or reset its password; end its sessions and tokens; close other ways in, such as a sign-in factor, a mail rule, an account or a group membership the attacker added; then search the logs for past use. One exception: isolate a computer the attacker may still control, even if its calls have stopped, before you make the slow copies of it, and leave it switched on. For the first and last step, search the whole spool for each address and name in your escalations, not only the events the alerts fired on. Start with the attacker's side. With seed 8:
+
+    **Linux**
+
+    ```bash
+    # For each name and address from the escalations (use your own), print every delivery that mentions it
+    for x in mfa-renew.example 198.51.100.84 198.51.100.173; do echo "== $x"; jq -r --arg x "$x" 'select(.raw | contains($x)) | "\(.seq) \(.source) \(.raw)"' state/spool.jsonl; done
+    ```
+
+    ```text
+    == mfa-renew.example
+    29 proxy01 2026-11-05 08:35:37 user=jlee method=GET host=portal.lab.test.mfa-renew.example status=200
+    32 proxy01 2026-11-05 08:36:00 user=jlee method=POST host=portal.lab.test.mfa-renew.example status=302
+    == 198.51.100.84
+    56 idp 2026-11-05T09:06:37Z,jlee,success,198.51.100.84
+    == 198.51.100.173
+    67 fw01 <134>Nov  5 09:25:02 fw01 nft: action=allow src=10.20.30.3 dst=198.51.100.173 dport=443
+    71 fw01 <134>Nov  5 09:30:01 fw01 nft: action=allow src=10.20.30.3 dst=198.51.100.173 dport=443
+    75 fw01 <134>Nov  5 09:34:59 fw01 nft: action=allow src=10.20.30.3 dst=198.51.100.173 dport=443
+    79 fw01 <134>Nov  5 09:40:00 fw01 nft: action=allow src=10.20.30.3 dst=198.51.100.173 dport=443
+    81 fw01 <134>Nov  5 09:45:01 fw01 nft: action=allow src=10.20.30.3 dst=198.51.100.173 dport=443
+    86 fw01 <134>Nov  5 09:49:59 fw01 nft: action=allow src=10.20.30.3 dst=198.51.100.173 dport=443
+    ```
+
+    `contains($x)` keeps a delivery when its raw line holds the text anywhere. Here it shows that no second person opened the fake page and no second computer talked to the outside address, as far as these six sources reach. A repeated delivery of the same event would show up twice.
+
+    Then run it again with the two accounts and the addresses of their workstations, from `state/context/assets.json`. That list is longer and mostly ordinary work, and it's where you find what happened *after* the alert. Read each match: a search for `10.20.30.3` also finds `10.20.30.32`.
+
 8. **Automate one step.** Pick one action from today's escalations that [Automation and SOAR](lesson:soar)'s guardrails would let a playbook take automatically, and one that should stay behind an approval gate. Write two sentences on each.
 
 9. **Ask the live SIEM.** Tasks 1 to 8 gave you a queue somebody else's SIEM produced. This task has you produce one: you replay a second seeded log through your own Wazuh server from [SIEM, EDR, NDR and XDR](lesson:siem-and-edr) and answer two questions that the log file alone can't answer, because the answers are decisions Wazuh's rules make. It needs the lab you built in Try it Parts 6 and 7 of [SIEM, EDR, NDR and XDR](lesson:siem-and-edr): the Wazuh VM running, the `nslab-wsl` agent Active, and the agent following `/opt/nslab/replay.log`. Save the script below as `live14.py` in `~/mission-14`, read it, and generate the log with the same seed as the rest of your Mission:
@@ -675,6 +712,8 @@ Run every command from `~/mission-14`: in a new terminal, run `cd ~/mission-14` 
 - From task 9: the output of `python3 live14.py check state/live answer.json` showing `PASS`, and your sentences on the silent line. From [SIEM, EDR, NDR and XDR](lesson:siem-and-edr): `queries.txt`, your rule groups from `local_rules.xml` and your three tuning lines. These are the part of your hand-in that shows you have operated a SIEM, not only read one's output.
 - One paragraph on the trap that nearly caught you, or that you think would catch most analysts, and how you spotted it.
 
+`handoff.md` must end with its **After you close it** block: four answers for each escalation. Without them the handoff isn't finished, even if `check` prints `PASS`, because `check` reads only `answer.json`.
+
 **Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-14` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](lesson:git) taught. Before anything is published, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
 
 ## Check your work
@@ -724,6 +763,53 @@ problems found: 3
 ```
 
 `check` exits with status 1 whenever anything fails. When your own answer passes, read your handoff as `pwalsh` would at 12:01. Does she know which attack is live, whose account and which host are involved, what's already been done, what she must do first and by when, and what she can't see? If she'd have to call you, the handoff isn't finished.
+
+**After you close it, for seed 8.** Compare yours with this one after you've written it. The proxy times are corrected by five minutes. The shift is a practice case of its own: some names in it, and with some seeds the fake page's domain, also appear in Module 16, but its events aren't part of the break-in that module investigates.
+
+**A-405, Jordan's account (`jlee`)**
+
+*Was it used?* Yes. A form was posted to `portal.lab.test.mfa-renew.example` at 08:41:00 (`seq` 32), and the account signed in from 198.51.100.84 at 09:06:37 (`seq` 56). Nobody else opened the page, and that address appears nowhere else in the spool up to 12:00.
+
+*What was exposed?* Jordan's password, any sign-in code typed on the fake page, any session captured there, and everything the account can open. For a SOC analyst that can include the alert queue, the log searches and the case notes.
+
+*What must be replaced or ended?*
+
+| Action, in order | Who | Check |
+| --- | --- | --- |
+| Copy the sign-in, proxy and domain controller lines | Night shift, done before 12:00 | The copies open and hold every `seq` named here |
+| Disable the account, or reset its password on a call to a number already on file | Identity team | The old password is refused |
+| End all sessions and tokens | Identity team | An old session is refused; Pat watches the account's sign-ins and its mail, file and portal activity, from any address, until the longest token has expired |
+| Remove any sign-in factor, mail rule or application Jordan doesn't recognize | Identity team, with Jordan on the phone | The list that's left, read aloud to Jordan |
+| Change the password anywhere else Jordan used it | Jordan | Jordan confirms each place |
+| Block the fake page at the proxy | Network team | A test request for the page is refused |
+| Block 198.51.100.84 at the sign-in service and the firewall | Identity and network teams | The rule is in place, and no accepted sign-in from it follows |
+| Find out who used ws07 during the shift | Tier 2 asks Jordan, then looks at ws07 itself | Someone explains each ws07 line named below; if nobody can, isolate ws07 and confirm on the firewall that it makes no connection out, except to the EDR service |
+
+*What can't be known?* What was read or changed with the account: the spool has no mail, file or portal log, so Tier 2 asks for those from 08:41 on, when the form was posted. Who was at ws07: Jordan is out sick, yet the account signed in from there at 08:50:00, 08:57:40 and 11:09:54 (`seq` 35, 42 and 119). The visit to the fake page and later browsing (`seq` 29, 32, 113, 140 and 148) name the account but no computer. The Briefing warns that such activity isn't a clue by itself, so this is an open question, not a second attack. The domain controller lines for `jlee` after 09:06 (`seq` 80, 87, 90, 101 and 147) name no address, so they don't settle it.
+
+**A-406, Dana's workstation ws03 (`dana`)**
+
+*Was it used?* Yes. Outlook started an encoded PowerShell command at 09:22:59 (`seq` 65), and ws03 then called 198.51.100.173 six times, five minutes apart, from 09:25:02 to 09:49:59 (`seq` 67 to 86). No other computer called that address. Dana's account was active after that too, on ws03 (`seq` 107) and in lines that name no address (`seq` 76, 84, 94, 96, 109, 134 and 146). ws03 itself still connected out at 10:04:14 (`seq` 92), so nothing had isolated it by then.
+
+*What was exposed?* Everything on ws03 and everything Dana was signed in to there: the account's password, open sessions, saved passwords, local files, and the shares the account can reach.
+
+*What must be replaced or ended?* For a computer the attacker may still control, even if its calls have stopped, isolation comes first and the slow copies second: an isolated computer that stays on can still be copied. The teams work at the same time, so the password reset, the sessions and the address block don't wait for the disk copy.
+
+| Action, in order | Who | Check |
+| --- | --- | --- |
+| Isolate ws03 and leave it on. EDR has been silent since 09:54:20, so if its console can't confirm the isolation, cut its switch port. A block on fw01 is second best, because it doesn't stop ws03 from reaching its neighbors | Tier 2, with the network team | No `action=allow` line from 10.20.30.3 follows, except to the EDR service |
+| Copy its memory, then its disk | Tier 2 | The checksums of the copies are recorded and match |
+| Reset Dana's password from another computer | Identity team | The old password is refused |
+| End all of Dana's sessions and tokens | Identity team | An old session is refused; the account's activity is watched until the longest token has expired |
+| Remove any sign-in factor, mail rule or application Dana doesn't recognize | Identity team, with Dana on the phone | The list that's left, read aloud to Dana |
+| Do the same for every other account that signed in on ws03 | Tier 2 lists them from ws03's own log; identity team | Each name on the list has a date and a result |
+| Find the mail that started it and remove it from every mailbox | Mail administrator | A new search for it finds nothing |
+| Block 198.51.100.173 | Network team | A test connection shows up as `action=drop`, and no new `action=allow` line for it follows |
+| Rebuild ws03 before it goes back | Endpoint team | EDR reports from it again, and it's quiet for a day |
+
+*What can't be known?* What the command did: the alert holds only its first characters, which decode to `$s=`. How much data left: the firewall records that a connection was allowed, not its size. What ran on ws03 after 09:54:20, when EDR stopped sending. The calls stopped before that, and the logs don't say why. Whether the later lines for `dana` are Dana's own work or the attacker's. The computer's own logs and memory, and Dana, may answer some of these.
+
+One closed alert belongs on the page too. A-401's temporary Domain Admins membership for `jdoe` was to end at 10:32:38, and the spool shows no event that removed it. Pat's first task on that line: look at the group itself, and have it removed if it's still there.
 
 ## If your computer can't run a VM
 

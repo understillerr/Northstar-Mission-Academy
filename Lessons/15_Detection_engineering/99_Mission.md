@@ -10,7 +10,7 @@ You have Northstar's identity provider sign-in log for the week (`signins.csv`) 
 
 Your rule is graded twice: on this week's data, which you can test against as often as you like, and on a second week you never see, generated from the same seed: the same staff and the same traps at different times, with two attacks on two different users from new addresses. A rule tuned to this week's exact numbers can fail there. That's the point: [Measuring a detection: precision and recall](15-03_precision-and-recall.md) (Lesson 15.3)'s precision and recall on data the rule wasn't written against.
 
-Your week is generated from a seed you choose. It's a few CSV files and a standard-library Python script: nothing touches a real system, and nothing is downloaded.
+This is a practice case of its own, not the break-in of Module 16, although some of the same people appear in it. Your week is generated from a seed you choose. It's a few CSV files and a standard-library Python script: nothing touches a real system, and nothing is downloaded.
 
 Plan for two to three hours, plus about 20 minutes for the optional task 8.
 

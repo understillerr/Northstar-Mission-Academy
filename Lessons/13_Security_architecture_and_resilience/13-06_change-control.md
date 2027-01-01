@@ -262,7 +262,9 @@ Comparing against an approved baseline is the simplest strong check. [Baselines,
 
 ### Worked example: a daily control validation
 
-This script checks three controls from this module, writes the result to a dated evidence file, keeps a short hash of each evidence file in an index, and exits with status 1 if anything failed. It takes the date as an argument so you can simulate several days. The state files stand in for what a real job would read from the firewall, the backup system and the identity provider; the backup status and access list are made up.
+This script checks three controls from this module, writes the result to a dated evidence file, keeps a short hash of each evidence file in an index, and exits with status 1 if anything failed. It takes the date as an argument so you can simulate several days. The state files stand in for what a real job would read from the firewall, the backup system and the identity provider; the backup status and access list are made up. The day is an ordinary November 5 on which the backups work, not the ransomware example of [Backups, RTO and RPO](13-05_backups.md) (Lesson 13.5).
+
+The backup check is a small script of its own, so that it can also run more often than the rest. It holds a list of the copies that must exist, each with its own limit, because one number can't fit both: the nightly offline copy may be 26 hours old, but an hourly copy that old would mean a day of failed jobs. For the hourly copy the limit is 90 minutes, one hour between copies plus 30 minutes for the job to finish. What counts is the age of the *data*, which is the moment the copy was started, not the moment the job ended.
 
 **Linux**
 
@@ -273,14 +275,34 @@ cd ~/m13lab/change-control
 mkdir -p state && git -C portal-config show main:zones.nft > state/zones.nft
 # Save the SHA-256 of the approved policy (cut keeps only the hash)
 git -C portal-config show main:zones.nft | sha256sum | cut -d' ' -f1 > approved.sha256
-# Write a stand-in backup status with the last good backup time (sample data)
+# Write a stand-in backup status: for each copy, the job and the time its newest good data is from (sample data)
 cat > state/backup-status.json <<'EOF'
-{"job": "portal-db nightly", "last_success": "2026-11-05T02:04:00Z"}
+[{"copy": "offline",     "job": "portal-db nightly", "data_time": "2026-11-05T02:00:00Z"},
+ {"copy": "second-site", "job": "portal-db hourly",  "data_time": "2026-11-05T05:00:00Z"}]
 EOF
 # Write a stand-in list of privileged access paths (sample data)
 cat > state/paths.json <<'EOF'
 [{"id": "P4", "who": "jdoe", "role": "admin", "access": "jit"},
  {"id": "P5", "who": "kestrel engineers", "role": "vendor", "access": "jit"}]
+EOF
+# Write check-backups.sh: compares the age of each required copy with its own limit, exits 1 on any FAIL
+cat > check-backups.sh <<'EOF'
+#!/bin/bash
+# Check every required backup copy against its own age limit in minutes. A missing copy fails.
+# Usage: ./check-backups.sh STATE_DIR [NOW as YYYY-MM-DDTHH:MM:SSZ]
+state=$1; now=${2:-$(date -u +%FT%TZ)}; fails=0
+check() { printf '%-5s %s\n' "$1" "$2"; [ "$1" = PASS ] || fails=$((fails+1)); }
+for want in offline:1560 second-site:90; do
+  copy=${want%:*}; limit=${want#*:}
+  made=$(jq -er --arg c "$copy" '.[] | select(.copy == $c) | .data_time' "$state/backup-status.json" 2>/dev/null)
+  if [ -z "$made" ] || ! t=$(date -d "$made" +%s 2>/dev/null); then
+    check FAIL "$copy backup: cannot read the time of its newest good data"; continue
+  fi
+  age=$(( ($(date -d "$now" +%s) - t) / 60 ))
+  if [ $age -ge 0 ] && [ $age -le $limit ]; then check PASS "$copy backup: data is $age min old (limit $limit)"
+  else check FAIL "$copy backup: data is $age min old (limit $limit)"; fi
+done
+[ $fails -eq 0 ]
 EOF
 # Write validate.sh: checks firewall drift, backup age and standing privileged access, writes a dated evidence file, exits 1 on any FAIL
 cat > validate.sh <<'EOF'
@@ -295,12 +317,9 @@ check() { printf '%-5s %s\n' "$1" "$2" | tee -a "$file"; [ "$1" = PASS ] || fail
 [ "$(sha256sum < "$state/zones.nft" | cut -d' ' -f1)" = "$(cat approved.sha256)" ] \
   && check PASS "firewall policy matches the approved version" \
   || check FAIL "firewall policy differs from the approved version (drift)"
-last=$(jq -er .last_success "$state/backup-status.json" 2>/dev/null) && t=$(date -d "$last" +%s 2>/dev/null) || t=
-if [ -z "$t" ]; then check FAIL "cannot read the last good backup time"
-else
-  age=$(( ($(date -d "$now" +%s) - t) / 3600 ))
-  [ $age -ge 0 ] && [ $age -le 26 ] && check PASS "last good backup is ${age} h old" || check FAIL "last good backup is ${age} h old (limit 26 h)"
-fi
+backups=$(./check-backups.sh "$state" "$now"); status=$?
+[ -z "$backups" ] || while read -r result text; do check "$result" "$text"; done <<< "$backups"
+if [ -z "$backups" ] || { [ $status -ne 0 ] && { [ $status -gt 1 ] || ! grep -q "^FAIL" <<< "$backups"; }; }; then check FAIL "the backup check did not finish"; fi
 if ! standing=$(jq -r '[.[] | select(.role != "user" and .access == "standing") | .id] | join(",")' "$state/paths.json" 2>/dev/null); then
   check FAIL "cannot read the access paths"
 elif [ -z "$standing" ]; then check PASS "no standing privileged access"
@@ -309,25 +328,52 @@ sha256sum "$file" | cut -c1-16 >> "$out/index.txt"
 echo "evidence: $file ($fails failed)"
 [ $fails -eq 0 ]
 EOF
-# Make it executable
-chmod +x validate.sh
+# Make both scripts executable
+chmod +x check-backups.sh validate.sh
 # Run the validation as of 2026-11-05 06:00 UTC and print the exit status
 ./validate.sh state evidence 2026-11-05T06:00:00Z; echo "exit $?"
 ```
 
 ```text
 PASS  firewall policy matches the approved version
-PASS  last good backup is 3 h old
+PASS  offline backup: data is 240 min old (limit 1560)
+PASS  second-site backup: data is 60 min old (limit 90)
 PASS  no standing privileged access
 evidence: evidence/2026-11-05.txt (0 failed)
 exit 0
 ```
 
-New pieces in `validate.sh`: `git -C portal-config show main:zones.nft` prints the file as it is in the newest commit on `main` without switching branches, and `sha256sum` hashes it. `${3:-...}` uses the third argument if you gave one and the current UTC time if you didn't. `${now%%T*}` cuts everything from the first `T`, leaving just the date for the file name. `printf '%-5s %s\n'` pads the first word to five characters so the columns line up, and `tee -a` prints the line and also appends it to the evidence file. `jq -e` exits with an error when the value is missing or `null`, and `date -d "$last" +%s` turns a timestamp into seconds since January 1, 1970, so two times can be subtracted. Bash arithmetic, `$(( ... ))`, divides whole numbers and drops the remainder.
+New pieces in `validate.sh`: `git -C portal-config show main:zones.nft` prints the file as it is in the newest commit on `main` without switching branches, and `sha256sum` hashes it. `${3:-...}` uses the third argument if you gave one and the current UTC time if you didn't. `${now%%T*}` cuts everything from the first `T`, leaving just the date for the file name. `printf '%-5s %s\n'` pads the first word to five characters so the columns line up, and `tee -a` prints the line and also appends it to the evidence file. In `check-backups.sh`, `${want%:*}` keeps the part before the colon and `${want#*:}` the part after it, `--arg c "$copy"` hands the copy's name to `jq` as `$c`, and `jq -e` exits with an error when the value is missing or `null`. `date -d "$made" +%s` turns a timestamp into seconds since January 1, 1970, so two times can be subtracted, and Bash arithmetic, `$(( ... ))`, divides whole numbers and drops the remainder. In `validate.sh`, `<<< "$backups"` feeds the saved output to the loop, which reads each line's first word into `result` and the rest into `text`. `status=$?` keeps the small script's exit status: 0 means every copy passed, and 1 belongs with at least one FAIL line. Anything else, or no output at all, means the check didn't finish, and that counts as a failure.
 
-On November 5 every control holds: the live policy hashes the same as the approved commit on `main` (not Joe's branch), the 02:04 backup is 3 hours 56 minutes old at 06:00, which the script rounds down to `3 h`, and no privileged path has standing access. Because hours are rounded down, the 26-hour limit really passes anything under 27 hours, which gives a nightly job up to three hours of slack before it counts as missed. A real job would compare in minutes or seconds.
+On November 5 every control holds: the live policy hashes the same as the approved commit on `main` (not Joe's branch), the offline copy holds data from 02:00 and the second-site copy from 05:00, both within their limits, and no privileged path has standing access. The limit of 1,560 minutes is 26 hours, which gives the nightly job two hours of slack before it counts as missed.
 
-In production the job would run every morning from a scheduler. As a cron entry it would look like `0 6 * * * cd /opt/validate && ./validate.sh /var/lib/validate/state /var/lib/validate/evidence || ./alert.sh` (shown, not run here; a systemd timer works the same way). Now two days pass. Someone adds a "temporary" rule directly on the firewall, outside git, and the backup job silently stops. Simulate it and run the check for November 7:
+The 90 minutes deserve a second look. Just before the next hourly copy arrives, the newest data at the second site can be almost 90 minutes old, and B4 from [Architecture from requirements](13-01_security-architecture.md) (Lesson 13.1) allows a loss of 60. So this design meets B4 most of the time, not always. Either the copies run more often, or the portal's data owner accepts the difference in writing. A check that prints the age next to the limit is what brings such a gap to light.
+
+In production the job would run every morning from a scheduler. As a cron entry it would look like `0 6 * * * cd /opt/validate && ./validate.sh /var/lib/validate/state /var/lib/validate/evidence || ./alert.sh` (shown, not run here; a systemd timer works the same way). Once a day is too slow for the hourly copy, though: jobs could fail all day before anyone knew. So the small script also runs on its own every hour, five minutes past: `5 * * * * cd /opt/validate && ./check-backups.sh /var/lib/validate/state || ./alert.sh`. Try it on the failure from [Backups, RTO and RPO](13-05_backups.md) (Lesson 13.5)'s catalog, where the second site's last good copy was the 01:00 one:
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m13lab/change-control
+# Make a state folder with the backup status as it stood in the catalog example
+mkdir -p catalog-state && cat > catalog-state/backup-status.json <<'EOF'
+[{"copy": "offline",     "job": "portal-db nightly", "data_time": "2026-11-05T02:00:00Z"},
+ {"copy": "second-site", "job": "portal-db hourly",  "data_time": "2026-11-05T01:00:00Z"}]
+EOF
+# Run the hourly check as of 03:05 and print the exit status
+./check-backups.sh catalog-state 2026-11-05T03:05:00Z; echo "exit $?"
+```
+
+```text
+PASS  offline backup: data is 65 min old (limit 1560)
+FAIL  second-site backup: data is 125 min old (limit 90)
+exit 1
+```
+
+The 02:00 job had failed, and the run at 03:05 says so, more than 11 hours before the ransomware of that example. The nightly copy alone would have looked fine.
+
+Now back to the ordinary week, and two days pass. Someone adds a "temporary" rule directly on the firewall, outside git, and both backup jobs silently stop. Simulate it and run the check for November 7:
 
 **Linux**
 
@@ -344,21 +390,24 @@ diff evidence/2026-11-05.txt evidence/2026-11-07.txt
 
 ```text
 FAIL  firewall policy differs from the approved version (drift)
-FAIL  last good backup is 51 h old (limit 26 h)
+FAIL  offline backup: data is 3120 min old (limit 1560)
+FAIL  second-site backup: data is 2940 min old (limit 90)
 PASS  no standing privileged access
-evidence: evidence/2026-11-07.txt (2 failed)
+evidence: evidence/2026-11-07.txt (3 failed)
 exit 1
-1,3c1,3
+1,4c1,4
 < control validation at 2026-11-05T06:00:00Z
 < PASS  firewall policy matches the approved version
-< PASS  last good backup is 3 h old
+< PASS  offline backup: data is 240 min old (limit 1560)
+< PASS  second-site backup: data is 60 min old (limit 90)
 ---
 > control validation at 2026-11-07T06:00:00Z
 > FAIL  firewall policy differs from the approved version (drift)
-> FAIL  last good backup is 51 h old (limit 26 h)
+> FAIL  offline backup: data is 3120 min old (limit 1560)
+> FAIL  second-site backup: data is 2940 min old (limit 90)
 ```
 
-Both problems are caught on the first run after they happen, and the job exits with status 1 so the scheduler can raise an alert. The `diff` of the two evidence files is the audit trail. `1,3c1,3` means lines 1 to 3 of the first file were changed (`c`) into lines 1 to 3 of the second. Lines starting with `<` come from the first file and lines starting with `>` from the second; the line both files share, the access check, isn't shown. So on November 5 both controls held, and by November 7 both had failed. The drift check doesn't know *what* changed, only that something did; `diff` between the approved file and the live one tells you the rest. And the backup check is the detective control that [Backups, RTO and RPO](13-05_backups.md) (Lesson 13.5)'s catalog example was missing: a nightly job that stopped working is now a morning alert, not a surprise during a ransomware recovery.
+Both problems are caught by the daily run, and in a real setup the hourly backup check would have raised its alert within two hours of the first failed job. All failures are printed, and the job exits with status 1 so the scheduler can raise an alert. The `diff` of the two evidence files is the audit trail. `1,4c1,4` means lines 1 to 4 of the first file were changed (`c`) into lines 1 to 4 of the second. Lines starting with `<` come from the first file and lines starting with `>` from the second; the line both files share, the access check, isn't shown. So on November 5 both controls held, and by November 7 both had failed. The drift check doesn't know *what* changed, only that something did; `diff` between the approved file and the live one tells you the rest. And the backup check, run every hour with a line for each required copy, is the detective control that the catalog example in *Backups, RTO and RPO* was missing: a job that stopped working is now an alert the same morning, not a surprise during a ransomware recovery.
 
 This job has three limits:
 
@@ -373,21 +422,22 @@ A check that can't run must report FAIL, never PASS. The script refuses to start
 ```bash
 # Work in the lab folder
 cd ~/m13lab/change-control
-# Make a broken state folder: the firewall copy, a backup status with no time, and an access file that isn't JSON
-mkdir -p broken && cp state/zones.nft broken/ && echo '{}' > broken/backup-status.json && echo 'not json' > broken/paths.json
+# Make a broken state folder: the firewall copy, a backup status with no entries, and an access file that isn't JSON
+mkdir -p broken && cp state/zones.nft broken/ && echo '[]' > broken/backup-status.json && echo 'not json' > broken/paths.json
 # Run the validation on it and print the exit status
 ./validate.sh broken evidence-test 2026-11-07T06:00:00Z; echo "exit $?"
 ```
 
 ```text
 FAIL  firewall policy differs from the approved version (drift)
-FAIL  cannot read the last good backup time
+FAIL  offline backup: cannot read the time of its newest good data
+FAIL  second-site backup: cannot read the time of its newest good data
 FAIL  cannot read the access paths
-evidence: evidence-test/2026-11-07.txt (3 failed)
+evidence: evidence-test/2026-11-07.txt (4 failed)
 exit 1
 ```
 
-All three checks fail and the job exits with status 1. Without those tests, the script would print `PASS  no standing privileged access` for the same files, because a failed `jq` leaves an empty list that looks like a good one. On a machine without `jq` it would pass the backup check too, with `last good backup is -18 h old`.
+Every check fails and the job exits with status 1. Without those tests, the script would print `PASS  no standing privileged access` for the same files, because a failed `jq` leaves an empty list that looks like a good one. The backup check has its own version of this trap: `date -d ""` doesn't fail, it returns midnight today, so without the test for an empty `made` a copy with no recorded time could pass as fresh.
 
 ### Check your understanding
 
@@ -409,7 +459,7 @@ All three checks fail and the job exits with status 1. Without those tests, the 
 
 ## Try it
 
-This exercise takes about 40 minutes. Work in `~/m13lab/change-control` for every part. You need the files from all four worked examples: `portal-config`, `review.sh`, `requests.jsonl`, `validate.sh`, `approved.sha256`, and the `state` and `evidence` folders as the November 7 run left them. If any are missing, run the worked-example blocks again in order; the first one rebuilds `portal-config` from scratch. Do the parts in order: Part 4 needs the drift that Part 5 removes.
+This exercise takes about 40 minutes. Work in `~/m13lab/change-control` for every part. You need the files from all four worked examples: `portal-config`, `review.sh`, `requests.jsonl`, `validate.sh`, `check-backups.sh`, `approved.sha256`, and the `state` and `evidence` folders as the November 7 run left them. If any are missing, run the worked-example blocks again in order; the first one rebuilds `portal-config` from scratch. Do the parts in order: Part 4 needs the drift that Part 5 removes.
 
 **Part 1: Fix only the paperwork**
 
@@ -512,7 +562,7 @@ If it differs: No output and `exit 0` means the drift is gone, usually because y
 
 Purpose: Show in the evidence when the controls broke and when they were fixed.
 
-Do: Restore the approved policy, record a new backup time, run the check for November 8 and count the evidence records.
+Do: Restore the approved policy, record new backup times, run the check for November 8 and count the evidence records.
 
 **Linux**
 
@@ -521,17 +571,17 @@ Do: Restore the approved policy, record a new backup time, run the check for Nov
 cd ~/m13lab/change-control
 # Put the approved policy back over the drifted copy
 git -C portal-config show main:zones.nft > state/zones.nft
-# Record a fresh backup time in a temporary file, then move it over the status file
-jq '.last_success = "2026-11-08T02:10:00Z"' state/backup-status.json > state/b.json && mv state/b.json state/backup-status.json
+# Record fresh data times for both copies in a temporary file, then move it over the status file
+jq '(.[] | select(.copy == "offline") | .data_time) = "2026-11-08T02:00:00Z" | (.[] | select(.copy == "second-site") | .data_time) = "2026-11-08T05:00:00Z"' state/backup-status.json > state/b.json && mv state/b.json state/backup-status.json
 # Run the validation as of 2026-11-08 and print the exit status
 ./validate.sh state evidence 2026-11-08T06:00:00Z; echo "exit $?"
 # Count the records in the evidence index (one line per run)
 cat evidence/index.txt | wc -l
 ```
 
-Expected: Three `PASS` lines and `exit 0`, then the number of records in the index. What's the result, and how many evidence records does the index hold?
+Expected: Four `PASS` lines and `exit 0`, then the number of records in the index. What's the result, and how many evidence records does the index hold?
 
-If it differs: The index gets one line for every run, so a higher count means you ran a worked-example block more than once. If the backup check fails, run `cat state/backup-status.json`: it should show the November 8 time. If the firewall check fails, run Part 4 again to see what still differs.
+If it differs: The index gets one line for every run, so a higher count means you ran a worked-example block more than once. If the backup check fails, run `cat state/backup-status.json`: it should show the two November 8 times. If the firewall check fails, run Part 4 again to see what still differs.
 
 **Part 6: Make the architect's decision**
 
@@ -540,7 +590,7 @@ Purpose: Practice choosing a control and naming what risk is left, not only runn
 Do: Write two or three sentences for each question.
 
 1. Part 2 showed that `review.sh` can be fooled. Pick one fix and say why: add `ssh` to the text it looks for; read the rules as data with `nft -j` and allow only rules on an approved list; or load the proposed ruleset into a test namespace and run the 13.2 test matrix before merge.
-2. At 06:00 on November 7 both checks fail at once. Which do you fix first, why, and how is the fix itself recorded?
+2. At 06:00 on November 7 the firewall check and the backup checks fail at once. Which do you fix first, why, and how is the fix itself recorded?
 3. After Part 5 every check passes. Name one risk that's still there and the control you'd add for it.
 
 Expected: Each answer names a specific control and a reason; there's more than one defensible answer.
@@ -583,7 +633,7 @@ If it differs: If you can't name what makes it FAIL, the check can't fail loudly
 3. **It must be recorded (with a change ID, what was done and why) and reviewed afterward**, then either made permanent through the normal process or removed. Otherwise it becomes an unexplained rule that nobody owns, the "temporary" exception that undoes the design.
 4. **It could be checking the wrong thing**, such as a stale copy of the firewall file instead of the live ruleset, or a backup status file that stopped updating. Test the job itself by deliberately breaking each control in a test environment and confirming the job fails, the same way the November 7 run did, and feed it unreadable state or remove `jq` to confirm that a check that can't run reports FAIL.
 5. **Because `main` holds the approved, reviewed version.** Joe's branch contains an unreviewed change that failed review. Comparing against it would approve exactly the drift the check exists to catch.
-6. **The two dated evidence files and the index of their hashes**: November 5 shows `PASS last good backup is 3 h old`, November 7 shows `FAIL last good backup is 51 h old`. It would be stronger if the evidence and hashes were sent to a separate, hash-chained log store at the time of each run, so nobody could have edited them later.
+6. **The two dated evidence files and the index of their hashes**: November 5 shows `PASS` for both copies, with data 240 and 60 minutes old; November 7 shows `FAIL` for both, with data 3,120 and 2,940 minutes old. It would be stronger if the evidence and hashes were sent to a separate, hash-chained log store at the time of each run, so nobody could have edited them later.
 
 **Try it answers.**
 
@@ -591,12 +641,12 @@ If it differs: If you can't name what makes it FAIL, the check can't fail loudly
 2. `review.sh` looks for the exact text `tcp dport 22`. The new rule says `tcp dport ssh`, which nftables reads as port 22, so no added line matches and the check reports no problems and exits 0. The ticket check passes too. A check that passes a known-bad change gives false comfort, which is why you test the checker with changes it should catch.
 3. The real run printed `/browse 76` and `/export 43`. These counts cover all ten minutes, so they include the single errors at 10:01 and 10:08; nearly all the rest came during the release. Both pages failed, so the problem was the release as a whole, not one feature; rolling back the release, not disabling exports, was the right response.
 4. The only difference is the line marked `>`, the rule with the comment "temporary" that allows SSH from the staff zone. It's in the live copy and not in the approved commit, so it was added outside git and never reviewed. The exit status 1 is `diff` saying the files differ.
-5. The real run printed three `PASS` lines, `evidence: evidence/2026-11-08.txt (0 failed)` and `exit 0`, and the index held `3` records, one for each run (November 5, 7 and 8). The controls are working again, and the evidence shows when they broke and when they were fixed.
+5. The real run printed four `PASS` lines, `evidence: evidence/2026-11-08.txt (0 failed)` and `exit 0`, and the index held `3` records, one for each run (November 5, 7 and 8). The controls are working again, and the evidence shows when they broke and when they were fixed.
 6. Example answers.
 
     - **Fix:** the namespace test is strongest, because it tests behavior whatever the spelling, the same way the 13.2 matrix proves the zones. An approved list read with `nft -j` is a good second. Adding `ssh` to the text fixes only this spelling; a set of ports or a source like `10.20.90.100` still slips through. A fast text check can stay as a first filter.
-    - **First fix:** most teams close the unreviewed SSH path first, because it's an open exposure right now; a missed backup hurts only if you need to restore before the next good one, so restart the backup job straight after. Either order is defensible if you argue it. Putting back the approved policy is itself a change: record it as an emergency change with a `CHG-` number and review it afterward.
-    - **Remaining risk:** whoever added the rule outside git can still do it; limit who can change the firewall directly ([Privileged and conditional access](../10_Identity_and_access/10-07_privileged-access.md) (Lesson 10.7)'s just-in-time access) and alert on any direct change. Others: the job runs once a day, so drift can live for up to 24 hours, and the backup check proves the job reported success, not that the backup restores ([Backups, RTO and RPO](13-05_backups.md) (Lesson 13.5)'s restore test).
+    - **First fix:** most teams close the unreviewed SSH path first, because it's an open exposure right now; a missed backup hurts only if you need to restore before the next good one, so restart the backup jobs straight after. Either order is defensible if you argue it. Putting back the approved policy is itself a change: record it as an emergency change with a `CHG-` number and review it afterward.
+    - **Remaining risk:** whoever added the rule outside git can still do it; limit who can change the firewall directly ([Privileged and conditional access](../10_Identity_and_access/10-07_privileged-access.md) (Lesson 10.7)'s just-in-time access) and alert on any direct change. Others: the full job runs once a day, so drift can live for up to 24 hours, and the backup check proves the jobs reported success, not that the backup restores ([Backups, RTO and RPO](13-05_backups.md) (Lesson 13.5)'s restore test).
 7. Example answers: **13.2:** run the zone test matrix with `matrix.sh` and fail if any line fails. **13.3:** check that no integration in `integrations.json` has extra scopes or a credential older than a year, using the `jq` review from that lesson.
 
 ## Sources and further reading

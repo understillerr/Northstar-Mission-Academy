@@ -53,7 +53,7 @@ Correlation depends on the pipeline work from [The collection pipeline](lesson:l
 
 ### Worked example: loading the data
 
-Northstar's identity provider exported this morning's sign-ins and MFA changes. The data is made up for this lesson. A small teaching tool loads every CSV file in the folder into an in-memory SQLite database (each file becomes a table) and runs one query, standing in for a SIEM's search bar.
+It's the morning of November 4, 2026, and Northstar's identity provider exported today's sign-ins and MFA changes so far. The data is made up for this lesson. A small teaching tool loads every CSV file in the folder into an in-memory SQLite database (each file becomes a table) and runs one query, standing in for a SIEM's search bar.
 
 **Linux**
 
@@ -63,39 +63,39 @@ mkdir -p ~/m15lab/event-search && cd ~/m15lab/event-search
 # Write signins.csv: a morning of sign-ins with user, source IP and result (sample data)
 cat > signins.csv <<'EOF'
 time,user,src_ip,result
-2026-11-05T07:55:30Z,dana,10.20.30.3,success
-2026-11-05T07:58:12Z,jdoe,10.20.30.15,success
-2026-11-05T08:01:40Z,pwalsh,10.20.30.12,success
-2026-11-05T08:05:03Z,jlee,10.20.30.7,success
-2026-11-05T08:20:11Z,dana,203.0.113.77,failure
-2026-11-05T08:21:02Z,dana,203.0.113.77,failure
-2026-11-05T08:21:49Z,dana,203.0.113.77,failure
-2026-11-05T08:22:30Z,dana,203.0.113.77,failure
-2026-11-05T08:23:15Z,dana,203.0.113.77,failure
-2026-11-05T08:24:02Z,dana,203.0.113.77,failure
-2026-11-05T08:32:40Z,dana,203.0.113.77,success
-2026-11-05T08:40:00Z,dana,10.20.30.3,success
-2026-11-05T09:00:05Z,jdoe,198.51.100.40,failure
-2026-11-05T09:00:31Z,pwalsh,198.51.100.40,failure
-2026-11-05T09:00:58Z,jlee,198.51.100.40,failure
-2026-11-05T09:01:22Z,dana,198.51.100.40,failure
-2026-11-05T09:01:49Z,mpatel,198.51.100.40,failure
-2026-11-05T09:02:15Z,tgray,198.51.100.40,failure
-2026-11-05T09:02:41Z,rkhan,198.51.100.40,failure
-2026-11-05T09:03:07Z,lnovak,198.51.100.40,failure
-2026-11-05T09:13:30Z,jlee,198.51.100.9,failure
-2026-11-05T09:14:10Z,jlee,198.51.100.9,failure
-2026-11-05T09:14:50Z,jlee,198.51.100.9,failure
-2026-11-05T09:15:30Z,jlee,198.51.100.9,failure
-2026-11-05T09:16:00Z,jlee,198.51.100.9,failure
-2026-11-05T09:16:30Z,jlee,198.51.100.9,failure
-2026-11-05T09:30:00Z,pwalsh,10.20.30.12,success
+2026-11-04T07:55:30Z,dana,10.20.30.3,success
+2026-11-04T07:58:12Z,jdoe,10.20.30.15,success
+2026-11-04T08:01:40Z,pwalsh,10.20.30.12,success
+2026-11-04T08:05:03Z,jlee,10.20.30.7,success
+2026-11-04T08:20:11Z,dana,203.0.113.77,failure
+2026-11-04T08:21:02Z,dana,203.0.113.77,failure
+2026-11-04T08:21:49Z,dana,203.0.113.77,failure
+2026-11-04T08:22:30Z,dana,203.0.113.77,failure
+2026-11-04T08:23:15Z,dana,203.0.113.77,failure
+2026-11-04T08:24:02Z,dana,203.0.113.77,failure
+2026-11-04T08:32:40Z,dana,203.0.113.77,success
+2026-11-04T08:40:00Z,dana,10.20.30.3,success
+2026-11-04T09:00:05Z,jdoe,198.51.100.40,failure
+2026-11-04T09:00:31Z,pwalsh,198.51.100.40,failure
+2026-11-04T09:00:58Z,jlee,198.51.100.40,failure
+2026-11-04T09:01:22Z,dana,198.51.100.40,failure
+2026-11-04T09:01:49Z,mpatel,198.51.100.40,failure
+2026-11-04T09:02:15Z,tgray,198.51.100.40,failure
+2026-11-04T09:02:41Z,rkhan,198.51.100.40,failure
+2026-11-04T09:03:07Z,lnovak,198.51.100.40,failure
+2026-11-04T09:13:30Z,jlee,198.51.100.9,failure
+2026-11-04T09:14:10Z,jlee,198.51.100.9,failure
+2026-11-04T09:14:50Z,jlee,198.51.100.9,failure
+2026-11-04T09:15:30Z,jlee,198.51.100.9,failure
+2026-11-04T09:16:00Z,jlee,198.51.100.9,failure
+2026-11-04T09:16:30Z,jlee,198.51.100.9,failure
+2026-11-04T09:30:00Z,pwalsh,10.20.30.12,success
 EOF
 # Write mfa.csv: two MFA device registrations (sample data)
 cat > mfa.csv <<'EOF'
 time,user,action,device
-2026-11-05T08:02:55Z,pwalsh,device_registered,iPhone (new)
-2026-11-05T08:31:58Z,dana,device_registered,Android (unknown)
+2026-11-04T08:02:55Z,pwalsh,device_registered,iPhone (new)
+2026-11-04T08:31:58Z,dana,device_registered,Android (unknown)
 EOF
 # Write q.py: loads every CSV here into an in-memory SQLite database, one table per file, and runs the query you give it
 cat > q.py <<'EOF'
@@ -154,9 +154,9 @@ python3 q.py "SELECT src_ip, COUNT(*) AS failures, COUNT(DISTINCT user) AS users
 
 ```text
 src_ip         failures  users  first                 last
-198.51.100.40  8         8      2026-11-05T09:00:05Z  2026-11-05T09:03:07Z
-203.0.113.77   6         1      2026-11-05T08:20:11Z  2026-11-05T08:24:02Z
-198.51.100.9   6         1      2026-11-05T09:13:30Z  2026-11-05T09:16:30Z
+198.51.100.40  8         8      2026-11-04T09:00:05Z  2026-11-04T09:03:07Z
+203.0.113.77   6         1      2026-11-04T08:20:11Z  2026-11-04T08:24:02Z
+198.51.100.9   6         1      2026-11-04T09:13:30Z  2026-11-04T09:16:30Z
 ```
 
 Three outside addresses, three patterns you met in [Credential attacks](lesson:credential-attacks). `198.51.100.40` tried eight users once each in three minutes: a password spray. The other two each hammered one account: `203.0.113.77` against Dana (`dana`), `198.51.100.9` against Jordan Lee (`jlee`). The `users` column is what tells a spray from a brute-force attempt.
@@ -182,12 +182,12 @@ python3 q.py "SELECT m.user, m.time AS registered, m.device, s.time AS signin, s
 
 ```text
 user  registered            device             signin                src_ip
-dana  2026-11-05T08:31:58Z  Android (unknown)  2026-11-05T08:32:40Z  203.0.113.77
+dana  2026-11-04T08:31:58Z  Android (unknown)  2026-11-04T08:32:40Z  203.0.113.77
 ```
 
 Read the query in four steps. `FROM mfa m JOIN signins s` pairs every MFA row with every sign-in row; `m` and `s` are short names (aliases) for the two tables, so `m.user` means the user column of `mfa`. `ON ...` keeps only the pairs that match: the same user (the correlation key), a successful sign-in, and a sign-in time `BETWEEN` two bounds, both bounds included. `strftime('%Y-%m-%dT%H:%M:%SZ', m.time, '-30 minutes')` reads the registration time, applies the modifier `-30 minutes`, and writes the result in the same format as the CSV, so the bounds are text shaped exactly like `s.time`. Comparing those strings works because ISO 8601 times written in one fixed format (same width, zero-padded, all UTC with `Z`) sort alphabetically in time order; mix in `+02:00` offsets or drop the seconds and that breaks. Last, `WHERE s.src_ip NOT IN (SELECT ...)` uses a subquery: for each pair, the inner query lists the addresses that user had already signed in from successfully before the registration (`p` is a third alias for `signins`), and the pair is dropped if its address is on that list.
 
-One row out of two registrations. Pat Walsh's (`pwalsh`) new iPhone is ordinary: she registered it a minute after signing in from her own workstation, and her next sign-in, about an hour and a half later, came from the same place. Dana's is not: an unknown Android device registered 42 seconds before a successful sign-in from the same outside address that had failed six times against her account between about 12 and 8 minutes earlier. Each event alone is routine. Joined, they tell a story: password guessed, attacker's phone enrolled, attacker signed in.
+One row out of two registrations. Pat Walsh's (`pwalsh`) new iPhone is ordinary: she registered it a minute after signing in from her own workstation, and her next sign-in, about an hour and a half later, came from the same place. Dana's is not: an unknown Android device registered 42 seconds before a successful sign-in from the same outside address that had failed six times against her account between about 12 and 8 minutes earlier. Each event alone is routine. Joined, they tell a story: password guessed, attacker's phone enrolled, attacker signed in. Finding it is only the start: disable the account, end its sessions, remove the unknown phone and reset the password, then check that the old password and an old session are refused. *Preparing for incidents*, the first lesson of Module 16, picks this case up as its event E2.
 
 One limit of this query matters. "Known" here means any address the user signed in from successfully before the registration, even a minute before. That's what clears Pat: her only earlier sign-in is the one 75 seconds before her registration. It also means the query catches Dana only because the attacker's success was logged after the registration. If an identity provider logged the attacker's success first, that success would itself count as history, `203.0.113.77` would look known, and the row would vanish. The 30-minute window works in both directions; the idea of history doesn't. A production rule builds the list of known addresses from a longer history, such as the last 30 days, that ends before the window starts. Try it Part 4 shows both problems.
 
@@ -257,9 +257,9 @@ src_ip         window  failures
 
 Sliding 5-minute windows (ending at each failure), threshold 5 failures:
 src_ip         first_alert           peak
-198.51.100.40  2026-11-05T09:01:49Z  8
-198.51.100.9   2026-11-05T09:16:00Z  6
-203.0.113.77   2026-11-05T08:23:15Z  6
+198.51.100.40  2026-11-04T09:01:49Z  8
+198.51.100.9   2026-11-04T09:16:00Z  6
+203.0.113.77   2026-11-04T08:23:15Z  6
 ```
 
 The picture puts `198.51.100.9`'s six failures on one timeline under both kinds of window.
@@ -299,7 +299,7 @@ You can practice both for free, without a payment method:
 - **Azure Data Explorer free cluster.** Microsoft's documentation says anyone with a Microsoft account or a Microsoft Entra identity can create one, with no Azure subscription or credit card. You get one free cluster, granted for a year at a time, and Microsoft may change or discontinue the offer at any time. You create it from the Azure Data Explorer web UI (My cluster, then Create cluster), then choose Ingest data under Actions to upload a CSV file as a table. Storage is capped at about 100 GB of uncompressed data, far more than these labs need.
 - **Splunk Free.** Splunk's documentation describes it as a license that doesn't expire, for a single standalone installation, indexing up to 500 MB a day. It removes some features, including alerts and user authentication, and if you exceed the daily volume Splunk disables search after three license warnings in a rolling 30-day window. Install Splunk Enterprise in a separate lab VM, not in WSL or on your own computer, because it runs as a server with its own services (it starts with a trial license), and switch to the Free license under Settings, Licensing.
 
-The KQL below was run for this lesson on a free cluster on November 14, 2026, and the results shown are the real ones. The SPL wasn't run, because Splunk needs a separate server: those queries are written to Splunk's documented syntax. When you run them, compare the results with the SQL output above; they should match.
+The KQL below was run for this lesson on a free cluster on November 14, 2026, and the results shown are the real ones. The three `Signins` queries were run again on December 31, 2026 in Microsoft's Kusto emulator, after the dates in this lesson's sign-in data had moved from November 5 to November 4; the counts didn't change. The SPL wasn't run, because Splunk needs a separate server: those queries are written to Splunk's documented syntax. When you run them, compare the results with the SQL output above; they should match.
 
 ### Worked example: the same searches in KQL and SPL
 
@@ -315,8 +315,8 @@ The second loads the rows. `.ingest inline` takes comma-separated rows typed aft
 
 ```kusto
 .ingest inline into table Signins <|
-2026-11-05T07:55:30Z,dana,10.20.30.3,success
-2026-11-05T07:58:12Z,jdoe,10.20.30.15,success
+2026-11-04T07:55:30Z,dana,10.20.30.3,success
+2026-11-04T07:58:12Z,jdoe,10.20.30.15,success
 ```
 
 Then check that every row arrived before you trust any result:
@@ -366,12 +366,12 @@ Signins
 ```
 
 ```text
-src_ip         window                 failures
-203.0.113.77   11/5/2026, 8:20:00 AM  6
-198.51.100.40  11/5/2026, 9:00:00 AM  8
+src_ip         window                failures
+203.0.113.77   2026-11-04T08:20:00Z  6
+198.51.100.40  2026-11-04T09:00:00Z  8
 ```
 
-Two rows, the same two the SQL tumbling query found, and `198.51.100.9` is missing for the same reason: its burst was split across two windows. The web UI printed each window's start as a date and time in UTC. This query has no `order by`, so the row order isn't promised. The same search in SPL:
+Two rows, the same two the SQL tumbling query found, and `198.51.100.9` is missing for the same reason: its burst was split across two windows. The table shows each window's start as the engine returns it, in UTC; the web UI prints the same moment as `11/4/2026, 8:20:00 AM`. This query has no `order by`, so the row order isn't promised. The same search in SPL:
 
 ```spl
 source="signins.csv" result=failure
@@ -647,8 +647,8 @@ cat mfa.csv
 
 ```text
 time,user,action,device
-2026-11-05T08:02:55Z,pwalsh,device_registered,iPhone (new)
-2026-11-05T08:33:10Z,dana,device_registered,Android (unknown)
+2026-11-04T08:02:55Z,pwalsh,device_registered,iPhone (new)
+2026-11-04T08:33:10Z,dana,device_registered,Android (unknown)
 ```
 
 Now run the lesson's MFA query unchanged, then a version that counts an address as known only if the user signed in from it before the 30-minute window started. The only change is the last line of the second query.
@@ -682,8 +682,8 @@ python3 q.py "SELECT m.user, m.time AS registered, m.device, s.time AS signin, s
 user  registered  device  signin  src_ip
 
 user    registered            device             signin                src_ip
-pwalsh  2026-11-05T08:02:55Z  iPhone (new)       2026-11-05T08:01:40Z  10.20.30.12
-dana    2026-11-05T08:33:10Z  Android (unknown)  2026-11-05T08:32:40Z  203.0.113.77
+pwalsh  2026-11-04T08:02:55Z  iPhone (new)       2026-11-04T08:01:40Z  10.20.30.12
+dana    2026-11-04T08:33:10Z  Android (unknown)  2026-11-04T08:32:40Z  203.0.113.77
 ```
 
 Expected: `cat mfa.csv` shows Dana's registration at 08:33:10. How many rows does each query return, and which users appear in the second? Which version would you ship, and what would it still need?
@@ -830,7 +830,7 @@ If it differs: if **help** doesn't appear after you add it, check that you typed
 
 1. The real run printed `dana 7` and `jlee 7`. Each had 6 brute-force failures plus 1 from the spray. **The spray disappears:** grouped by user, each of the eight users saw only one failure from `198.51.100.40`, far under the threshold.
 2. The real run printed three rows, including `198.51.100.9  09:10  6`: with 10-minute windows, all six failures fall in 09:10 to 09:20. **It doesn't fix the problem**, it moves the boundaries: a burst at 09:18 to 09:22 would now be split instead. Only sliding windows remove the boundary problem; hopping (overlapping) windows shrink it.
-3. The real run printed one row: `2026-11-05T08:32:40Z  dana  203.0.113.77  6`. It finds the same attack as the MFA correlation from a different angle: failures then success from one address. Each would catch attacks the other misses: this one needs the attacker to guess the password from the same address, while the MFA one needs a device registration. Mission 15 builds this detection properly.
+3. The real run printed one row: `2026-11-04T08:32:40Z  dana  203.0.113.77  6`. It finds the same attack as the MFA correlation from a different angle: failures then success from one address. Each would catch attacks the other misses: this one needs the attacker to guess the password from the same address, while the MFA one needs a device registration. Mission 15 builds this detection properly.
 4. **The original query loses Dana; the fixed one finds her, and Pat too.** Reading the data: in the first query, the attacker's 08:32:40 success now comes before the registration, so `203.0.113.77` counts as an address Dana had already used, and no rows come back. The second finds Dana's sign-in from `203.0.113.77`, but also Pat's 08:01:40 sign-in from her own workstation, because this file holds nothing for Pat before 07:32:55: her address looks new only because the data starts that morning. Ship the second idea, not this exact query: build the known-address list from a longer history, such as the last 30 days, ending before the window. The real run printed exactly that: the first query a header with no rows, the second the Pat and `dana` rows.
 5. **Any two rules, with reasons from the outputs; a strong pair is A and C.** A caught both brute-force attempts, the one against Dana at 08:23:15, nine minutes before the attacker got in. C catches the spray (the real run printed one row: `198.51.100.40`, hour `09`, 8 users, 8 failures). A caught the spray too, but only because it was fast; a slow spray like the one in Question 6 passes A and trips C. B adds little to A and loses the spray. D catches the account takeover itself, but only after Part 4's fix and a real history of known addresses, so it's the next gap to close. A good note also says what you'll measure: how many alerts each rule raises over two weeks of real logs, and how many of them were real attacks.
 6. **The count is 27 and both queries match the SQL.** The real run on a free cluster (November 14, 2026) returned 27 for `Signins | count`; three rows for failures by source (`198.51.100.40` 8 and 8, `203.0.113.77` 6 and 1, `198.51.100.9` 6 and 1); and two rows for the tumbling windows (`203.0.113.77` at 8:20 with 6, `198.51.100.40` at 9:00 with 8). The tumbling query misses `198.51.100.9`, exactly as the SQL tumbling query did: three of its six failures fell in the 9:10 window and three in the 9:15 window. A different query language doesn't fix a windowing problem. `kql-signins.txt` is the kind of file that goes in your portfolio repository under this module.

@@ -181,7 +181,7 @@ The **recovery time objective (RTO)** is the maximum time a system's recovery ma
 
 The design lesson is that the objectives are only targets. What you'll *achieve* depends on two facts you can measure:
 
-- **Achieved RPO** is the time between the incident and the newest backup that survived it and restores cleanly. Backups that the attacker encrypted, or that failed, don't count.
+- **Achieved RPO** is the time between the incident and the newest backup that survived it and can be restored. Backups that the attacker encrypted, or that failed, don't count. After an attack there's one more condition: the copy must also be older than the first known activity of the intruder, and be checked before anyone relies on it. Intruders are often inside for days before they encrypt anything, and a backup made in those days holds their accounts, tasks and tools along with your data.
 - **Achieved RTO** is how long a real restore takes, plus everything around it: noticing, deciding, rebuilding infrastructure, checking, reopening.
 
 A **restore test** is restoring a backup into a clean environment, on purpose, to prove it can be restored, that the result is complete and correct, and how long it takes. It's the control test from [Designing controls that work](lesson:control-design), applied to backups. An untested backup has an unknown RTO, and quite possibly an infinite one.
@@ -228,33 +228,48 @@ In the script, `date +%s.%N` prints the current time as seconds (with nanosecond
 
 ### Worked example: achieved RPO and RTO from a backup catalog
 
-Northstar's backup catalog records each backup job, and the record of last quarter's full-size restore test. The entries are made up for this lesson. The scenario: ransomware hit the portal at 14:37 on November 5, and the attacker encrypted every backup on the portal's own host.
+Northstar's backup catalog records each backup job, and the record of last quarter's full-size restore test. The entries are made up for this lesson. The scenario: ransomware hit the portal at 14:37 on November 5, and the attacker encrypted every backup on the portal's own host. (This is an example of its own, made up to practice the numbers. It isn't the break-in on portal01 that Module 16 works through.)
+
+Two kinds of backup appear in the catalog, and the next section explains them fully. A *full* backup holds everything. An *incremental* backup holds only what changed since the backup named in its `base`, so it's worth nothing unless that base, and the base's own base, are there too. Each night at 01:00 the portal's host and the second site each get a full copy, at 02:00 a full copy goes offline, and every hour from 02:00 the first two get an incremental. Writing 26 hourly entries by hand would be slow, so `jq` builds them.
 
 **Linux**
 
 ```bash
 # Work in the lab folder
 cd ~/m13lab/backups
-# Write catalog.json: the incident time, the RPO and RTO targets, the backup list and the last restore test (sample data)
-cat > catalog.json <<'EOF'
-{"incident": "2026-11-05T14:37:00Z",
- "target_rpo_minutes": 60, "target_rto_hours": 4,
- "backups": [
-  {"time": "2026-11-05T02:00:00Z", "type": "full",   "copy": "offline",       "status": "ok"},
-  {"time": "2026-11-05T12:00:00Z", "type": "hourly", "copy": "same-host",     "status": "ok"},
-  {"time": "2026-11-05T13:00:00Z", "type": "hourly", "copy": "same-host",     "status": "ok"},
-  {"time": "2026-11-05T14:00:00Z", "type": "hourly", "copy": "same-host",     "status": "ok"},
-  {"time": "2026-11-05T14:00:00Z", "type": "hourly", "copy": "second-site",   "status": "failed"}
- ],
- "encrypted_by_attacker": ["same-host"],
- "last_restore_test": {"started": "2026-08-14T09:05:00Z", "finished": "2026-08-14T12:20:00Z", "size_gb": 180}}
+# Write make-catalog.jq: the three full copies, then the hourly incrementals from 02:00 to 14:00, each based on the copy of the hour before (sample data)
+cat > make-catalog.jq <<'EOF'
+def hh: tostring | if length < 2 then "0" + . else . end;
+def hourly($copy; $status): range(2; 15)
+  | {id: "\($copy)-\(hh)", time: "2026-11-05T\(hh):00:00Z", type: "incremental",
+     base: "\($copy)-\(. - 1 | hh)", copy: $copy, status: $status};
+{incident: "2026-11-05T14:37:00Z", target_rpo_minutes: 60, target_rto_hours: 4,
+ backups: [
+  {id: "same-host-01",   time: "2026-11-05T01:00:00Z", type: "full", copy: "same-host",   status: "ok"},
+  {id: "second-site-01", time: "2026-11-05T01:00:00Z", type: "full", copy: "second-site", status: "ok"},
+  {id: "offline-02",     time: "2026-11-05T02:00:00Z", type: "full", copy: "offline",     status: "ok"},
+  hourly("same-host"; "ok"),
+  hourly("second-site"; "failed")],
+ encrypted_by_attacker: ["same-host"],
+ last_restore_test: {started: "2026-08-14T09:05:00Z", finished: "2026-08-14T12:20:00Z", size_gb: 180}}
 EOF
-# Find the newest backup that succeeded, came before the incident and wasn't destroyed, and work out the minutes of data lost
-jq -r '.incident as $i | .encrypted_by_attacker as $lost | .target_rpo_minutes as $t
-  | [.backups[] | select(.status == "ok" and .time <= $i and (.copy | IN($lost[]) | not))]
-  | max_by(.time) as $b
+# Build catalog.json from it (-n = no input file)
+jq -n -f make-catalog.jq > catalog.json
+# List the full copies and the last two hourly ones of each kind, one line each (-c = compact)
+jq -c '.backups[] | select(.type == "full" or .time >= "2026-11-05T13")' catalog.json
+# Write rpo.jq: find the newest copy that can be restored (it and every copy it's based on succeeded and survived) and work out the minutes of data lost
+cat > rpo.jq <<'EOF'
+.incident as $i | .encrypted_by_attacker as $lost | .target_rpo_minutes as $t
+  | INDEX(.backups[]; .id) as $by
+  | def restorable: .status == "ok" and (.copy | IN($lost[]) | not)
+      and (.type == "full" or ($by[.base // ""] | restorable));
+  [.backups[] | select(.time <= $i and restorable)]
+  | if length == 0 then "no surviving copy" else max_by(.time) as $b
   | ((($i | fromdateiso8601) - ($b.time | fromdateiso8601)) / 60) as $m
-  | "last usable backup: \($b.time) (\($b.copy))\ndata lost: \($m) minutes (target \($t))"' catalog.json
+  | "newest surviving copy: \($b.time) (\($b.copy)), not yet shown clean\ndata lost: \($m) minutes (target \($t))" end
+EOF
+# Run it on the catalog (-f = read the filter from the file)
+jq -r -f rpo.jq catalog.json
 # Work out how long the last restore test took and how much of the 4-hour RTO that leaves
 jq -r '.last_restore_test as $r | .target_rto_hours as $t
   | ((($r.finished | fromdateiso8601) - ($r.started | fromdateiso8601)) / 3600) as $h
@@ -262,24 +277,33 @@ jq -r '.last_restore_test as $r | .target_rto_hours as $t
 ```
 
 ```text
-last usable backup: 2026-11-05T02:00:00Z (offline)
+{"id":"same-host-01","time":"2026-11-05T01:00:00Z","type":"full","copy":"same-host","status":"ok"}
+{"id":"second-site-01","time":"2026-11-05T01:00:00Z","type":"full","copy":"second-site","status":"ok"}
+{"id":"offline-02","time":"2026-11-05T02:00:00Z","type":"full","copy":"offline","status":"ok"}
+{"id":"same-host-13","time":"2026-11-05T13:00:00Z","type":"incremental","base":"same-host-12","copy":"same-host","status":"ok"}
+{"id":"same-host-14","time":"2026-11-05T14:00:00Z","type":"incremental","base":"same-host-13","copy":"same-host","status":"ok"}
+{"id":"second-site-13","time":"2026-11-05T13:00:00Z","type":"incremental","base":"second-site-12","copy":"second-site","status":"failed"}
+{"id":"second-site-14","time":"2026-11-05T14:00:00Z","type":"incremental","base":"second-site-13","copy":"second-site","status":"failed"}
+newest surviving copy: 2026-11-05T02:00:00Z (offline), not yet shown clean
 data lost: 757 minutes (target 60)
 restore of 180 GB took 3.25 hours; 0.75 hours of the 4-hour target left for everything else
 ```
 
 The picture puts the catalog on a timeline: which copies survived, how much data that cost, and how much of the 4-hour target the restore uses.
 
-![The backup catalog example on a timeline for November 5. The 02:00 offline full backup survives. The hourly same-host copies at 12:00, 13:00 and 14:00 are encrypted with the host, and the 14:00 copy to the second site had failed. Ransomware hits at 14:37, so the newest usable backup is 02:00: 757 minutes of data lost against a 60-minute RPO. The last full-size restore test took 3.25 hours of the 4-hour RTO, leaving 0.75 hours for everything else.](assets/13-05-catalog-timeline.svg)
+![The backup catalog example on a timeline for November 5. The 02:00 offline full backup survives. The same-host copies, a full one at 01:00 and then one every hour, are encrypted with the host. The second site has a full copy from 01:00, but every hourly copy there from 02:00 to 14:00 had failed. Ransomware hits at 14:37, so the newest surviving copy is 02:00, not yet shown clean: 757 minutes of data lost against a 60-minute RPO. The last full-size restore test took 3.25 hours of the 4-hour RTO, leaving 0.75 hours for everything else.](assets/13-05-catalog-timeline.svg)
 
-The first `jq` filter keeps only backups that succeeded, were taken before the incident and aren't on a copy the attacker destroyed, then picks the newest.
+The filter in `rpo.jq` keeps only backups that succeeded, were taken before the incident and aren't on a copy the attacker destroyed. For an incremental it asks the same of its base, then of the base's base, all the way back to a full copy; a base that isn't in the catalog counts as missing. From what's left it picks the newest.
 
-The new pieces: `.incident as $i` saves a value under a name for later, `IN($lost[])` is true when the copy's name is in the destroyed list (and `not` flips it), `max_by(.time)` picks the entry with the largest time, `fromdateiso8601` turns a time like `2026-11-05T14:37:00Z` into seconds since 1970, and `\(...)` inside a string inserts a value.
+The new pieces: `range(2; 15)` counts from 2 to 14, and `def` gives a piece of filter a name, here `hourly` to build entries and `restorable` to test one. `INDEX(.backups[]; .id)` builds a lookup table, so `$by[.base // ""]` finds the copy an incremental is based on (`// ""` stands in an empty name when there's no `base`), and the `if` prints `no surviving copy` when nothing is left. `.incident as $i` saves a value under a name for later, `IN($lost[])` is true when the copy's name is in the destroyed list (and `not` flips it), `max_by(.time)` picks the entry with the largest time, `fromdateiso8601` turns a time like `2026-11-05T14:37:00Z` into seconds since 1970, and `\(...)` inside a string inserts a value.
 
 Every time in the catalog ends in `Z`, meaning UTC, so the incident was at 14:37 UTC. That's also why `.time <= $i` works: it compares the times as text, which gives the right answer only when every time has the same format and the same zone. A real catalog with mixed time zones must be converted to one zone first.
 
-On paper Northstar meets its RPO: there was a successful hourly backup at 14:00, 37 minutes before the incident. In reality that copy was on the same host and was encrypted with everything else, and the 14:00 copy to the second site had *failed* without anyone noticing. The newest usable backup is the 02:00 offline copy: 757 minutes, more than 12 hours of research uploads lost, against a target of 60.
+On paper Northstar meets its RPO: there was a successful hourly backup at 14:00, 37 minutes before the incident. In reality that copy was on the same host and was encrypted with everything else, and at the second site every hourly job since 02:00 had *failed*, thirteen in a row, without anyone noticing. One failed job alone wouldn't have cost this much: with the 13:00 copy intact the loss would have been 97 minutes. The newest surviving copy is the 02:00 offline one: 757 minutes, more than 12 hours of research uploads lost, against a target of 60.
 
-The second line is RTO. Last quarter's restore of the full 180 GB database took 3 hours 15 minutes. That leaves 45 minutes of the 4-hour target for noticing the attack, deciding to restore, rebuilding the server, checking the data and reopening the portal, which is not realistic. Northstar knows this only because it ran a full-size restore test, and it now has two concrete fixes to fund: alerting on failed backup jobs, and a faster restore path.
+The result also says *not yet shown clean*, because the filter can't know. The catalog records when each copy was made and whether the job succeeded, and nothing about when the attacker got in. If the investigation finds the first sign of the intruder at 23:00 the evening before, the 02:00 copy holds whatever they left behind, the restore point moves back to an older copy, and the loss grows. So 757 minutes is the best case.
+
+The last line is RTO. Last quarter's restore of the full 180 GB database took 3 hours 15 minutes. That leaves 45 minutes of the 4-hour target for noticing the attack, deciding to restore, rebuilding the server, checking the data and reopening the portal, which is not realistic. Northstar knows this only because it ran a full-size restore test, and it now has two concrete fixes to fund: alerting on every failed or missed backup job, and a faster restore path.
 
 ### Check your understanding
 
@@ -457,6 +481,17 @@ The RTO picks the site. Northstar's B4 says back within 4 business hours: a cold
 
 A plan nobody has tried is a guess. SP 800-53's CP-4 lists the ways to test one: checklists, walk-throughs and tabletop exercises, simulations (parallel or full interrupt), and comprehensive exercises. A tabletop is discussion only, as you'll run in [Learning from incidents](lesson:post-incident). A failover test switches a service to its standby on purpose, to prove that the health checks and switch-over from [Availability and graceful degradation](lesson:availability) really work. A **parallel test** (the Security+ objectives call it parallel processing) goes further: staff bring the critical systems up at the alternate site and run real processing there, to prove the systems can be recovered and the procedures work, while production stays where it is. A **full-interruption test** actually moves the work: it imitates a real emergency as closely as possible, with the recovery site processing the real data and transactions, so it needs careful planning to avoid hurting the business. For high-impact systems, SP 800-34 asks for a full-scale functional exercise that includes failing the system over to the alternate location.
 
+### Restoring after an attack
+
+A failed disk or a flood is over when it's over. An intruder may still be inside, watching the restore. After an attack, four rules apply to every system in the restore order:
+
+1. **Isolate.** Cut the affected systems off from the network and from the surviving backups. Leave them running where you can, and save the evidence before anything is wiped.
+2. **Close the way in.** Fix the hole they used, disable or reset the accounts they used, and end those accounts' sessions. Remove any account they created, and replace every password and key that was stored on the affected systems, administrators first. Otherwise the restored system falls the same way.
+3. **Restore data onto fresh systems.** Build the servers new from trusted media and bring back data, not whole machines. Take the newest copy from before the first known activity of the intruder.
+4. **Check before you reconnect.** Look in the restored copy for what the investigation found: unknown accounts, scheduled tasks, services and program files. Only then does the system rejoin the network.
+
+*Eradication and recovery*, linked above, does all four for Northstar's portal, including the search for a clean copy.
+
 ### Worked example: Northstar's restore order
 
 Each line of the dependency list says "this must work first, then that." The list is made up for this lesson, but it's in the format `tsort` reads: two names per line. `grep` removes the comment line first.
@@ -540,34 +575,26 @@ exit 1
 
 **Counting snapshots as backups.** A snapshot shares the original's storage, administrators and failure domain. Use snapshots for quick rollback and as a consistent source for real backups.
 
-**Backing up the data but not the foundations.** Without the domain controllers, DNS, the KMS keys and the backup system's own configuration, the data backups can't be used. Back up and test the foundations first.
+**Forgetting the foundations until the disaster.** Without the domain controllers, DNS, the KMS keys and the backup system's own configuration, the data backups can't be used. Back them up and test them, and write down and rehearse the restore order with its bootstrap steps, because cycles are easy to find in a list and hard to discover with everything down.
 
-**Writing the restore order during the disaster.** Dependencies and cycles are easy to find in a list and hard to discover with everything down. Document the order and the bootstrap steps, and rehearse them.
+**Restoring the newest copy without asking whether it's clean.** After an attack, the newest surviving copy may hold the intruder's account or task. Find the first known sign of them, choose a copy from before it, and check the copy before you reconnect anything.
 
 ## Try it
 
-This exercise takes about 85 minutes, in eight parts: 45 for Parts 1 to 7 and 40 for Part 8, plus Proxmox VE's download and install. Work in `~/m13lab/backups` for every part unless a part says otherwise; Part 8 works in a Proxmox VE VM and Windows PowerShell instead, and needs none of the earlier files. You need the files the worked examples made: `catalog.json` (parts 1, 2 and 7), `offsite/full-1105.tar.gpg` and `backup.pass` (part 3), `inc/level0.tar` and `inc/level1.tar` (parts 4 and 5), and `deps.txt` (part 6). If `ls catalog.json backup.pass deps.txt inc/level1.tar` reports a missing file, rerun every worked-example block in this lesson in order, starting with the first one; together they take a few seconds and rebuild everything.
+This exercise takes about 85 minutes, in eight parts: 45 for Parts 1 to 7 and 40 for Part 8, plus Proxmox VE's download and install. Work in `~/m13lab/backups` for every part unless a part says otherwise; Part 8 works in a Proxmox VE VM and Windows PowerShell instead, and needs none of the earlier files. You need the files the worked examples made: `catalog.json` and `rpo.jq` (parts 1, 2 and 7), `offsite/full-1105.tar.gpg` and `backup.pass` (part 3), `inc/level0.tar` and `inc/level1.tar` (parts 4 and 5), and `deps.txt` (part 6). If `ls catalog.json rpo.jq backup.pass deps.txt inc/level1.tar` reports a missing file, rerun every worked-example block in this lesson in order, starting with the first one; together they take a few seconds and rebuild everything.
 
 **Part 1: Achieved RPO if the same-host copies had survived**
 
 Purpose: See how much of the RPO result depends on the attacker not reaching a copy.
 
-Do: Save the catalog example's first filter in a file so you don't retype it (`jq -f` reads a filter from a file), check it on the original catalog, then make a version of the catalog where nothing was encrypted and run the filter on that:
+Do: Run the catalog example's filter on the original catalog again, then make a version of the catalog where nothing was encrypted and run the filter on that:
 
 **Linux**
 
 ```bash
 # Work in the lab folder
 cd ~/m13lab/backups
-# Write rpo.jq: the data-lost filter from the worked example, saved in a file
-cat > rpo.jq <<'EOF'
-.incident as $i | .encrypted_by_attacker as $lost | .target_rpo_minutes as $t
-  | [.backups[] | select(.status == "ok" and .time <= $i and (.copy | IN($lost[]) | not))]
-  | max_by(.time) as $b
-  | ((($i | fromdateiso8601) - ($b.time | fromdateiso8601)) / 60) as $m
-  | "last usable backup: \($b.time) (\($b.copy))\ndata lost: \($m) minutes (target \($t))"
-EOF
-# Run it on the catalog (-f = read the filter from the file)
+# Run the filter on the original catalog
 jq -r -f rpo.jq catalog.json
 # Copy the catalog with nothing destroyed by the attacker
 jq '.encrypted_by_attacker = []' catalog.json > catalog-v2.json
@@ -576,41 +603,47 @@ jq -r -f rpo.jq catalog-v2.json
 ```
 
 ```text
-last usable backup: 2026-11-05T02:00:00Z (offline)
+newest surviving copy: 2026-11-05T02:00:00Z (offline), not yet shown clean
 data lost: 757 minutes (target 60)
-last usable backup: 2026-11-05T14:00:00Z (same-host)
+newest surviving copy: 2026-11-05T14:00:00Z (same-host), not yet shown clean
 data lost: 37 minutes (target 60)
 ```
 
-Expected: Four lines. The first two must match the catalog example exactly (the 02:00 offline copy, 757 minutes), which proves `rpo.jq` is the same filter. The last two are the result for `catalog-v2.json`: note the copy and the minutes lost.
+Expected: Four lines. The first two must match the catalog example exactly (the 02:00 offline copy, 757 minutes), which proves you start from the same catalog. The last two are the result for `catalog-v2.json`: note the copy and the minutes lost.
 
-If it differs: A `jq: error` with `compile error` means a typing slip in `rpo.jq`: run the whole block again, which rewrites the file. `jq: command not found` means jq isn't installed; see "Before you start." If `catalog.json` is missing, rerun the catalog example.
+If it differs: A `jq: error` with `compile error` means a typing slip in `rpo.jq`: run the catalog example's block again, which rewrites the file and the catalog. `jq: command not found` means jq isn't installed; see "Before you start." If `catalog.json` or `rpo.jq` is missing, rerun the catalog example.
 
 **Part 2: Achieved RPO if the second-site copy had worked**
 
-Purpose: Measure what the unnoticed failure of the 14:00 second-site job cost.
+Purpose: Measure what the unnoticed failures of the hourly second-site jobs cost, and see why repairing only the last one wouldn't help.
 
-Do: Go back to the real scenario, but mark that job as successful. The left side of `=` picks the `status` field of every backup whose copy is `second-site`, and `=` sets it to `"ok"`; the rest of the file is copied unchanged:
+Do: Go back to the real scenario, but mark all of those jobs as successful. The left side of `=` picks the `status` field of every backup whose copy is `second-site`, and `=` sets it to `"ok"`; the rest of the file is copied unchanged. Then try it with only the 14:00 job marked:
 
 **Linux**
 
 ```bash
 # Work in the lab folder
 cd ~/m13lab/backups
-# Copy the catalog with the second-site backup marked ok
+# Copy the catalog with every second-site backup marked ok
 jq '(.backups[] | select(.copy == "second-site") | .status) = "ok"' catalog.json > catalog-v3.json
 # Run the filter on that copy
 jq -r -f rpo.jq catalog-v3.json
+# Copy the catalog with only the 14:00 second-site backup marked ok
+jq '(.backups[] | select(.id == "second-site-14") | .status) = "ok"' catalog.json > catalog-v4.json
+# Run the filter on that copy
+jq -r -f rpo.jq catalog-v4.json
 ```
 
 ```text
-last usable backup: 2026-11-05T14:00:00Z (second-site)
+newest surviving copy: 2026-11-05T14:00:00Z (second-site), not yet shown clean
 data lost: 37 minutes (target 60)
+newest surviving copy: 2026-11-05T02:00:00Z (offline), not yet shown clean
+data lost: 757 minutes (target 60)
 ```
 
-Expected: Two lines, `last usable backup:` and `data lost:`. Write down which copy was used, the minutes lost, and which control would have made this the real outcome.
+Expected: Four lines, two for each version of the catalog. Write down which copy was used each time, the minutes lost, why the second version is no better than the real one, and which control would have made the first version the real outcome.
 
-If it differs: `Could not open rpo.jq` means you skipped part 1: do it first.
+If it differs: `Could not open rpo.jq` means the catalog example hasn't been run in this folder: run its block first.
 
 **Part 3: A damaged backup is refused before you restore it**
 
@@ -880,7 +913,7 @@ If it differs: If `pveam download` fails with a name error, the template has bee
 
 - A backup is a separate, point-in-time copy that survives the loss of the original and can be restored; the 3-2-1 rule spreads copies across failure domains.
 - Against ransomware, keep at least one offline or immutable copy, with backup administration separate from the domain, encryption, and a checksum checked before every restore.
-- RPO is how much data, in time, the business can lose; RTO is how long recovery may take. Both are business targets; achieved values depend on which copies survive and how fast real restores are.
+- RPO is how much data, in time, the business can lose; RTO is how long recovery may take. Both are business targets; achieved values depend on which copies survive, whether they're from before the intruder, and how fast real restores are.
 - A restore test proves a backup can be restored, completely and correctly, and measures how long it takes; only full-size tests give RTO evidence.
 - Full backups copy everything; incrementals copy changes since the last backup and must be restored in order on top of the full; snapshots are fast rollback, not backups, and RAID and replication copy every change, the bad ones included.
 - A restore order puts foundations first (power, network, storage, DNS, directory, keys); `tsort` finds an order or reports a loop that needs a bootstrap plan.
@@ -914,9 +947,9 @@ If it differs: If `pveam download` fails with a name error, the template has bee
 1. It has **three copies on paper but misses "two kinds of storage" and "one off-site"**, and has no offline or immutable copy: both NASes are the same kind, in one room, joined to the domain. An attacker with domain admin would sign in to both NASes (or the backup console) and delete or encrypt every copy before running the ransomware.
 2. **An offline copy can't be reached by anything online, but it's slower and more effort to keep fresh. An immutable copy stays online and current, but it's only as safe as the storage's administration**: someone who controls the retention settings or the account can still destroy it.
 3. **Because attackers who take over the domain usually get domain admin.** If the same accounts run the backups, the attacker can delete them. Separate administrators, accounts and MFA, with the console in the management zone, mean taking the domain doesn't also take the backups.
-4. **3 hours 50 minutes** if the last backup survives. If it was destroyed, the newest usable backup is the one 4 hours earlier, so **7 hours 50 minutes**.
+4. **3 hours 50 minutes** if the last backup survives. If it was destroyed, the newest usable backup is the one 4 hours earlier, so **7 hours 50 minutes**. After an attack, that copy must also be shown to be clean.
 5. **Because restore time grows with data size, hardware and network speed, and the toy test measures mostly fixed overheads.** At a fraction of a second, the lab restore was dominated by `gpg` starting up. Only restoring the real data at real size shows whether 180 GB comes back in time.
-6. **The failed 14:00 copy to the second site that nobody noticed is a detective control failure.** Alerting on every failed or missed backup job (and checking those alerts) would fix it. The slow restore is a capacity problem, fixed by a faster restore path or a warm standby.
+6. **The hourly copies to the second site, all failed since 02:00 without anyone noticing, are a detective control failure.** Alerting on every failed or missed backup job (and checking those alerts) would fix it: the first failure would have been known within about an hour, more than 11 hours before the attack. The slow restore is a capacity problem, fixed by a faster restore path or a warm standby.
 7. **Sunday's full backup, then Monday's, Tuesday's and Wednesday's incrementals, in that order**, plus Thursday's if a Thursday incremental ran before the failure. Skipping any one leaves the later ones incomplete.
 8. Any two of: **Are the snapshots stored on separate storage from the VMs, in a different failure domain? Can an attacker with hypervisor or storage admin rights delete them? Are they consistent for the database (application-consistent, not just crash-consistent)? Have they ever been restored and timed?**
 9. **Because it hadn't changed since level 0.** An incremental backup only needs what changed; `members.dump` comes from the full backup, which is always restored first. It's safe as long as the full backup is kept and restored before the incrementals.
@@ -926,13 +959,13 @@ If it differs: If `pveam download` fails with a name error, the template has bee
 
 **Try it answers.**
 
-1. The first two lines match the catalog example. For `catalog-v2.json`, the real run of the same filter printed `last usable backup: 2026-11-05T14:00:00Z (same-host)` and `data lost: 37 minutes (target 60)`. If the same-host copies had survived, Northstar would have met its RPO. The design only works if the attacker can't reach those copies, and here they could.
-2. The real run printed `last usable backup: 2026-11-05T14:00:00Z (second-site)` and `data lost: 37 minutes (target 60)`: the RPO is met. The control that made the difference is a working second-site copy the attacker couldn't reach, which in turn depends on monitoring that notices when that job fails.
+1. The first two lines match the catalog example. For `catalog-v2.json`, the real run of the same filter printed `newest surviving copy: 2026-11-05T14:00:00Z (same-host), not yet shown clean` and `data lost: 37 minutes (target 60)`. If the same-host copies had survived, Northstar would have met its RPO. The design only works if the attacker can't reach those copies, and here they could.
+2. With every second-site job marked ok, the real run printed `newest surviving copy: 2026-11-05T14:00:00Z (second-site), not yet shown clean` and `data lost: 37 minutes (target 60)`: the RPO is met. With only the 14:00 job marked ok it's back to the 02:00 offline copy and 757 minutes, because the 14:00 incremental needs the 13:00 one, which failed, and so on back to 02:00. **One good link doesn't repair a broken chain.** The control that would have made the difference is a working second-site copy the attacker couldn't reach, which in turn depends on monitoring that notices the first job that fails.
 3. **`gpg` refuses to decrypt the tampered copy and exits with a nonzero status**, so there's nothing to restore from, and a script with `set -e` such as `restore-test.sh` stops at the decrypt step. The real run printed `gpg: Fatal: zlib inflate problem: invalid code -- missing end-of-block` and `exit 2`. That's the outcome you want: a damaged backup fails loudly before you rebuild from it. In a real restore you'd move to the next good copy and find out how this one was changed.
 4. Only `portal-data/uploads/arctic/notes.txt` and `portal-data/uploads/arctic/samples.csv` were restored. `members.dump`, the whole database dump, is missing, because it lives only in the full backup. An incremental is useless on its own.
 5. **You get the old data, with no error.** The second command puts back the level 0 state: tar removes `notes.txt` (it isn't on level 0's directory lists), brings back `report.txt`, and replaces `samples.csv` with its older 35-byte version, so `diff` reports a difference (`diff exit 1`). A wrong restore order fails silently, which is why the order belongs in the written procedure and why a restore test compares the result with known-good data.
 6. The real run printed `5:kms` and `7:portal-db`. If the database were restored first, its files would be there but the service couldn't decrypt them (or couldn't start) until the KMS came back, and the engineer might wrongly conclude the backup was bad.
-7. **A defensible note funds (a) and (b).** Part 2 showed that one working copy the attacker can't reach brings the achieved RPO down to 37 minutes against a 60-minute target; (b) provides that copy, and (a) makes sure a failing job is noticed the same day instead of at the incident. (d) is wasted money: more frequent copies on the same host are destroyed with the host. (c) addresses RTO, where only 0.75 hours of the 4-hour target is left: fund it next, and meanwhile plan the business continuity workaround (paper forms or a standalone laptop) and ask the system owner to accept the RTO risk in writing. Risk that remains: whoever administers the immutable storage can still shorten retention or close the account, so those accounts need MFA and separate administrators, and the restore order and bootstrap steps still have to be rehearsed. Another pair can be right if the note argues from the numbers; (d) can't.
+7. **A defensible note funds (a) and (b).** Part 2 showed that a complete chain of hourly copies the attacker can't reach brings the achieved RPO down to 37 minutes against a 60-minute target; (b) provides that chain, and (a) makes sure a failing job is noticed the same day instead of at the incident. (d) is wasted money: more frequent copies on the same host are destroyed with the host. (c) addresses RTO, where only 0.75 hours of the 4-hour target is left: fund it next, and meanwhile plan the business continuity workaround (paper forms or a standalone laptop) and ask the system owner to accept the RTO risk in writing. Risk that remains: whoever administers the immutable storage can still shorten retention or close the account, so those accounts need MFA and separate administrators, and the restore order and bootstrap steps still have to be rehearsed. Another pair can be right if the note argues from the numbers; (d) can't.
 8. The course's run (Proxmox VE 9.3.1 in VirtualBox, December 13, 2026) printed the data checksum `8d44a3e7e6356ab403c2de75e3eab377b8540e9f8d1dbfb01ad1a18ae4183d58`, the overwritten one `1e37fc0a...b31f`, and `8d44a3e7...3d58` again after `pct rollback`: **the snapshot undid the damage in seconds, which is what snapshots are for.** `vzdump` made `vzdump-lxc-113-2026_12_13-17_51_23.tar.zst`, 4,400,483 bytes, and the copy on the PC had the same SHA-256 (`4add2719...532e`).
 
     Then one root account on the host undid everything on the host: `pct destroy` removed the container's disk and the `known-good` snapshot with it, `pvesm free` refused the protected backup, and plain `rm` deleted it anyway. **Proxmox's protection stops Proxmox's own tools and pruning, not someone with write access to the storage**, as Proxmox's documentation says.
