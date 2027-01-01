@@ -42,4 +42,5 @@ VERIFY LATER: none
 RELEASED in release 1 (Modules 1 and 2, 13 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P5 chat.
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 AUDIT LEFTOVERS, January 1, 2027 (MF-1695, MF-1744): the objective list paragraph and Try it Part 6 give the English retirement date of SY0-701 in words that stay true afterwards, the paragraph also the date for the translated exams. Source opened January 1, 2027: https://www.comptia.org/en-us/certifications/security/v7/. Test: build, test_facts.py, test_all.py. Quiz unchanged. The owner's yes below is older and does not cover this change.
+AUDIT LEFTOVERS, January 1, 2027 (second reader): the names of objective 1.1 of SY0-801 compared with CompTIA's objectives document, Version 2.0, and written out.
 OWNER: yes 2026-12-31

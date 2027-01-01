@@ -11,11 +11,11 @@
  "read": "2026-12-19",
  "notices": [
   "This map is not CompTIA material. Northstar Mission Academy is not affiliated with or endorsed by CompTIA, and passing the course is not a CySA+ certification.",
-  "It maps CS0-004 (CySA+ V4, launched June 23, 2026). CS0-003 (CySA+ V3) is a different exam with different objectives; do not use this map to study for it. CS0-003 has the English retirement date December 22, 2026; for Japanese, Portuguese and Spanish it is March 23, 2027. Both dates are from CompTIA's pages, read January 1, 2027.",
+  "It maps CS0-004 (CySA+ V4, launched June 23, 2026). CS0-003 (CySA+ V3) is a different exam with different objectives; do not use this map to study for it. CS0-003 retired on December 22, 2026 in English; in Japanese, Portuguese and Spanish it retires on March 23, 2027. Both dates are from CompTIA's pages, read January 1, 2027.",
   "Objective numbers and wording are CompTIA's, read from the objectives document named in the Source line below. The letters after each objective (1.1.a and so on) are this course's, in CompTIA's order, one per top-level heading CompTIA lists under the objective. CompTIA's examples under each heading are not copied here; read them in the document itself. The notes were last changed on January 1, 2027.",
   "This course is not exam practice. It has no timed practice exam for CS0-004 and no simulated performance-based questions. Before you book the exam, practice with timed mixed tests and performance-based questions from CompTIA or another lawful source, never with leaked exam questions."
  ],
- "coverageRule": "full: a section read on the date above teaches the heading and every example CompTIA lists under it. partial: the heading is taught but some listed examples are not (the note names them). none: no lesson section teaches it. Found by searching every lesson section for the heading and its examples, then reading the matching passages.",
+ "coverageRule": "full: a lesson section teaches the heading and every example CompTIA lists under it. partial: the heading is taught but some listed examples are not (the note names them). none: no lesson section teaches it. Found by searching every lesson section for the heading and its examples, then reading the matching passages.",
  "domains": [
   {
    "number": "1.0",
@@ -1047,7 +1047,7 @@
     {
      "number": "2.3.c",
      "title": "Context awareness",
-     "coverage": "full",
+     "coverage": "partial",
      "sections": [
       {
        "lesson": "asset-inventory",
@@ -1057,7 +1057,8 @@
        "lesson": "patching",
        "section": "Prioritization and attack paths"
       }
-     ]
+     ],
+     "note": "Internal and external exposure are taught in 18.1 and 18.4; an isolated system as a reason to change a priority is not."
     },
     {
      "number": "2.3.d",

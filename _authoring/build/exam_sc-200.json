@@ -14,7 +14,7 @@
   "Domain and skill wording is Microsoft's, read from the study guide named in the Source line below. Microsoft does not number the skills: the numbers here (1.1, 1.1.a and so on) are this course's, in Microsoft's order.",
   "This course is not exam practice. It has no timed practice exam for SC-200. Before you book the exam, practice with timed questions from Microsoft or another lawful source, never with leaked exam questions."
  ],
- "coverageRule": "full: a section read on the date above teaches the skill and practices it with free tools. partial: the idea behind the skill is taught with free tools or offline data, but the Microsoft product task is not practiced (the note says what is missing). none: no lesson section teaches it. Found by searching every lesson section for the skill, then reading the matching passages.",
+ "coverageRule": "full: a lesson section teaches the skill and practices it with free tools. partial: the idea behind the skill is taught with free tools or offline data, but the Microsoft product task is not practiced (the note says what is missing). none: no lesson section teaches it. Found by searching every lesson section for the skill, then reading the matching passages.",
  "domains": [
   {
    "number": "1.0",
@@ -225,7 +225,7 @@
        "section": "Collection rules and data tiers in a cloud SIEM"
       }
      ],
-     "note": "Retention and its trade-offs (14.1) and the Analytics and data lake tiers with their retention (14.2) are taught on model data. Setting the retention of a table in a real workspace is not practiced (no tenant), and the XDR tier is not taught."
+     "note": "Retention and its trade-offs (14.1) and the choice between the Analytics tier and the data lake tier (14.2) are taught on model data. How long each tier keeps a table, setting that in a real workspace (no tenant) and the XDR tier are not taught."
     },
     {
      "number": "1.2.c",

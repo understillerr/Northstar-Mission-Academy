@@ -240,12 +240,12 @@
     },
     {
      "file": "_authoring/build/exam_cysa_cs0-004.json",
-     "text": "CS0-003 has the English retirement date",
+     "text": "CS0-003 retired on December 22, 2026 in English",
      "reason": "last day of the older exam"
     },
     {
      "file": "_authoring/lessons/01-security-orientation/01-02-careers.md",
-     "text": "CS0-003 (V3) has the English retirement date",
+     "text": "CS0-003 (V3) retired on December 22, 2026 in English",
      "reason": "last day of the older exam"
     }
    ]

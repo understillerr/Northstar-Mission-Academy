@@ -43,7 +43,7 @@ This lesson builds on [What security protects](lesson:cia-and-risk). It uses tha
 
 A **security control** is a safeguard or countermeasure an organization puts in place to protect the confidentiality, integrity and availability of a system and its information. NIST uses this definition throughout SP 800-53 Revision 5, its catalog of security and privacy controls, which as of October 2026 has 20 control families such as Access Control and Risk Assessment.
 
-Controls can be sorted two ways at once: by *how* they work (category) and by *what they do* in time (type). The names below are the ones listed in objective 1.1 of the CompTIA Security+ SY0-701 exam, and they are common across the industry. SY0-701 has the English retirement date June 11, 2027, and August 13, 2027 in Japanese, Portuguese, Spanish and Thai. Its replacement, SY0-801, has a launch date of November 17, 2026 and still has an objective on comparing types of security controls, so check its objectives document for the exact names if that is the version you will sit.
+Controls can be sorted two ways at once: by *how* they work (category) and by *what they do* in time (type). The names below are the ones listed in objective 1.1 of the CompTIA Security+ SY0-701 exam, and they are common across the industry. SY0-701 has the English retirement date June 11, 2027, and August 13, 2027 in Japanese, Portuguese, Spanish and Thai. Its replacement, SY0-801, has a launch date of November 17, 2026. Objective 1.1 there lists the same four categories and the same six types, with double names for three categories (technical/logical, managerial/administrative, physical/environmental) and "deterring" for deterrent.
 
 ### Four categories: how a control works
 
