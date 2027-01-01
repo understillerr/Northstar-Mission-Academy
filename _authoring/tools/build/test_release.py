@@ -1,4 +1,4 @@
-"""S6 release build checks (test_all step 6):  python test_release.py
+"""S6 release build checks (test_all step 7):  python test_release.py
 
   test_1  refusal: while no lesson is reviewed or published, build.py --release DEST exits 3, prints the count and
           writes nothing (DEST is not created). Run on the real course folder through the command line.

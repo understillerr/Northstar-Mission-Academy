@@ -47,7 +47,7 @@ Issues and pull requests are welcome: a wrong fact, a broken lab step, a dead li
 - Edit the source, not the generated files: lessons live in `_authoring/lessons/`, and `App/academy-data.js`,
   `App/course-v3.js` and the `Lessons/` folder are rebuilt from them by `_authoring/tools/build/build.py`.
 - Run `python3 build.py` and `python3 test_all.py` in `_authoring/tools/build` before you open a pull request;
-  CI runs the same checks.
+  CI runs the same checks. Run `npm ci` in that folder once first: the page checks need it (and Node.js).
 - Back every fact with a source you can name (vendor docs, standards, man pages). Labs must use free software only
   and must never need a paid account or a credit card.
 - Lab data must be fake: never commit real keys, passwords, tokens or personal data.

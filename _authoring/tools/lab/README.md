@@ -5,6 +5,8 @@ The authoring sandbox has no root and only loopback, but user namespaces work.
 - `nslab.sh SCRIPT`: runs SCRIPT as namespace root with its own /run, so `ip netns`, veth pairs, bridges, routes, sysctl and nft work. Clears proxy variables.
 - `pcapture.py IFACE OUT.pcap SECONDS`: stdlib AF_PACKET capture (tcpdump can't drop privileges inside a user namespace). Run inside a namespace with `ip netns exec`; read the file with plain `tcpdump -nn -r` OUTSIDE nslab.sh (tcpdump -r also fails inside).
 - `pcapture_vlan.py`: same, but restores 802.1Q tags the kernel moves into metadata.
+- Every script a Mission page prints for the learner to save has its original here, and the page is the source of truth: change the page, then copy the script here. `tools/build/test_content.py` (January 1, 2027, audit MF-260) fails when the two differ, when one of them is missing, or when a script on its list `RUN` stops with an error.
+- `setup-mission-3.sh` and `setup-mission-6.py`: the scripts printed in the Mission 3 and Mission 6 pages. `setup-mission-6.sh` is what `setup-mission-6.py` writes for seed 0.
 - `setup-mission-4.sh`: the tested Mission 4 setup script (source of truth is the copy in lessons/04-how-data-moves/mission.md).
 
 Lessons show commands as the learner types them in a real VM (`sudo ip netns exec ...`, `sudo tcpdump -i ...`) and paste output from these runs. Strip session paths and user names from output.

@@ -335,7 +335,7 @@ For a defender these services are a mirror. Search them regularly for your own a
 **Breach data.** Have I Been Pwned's Pwned Passwords API checks a password against passwords seen in breaches without receiving it. The API documentation says:
 
 - You send the first 5 characters of the password's SHA-1 (or NTLM) hash to `https://api.pwnedpasswords.com/range/{first 5 SHA-1 chars}` and get back the rest of every hash with that prefix, and a count.
-- A range typically holds about 800 suffixes, and there are 1,048,576 prefixes (16 to the power 5).
+- There are 1,048,576 prefixes (16 to the power 5), and many hashes share each one.
 - The `Add-Padding: true` header pads each answer to between 800 and 1,000 lines with count-0 entries.
 - The Pwned Passwords API needs no key. Email searches need one, and domain searches need proof that you control the domain.
 
@@ -579,7 +579,7 @@ FAKE-Winter2027!  sends C62FB (keeps C657F65A...), no FAKE range file for that p
 prefixes possible: 1048576
 ```
 
-For each password only the 5-character prefix would leave the machine; the remaining 35 characters of the hash stay local and are compared with the answer there. The first password's suffix is in the range with the count 3, so it has appeared in a breach and must not be used. The second password's prefix has no FAKE range file here; the real service always answers, with about 800 lines, and the client finds no match. A service that sees `55EBA` learns only that you checked one of the passwords whose hashes start that way.
+For each password only the 5-character prefix would leave the machine; the remaining 35 characters of the hash stay local and are compared with the answer there. The first password's suffix is in the range with the count 3, so it has appeared in a breach and must not be used. The second password's prefix has no FAKE range file here; the real service always answers, with every suffix it has for that prefix, and the client finds no match. A service that sees `55EBA` learns only that you checked one of the passwords whose hashes start that way.
 
 ### Check your understanding
 
@@ -812,7 +812,7 @@ If it differs: if two groups still print, the `sed` pattern didn't match; rerun 
 4. **It covers one port.** Only that approved TCP port was observed closed; two other approved ports were open.
 5. **You sent nothing; someone else's scan made the data.** It authorizes nothing: confirming a listed service yourself is active testing that needs approval like any other, and the record may be out of date.
 6. **From the Certificate Transparency logs.** Public certificate authorities log the certificates they issue and anyone can read the logs, so the name is public. The owner should watch the logs for their domains, inventory or retire the host, and stop putting test or internal names on publicly trusted certificates.
-7. **Only a 5-character hash prefix.** A range holds about 800 hashes with that prefix, so the service can't tell which password you checked, and it never sees the password or the full hash. It does learn that a password with that prefix was checked, when, and from which address.
+7. **Only a 5-character hash prefix.** A range holds many hashes with that prefix, so the service can't tell which password you checked, and it never sees the password or the full hash. It does learn that a password with that prefix was checked, when, and from which address.
 
 **Try it answers.**
 
@@ -837,5 +837,5 @@ Sources checked as of November 19, 2026 (Phoenix). The inventory, service bodies
 - Google Search Central, [Overview of Google search operators](https://developers.google.com/search/docs/monitor-debug/search-operators) (read December 10, 2026): `site:` and `filetype:`, and the indexing and retrieval limits.
 - IETF, [RFC 9162, Certificate Transparency Version 2.0](https://www.rfc-editor.org/rfc/rfc9162.html) (December 2021, Experimental, obsoletes RFC 6962): append-only logs, submission by anyone, monitors, Merkle trees, and section 11.5 on leakage of DNS names.
 - Maltego, [What is a Transform?](https://docs.maltego.com/support/solutions/articles/15000034010-what-is-a-transform-) (read December 10, 2026): transforms, entities and returning the smallest piece of information for link analysis.
-- Have I Been Pwned, [API v3](https://haveibeenpwned.com/API/v3) (read December 10, 2026): the Pwned Passwords range search by 5 hash characters, about 800 suffixes per range, 1,048,576 prefixes, the `Add-Padding` header, which searches need a key or domain verification, and acceptable use.
+- Have I Been Pwned, [API v3](https://haveibeenpwned.com/API/v3) (read December 10, 2026): the Pwned Passwords range search by 5 hash characters, 1,048,576 prefixes, the `Add-Padding` header, which searches need a key or domain verification, and acceptable use.
 - IETF, [RFC 5737, IPv4 Address Blocks Reserved for Documentation](https://www.rfc-editor.org/rfc/rfc5737.html): 198.51.100.0/24 and 203.0.113.0/24, used for the FAKE addresses.

@@ -1,14 +1,18 @@
-// One-off real-DOM smoke test of Start_Here.html (Phase 3 S2; S4 checks added). Not part of test_all: needs jsdom.
-// Use: mkdir ~/jd && cd ~/jd && npm install jsdom@24 && cp <this file> . && node app_dom_smoke.js "<course root>"
+// Real-DOM smoke test of Start_Here.html (Phase 3 S2; S4 checks added).
+// Run by test_all.py (step 8, "page"). By itself: npm ci in this folder once (it installs the pinned jsdom), then
+// node app_dom_smoke.js ["<course root>"]. The exit code is 1 when a check fails, the page reports an error, or the script
+// stops before its end (page_run.js).
 const { JSDOM, VirtualConsole } = require('jsdom');
-const root = process.argv[2];
+const page = require('./page_run');
+const root = page.root;
 const errs = [];
+page.guard(errs);
 const vc = new VirtualConsole();
 vc.on('jsdomError', e => errs.push('jsdomError: ' + (e.message || e)));
 vc.on('error', e => errs.push('console.error: ' + e));
 (async () => {
   const dom = await JSDOM.fromFile(root + '/Start_Here.html', {
-    runScripts: 'dangerously', resources: 'usable', virtualConsole: vc, url: 'file://' + root + '/Start_Here.html',
+    runScripts: 'dangerously', resources: page.resources, virtualConsole: vc, url: 'file://' + root + '/Start_Here.html',
     beforeParse(w) { const m = new Map(); Object.defineProperty(w, 'localStorage', { value: { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => { if (w.__refuse) throw Error('full'); m.set(k, String(v)); }, removeItem: k => m.delete(k) } }); w.scrollTo = () => {}; w.Element.prototype.scrollIntoView = () => {}; }
   });
   const w = dom.window, d = w.document, R = [];
@@ -119,7 +123,7 @@ vc.on('error', e => errs.push('console.error: ' + e));
   R.push(['MF-103 the button counts the blanks and No submits nothing', asked.length === 1 && new RegExp('^' + (MB.items.filter(it => it.type !== 'self').length - 1) + ' questions are not answered').test(asked[0]) && !(recT().modules['1'] || {}).test]);
   w.confirm = confirm0;
   { const raw = w.localStorage.getItem('northstar-progress-v4');
-    const w2 = (await JSDOM.fromFile(root + '/Start_Here.html', { runScripts: 'dangerously', resources: 'usable', virtualConsole: vc, url: 'file://' + root + '/Start_Here.html#lesson/cia-and-risk',
+    const w2 = (await JSDOM.fromFile(root + '/Start_Here.html', { runScripts: 'dangerously', resources: page.resources, virtualConsole: vc, url: 'file://' + root + '/Start_Here.html#lesson/cia-and-risk',
       beforeParse(x) { const m = new Map([['northstar-progress-v4', raw]]); Object.defineProperty(x, 'localStorage', { value: { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => { m.set(k, String(v)); }, removeItem: k => m.delete(k), key: i => [...m.keys()][i] || null, get length() { return m.size; } } }); x.scrollTo = () => {}; x.HTMLElement.prototype.scrollIntoView = () => {}; } })).window;
     await new Promise(r => w2.addEventListener('load', r)); const f2 = id => [...w2.document.querySelectorAll('form[data-quiz]')].find(x => x.getAttribute('data-quiz') === id);
     R.push(['MF-3 the page opened again: seven blocks still checked with their feedback, the reopened one open, the self-check texts there', QB.slice(1).every(b => f2(b.id).querySelectorAll('.explain').length === b.items.length) && !f2(QB[0].id).querySelector('.explain') && [...w2.document.querySelectorAll('#content form textarea')].every(x => x.value === 'my notes')]);
@@ -370,7 +374,7 @@ vc.on('error', e => errs.push('console.error: ' + e));
   T('FOLDER an old folder of the same name that cannot be written: the course asks, and blames no pick', asks === n2 && !!fbox() && fbox().querySelector('.folder-why').textContent === '', fbox() ? fbox().textContent.slice(0, 120) : status()); fbox().querySelector('[data-action="folder-cancel"]').click();
   forget(); stored.course = home; const n1 = asks; note('old choice'); await saveTop(); T('FOLDER the right folder, chosen before the update, is used without asking', asks === n1 && /old choice/.test(folder()) && stored[key] === home, status());
   // The page as opened again: a remembered folder that is no longer beside the page (a link that points elsewhere now) is not used
-  { const names = [], w2 = (await JSDOM.fromFile(root + '/Start_Here.html', { runScripts: 'dangerously', resources: 'usable', virtualConsole: vc, url: 'file://' + root + '/Start_Here.html',
+  { const names = [], w2 = (await JSDOM.fromFile(root + '/Start_Here.html', { runScripts: 'dangerously', resources: page.resources, virtualConsole: vc, url: 'file://' + root + '/Start_Here.html',
       beforeParse(x) { Object.defineProperty(x, 'localStorage', { value: { getItem: () => null, setItem: () => {}, removeItem: () => {} } }); x.scrollTo = () => {}; x.HTMLElement.prototype.scrollIntoView = () => {}; x.Image = w.Image; x.indexedDB = w.indexedDB; x.showDirectoryPicker = w.showDirectoryPicker; } })).window;
     await new Promise(r => w2.addEventListener('load', r));
     Object.defineProperty(w2.navigator, 'locks', { value: { request: async (n, f) => { names.push(n); return f(); } }, configurable: true });
@@ -381,5 +385,6 @@ vc.on('error', e => errs.push('console.error: ' + e));
   T('FOLDER no check picture is left behind', !Object.keys(home.files).length && !work.files['northstar-folder-check.gif'], Object.keys(home.files).join());
   }
   console.log(JSON.stringify({ results: R.filter(r => !r[1]).map(r => r[0]), passed: R.filter(r => r[1]).length, total: R.length, errors: errs.slice(0, 10) }));
+  page.end(R);
   w.close();
-})().catch(e => { console.log(JSON.stringify({ fatal: e.stack })); });
+})().catch(e => { page.fatal(JSON.stringify({ fatal: e.stack })); });

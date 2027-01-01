@@ -24,7 +24,7 @@ CISA's main recommendation was to exercise, test and validate the security progr
 
 This lesson builds on these:
 
-- ATT&CK tactics, techniques and sub-techniques, and the v20.0 data file (pinned so outputs reproduce; v20.1 was current in November 2026), from [Attack frameworks: kill chain and ATT&CK](lesson:attack-frameworks).
+- ATT&CK tactics, techniques and sub-techniques, and the v20.0 data file (pinned so outputs reproduce; v20.1 followed on November 5 and v20.2 on December 23, 2026), from [Attack frameworks: kill chain and ATT&CK](lesson:attack-frameworks).
 - Precision, recall and labeled test data, from [Measuring a detection: precision and recall](lesson:precision-and-recall).
 - Positive samples and detection-as-code, from [Writing rules: Sigma and YARA](lesson:sigma-and-yara).
 - Scheduled tasks and how attackers use them for persistence, from [Processes, services and persistence points](lesson:windows-services).
@@ -860,7 +860,7 @@ Sources and facts checked as of November 5, 2026. The sources of the purple team
 - Microsoft, [about_Execution_Policies](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies) (checked November 22, 2026: when every scope is Undefined the effective policy is Restricted on Windows clients; a Process-scope policy lasts until the session closes).
 - MITRE, [Caldera](https://caldera.mitre.org/) (checked November 13, 2026): "an open-source cybersecurity platform for automated adversary emulation"; [Caldera documentation: Basic Usage](https://caldera.readthedocs.io/en/latest/Basic-Usage.html): adversaries are lists of abilities.
 - Zscaler, [Zscaler Completes Acquisition of Red Canary to Accelerate Innovations in Agentic AI-driven Security Operations](https://www.zscaler.com/press/zscaler-completes-acquisition-red-canary-accelerate-innovations-agentic-ai-driven-security) (August 1, 2025).
-- MITRE ATT&CK, [Versions of ATT&CK](https://attack.mitre.org/resources/versions/) (checked November 8, 2026): v20.1, October 13, 2026, is current; this lesson pins v20.0 so its outputs reproduce.
+- MITRE ATT&CK, [Versions of ATT&CK](https://attack.mitre.org/resources/versions/) (checked November 8, 2026), and the [index of attack-stix-data](https://github.com/mitre-attack/attack-stix-data/blob/master/index.json) (read January 1, 2027): v20.0 is dated October 13, v20.1 November 5 and v20.2 December 23, 2026; this lesson pins v20.0 so its outputs reproduce.
 - MITRE ATT&CK, Enterprise ATT&CK v20.0 data from [attack-stix-data](https://github.com/mitre-attack/attack-stix-data) (`enterprise-attack-20.0.json`, the same file as Module 12); technique counts per tactic come from it, counting techniques that aren't revoked or deprecated. [ATT&CK Navigator](https://mitre-attack.github.io/attack-navigator/) draws coverage heat maps.
 - MITRE ATT&CK, [Updates - October 2025](https://attack.mitre.org/resources/updates/updates-october-2025) (v18): detections in techniques replaced with detection strategies and analytics, data sources deprecated; [DET0441: Detection of Suspicious Scheduled Task Creation and Execution on Windows](https://attack.mitre.org/detectionstrategies/DET0441) (checked November 13, 2026): analytic AN1221 and its log sources.
 - MITRE ATT&CK, [Updates - April 2026](https://attack.mitre.org/resources/updates/updates-april-2026) (v19): the split of Defense Evasion into Stealth and Defense Impairment; [T1685 Disable or Modify Tools](https://attack.mitre.org/techniques/T1685/) (Defense Impairment; the old T1562.001 page redirects here).

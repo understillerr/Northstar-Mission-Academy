@@ -1,0 +1,2146 @@
+{
+ "about": [
+  "Facts about the world that the course states: one entry per fact, compared with every page, quiz and data file by _authoring/tools/build/test_facts.py.",
+  "Format and use: the top of _authoring/tools/build/facts_due.py. Before you correct a value: python facts_due.py --fact ID. Sentences that only carry a date (\"as of October 2026\") belong in _authoring/reviews/facts-register.json.",
+  "A look asks two things: is the value still right, and has something newer replaced it? For a tool: does the lab still work?"
+ ],
+ "facts": [
+  {
+   "id": "attack-releases",
+   "name": "Release dates of MITRE ATT&CK versions",
+   "value": {
+    "20.0": "October 13, 2026",
+    "20.1": "November 5, 2026",
+    "20.2": "December 23, 2026"
+   },
+   "source": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/index.json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "20.2 is the newest in the index; releases came every April and October since 2023, so 21 is likely in April 2027 (not announced)",
+   "every_days": 31,
+   "why": "A new release gets its date here first. The course pins v20.0 and its counts belong to that file: do not raise the pin for the number alone. Ask: do the labs still work, and were technique ids used in the lessons revoked?",
+   "find": [
+    "(?<![0-9.])(?P<key>2[0-9]\\.[0-9])\\b(?:(?!(?<![0-9.])2[0-9]\\.[0-9]\\b|[.;] |, on |read |read\\)|checked|fetched|accessed|showed|downloaded|created|modified|captured|retrieved|viewed|opened|seen|queried|tested|copied|visited).){0,70}?(?P<value>{DATE})",
+    "(?:[Oo]n|[Ss]ince) (?P<value>{DATE}),? (?:(?![.;] ).){0,40}?(?:released|published|brought out|came out with)(?:(?![.;] ).){0,40}?(?<![0-9.])(?P<key>2[0-9]\\.[0-9])\\b",
+    "[Rr]eleased (?:on )?(?P<value>{DATE})[:,]? [^.;,]{0,30}?(?<![0-9.])(?P<key>2[0-9]\\.[0-9])\\b"
+   ],
+   "not": [
+    "\\b(?:[Rr]an|[Rr]un|[Tt]ested|[Cc]hecked|[Uu]sed|[Rr]ead|[Cc]ompared|[Mm]apped|[Mm]atched)\\b[^.;]{0,60}?2[0-9]\\.[0-9] on {DATE}"
+   ],
+   "line_has": "ATT&CK|attack-stix-data|attack\\.mitre\\.org",
+   "pages": [
+    "_authoring/lessons/12-threats-attacks-and-threat-modeling/12-05-malware-types.md",
+    "_authoring/lessons/12-threats-attacks-and-threat-modeling/12-07-attack-frameworks.md",
+    "_authoring/lessons/15-detection-engineering/15-05-adversary-emulation.md",
+    "_authoring/lessons/19-threat-intelligence-and-hunting/19-02-iocs-and-osint.md",
+    "_authoring/lessons/19-threat-intelligence-and-hunting/19-04-hunt-to-detection.md",
+    "_authoring/lessons/19-threat-intelligence-and-hunting/mission.md",
+    "_authoring/lessons/B-specialist-environments/B-06-fab-security.md"
+   ],
+   "mentions": "(?:ATT&CK|enterprise-attack)[^|]{0,60}?(?<![0-9.])v?2[0-9]\\.[0-9]\\b"
+  },
+  {
+   "id": "attack-current",
+   "name": "Newest MITRE ATT&CK release",
+   "value": "20.2",
+   "source": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/index.json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found; 21 is likely in April 2027 (rhythm, not announced)",
+   "every_days": 31,
+   "why": "Write \"20.1 followed on November 5\" and not \"20.1 is current\": the first stays true.",
+   "find": [
+    {
+     "newest": "(?:MITRE )?(?:Enterprise )?ATT&CK",
+     "value": "2[0-9]\\.[0-9]"
+    },
+    "(?<![0-9.])v?(?P<value>2[0-9]\\.[0-9])(?: \\({DATE}\\)|, {DATE},)? (?:is|has been|remains) (?:still )?(?:the )?(?:current|newest|latest)",
+    "(?:current|newest|latest) (?:ATT&CK )?(?:version|release)(?: of ATT&CK)? (?:is|has been) v?(?P<value>2[0-9]\\.[0-9])",
+    "(?:site|website) now shows (?:release|version) v?(?P<value>2[0-9]\\.[0-9])",
+    "(?<![0-9.])v?(?P<value>2[0-9]\\.[0-9])[^.;|]{0,40}still current",
+    "(?<![0-9.])v?(?P<value>2[0-9]\\.[0-9]) is newer"
+   ],
+   "line_has": "ATT&CK",
+   "no_pages": "The lessons give the date of each release and do not call one current. This entry stops a sentence that does."
+  },
+  {
+   "id": "kubernetes-end-of-life",
+   "name": "End of life of Kubernetes minor versions",
+   "value": {
+    "1.34": "October 27, 2026",
+    "1.35": "February 28, 2027",
+    "1.36": "June 28, 2027",
+    "1.37": "October 28, 2027",
+    "1.38": "February 28, 2028"
+   },
+   "source": "https://raw.githubusercontent.com/kubernetes/website/main/data/releases/schedule.yaml",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "1.38 is the newest minor version; 1.38.1 is planned for January 12, 2027",
+   "every_days": 31,
+   "behind": "skew.py in Lesson 24.4 knows 1.35 to 1.37, the schedule of November 7, 2026, and would call 1.38 not supported. The lesson says which day it uses.",
+   "why": "The printed output of skew.py in Lesson 24.4 holds these dates: rerun its blocks when one changes.",
+   "find": [
+    "(?<![0-9.])(?P<key>1\\.3[0-9])(?:\\.[0-9]+)?\\b(?:(?!(?<![0-9.])1\\.3[0-9]|[.] ).){0,110}?(?:end[ -]of[ -]life|EOL|supported until|support ends|end[ -]of[ -]support|gets (?:fixes|patches) until) (?:on |is |was )?(?P<value>{DATE})",
+    {
+     "key": "1.35",
+     "re": "\\b35: 'end of life (?P<value>{DATE})"
+    },
+    {
+     "key": "1.36",
+     "re": "\\b36: 'end of life (?P<value>{DATE})"
+    },
+    {
+     "key": "1.37",
+     "re": "\\b37: 'end of life (?P<value>{DATE})"
+    },
+    {
+     "key": "1.38",
+     "re": "\\b38: 'end of life (?P<value>{DATE})"
+    }
+   ],
+   "line_has": "end[ -]of[ -]|EOL|support(?:ed until| ends)|(?:fixes|patches) until",
+   "pages": [
+    "_authoring/lessons/24-containers-and-kubernetes/24-04-kubernetes-security.md",
+    "_authoring/lessons/24-containers-and-kubernetes/24-04-kubernetes-security.quiz.json"
+   ]
+  },
+  {
+   "id": "kubernetes-newest",
+   "name": "Newest Kubernetes minor version",
+   "value": "1.38",
+   "source": "https://raw.githubusercontent.com/kubernetes/website/main/data/releases/schedule.yaml",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "1.38.0 of December 16, 2026 is the newest; 1.39 is likely in April 2027 (rhythm)",
+   "every_days": 31,
+   "why": "Lesson 24.3 runs 1.37.0, the node image of kind 0.33.0. Raise it only with kind, and keep kubectl within one minor version.",
+   "find": [
+    {
+     "newest": "Kubernetes",
+     "value": "1\\.[0-9]+(?:\\.[0-9]+)?"
+    },
+    "lists 1\\.[0-9]+, 1\\.[0-9]+ and (?P<value>1\\.[0-9]+)",
+    "(?:newest|latest|current) Kubernetes (?:minor )?(?:version|release) (?:is|was) v?(?P<value>1\\.[0-9]+)",
+    "(?<![0-9.])v?(?P<value>1\\.[0-9]+) is the (?:newest|latest|current) Kubernetes"
+   ],
+   "line_has": "Kubernetes|release branches",
+   "pages": [
+    "_authoring/lessons/24-containers-and-kubernetes/24-04-kubernetes-security.md"
+   ],
+   "mentions": "(?:Kubernetes|kubectl|kindest/node)[^|.]{0,20}v?1\\.3[0-9]"
+  },
+  {
+   "id": "exam-security-plus",
+   "name": "Current CompTIA Security+ exam code",
+   "value": "SY0-801",
+   "source": "https://www.comptia.org/en-us/certifications/security/v8/",
+   "read": "2026-11-20",
+   "successor_looked": "2026-12-23",
+   "successor": "none; SY0-701 is the older exam and still offered",
+   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states, read on the day under \"read\"",
+   "every_days": 90,
+   "next_look": "2027-01-02",
+   "why": "A new code means a new objective list: the map in _authoring/build/secplus_sy0-801.json is then for the old exam.",
+   "find": [
+    "(?P<value>SY0-[0-9]{3})"
+   ],
+   "pages": [
+    "App/app.js",
+    "Reference_Library/Lab_Setup/45_messer.md",
+    "_authoring/build/lab_tools.json",
+    "_authoring/build/secplus_sy0-801.json",
+    "_authoring/lessons/01-security-orientation/01-02-careers.md",
+    "_authoring/lessons/01-security-orientation/01-03-security-controls.md",
+    "_authoring/lessons/12-threats-attacks-and-threat-modeling/12-10-threat-actors-and-vectors.md",
+    "_authoring/lessons/13-security-architecture-and-resilience/13-04-availability.md",
+    "_authoring/lessons/13-security-architecture-and-resilience/13-05-backups.md",
+    "_authoring/lessons/25-data-email-and-endpoint-security/25-01-data-lifecycle.md",
+    "_authoring/lessons/27-governance-risk-and-compliance/27-08-security-awareness-programs.md"
+   ],
+   "records": [
+    {
+     "file": "_authoring/lessons/01-security-orientation/01-02-careers.md",
+     "text": "SY0-701 (V7) is still offered",
+     "reason": "names the older exam as the older one"
+    },
+    {
+     "file": "_authoring/lessons/01-security-orientation/01-03-security-controls.md",
+     "text": "CompTIA Security+ SY0-701 exam",
+     "reason": "objective 1.1 of the older exam is the list this lesson uses"
+    },
+    {
+     "file": "_authoring/lessons/01-security-orientation/01-03-security-controls.md",
+     "text": "SY0-701 can be taken",
+     "reason": "last day of the older exam"
+    },
+    {
+     "file": "_authoring/lessons/01-security-orientation/01-03-security-controls.md",
+     "text": "lists the SY0-701 course",
+     "reason": "tells the learner not to take the older course"
+    },
+    {
+     "file": "_authoring/lessons/01-security-orientation/01-03-security-controls.md",
+     "text": "Security+ V7 (SY0-701)",
+     "reason": "source of the list used"
+    },
+    {
+     "file": "_authoring/lessons/01-security-orientation/01-03-security-controls.md",
+     "text": "Security Controls (SY0-701 1.1)",
+     "reason": "title of a video"
+    },
+    {
+     "file": "_authoring/lessons/01-security-orientation/01-03-security-controls.md",
+     "text": "SY0-701 retiring June 11, 2027",
+     "reason": "last day of the older exam"
+    },
+    {
+     "file": "Reference_Library/Lab_Setup/45_messer.md",
+     "text": "not SY0-701: the page",
+     "reason": "tells the learner not to take the older course"
+    },
+    {
+     "file": "Reference_Library/Lab_Setup/45_messer.md",
+     "text": "SY0-701 retires June 11, 2027",
+     "reason": "last day of the older exam"
+    },
+    {
+     "file": "_authoring/build/secplus_sy0-801.json",
+     "text": "SY0-701 (Security+ V7) is a different exam",
+     "reason": "says which exam the map is not for"
+    }
+   ]
+  },
+  {
+   "id": "exam-cysa-plus",
+   "name": "Current CompTIA CySA+ exam code",
+   "value": "CS0-004",
+   "source": "https://www.comptia.org/en-us/certifications/cybersecurity-analyst/v4/",
+   "read": "2026-12-23",
+   "successor_looked": "2026-12-23",
+   "successor": "none; CS0-003 was the older exam",
+   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states, read on the day under \"read\"",
+   "every_days": 90,
+   "next_look": "2027-01-02",
+   "why": "A new code means a new objective list: the map in _authoring/build/exam_cysa_cs0-004.json is then for the old exam.",
+   "find": [
+    "(?P<value>CS0-[0-9]{3})"
+   ],
+   "pages": [
+    "App/app.js",
+    "_authoring/build/exam_cysa_cs0-004.json",
+    "_authoring/lessons/01-security-orientation/01-02-careers.md"
+   ],
+   "records": [
+    {
+     "file": "_authoring/build/exam_cysa_cs0-004.json",
+     "text": "CS0-003 (CySA+ V3) is a different exam",
+     "reason": "says which exam the map is not for"
+    }
+   ]
+  },
+  {
+   "id": "exam-network-plus",
+   "name": "Current CompTIA Network+ exam code",
+   "value": "N10-009",
+   "source": "https://www.comptia.org/en-us/certifications/network/",
+   "read": "2026-12-23",
+   "successor_looked": "2026-12-23",
+   "successor": "none found",
+   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states, read on the day under \"read\"",
+   "every_days": 90,
+   "next_look": "2027-01-02",
+   "why": "CompTIA replaces an exam about three years after its launch (June 20, 2024 for this one): expect a successor in 2027.",
+   "find": [
+    "(?P<value>N10-[0-9]{3})"
+   ],
+   "pages": [
+    "_authoring/lessons/01-security-orientation/01-02-careers.md"
+   ]
+  },
+  {
+   "id": "exam-a-plus",
+   "name": "Current CompTIA A+ exam codes",
+   "value": {
+    "Core 1": "220-1201",
+    "Core 2": "220-1202"
+   },
+   "source": "https://www.comptia.org/en-us/certifications/a/core-2-v15/",
+   "read": "2026-11-28",
+   "successor_looked": "2026-11-28",
+   "successor": "none found",
+   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states, read on the day under \"read\"",
+   "every_days": 90,
+   "next_look": "2027-01-02",
+   "why": "Module 0 quotes percentages and objective numbers of these two exams.",
+   "find": [
+    "(?P<key>Core [12])(?: exam| objectives)?,? \\(?(?P<value>220-[0-9]{4})",
+    {
+     "key": "Core 1",
+     "re": "A\\+ (?P<value>220-[0-9]{4}) V15"
+    },
+    {
+     "key": "Core 2",
+     "re": "exam code (?P<value>220-[0-9]{4})"
+    }
+   ],
+   "pages": [
+    "_authoring/lessons/00-it-support-fundamentals/00-01-help-desk-tickets.md",
+    "_authoring/lessons/00-it-support-fundamentals/00-02-troubleshooting-method.md",
+    "_authoring/lessons/00-it-support-fundamentals/00-03-pc-hardware-handling.md",
+    "_authoring/lessons/00-it-support-fundamentals/00-04-account-support.md",
+    "_authoring/lessons/00-it-support-fundamentals/00-05-windows-support-tools.md",
+    "_authoring/lessons/00-it-support-fundamentals/00-06-help-desk-network.md"
+   ],
+   "records": [
+    {
+     "file": "_authoring/lessons/00-it-support-fundamentals/00-02-troubleshooting-method.md",
+     "text": "A+ Core 1 220-1101 Certification",
+     "reason": "the older edition, cited as such"
+    }
+   ]
+  },
+  {
+   "id": "exam-dates",
+   "name": "First and last day of CompTIA exams",
+   "value": {
+    "SY0-801": "November 17, 2026",
+    "CS0-004": "June 23, 2026",
+    "N10-009": "June 20, 2024",
+    "220-1202": "March 25, 2025",
+    "SY0-701": "June 11, 2027",
+    "CS0-003": "December 22, 2026"
+   },
+   "source": "https://www.comptia.org/en-us/certifications/security/v7/",
+   "read": "2026-12-23",
+   "successor_looked": "2026-12-23",
+   "successor": "SY0-801 replaces SY0-701, CS0-004 replaced CS0-003",
+   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states, read on the day under \"read\"",
+   "every_days": 31,
+   "next_look": "2027-01-02",
+   "why": "Keys are exam codes: the first day of an exam still on sale, the last day in English of SY0-701 and CS0-003. Once a last day has passed, write \"retired\", not \"retires\".",
+   "find": [
+    "(?P<key>SY0-801|CS0-004|N10-009|220-120[12])(?:(?!SY0-|CS0-|N10-|220-)[^|]){0,40}?(?:launch date(?: of)?|launched|released)(?: on)? (?P<value>{DATE})",
+    "(?P<key>SY0-701|CS0-003)(?:(?!SY0-|CS0-|N10-|220-)[^|]){0,160}?(?:until|retired?s?(?: on)?|retiring(?: on)?|ends?(?: on)?) (?P<value>{DATE})"
+   ],
+   "line_has": "0-[0-9]{3}",
+   "pages": [
+    "Reference_Library/Lab_Setup/45_messer.md",
+    "_authoring/build/exam_cysa_cs0-004.json",
+    "_authoring/lessons/00-it-support-fundamentals/00-01-help-desk-tickets.md",
+    "_authoring/lessons/01-security-orientation/01-02-careers.md",
+    "_authoring/lessons/01-security-orientation/01-03-security-controls.md"
+   ]
+  },
+  {
+   "id": "exam-sc-200-list",
+   "name": "Date of the SC-200 skills list the course maps",
+   "value": "October 21, 2026",
+   "source": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-200",
+   "read": "2026-12-19",
+   "successor_looked": "2026-12-19",
+   "successor": "a new list is said to take effect on January 19, 2027 (not confirmed on the page yet)",
+   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states, read on the day under \"read\"",
+   "every_days": 31,
+   "next_look": "2027-01-02",
+   "why": "A new list means the map in _authoring/build/exam_sc-200.json is behind: compare skill by skill, then change the date.",
+   "find": [
+    "skills measured as of (?P<value>{DATE})"
+   ],
+   "pages": [
+    "_authoring/build/exam_sc-200.json"
+   ]
+  },
+  {
+   "id": "owasp-top-10",
+   "name": "Current edition of the OWASP Top 10",
+   "value": "2025",
+   "source": "https://raw.githubusercontent.com/OWASP/Top10/master/README.md",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none; the 2021 edition is marked as superseded",
+   "every_days": 90,
+   "why": "Categories move between editions: Lesson 21.1 and every \"A01\" need a second look.",
+   "find": [
+    "(?P<value>20[0-9]{2}) (?:edition of the |version of the )?OWASP Top (?:10|Ten)\\b(?! (?:for|API|Non|CI))",
+    "\\bA(?:0[1-9]|10):(?P<value>20[0-9]{2})",
+    "(?<!Security )(?<!Identities )(?<!LLM )Top (?:10|Ten)(?: A[0-9]{2})?(?::|,? \\(| - |,? )(?P<value>20[0-9]{2})",
+    "top10\\.owasp\\.org/(?P<value>20[0-9]{2})"
+   ],
+   "line_has": "Top (?:10|Ten)|top10\\.owasp|\\bA(?:0[1-9]|10):20",
+   "pages": [
+    "Reference_Library/Sources/01_Curated_Sources.md",
+    "_authoring/lessons/12-threats-attacks-and-threat-modeling/12-07-attack-frameworks.md",
+    "_authoring/lessons/21-web-and-api-security/21-01-browser-security.md",
+    "_authoring/lessons/21-web-and-api-security/21-01-browser-security.quiz.json",
+    "_authoring/lessons/21-web-and-api-security/21-03-broken-access-control.md",
+    "_authoring/lessons/21-web-and-api-security/21-04-xss.md",
+    "_authoring/lessons/21-web-and-api-security/21-05-csrf-and-ssrf.md",
+    "_authoring/lessons/21-web-and-api-security/21-07-business-logic.md",
+    "_authoring/lessons/21-web-and-api-security/21-09-web-hardening.md",
+    "_authoring/lessons/21-web-and-api-security/21-09-web-hardening.quiz.json",
+    "_authoring/lessons/21-web-and-api-security/21-10-template-and-xml-injection.md",
+    "_authoring/lessons/21-web-and-api-security/21-11-inclusion-and-code-injection.md",
+    "_authoring/lessons/21-web-and-api-security/21-12-sql-injection-in-depth.md",
+    "_authoring/lessons/21-web-and-api-security/21-13-sqlmap-and-nosql-injection.md",
+    "_authoring/lessons/21-web-and-api-security/21-14-redirects-framing-and-csrf-bypasses.md",
+    "_authoring/lessons/21-web-and-api-security/21-14-redirects-framing-and-csrf-bypasses.quiz.json",
+    "_authoring/lessons/21-web-and-api-security/21-15-cross-origin-reads-cors-jsonp-and-postmessage.md"
+   ],
+   "records": [
+    {
+     "file": "_authoring/lessons/12-threats-attacks-and-threat-modeling/12-07-attack-frameworks.md",
+     "text": "[Top 10:2021, A01 Broken Access Control](https://top10.owasp.org/2021/A01_2021-Broken_Access_Control/)",
+     "reason": "the source of a definition, named with its edition"
+    }
+   ]
+  },
+  {
+   "id": "owasp-api-top-10",
+   "name": "Current edition of the OWASP API Security Top 10",
+   "value": "2023",
+   "source": "https://github.com/OWASP/API-Security",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 90,
+   "why": "Lesson 21.8 prints the ten categories with the findings of this course: rerun its block.",
+   "find": [
+    "(?P<value>20[0-9]{2}) (?:edition of the |version of the )?(?:OWASP )?API Security Top (?:10|Ten)",
+    "API Security (?:Project )?Top (?:10|Ten)(?:,| is| \\(|:| )+(?P<value>20[0-9]{2})",
+    "\\bAPI(?:10|[1-9]):(?P<value>20[0-9]{2})",
+    "API security risks; the current edition is (?P<value>20[0-9]{2})",
+    "api-security\\.owasp\\.org/editions/(?P<value>20[0-9]{2})"
+   ],
+   "line_has": "API Security|api-security|API security|\\bAPI[0-9]+:",
+   "pages": [
+    "_authoring/lessons/21-web-and-api-security/21-08-api-design.md"
+   ]
+  },
+  {
+   "id": "owasp-llm-top-10",
+   "name": "Current edition of the OWASP Top 10 for LLM Applications",
+   "value": "2026",
+   "source": "https://raw.githubusercontent.com/OWASP/www-project-top-10-for-large-language-model-applications/main/index.md",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none; the 2026 edition was published on August 4, 2026",
+   "every_days": 90,
+   "why": "The numbers of the entries change with the edition (Excessive Agency: LLM06:2025, LLM03:2026).",
+   "find": [
+    "Top 10 for (?:LLM|Large Language Model)[ -]Applications,? \\(?(?P<value>20[0-9]{2})",
+    "LLM Top (?:10|Ten),? \\(?(?P<value>20[0-9]{2})",
+    "(?P<value>20[0-9]{2}) (?:edition of the |version of the )?(?:OWASP )?(?:LLM Top (?:10|Ten)|Top (?:10|Ten) for (?:LLM|Large))",
+    "\\bLLM(?:0[1-9]|10):(?P<value>20[0-9]{2})"
+   ],
+   "line_has": "LLM|Language Model",
+   "pages": [
+    "_authoring/lessons/A-ai-security/A-01-ai-basics.md",
+    "_authoring/lessons/A-ai-security/A-02-prompt-injection.md",
+    "_authoring/lessons/A-ai-security/A-03-ai-data-attacks.md",
+    "_authoring/lessons/A-ai-security/A-04-ai-agents.md",
+    "_authoring/lessons/A-ai-security/A-05-ai-evaluation.md"
+   ],
+   "records": [
+    {
+     "file": "_authoring/lessons/A-ai-security/A-01-ai-basics.md",
+     "text": "Top 10 for LLM Applications 2025",
+     "reason": "names the 2025 edition as the earlier one, or cites its page"
+    },
+    {
+     "file": "_authoring/lessons/A-ai-security/A-01-ai-basics.md",
+     "text": "LLM09:2025 Misinformation",
+     "reason": "names the 2025 edition as the earlier one, or cites its page"
+    },
+    {
+     "file": "_authoring/lessons/A-ai-security/A-02-prompt-injection.md",
+     "text": "LLM01:2025 Prompt Injection",
+     "reason": "names the 2025 edition as the earlier one, or cites its page"
+    },
+    {
+     "file": "_authoring/lessons/A-ai-security/A-03-ai-data-attacks.md",
+     "text": "LLM04:2025 Data and Model Poisoning",
+     "reason": "names the 2025 edition as the earlier one, or cites its page"
+    },
+    {
+     "file": "_authoring/lessons/A-ai-security/A-04-ai-agents.md",
+     "text": "LLM06:2025",
+     "reason": "names the 2025 edition as the earlier one, or cites its page"
+    },
+    {
+     "file": "_authoring/lessons/A-ai-security/A-05-ai-evaluation.md",
+     "text": "LLM10:2025 Unbounded Consumption",
+     "reason": "names the 2025 edition as the earlier one, or cites its page"
+    }
+   ]
+  },
+  {
+   "id": "owasp-wstg",
+   "name": "Latest stable release of the OWASP Web Security Testing Guide",
+   "value": "4.2",
+   "source": "https://raw.githubusercontent.com/OWASP/wstg/master/README.md",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "5.0 is in development, not released",
+   "every_days": 90,
+   "why": "Version 5.0 moves and merges tests: test ids in Lesson 22.3 and its quiz may change.",
+   "find": [
+    {
+     "newest": "(?:OWASP )?(?:WSTG|Web Security Testing Guide)",
+     "value": "[0-9]\\.[0-9]"
+    },
+    "(?<![0-9.])v?(?P<value>[0-9]\\.[0-9]) is the (?:latest|newest|current) stable",
+    "WSTG v(?P<value>[0-9]\\.[0-9])",
+    "wstg\\.owasp\\.org/v(?P<value>[0-9]\\.[0-9])"
+   ],
+   "line_has": "WSTG|Testing Guide",
+   "pages": [
+    "_authoring/lessons/22-authorized-security-testing/22-03-test-methods.md"
+   ]
+  },
+  {
+   "id": "owasp-asvs",
+   "name": "Latest stable release of the OWASP ASVS",
+   "value": "5.0.0",
+   "source": "https://raw.githubusercontent.com/OWASP/ASVS/master/README.md",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none; the next target is a patch release, 5.0.1",
+   "every_days": 90,
+   "why": "Lesson 20.1 downloads the file of this version and counts 345 requirements.",
+   "find": [
+    {
+     "newest": "(?:OWASP )?ASVS",
+     "value": "[0-9]\\.[0-9](?:\\.[0-9])?"
+    },
+    "ASVS(?: version| v)? ?(?P<value>[0-9]\\.[0-9]\\.[0-9])",
+    "OWASP/ASVS/v(?P<value>[0-9]\\.[0-9]\\.[0-9])"
+   ],
+   "line_has": "ASVS",
+   "pages": [
+    "_authoring/lessons/20-secure-development-and-supply-chain/20-01-secure-sdlc.md"
+   ]
+  },
+  {
+   "id": "upx-newest",
+   "name": "Newest release of UPX",
+   "value": "5.3.1",
+   "source": "https://raw.githubusercontent.com/upx/upx/devel/NEWS",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none; 5.9.0 is in development",
+   "every_days": 31,
+   "why": "The lab uses 4.2.2 from Ubuntu. Nothing breaks when this number moves.",
+   "find": [
+    {
+     "newest": "UPX",
+     "value": "[0-9]+\\.[0-9]+(?:\\.[0-9]+)?"
+    },
+    "UPX(?:'s)? (?:own )?(?:newest|latest|current) (?:upstream )?(?:release|version)(?: is| was|:)? v?(?P<value>[0-9]+\\.[0-9]+\\.[0-9]+)",
+    "UPX v?(?P<value>[0-9]+\\.[0-9]+\\.[0-9]+)(?: release)?(?:(?!UPX [0-9])[^;|]){0,140}?(?:the|is) (?:newest|latest|current) (?:upstream )?(?:release|version)"
+   ],
+   "line_has": "UPX",
+   "pages": [
+    "_authoring/lessons/26-malware-analysis/26-06-reverse-engineering-tools.md"
+   ]
+  },
+  {
+   "id": "stopransomware-guide",
+   "name": "Edition of the CISA #StopRansomware Guide",
+   "value": {
+    "date": "October 2023",
+    "file on ic3.gov": "231019"
+   },
+   "source": "https://www.cisa.gov/stopransomware/ransomware-guide",
+   "read": "2026-11-05",
+   "successor_looked": "2026-11-05",
+   "successor": "version 3.0 replaced the first edition of May 2023; nothing later looked for since",
+   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states, read on the day under \"read\"",
+   "every_days": 180,
+   "next_look": "2027-01-02",
+   "why": "Compare each statement taken from the guide with the new edition before you change the date.",
+   "find": [
+    {
+     "key": "date",
+     "re": "StopRansomware Guide(?:(?!StopRansomware)[^;]){0,140}?(?P<value>(?:January|February|March|April|May|June|July|August|September|October|November|December) 20[0-9]{2})"
+    },
+    {
+     "key": "file on ic3.gov",
+     "re": "StopRansomware Guide[^;]{0,40}?ic3\\.gov/CSA/[0-9]{4}/(?P<value>[0-9]{6})\\.pdf"
+    }
+   ],
+   "pages": [
+    "_authoring/lessons/12-threats-attacks-and-threat-modeling/12-05-malware-types.md",
+    "_authoring/lessons/13-security-architecture-and-resilience/13-05-backups.md"
+   ],
+   "pending": [
+    {
+     "file": "_authoring/lessons/16-incident-response/16-03-containment.md",
+     "text": "(CISA, the FBI, NSA and MS-ISAC, May 2023)",
+     "reason": "held on January 1, 2027: the page of the guide could not be opened, and each statement must be compared with version 3.0 first",
+     "new": "(CISA, the FBI, NSA and MS-ISAC, version 3.0, October 2023)"
+    },
+    {
+     "file": "_authoring/lessons/16-incident-response/16-03-containment.md",
+     "text": "[#StopRansomware Guide](https://www.ic3.gov/CSA/2023/230523.pdf) (publication May 2023, the copy on ic3.gov)",
+     "reason": "held on January 1, 2027: the page of the guide could not be opened, and each statement must be compared with version 3.0 first",
+     "new": "[#StopRansomware Guide](https://www.ic3.gov/CSA/2023/231019.pdf) (version 3.0, October 2023, the copy on ic3.gov)"
+    }
+   ]
+  },
+  {
+   "id": "pwned-range-size",
+   "name": "Hash suffixes in one range of Pwned Passwords, counted",
+   "value": "1,976",
+   "source": "https://haveibeenpwned.com/API/v3",
+   "read": "2026-11-19",
+   "successor_looked": "2026-11-19",
+   "successor": "the count was made by Lesson 12.2 itself; the service's page still said \"approximately 800\" on November 8, 2026",
+   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states, read on the day under \"read\"",
+   "every_days": 180,
+   "next_look": "2027-01-02",
+   "why": "The count grows as breaches are added, so a page gives it with the day it was counted, or no number at all.",
+   "find": [
+    "(?:about|approximately|around|roughly|some|nearly|over|almost) (?P<value>[0-9][0-9,]*)(?: different| hash)? (?:suffixes|hashes|lines)\\b",
+    "(?:held|holds|has|returns|returned|found) (?P<value>[0-9][0-9,]*)(?: hash)? suffixes\\b",
+    "2026 found (?P<value>[0-9][0-9,]*[0-9])"
+   ],
+   "line_has": "range|prefix",
+   "pages": [
+    "_authoring/lessons/12-threats-attacks-and-threat-modeling/12-02-credential-attacks.md"
+   ],
+   "records": [
+    {
+     "file": "_authoring/lessons/12-threats-attacks-and-threat-modeling/12-02-credential-attacks.md",
+     "text": "\"approximately 800 hash suffixes\" per range in the docs' wording",
+     "reason": "a quotation, corrected by the count beside it"
+    }
+   ]
+  },
+  {
+   "id": "kali-current",
+   "name": "Kali Linux release that the setup page calls current",
+   "value": "2026.3",
+   "source": "https://www.kali.org/releases/",
+   "read": "2026-12-11",
+   "successor_looked": "2026-12-11",
+   "successor": "2026.4 is said to have come out on December 24, 2026 (not confirmed on the page yet)",
+   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states, read on the day under \"read\"",
+   "every_days": 31,
+   "next_look": "2027-01-02",
+   "why": "Import the new image once: does the setup page still fit, and do the tools the lessons name still start? Releases named as \"tested on\" are records and stay.",
+   "find": [
+    {
+     "newest": "Kali(?: Linux)?",
+     "value": "20[0-9]{2}\\.[0-9]"
+    },
+    "kali-linux-(?P<value>20[0-9]{2}\\.[0-9])-",
+    "(?<![0-9])(?P<value>20[0-9]{2}\\.[0-9]) (?:is|has been) the (?:current|newest|latest) (?:Kali )?release",
+    "cdimage\\.kali\\.org/kali-(?P<value>20[0-9]{2}\\.[0-9])",
+    "(?:current|newest|latest) Kali(?: Linux)?(?: release| version)? (?:is|was) (?P<value>20[0-9]{2}\\.[0-9])"
+   ],
+   "line_has": "[Kk]ali",
+   "pages": [
+    "Reference_Library/Lab_Setup/64_kali.md"
+   ],
+   "mentions": "Kali[^|]{0,30}20[0-9]{2}\\.[1-4]\\b"
+  },
+  {
+   "id": "virtualbox-newest",
+   "name": "Newest VirtualBox release",
+   "value": "7.2.24",
+   "source": "https://raw.githubusercontent.com/VirtualBox/virtualbox/v7.2.24/Version.kmk",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none: there is no tag v7.2.26",
+   "every_days": 31,
+   "why": "Try one lab VM with it. 7.2.10 has trouble with more than one processor beside WSL2 (setup page 70): see whether that is still so.",
+   "find": [
+    {
+     "newest": "(?:Oracle )?VirtualBox",
+     "value": "[0-9]+\\.[0-9]+(?:\\.[0-9]+)?"
+    },
+    "(?:current|newest|latest) (?:VirtualBox )?(?:release|version)(?: is| was)? v?(?P<value>[0-9]+\\.[0-9]+\\.[0-9]+)"
+   ],
+   "line_has": "VirtualBox|virtualbox|The base package is free",
+   "pages": [
+    "_authoring/lessons/01-security-orientation/01-07-practice-lab.md"
+   ],
+   "mentions": "VirtualBox[^|.]{0,20}7\\.[0-9](?:\\.[0-9]+)?"
+  },
+  {
+   "id": "git-newest",
+   "name": "Newest Git release",
+   "value": "2.98.0",
+   "source": "https://raw.githubusercontent.com/git/git/v2.98.0/Documentation/RelNotes/2.98.0.adoc",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none; 2.99 is in development, 3.0 has no date",
+   "every_days": 31,
+   "why": "Git 3.0 will change the defaults that Lesson 8.7 explains.",
+   "find": [
+    {
+     "newest": "Git",
+     "value": "[0-9]+\\.[0-9]+(?:\\.[0-9]+)?"
+    },
+    "(?<![0-9.])v?(?P<value>[0-9]+\\.[0-9]+\\.[0-9]+),? (?:is )?the (?:current|newest|latest) Git (?:release|version)",
+    "(?:current|newest|latest) (?:Git )?(?:release|version)(?: is| was) v?(?P<value>[0-9]+\\.[0-9]+\\.[0-9]+)"
+   ],
+   "line_has": "\\bGit\\b",
+   "pages": [
+    "_authoring/lessons/08-scripting-automation-and-version-control/08-07-git.md"
+   ]
+  },
+  {
+   "id": "powershell-7",
+   "name": "Newest stable and LTS versions of PowerShell 7",
+   "value": {
+    "stable": "7.7",
+    "LTS": "7.6"
+   },
+   "source": "https://raw.githubusercontent.com/PowerShell/PowerShell/master/tools/metadata.json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none; 7.7.1 and 7.6.11 are the newest builds",
+   "every_days": 31,
+   "why": "The labs use Windows PowerShell 5.1, which comes with Windows.",
+   "find": [
+    {
+     "key": "stable",
+     "newest": "PowerShell(?: 7)?",
+     "value": "7\\.[0-9]+(?:\\.[0-9]+)?"
+    },
+    {
+     "key": "stable",
+     "re": "(?:newest|latest|current) stable PowerShell(?: 7)? (?:release|version) (?:is|was) v?(?P<value>7\\.[0-9]+)"
+    },
+    {
+     "key": "LTS",
+     "re": "(?P<value>7\\.[0-9]+) is the (?:current )?(?:long-term support|LTS)"
+    },
+    {
+     "key": "LTS",
+     "re": "PowerShell (?P<value>7\\.[0-9]+) LTS"
+    }
+   ],
+   "line_has": "PowerShell",
+   "pages": [
+    "_authoring/lessons/07-windows/07-01-powershell.md"
+   ]
+  },
+  {
+   "id": "powershell-end-of-support",
+   "name": "End of support of PowerShell 7 versions",
+   "value": {
+    "7.4": "November 10, 2026",
+    "7.5": "November 10, 2026",
+    "7.6": "November 14, 2028"
+   },
+   "source": "https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle",
+   "read": "2026-12-23",
+   "successor_looked": "2026-12-23",
+   "successor": "none found",
+   "every_days": 180,
+   "why": "A version out of support gets no security fixes.",
+   "find": [
+    "(?<![0-9.])(?P<key>7\\.[4-9])\\b(?:(?!(?<![0-9.])7\\.[4-9]|[.;] ).){0,70}?(?:supported until|end of support on|support ends(?: on)?) (?P<value>{DATE})",
+    "(?P<key>7\\.6) LTS, its (?P<value>{DATE}) end of support",
+    {
+     "key": "7.5",
+     "re": "(?P<value>{DATE}) end of support for 7\\.4 and 7\\.5"
+    }
+   ],
+   "line_has": "PowerShell",
+   "pages": [
+    "_authoring/lessons/07-windows/07-01-powershell.md"
+   ]
+  },
+  {
+   "id": "wazuh-line",
+   "name": "Wazuh line that the SIEM labs need",
+   "value": "4.14",
+   "source": "https://raw.githubusercontent.com/wazuh/wazuh/v4.14.12/CHANGELOG.md",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "5.0.0 is out; the newest of the 4.14 line is 4.14.12",
+   "every_days": 14,
+   "behind": "The runs used 4.14.5 and 4.14.10; 4.14.12 is the newest of the line.",
+   "why": "This is a pin, on purpose: 5.0 does not load rules written for 4.x. Ask: does packages.wazuh.com still serve 4.14, and does it still get fixes?",
+   "find": [
+    "documentation\\.wazuh\\.com/(?P<value>(?:[0-9]+\\.[0-9]+|current))/",
+    "packages\\.wazuh\\.com/(?P<value>[0-9]+\\.[0-9]+)/",
+    "packages\\.wazuh\\.com/(?P<value>(?!4\\.x)[0-9]+\\.x)/",
+    "(?:newest|a) Wazuh (?P<value>[0-9]+\\.[0-9]+)\\.x"
+   ],
+   "line_has": "[Ww]azuh",
+   "pages": [
+    "Capstones/04_SIEM_Detection_Lab.md",
+    "Reference_Library/Lab_Setup/13_wazuh.md",
+    "_authoring/build/lab_tools.json",
+    "_authoring/lessons/14-logging-siem-and-security-operations/14-03-siem-and-edr.md",
+    "_authoring/lessons/14-logging-siem-and-security-operations/14-07-wazuh-depth.md",
+    "_authoring/lessons/14-logging-siem-and-security-operations/14-08-wazuh-response.md"
+   ],
+   "mentions": "Wazuh[^|.]{0,25}[45]\\.[0-9]+"
+  },
+  {
+   "id": "atlas-release",
+   "name": "Newest MITRE ATLAS data release",
+   "value": "2026.12",
+   "source": "https://raw.githubusercontent.com/mitre-atlas/atlas-data/main/CHANGELOG.md",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none; 2026.12 of December 23, 2026 is the newest tag",
+   "every_days": 31,
+   "behind": "The course read 2026.11. 2026.12 renames the tactic Defense Evasion to Stealth, adds Defense Impairment, and marks the file dist/ATLAS.yaml as deprecated.",
+   "why": "Compare tactic and technique names in Elective A before you read a newer file.",
+   "find": [
+    "(?:release|version|ATLAS-)[ ]?v?(?P<value>20[0-9]{2}\\.[0-9]{2})(?![0-9-])"
+   ],
+   "line_has": "ATLAS|atlas",
+   "no_pages": "The course states only which release it read.",
+   "records": [
+    {
+     "file": "_authoring/lessons/A-ai-security/A-02-prompt-injection.md",
+     "text": "the course read release 2026.11 from there on December 14, 2026",
+     "reason": "the release that was read, with its day"
+    },
+    {
+     "file": "_authoring/lessons/A-ai-security/A-02-prompt-injection.md",
+     "text": "ATLAS-2026.11.yaml",
+     "reason": "the file that was read"
+    },
+    {
+     "file": "_authoring/lessons/A-ai-security/A-02-prompt-injection.md",
+     "text": "(collection version 2026.11",
+     "reason": "the file that was read"
+    },
+    {
+     "file": "Reference_Library/Lab_Setup/56_atlas.md",
+     "text": "(release 2026.11 on December 14, 2026)",
+     "reason": "the release that was read, with its day"
+    }
+   ]
+  },
+  {
+   "id": "dmarc-rfc",
+   "name": "Current DMARC specification",
+   "value": "RFC 9989",
+   "source": "https://www.rfc-editor.org/info/rfc9989",
+   "read": "2026-11-12",
+   "successor_looked": "2026-11-12",
+   "successor": "none; it replaced RFC 7489 in May 2026",
+   "every_days": 365,
+   "why": "RFC 7489 is the old, informational document.",
+   "find": [
+    "(?P<value>RFC[ -]?(?:9989|7489))"
+   ],
+   "not": [
+    "\\b(?:[Ff]ormerly|[Pp]reviously|[Rr]eplace[sd]|[Oo]bsolete[sd]?|[Oo]lder|[Oo]ld)\\b[^.;]{0,30}?RFC[ -]?7489"
+   ],
+   "pages": [
+    "_authoring/lessons/05-core-network-services/05-06-email-protocols.md",
+    "_authoring/lessons/12-threats-attacks-and-threat-modeling/12-01-phishing.md",
+    "_authoring/lessons/14-logging-siem-and-security-operations/14-05-phishing-analysis.md",
+    "_authoring/lessons/25-data-email-and-endpoint-security/25-03-spf-dkim-dmarc.md"
+   ],
+   "records": [
+    {
+     "file": "_authoring/lessons/05-core-network-services/05-06-email-protocols.md",
+     "text": "first published as RFC 7489 and has been RFC 9989 si",
+     "reason": "names the document that RFC 9989 replaced"
+    },
+    {
+     "file": "_authoring/lessons/25-data-email-and-endpoint-security/25-03-spf-dkim-dmarc.md",
+     "text": "the 2015 informational RFC 7489",
+     "reason": "names the document that RFC 9989 replaced"
+    },
+    {
+     "file": "_authoring/lessons/25-data-email-and-endpoint-security/25-03-spf-dkim-dmarc.md",
+     "text": "[RFC 7489, DMARC](https://www",
+     "reason": "names the document that RFC 9989 replaced"
+    }
+   ]
+  },
+  {
+   "id": "sp-800-53-release",
+   "name": "Current release of the NIST SP 800-53 catalog",
+   "value": "5.2.0",
+   "source": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 90,
+   "why": "Module 27 uses a pinned extract of this release.",
+   "find": [
+    "[Rr]elease (?P<value>5\\.[0-9]\\.[0-9])"
+   ],
+   "line_has": "800-53",
+   "pages": [
+    "_authoring/lessons/01-security-orientation/01-03-security-controls.md",
+    "_authoring/lessons/10-identity-and-access/10-08-identity-lifecycle.md",
+    "_authoring/lessons/12-threats-attacks-and-threat-modeling/12-09-control-design.md",
+    "_authoring/lessons/13-security-architecture-and-resilience/13-06-change-control.md",
+    "_authoring/lessons/27-governance-risk-and-compliance/27-01-risk-management.md",
+    "_authoring/lessons/27-governance-risk-and-compliance/27-02-policies.md",
+    "_authoring/lessons/27-governance-risk-and-compliance/27-03-vendor-risk.md",
+    "_authoring/lessons/27-governance-risk-and-compliance/27-04-security-frameworks.md",
+    "_authoring/lessons/27-governance-risk-and-compliance/27-06-audits.md",
+    "_authoring/lessons/27-governance-risk-and-compliance/mission.md"
+   ]
+  },
+  {
+   "id": "sp-800-61-revision",
+   "name": "Current revision of NIST SP 800-61",
+   "value": "3",
+   "source": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+   "read": "2026-11-14",
+   "successor_looked": "2026-11-14",
+   "successor": "none; it replaced Revision 2 in April 2025",
+   "every_days": 365,
+   "why": "Revision 2 and its four phases are history in Lesson 16.1, not the current text.",
+   "find": [
+    "(?:[Rr]ev\\.?|[Rr]evision) ?(?P<value>[0-9]) of (?:NIST )?(?:SP )?800-61",
+    "800-61,? ?\\(?(?:[Rr]ev\\.?|[Rr]evision|[Rr]) ?(?P<value>[0-9])",
+    "sp/800/61/r(?P<value>[0-9])"
+   ],
+   "pages": [
+    "Reference_Library/03_Curated_Sources.md",
+    "Reference_Library/Sources/01_Curated_Sources.md",
+    "_authoring/lessons/01-security-orientation/01-05-evidence-reasoning.md",
+    "_authoring/lessons/01-security-orientation/01-06-technical-writing.md",
+    "_authoring/lessons/14-logging-siem-and-security-operations/14-04-alert-triage.md",
+    "_authoring/lessons/16-incident-response/16-01-ir-preparation.md",
+    "_authoring/lessons/16-incident-response/16-02-incident-scoping.md",
+    "_authoring/lessons/16-incident-response/16-03-containment.md",
+    "_authoring/lessons/16-incident-response/16-04-incident-communication.md",
+    "_authoring/lessons/16-incident-response/16-05-eradication.md",
+    "_authoring/lessons/16-incident-response/16-06-post-incident.md",
+    "_authoring/lessons/16-incident-response/assets/16-01-lifecycle-views.svg",
+    "_authoring/lessons/16-incident-response/module-test.json",
+    "_authoring/lessons/17-digital-forensics/17-07-evidence-correlation.md"
+   ],
+   "records": [
+    {
+     "file": "_authoring/lessons/16-incident-response/16-01-ir-preparation.md",
+     "text": "SP 800-61 Revision 2 (August 2012)",
+     "reason": "tells what the older edition said"
+    },
+    {
+     "file": "_authoring/lessons/16-incident-response/16-01-ir-preparation.md",
+     "text": "the four classic phases of SP 800-61 Revision 2",
+     "reason": "tells what the older edition said"
+    },
+    {
+     "file": "_authoring/lessons/16-incident-response/assets/16-01-lifecycle-views.svg",
+     "text": "the four classic phases of SP 800-61 Revision 2",
+     "reason": "the older edition, named as such"
+    },
+    {
+     "file": "_authoring/lessons/16-incident-response/assets/16-01-lifecycle-views.svg",
+     "text": "Classic: SP 800-61 Rev. 2 (2012)",
+     "reason": "the older edition, named as such"
+    }
+   ]
+  },
+  {
+   "id": "cyclonedx-newest",
+   "name": "Current version of CycloneDX",
+   "value": "1.7",
+   "source": "https://raw.githubusercontent.com/CycloneDX/specification/master/README.md",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 180,
+   "why": "Lesson 20.4 uses 1.6 on purpose.",
+   "find": [
+    {
+     "newest": "CycloneDX",
+     "value": "1\\.[0-9]+"
+    },
+    "(?:its )?current version(?: is)? (?P<value>1\\.[0-9]+)"
+   ],
+   "line_has": "CycloneDX",
+   "pages": [
+    "_authoring/lessons/20-secure-development-and-supply-chain/20-04-sbom.md"
+   ]
+  },
+  {
+   "id": "gitleaks-newest",
+   "name": "Newest gitleaks release",
+   "value": "8.30.1",
+   "source": "https://github.com/gitleaks/gitleaks/tags",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "why": "The lab uses 8.16.0 from Ubuntu; the command name differs in newer ones.",
+   "find": [
+    {
+     "newest": "[Gg]itleaks",
+     "value": "8\\.[0-9]+(?:\\.[0-9]+)?"
+    },
+    "(?:newest|latest|current) (?:gitleaks )?(?:release|version)[^.;|]{0,50}? (?:is|was) v?(?P<value>8\\.[0-9]+\\.[0-9]+)",
+    "(?P<value>8\\.[0-9]+\\.[0-9]+) as the newest release"
+   ],
+   "line_has": "gitleaks",
+   "pages": [
+    "_authoring/lessons/20-secure-development-and-supply-chain/20-05-secrets-in-code.md"
+   ]
+  },
+  {
+   "id": "nmap-newest",
+   "name": "Newest Nmap release",
+   "value": "7.993",
+   "source": "https://raw.githubusercontent.com/nmap/nmap/master/CHANGELOG",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "why": "The labs use the Ubuntu package, 7.94SVN.",
+   "find": [
+    {
+     "newest": "Nmap",
+     "value": "7\\.[0-9]+"
+    },
+    "changelog lists (?P<value>7\\.[0-9]+)",
+    "\\(April 23, 2024\\) to (?P<value>7\\.[0-9]+)"
+   ],
+   "line_has": "Nmap",
+   "pages": [
+    "_authoring/lessons/22-authorized-security-testing/22-02-recon.md"
+   ]
+  },
+  {
+   "id": "ghidra-newest",
+   "name": "Newest Ghidra release",
+   "value": "12.2",
+   "source": "https://raw.githubusercontent.com/NationalSecurityAgency/ghidra/stable/Ghidra/application.properties",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "Setup page 29 names no version and links the newest release, which does not start with the JDK 21 of the lessons.",
+   "why": "The lessons pin 12.1.4, because 12.2 asks for JDK 25.",
+   "find": [
+    {
+     "newest": "Ghidra",
+     "value": "[0-9]+\\.[0-9]+(?:\\.[0-9]+)?"
+    },
+    "Ghidra v?(?P<value>[0-9]+\\.[0-9]+(?:\\.[0-9]+)?) \\([^)]*\\) is newer",
+    "Ghidra v?(?P<value>[0-9]+\\.[0-9]+(?:\\.[0-9]+)?) release\\](?:(?!Ghidra [0-9.]+ release\\]).){0,420}?the newer release"
+   ],
+   "line_has": "Ghidra",
+   "pages": [
+    "_authoring/lessons/26-malware-analysis/26-06-reverse-engineering-tools.md"
+   ]
+  },
+  {
+   "id": "kubectl",
+   "name": "kubectl, newest release",
+   "value": "1.38.0; 1.37 line 1.37.4 (2026-12-08)",
+   "source": "https://raw.githubusercontent.com/kubernetes/website/main/data/releases/schedule.yaml",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 14,
+   "why": "Must stay within one minor version of the cluster.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:kubectl)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "anthropic-cyber",
+   "name": "Anthropic cyber verification program",
+   "value": "stricter sign-in rules from December 15, 2026 (A.6)",
+   "source": "https://support.anthropic.com/en/articles/14604842-cyber-verification-program",
+   "read": null,
+   "successor_looked": null,
+   "successor": null,
+   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states",
+   "every_days": 31,
+   "next_look": "2027-01-02",
+   "behind": "Lesson A.6 gives December 15, 2026 as the day of the new sign-in rules. That day is said to have moved to February 28, 2027 (unconfirmed: the page could not be opened).",
+   "why": "The course gives December 15, 2026 as a coming date, and that day has passed: open the page and write what holds now.",
+   "watch_only": "No page states this as a fixed value that could be compared. Read each page below when it changes.",
+   "mentions": "December 15, 2026[^|]{0,80}(?:phishing|MFA)"
+  },
+  {
+   "id": "openai-daybreak",
+   "name": "OpenAI Daybreak (Trusted Access for Cyber)",
+   "value": "Daybreak Blue and Daybreak Red, off by default (A.6)",
+   "source": "https://help.openai.com/en/articles/20001258",
+   "read": null,
+   "successor_looked": null,
+   "successor": null,
+   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states",
+   "every_days": 14,
+   "next_look": "2027-01-02",
+   "behind": "The access rules in Lesson A.6 are said to change on January 4 and January 19, 2027, and Daybreak Red to need workload identity or an allow list of IP addresses from January 30 (unconfirmed: the page could not be opened).",
+   "why": "Rules for who gets access may have changed: compare the two levels and the default.",
+   "watch_only": "No page states this as a fixed value that could be compared. Read each page below when it changes.",
+   "mentions": "Daybreak"
+  },
+  {
+   "id": "ubuntu-stig",
+   "name": "Canonical Ubuntu 24.04 LTS STIG",
+   "value": "V1R6",
+   "source": "https://raw.githubusercontent.com/ComplianceAsCode/content/master/products/ubuntu2404/profiles/stig.profile",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "V1R6 replaces V1R5",
+   "every_days": 60,
+   "behind": "Lesson 27.7 calls V1R5 the newest on November 19, 2026; the scan content project works with V1R6. The pinned content 0.1.82 carries V1R5, so the scan itself still works.",
+   "why": "Correct the sentence in Lesson 27.7.",
+   "watch_only": "No page states this as a fixed value that could be compared. Read each page below when it changes.",
+   "mentions": "V1R[0-9]"
+  },
+  {
+   "id": "tls13-rfc",
+   "name": "TLS 1.3 document",
+   "value": "RFC 8446",
+   "source": "https://www.rfc-editor.org/info/rfc8446",
+   "read": null,
+   "successor_looked": null,
+   "successor": null,
+   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states",
+   "every_days": 365,
+   "next_look": "2027-01-02",
+   "why": "RFC 9846 is said to have replaced it in July 2026. Confirm that first, then correct all pages at once and move this entry to an enforced one like dmarc-rfc.",
+   "watch_only": "No page states this as a fixed value that could be compared. Read each page below when it changes.",
+   "mentions": "RFC (?:8446|9846)"
+  },
+  {
+   "id": "ct-rfc",
+   "name": "Certificate Transparency document",
+   "value": "RFC 6962 in 9.4 and 21.18; 22.2 says RFC 9162 replaces it",
+   "source": "https://www.rfc-editor.org/info/rfc6962",
+   "read": null,
+   "successor_looked": null,
+   "successor": null,
+   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states",
+   "every_days": 365,
+   "next_look": "2027-01-02",
+   "why": "The pages do not agree with each other. Read both documents' status, then say on each page which one certificate logs follow.",
+   "watch_only": "No page states this as a fixed value that could be compared. Read each page below when it changes.",
+   "mentions": "RFC (?:6962|9162)"
+  },
+  {
+   "id": "kaseya",
+   "name": "Kaseya ransomware case",
+   "value": "sentenced: 13 years 7 months, over $16 million restitution (2024-05-01)",
+   "source": "https://www.justice.gov/opa/pr/sodinokibirevil-affiliate-sentenced-role-700m-ransomware-scheme",
+   "read": null,
+   "successor_looked": null,
+   "successor": "Sentence replaces the charges",
+   "unverified": "extract only: a search extract of the page was read on January 1, 2027, the page itself was not opened",
+   "every_days": 365,
+   "next_look": "2027-01-02",
+   "behind": "Lesson 27.3 still says that the charges are allegations. The Justice Department announced a sentence on May 1, 2024.",
+   "why": "Correct the sentence in Lesson 27.3.",
+   "find": [
+    "(?P<value>(?:charges, which are|charges are) allegations)"
+   ],
+   "no_pages": "The lesson does not state the sentence yet.",
+   "pending": [
+    {
+     "file": "_authoring/lessons/27-governance-risk-and-compliance/27-03-vendor-risk.md",
+     "text": "Those were charges, which are allegations.",
+     "reason": "held on January 1, 2027: the page about the sentence could not be opened; correct it together with the other line in this lesson (17 in the text, 888 in the sources)",
+     "new": "One affiliate was sentenced for these attacks on May 1, 2024, to 13 years and 7 months in prison."
+    },
+    {
+     "file": "_authoring/lessons/27-governance-risk-and-compliance/27-03-vendor-risk.md",
+     "text": "and that charges are allegations",
+     "reason": "held on January 1, 2027: the page about the sentence could not be opened; correct it together with the other line in this lesson (17 in the text, 888 in the sources)",
+     "new": "and the charges; add the page about the sentence of May 1, 2024 as a source of its own"
+    }
+   ],
+   "mentions": "Kaseya"
+  },
+  {
+   "id": "ieee1149",
+   "name": "IEEE 1149.1 (JTAG)",
+   "value": "IEEE 1149.1-2013",
+   "source": "https://standards.ieee.org/ieee/1149.1/4484/",
+   "read": null,
+   "successor_looked": null,
+   "successor": null,
+   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states",
+   "every_days": 365,
+   "next_look": "2027-01-02",
+   "why": "The standard is said to be inactive since March 2024: confirm, and write so in Lesson B.5.",
+   "watch_only": "No page states this as a fixed value that could be compared. Read each page below when it changes.",
+   "mentions": "1149\\.1"
+  },
+  {
+   "id": "cloudtrail-lake",
+   "name": "AWS CloudTrail Lake",
+   "value": "closed to new customers from 2026-05-31",
+   "source": "https://raw.githubusercontent.com/boto/botocore/develop/botocore/data/cloudtrail/2013-11-01/service-2.json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 90,
+   "why": "Lesson 23.5 says who can still use it: does that still hold?",
+   "watch_only": "No page states this as a fixed value that could be compared. Read each page below when it changes.",
+   "mentions": "CloudTrail Lake|event data store"
+  },
+  {
+   "id": "hipaa",
+   "name": "HIPAA rules",
+   "value": "Privacy Rule changes final; Security Rule still proposed (2026-11-19)",
+   "source": "https://www.federalregister.gov/documents/2026/11/19/2026-23429/",
+   "read": null,
+   "successor_looked": null,
+   "successor": "Privacy Rule final rule of November 19, 2026",
+   "unverified": "extract only: a search extract of the page was read on January 1, 2027, the page itself was not opened",
+   "every_days": 31,
+   "next_look": "2027-01-02",
+   "why": "Lesson 27.5 covers the Security Rule proposal only. The Privacy Rule changes of November 19, 2026 take effect on January 19, 2027, with July 19, 2027 as the day to comply.",
+   "watch_only": "No page states this as a fixed value that could be compared. Read each page below when it changes.",
+   "mentions": "HIPAA"
+  },
+  {
+   "id": "datadog-cloud",
+   "name": "Datadog State of Cloud Security",
+   "value": "2024 edition, named as such",
+   "source": "https://www.datadoghq.com/state-of-cloud-security/",
+   "read": null,
+   "successor_looked": null,
+   "successor": null,
+   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states",
+   "every_days": 180,
+   "next_look": "2027-01-02",
+   "why": "Is there a newer edition, and does its figure change the point of the lesson?",
+   "watch_only": "No page states this as a fixed value that could be compared. Read each page below when it changes.",
+   "mentions": "State of Cloud Security"
+  },
+  {
+   "id": "nice",
+   "name": "NICE Framework components",
+   "value": "2.3.0 open for comment until 2027-01-30 (2026-12-16)",
+   "source": "https://www.nist.gov/itl/applied-cybersecurity/nice/nice-framework-resource-center/current-version/nice-framework-public",
+   "read": null,
+   "successor_looked": null,
+   "successor": "none found",
+   "unverified": "extract only: a search extract of the page was read on January 1, 2027, the page itself was not opened",
+   "every_days": 60,
+   "next_look": "2027-01-02",
+   "why": "2.3.0 is a draft open for comment until January 30, 2027. When it is final, Lesson 1.2 names an old list.",
+   "watch_only": "No page states this as a fixed value that could be compared. Read each page below when it changes.",
+   "mentions": "NICE Framework"
+  },
+  {
+   "id": "hayabusa",
+   "name": "Hayabusa, newest release",
+   "value": "4.7.0 (2026-12-29)",
+   "source": "https://raw.githubusercontent.com/Yamato-Security/hayabusa/main/CHANGELOG.md",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The course pins 4.5.2 with its hash.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Hayabusa)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "chainsaw",
+   "name": "Chainsaw, newest release",
+   "value": "2.18.3",
+   "source": "https://raw.githubusercontent.com/WithSecureOpenSource/chainsaw/master/Cargo.toml",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The course pins 2.18.1.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Chainsaw)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "seaweedfs",
+   "name": "SeaweedFS, newest release",
+   "value": "4.60 (2026-12-31)",
+   "source": "https://raw.githubusercontent.com/seaweedfs/seaweedfs/4.60/README.md",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 14,
+   "behind": "The course pins 4.58. An earlier note of the project says that 4.58 has two critical security flaws (unconfirmed: not read again). Raise the pin with its hash and the printed version line.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:SeaweedFS)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "security-onion",
+   "name": "Security Onion, newest release",
+   "value": "3.5.0-20261222 (2026-12-23)",
+   "source": "https://raw.githubusercontent.com/Security-Onion-Solutions/securityonion/3/main/DOWNLOAD_AND_VERIFY_ISO.md",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The course names the image 3.5.0-20261208 and its hash; the publisher now offers 3.5.0-20261222.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Security Onion)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "keycloak",
+   "name": "Keycloak, newest release",
+   "value": "26.8.4 (2026-12-23)",
+   "source": "https://raw.githubusercontent.com/keycloak/keycloak/26.8.4/README.md",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 14,
+   "behind": "The course runs 26.8.2. Security fixes came after it, in the versions up to 26.8.4 (unconfirmed: from an earlier check, not read again). After raising the pin, rerun Part 7 of Lesson 10.5.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Keycloak)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "misp",
+   "name": "MISP and misp-modules (misp-docker), newest release",
+   "value": "3.0.2; modules 3.1.10",
+   "source": "https://raw.githubusercontent.com/MISP/misp-docker/master/template.env",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 14,
+   "behind": "The course pins MISP 3.0.0 and modules 3.1.7. 3.0.2 has a security fix (unconfirmed: from an earlier check, not read again). Raising it needs both the tag and the commit of the compose project.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:MISP|misp-modules)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "opentofu",
+   "name": "OpenTofu, newest release",
+   "value": "1.13.14 (2026-12-28)",
+   "source": "https://proxy.golang.org/github.com/opentofu/opentofu/@latest",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The course pins 1.13.9; the project changelog, read on January 1, 2027, lists security advisories in 1.13.10 to 1.13.14. The 1.13 line is supported until August 1, 2027.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:OpenTofu)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "kind",
+   "name": "kind and its node image, newest release",
+   "value": "0.33.0, node 1.37.0 (2026-08-26)",
+   "source": "https://proxy.golang.org/sigs.k8s.io/kind/@latest",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "why": "A new kind brings another node image, so kubectl must move with it.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:kind(?:est/node)?)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "trivy",
+   "name": "Trivy, newest release",
+   "value": "0.77.0 (2026-12-01)",
+   "source": "https://proxy.golang.org/github.com/aquasecurity/trivy/@latest",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "Mission 24 pins 0.76.1.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Trivy)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "cosign",
+   "name": "cosign, newest release",
+   "value": "3.1.7 (2026-12-17)",
+   "source": "https://proxy.golang.org/github.com/sigstore/cosign/v3/@latest",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The course pins 3.1.4.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:cosign)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "velociraptor",
+   "name": "Velociraptor, newest release",
+   "value": "0.77.6 (2026-12-22)",
+   "source": "https://proxy.golang.org/www.velocidex.com/golang/velociraptor/@latest",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The course pins 0.77.4 with its hash.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Velociraptor)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "osquery",
+   "name": "osquery, newest release",
+   "value": "5.25.0",
+   "source": "https://raw.githubusercontent.com/osquery/osquery/5.25.0/README.md",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The course pins 5.24.1 with its hash.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:osquery)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "zeek",
+   "name": "Zeek, newest release",
+   "value": "9.0.2; 8.0 line 8.0.12 (2026-12-02)",
+   "source": "https://raw.githubusercontent.com/zeek/zeek/v8.0.12/CHANGES",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The output shows 8.0.11; the package brings the newest 8.0. 8.0.12 has two critical fixes (unconfirmed: from an earlier check, not read again): an installed lab needs an update.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Zeek)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "suricata",
+   "name": "Suricata, newest release",
+   "value": "8.0.9; 7.0 line 7.0.17 (2026-12-15)",
+   "source": "https://raw.githubusercontent.com/OISF/suricata/main-8.0.x/ChangeLog",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The lab uses 7.0.3 from Ubuntu; the 7 line has ended.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Suricata)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "splunk",
+   "name": "Splunk (container), newest release",
+   "value": "10.9.0.3; 10.6 line 10.6.2.5 (2026-12-23)",
+   "source": "https://hub.docker.com/v2/repositories/splunk/splunk/tags",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The course pins 10.6.2.5, the newest of its line.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Splunk)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "kustainer",
+   "name": "Kusto emulator (container), newest release",
+   "value": "latest (no version tag used)",
+   "source": "https://mcr.microsoft.com/v2/azuredataexplorer/kustainer-linux/tags/list",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The course pulls the tag \"latest\", so a learner gets another build than the one printed in Lesson 14.4.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "kustainer"
+  },
+  {
+   "id": "juice-shop",
+   "name": "OWASP Juice Shop (container), newest release",
+   "value": "20.5.0 (2026-11-28)",
+   "source": "https://hub.docker.com/v2/repositories/bkimminich/juice-shop/tags",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Juice Shop|juice-shop)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "webgoat",
+   "name": "OWASP WebGoat (container), newest release",
+   "value": "2026.5 (2026-10-12)",
+   "source": "https://hub.docker.com/v2/repositories/webgoat/webgoat/tags",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:WebGoat|webgoat)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "remnux",
+   "name": "REMnux (container), newest release",
+   "value": "noble of 2026-10-15",
+   "source": "https://hub.docker.com/v2/repositories/remnux/remnux-distro/tags",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:remnux-distro)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "base-images",
+   "name": "Ubuntu, BusyBox and Alpine images, newest release",
+   "value": "ubuntu 24.04 (20261214); busybox 1.38.0; alpine 3.25.1 (2026-12-16)",
+   "source": "https://hub.docker.com/v2/repositories/library/alpine/tags",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The course uses busybox 1.37.0 (24.3) and the Alpine 3.25.0 ISO (6.1).",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:busybox|[Aa]lpine)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "ollama",
+   "name": "Ollama, newest release",
+   "value": "0.40.26 (2026-12-24)",
+   "source": "https://proxy.golang.org/github.com/ollama/ollama/@latest",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The run used 0.40.9; the installer brings the newest.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Ollama)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "opnsense",
+   "name": "OPNsense, newest release",
+   "value": "26.7.11 (2026-12-08)",
+   "source": "https://raw.githubusercontent.com/opnsense/changelog/master/community/26.7/26.7.11",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The course ran 26.7.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:OPNsense)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "proxmox",
+   "name": "Proxmox VE, newest release",
+   "value": "9.3-1 (ISO)",
+   "source": "https://www.proxmox.com/en/downloads",
+   "read": null,
+   "successor_looked": null,
+   "successor": null,
+   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states",
+   "every_days": 31,
+   "next_look": "2027-01-02",
+   "why": "Setup page 39 names a file and its hash: is that file still offered?",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Proxmox VE)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "gns3",
+   "name": "GNS3 and GNS3 VM, newest release",
+   "value": "2.2.64 (2.2 line) (2026-12-26)",
+   "source": "https://raw.githubusercontent.com/GNS3/gns3-gui/2.2/CHANGELOG",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "3.0 line (v3.0.6)",
+   "every_days": 31,
+   "behind": "The course ran 2.2.63; the 3.0 line exists.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:GNS3)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "zap",
+   "name": "ZAP, newest release",
+   "value": "2.17.1",
+   "source": "https://raw.githubusercontent.com/zaproxy/zap-admin/master/ZapVersions.xml",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:ZAP)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "burp",
+   "name": "Burp Suite Community, newest release",
+   "value": "2026.12.4",
+   "source": "https://portswigger.net/burp/releases",
+   "read": null,
+   "successor_looked": null,
+   "successor": null,
+   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states",
+   "every_days": 31,
+   "next_look": "2027-01-02",
+   "why": "Setup page 22 names a file and its hash: is that file still offered?",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Burp Suite)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "autopsy",
+   "name": "Autopsy, newest release",
+   "value": "4.23.1",
+   "source": "https://www.autopsy.com/download/",
+   "read": null,
+   "successor_looked": null,
+   "successor": null,
+   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states",
+   "every_days": 31,
+   "next_look": "2027-01-02",
+   "why": "Setup page 26 names the version: is it still offered?",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Autopsy)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "cyberchef",
+   "name": "CyberChef, newest release",
+   "value": "11.7.0",
+   "source": "https://registry.npmjs.org/cyberchef/latest",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:CyberChef)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "packettracer",
+   "name": "Cisco Packet Tracer, newest release",
+   "value": "8.2.2",
+   "source": "https://www.netacad.com/resources/lab-downloads",
+   "read": null,
+   "successor_looked": null,
+   "successor": null,
+   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states",
+   "every_days": 31,
+   "next_look": "2027-01-02",
+   "why": "Lesson 4.3 Part 10 was run with it: do its menus still fit a newer one?",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Cisco Packet Tracer)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "cml",
+   "name": "Cisco Modeling Labs sandbox, newest release",
+   "value": "2.7 (sandbox)",
+   "source": "https://devnetsandbox.cisco.com/",
+   "read": null,
+   "successor_looked": null,
+   "successor": null,
+   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states",
+   "every_days": 31,
+   "next_look": "2027-01-02",
+   "why": "Cisco chooses the version of the sandbox: do the steps of Lesson 4.5 Part 7 still fit?",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:\\bCML\\b)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "sysmon",
+   "name": "Sysmon, newest release",
+   "value": "15.31 (2026-12-15)",
+   "source": "https://raw.githubusercontent.com/MicrosoftDocs/sysinternals/main/sysinternals/downloads/sysmon.md",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "Output shows 15.22; the download brings the newest.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Sysmon)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "sysinternals",
+   "name": "Process Monitor, Process Explorer, Autoruns, newest release",
+   "value": "4.21; 17.22; 14.31 (2026-12-10)",
+   "source": "https://raw.githubusercontent.com/MicrosoftDocs/sysinternals/main/sysinternals/downloads/procmon.md",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "Lesson 26.8 ran 4.13, 17.21 and 14.3; the download brings the newest.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Process Monitor|Process Explorer|Autoruns)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "x64dbg",
+   "name": "x64dbg and Regshot, newest release",
+   "value": "x64dbg 2026.05.27, Regshot 1.9.0",
+   "source": "https://github.com/x64dbg/x64dbg/releases",
+   "read": null,
+   "successor_looked": null,
+   "successor": null,
+   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states",
+   "every_days": 31,
+   "next_look": "2027-01-02",
+   "why": "Lesson 26.8 names the files: are they still offered?",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:x64dbg|Regshot)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "atomic-red-team",
+   "name": "Invoke-AtomicRedTeam and powershell-yaml, newest release",
+   "value": "2.1.0; 0.5.0",
+   "source": "https://raw.githubusercontent.com/redcanaryco/invoke-atomicredteam/master/Invoke-AtomicRedTeam.psd1",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:AtomicRedTeam|powershell-yaml)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "firefox-esr",
+   "name": "Firefox ESR, newest release",
+   "value": "153.9.0esr (2026-12-08)",
+   "source": "https://raw.githubusercontent.com/mozilla-releng/product-details/production/public/1.0/firefox_versions.json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Firefox ESR)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "geckodriver",
+   "name": "geckodriver, newest release",
+   "value": "0.37.1",
+   "source": "https://raw.githubusercontent.com/mozilla-firefox/firefox/main/testing/geckodriver/Cargo.toml",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:geckodriver)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "scap-content",
+   "name": "ComplianceAsCode SCAP content, newest release",
+   "value": "0.1.82 pinned; main branch 0.1.84 (unreleased or released: not read)",
+   "source": "https://raw.githubusercontent.com/ComplianceAsCode/content/master/CMakeLists.txt",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The course pins 0.1.82.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "0\\.1\\.8[0-9]"
+  },
+  {
+   "id": "metasploit",
+   "name": "Metasploit Framework, newest release",
+   "value": "6.5.16 (main branch)",
+   "source": "https://raw.githubusercontent.com/rapid7/metasploit-framework/master/lib/metasploit/framework/version.rb",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The source file in Lesson 22.12 is pinned to 6.4.135.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Metasploit Framework)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "metasploitable",
+   "name": "Metasploitable 2, newest release",
+   "value": "2.0.0",
+   "source": "https://www.rapid7.com/products/metasploit/metasploitable/",
+   "read": null,
+   "successor_looked": null,
+   "successor": null,
+   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states",
+   "every_days": 31,
+   "next_look": "2027-01-02",
+   "why": "The product is finished. Only the download address can change.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Metasploitable 2)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "capa",
+   "name": "capa, newest release",
+   "value": "10.0.0 (2026-10-16)",
+   "source": "https://pypi.org/pypi/flare-capa/json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The REMnux image carries 9.3.1.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:capa)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "jadx",
+   "name": "jadx, newest release",
+   "value": "1.5.7",
+   "source": "https://raw.githubusercontent.com/skylot/jadx/v1.5.7/README.md",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:jadx)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "wireshark",
+   "name": "Wireshark, newest release",
+   "value": "5.0.1",
+   "source": "https://raw.githubusercontent.com/wireshark/wireshark/v5.0.1/README.md",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Wireshark)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "vscode",
+   "name": "Visual Studio Code, newest release",
+   "value": "1.151.1 (2026-12-15)",
+   "source": "https://raw.githubusercontent.com/microsoft/vscode-docs/main/release-notes/v1_151.md",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Visual Studio Code|VS Code)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "azure-cli",
+   "name": "Azure CLI, newest release",
+   "value": "2.94.1 (2026-12-08)",
+   "source": "https://pypi.org/pypi/azure-cli/json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The run used 2.91.0; Cloud Shell brings its own.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Azure CLI)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "ubuntu",
+   "name": "Ubuntu LTS (base of the labs), newest release",
+   "value": "24.04 used; 26.04 LTS exists",
+   "source": "https://hub.docker.com/v2/repositories/library/ubuntu/tags",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "26.04",
+   "every_days": 31,
+   "behind": "The course stays on 24.04 LTS; 26.04 LTS exists.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "26\\.04"
+  },
+  {
+   "id": "windows-eval",
+   "name": "Windows 11 and Windows Server 2025 evaluation, newest release",
+   "value": "Windows 11 Enterprise and Windows Server 2025 evaluation",
+   "source": "https://www.microsoft.com/en-us/evalcenter/",
+   "read": null,
+   "successor_looked": null,
+   "successor": null,
+   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states",
+   "every_days": 31,
+   "next_look": "2027-01-02",
+   "why": "Length of the evaluation, file and activation rule can change, and would stop the domain lab and the malware lab.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "[Ee]valuation (?:edition|image|ISO|VM|copy|domain)"
+  },
+  {
+   "id": "seed-vm",
+   "name": "SEED Labs VM, newest release",
+   "value": "pre-built Ubuntu 20.04 image",
+   "source": "https://seedsecuritylabs.org/labsetup.html",
+   "read": null,
+   "successor_looked": null,
+   "successor": null,
+   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states",
+   "every_days": 31,
+   "next_look": "2027-01-02",
+   "why": "Is the image still offered?",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "SEED VM"
+  },
+  {
+   "id": "ansible-core",
+   "name": "ansible-core, newest release",
+   "value": "ansible-core 2.22.1 (2026-11-30)",
+   "source": "https://pypi.org/pypi/ansible-core/json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The course pins 2.21.7. 2.22 needs Python 3.13 and Ubuntu 24.04 has 3.12: do not raise this pin.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:ansible-core)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "pytest",
+   "name": "pytest, newest release",
+   "value": "pytest 9.2.0 (2026-10-27)",
+   "source": "https://pypi.org/pypi/pytest/json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:pytest)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "django",
+   "name": "Django, newest release",
+   "value": "django 6.1.4 (2026-12-02)",
+   "source": "https://pypi.org/pypi/django/json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Django)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "matplotlib",
+   "name": "matplotlib, newest release",
+   "value": "matplotlib 3.11.2 (2026-09-11)",
+   "source": "https://pypi.org/pypi/matplotlib/json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:matplotlib)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "oletools",
+   "name": "oletools, newest release",
+   "value": "oletools 0.60.2 (2024-07-02)",
+   "source": "https://pypi.org/pypi/oletools/json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:oletools)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "sigma",
+   "name": "sigma-cli and pySigma, newest release",
+   "value": "sigma-cli 4.2.0; pysigma 2.6.0; pysigma-backend-sqlite 2.4.0; pysigma-backend-splunk 3.3.0; pysigma-pipeline-sysmon 3.1.0 (2026-12-30)",
+   "source": "https://pypi.org/pypi/sigma-cli/json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The course pins sigma-cli 4.0.1 and pySigma 2.1.0. The sqlite backend is 2.1.1 in three lessons and 2.2.0 in Lesson 15.6, and they share one environment.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:sigma-cli|py[Ss]igma)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "volatility3",
+   "name": "Volatility 3, newest release",
+   "value": "volatility3 2.28.2 (2026-09-17)",
+   "source": "https://pypi.org/pypi/volatility3/json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Volatility 3)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "stix2",
+   "name": "stix2 and stix2-patterns, newest release",
+   "value": "stix2 3.0.2; stix2-patterns 2.1.2 (2026-02-12)",
+   "source": "https://pypi.org/pypi/stix2/json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:stix2(?:-patterns)?==|stix2 [0-9])[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "podman-compose",
+   "name": "podman-compose, newest release",
+   "value": "podman-compose 1.6.0 (2026-06-03)",
+   "source": "https://pypi.org/pypi/podman-compose/json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:podman-compose)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "semgrep",
+   "name": "Semgrep, newest release",
+   "value": "semgrep 1.190.0 (2026-12-17)",
+   "source": "https://pypi.org/pypi/semgrep/json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The course pins 1.184.0.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:Semgrep)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "sbom-tools",
+   "name": "jsonschema and pip-audit, newest release",
+   "value": "jsonschema 4.26.0; pip-audit 2.10.1 (2026-06-10)",
+   "source": "https://pypi.org/pypi/jsonschema/json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:jsonschema|pip-audit)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "angr",
+   "name": "angr, newest release",
+   "value": "angr 10.0.10 (2026-12-25)",
+   "source": "https://pypi.org/pypi/angr/json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The course pins 10.0.8.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:angr)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "web-lab-python",
+   "name": "Python packages of the web labs, newest release",
+   "value": "graphql-core 3.3.3; mitmproxy 12.3.2; selenium 4.55.0; jinja2 3.1.6; lxml 6.2.1; defusedxml 0.7.1; pyyaml 6.0.5; sqlmap 1.10.12; mongomock 4.3.0; signxml 5.6.2; pyjwt 2.15.1 (2026-12-30)",
+   "source": "https://pypi.org/pypi/graphql-core/json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "graphql-core 3.3.2, mitmproxy 12.3.1, selenium 4.52.0, PyYAML 6.0.4 and signxml 5.4.0 are pinned.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:graphql-core|mitmproxy|selenium|signxml)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "attack-lab-python",
+   "name": "Python packages of the testing labs, newest release",
+   "value": "scapy 2.8.0; paramiko 5.1.0; requests 2.34.2; beautifulsoup4 4.15.0 (2026-10-18)",
+   "source": "https://pypi.org/pypi/scapy/json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:scapy|paramiko)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "aws-emulator",
+   "name": "moto and boto3, newest release",
+   "value": "moto 5.2.7; boto3 1.45.11 (2026-12-30)",
+   "source": "https://pypi.org/pypi/moto/json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The course pins moto 5.2.5 and boto3 1.43.126, which must fit together.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:moto|boto3)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "checkov",
+   "name": "checkov, newest release",
+   "value": "checkov 3.4.20 (2026-12-28)",
+   "source": "https://pypi.org/pypi/checkov/json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The course pins 3.4.3; new checks change the printed counts.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:checkov)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "malware-lab-python",
+   "name": "pycdlib and unicorn, newest release",
+   "value": "pycdlib 1.23.0; unicorn 2.1.4 (2026-12-09)",
+   "source": "https://pypi.org/pypi/pycdlib/json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The course uses pycdlib 1.22.0.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:pycdlib|unicorn)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "mcp",
+   "name": "MCP Python SDK, newest release",
+   "value": "mcp 2.4.1 (2026-12-23)",
+   "source": "https://pypi.org/pypi/mcp/json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The course pins 2.3.0.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:mcp|MCP)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  },
+  {
+   "id": "garak",
+   "name": "garak and torch, newest release",
+   "value": "garak 0.18.0; torch 2.16.0 (2026-12-17)",
+   "source": "https://pypi.org/pypi/garak/json",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none found",
+   "every_days": 31,
+   "behind": "The course pins garak 0.17.1 and torch 2.15.0; new probes change the scores.",
+   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
+   "mentions": "(?:garak|torch)[^|.]{0,30}?[0-9]+\\.[0-9]+"
+  }
+ ]
+}

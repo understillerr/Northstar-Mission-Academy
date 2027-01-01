@@ -1,12 +1,16 @@
-// One-off real-DOM test of the fill-in tables (November 17, 2026). Not part of test_all: needs jsdom.
-// Use: mkdir ~/jd && cd ~/jd && npm install jsdom@24 && cp <this file> . && node app_tables_dom_smoke.js "<course root>"
+// Real-DOM test of the fill-in tables (November 17, 2026).
+// Run by test_all.py (step 8, "page"). By itself: npm ci in this folder once (it installs the pinned jsdom), then
+// node app_tables_dom_smoke.js ["<course root>"]. The exit code is 1 when a check fails, the page reports an error, or the script
+// stops before its end (page_run.js).
 const { JSDOM, VirtualConsole } = require('jsdom');
-const root = process.argv[2], errs = [], R = [];
-const vc = new VirtualConsole(); vc.on('jsdomError', e => errs.push(String(e.message || e)));
+const page = require('./page_run');
+const root = page.root, errs = [], R = [];
+page.guard(errs);
+const vc = new VirtualConsole(); vc.on('jsdomError', e => errs.push(String(e.message || e))); vc.on('error', e => errs.push('console.error: ' + e));
 const ok = (n, c) => R.push((c ? 'PASS ' : 'FAIL ') + n);
 (async () => {
   const m = new Map();
-  const dom = await JSDOM.fromFile(root + '/Start_Here.html', { runScripts: 'dangerously', resources: 'usable', virtualConsole: vc, url: 'file://' + root + '/Start_Here.html',
+  const dom = await JSDOM.fromFile(root + '/Start_Here.html', { runScripts: 'dangerously', resources: page.resources, virtualConsole: vc, url: 'file://' + root + '/Start_Here.html',
     beforeParse(w) { Object.defineProperty(w, 'localStorage', { value: { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) } }); w.scrollTo = () => {}; w.Element.prototype.scrollIntoView = () => {}; w.confirm = () => true; } });
   const w = dom.window, d = w.document;
   await new Promise(r => w.addEventListener('load', r));
@@ -49,5 +53,6 @@ const ok = (n, c) => R.push((c ? 'PASS ' : 'FAIL ') + n);
   await nav('#module/1');
   ok('module page My work shows the hand-in', d.getElementById('my-work').textContent.indexOf('Built an isolated guest.') >= 0);
   console.log(R.join('\n')); console.log('errors:', errs.slice(0, 5));
+  page.end(R.map(x => [x.slice(5), x.startsWith('PASS ')]));
   w.close();
-})();
+})().catch(e => page.fatal(R.concat('FATAL ' + e.stack).join('\n')));

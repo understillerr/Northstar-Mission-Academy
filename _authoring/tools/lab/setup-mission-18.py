@@ -70,8 +70,8 @@ def make(seed, out):
              cvss=round(rng.uniform(8.6, 9.8), 1), catalog=not unknown),
     ]
     findings.sort(key=lambda f: f['id'])
-    assets = {front: dict(owner='jlee', mission='high'), behind: dict(owner='dana', mission='high'),
-              inner: dict(owner='dana', mission='low')}
+    assets = {front: dict(owner='jdoe', mission='high'), behind: dict(owner='jdoe', mission='high'),
+              inner: dict(owner='jdoe', mission='low')}
     edges = [dict(id='E1', frm='internet', to=front, basis='external probe'),
              dict(id='E2', frm=front, to=behind, basis='application connection'),
              dict(id='E3', frm='bastion', to=behind, basis='admin path')]
@@ -81,9 +81,9 @@ def make(seed, out):
     expiry = AS_OF + timedelta(days=10) if control_valid else AS_OF - timedelta(days=3)
     controls = [
         dict(id='C1', finding=ids[0], action='%s reachable only through the VPN' % front,
-             removes='E1', owner='jlee', verified='', expires=(AS_OF + timedelta(days=14)).isoformat()),
+             removes='E1', owner='jdoe', verified='', expires=(AS_OF + timedelta(days=14)).isoformat()),
         dict(id='C2', finding=ids[1], action='block %s to %s' % (front, behind), removes='E2',
-             owner='dana', verified='%s internal probe: port filtered' % (AS_OF - timedelta(days=5)),
+             owner='jdoe', verified='%s internal probe: port filtered' % (AS_OF - timedelta(days=5)),
              expires=expiry.isoformat()),
     ]
     rng.shuffle(controls)

@@ -648,7 +648,7 @@
         "The last 35 characters of the hash"
       ],
       "answer": 1,
-      "explanation": "Only the 5-character prefix; about 800 hashes share it, so the service can't tell which password was checked.",
+      "explanation": "Only the 5-character prefix; many hashes share it, so the service can't tell which password was checked.",
       "lesson": "recon"
     }
   ]

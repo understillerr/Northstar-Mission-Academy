@@ -11,7 +11,7 @@
  "read": "2026-12-19",
  "notices": [
   "This map is not CompTIA material. Northstar Mission Academy is not affiliated with or endorsed by CompTIA, and passing the course is not a CySA+ certification.",
-  "It maps CS0-004 (CySA+ V4, launched June 23, 2026). CS0-003 (CySA+ V3) is a different exam with different objectives; CompTIA's page says its English version retires December 22, 2026. Do not use this map to study for it.",
+  "It maps CS0-004 (CySA+ V4, launched June 23, 2026). CS0-003 (CySA+ V3) is a different exam with different objectives; its English version retired on December 22, 2026, the date CompTIA's page gave when the course read it on December 19, 2026. Do not use this map to study for it.",
   "Objective numbers and wording are CompTIA's, read from the objectives document named above. The letters after each objective (1.1.a and so on) are this course's, in CompTIA's order, one per top-level heading CompTIA lists under the objective. CompTIA's examples under each heading are not copied here; read them in the document itself."
  ],
  "coverageRule": "full: a section read on the date above teaches the heading and every example CompTIA lists under it. partial: the heading is taught but some listed examples are not (the note names them). none: no lesson section teaches it. Found by searching every lesson section for the heading and its examples, then reading the matching passages.",

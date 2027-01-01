@@ -1,6 +1,7 @@
 # One job on purpose: GitHub bills every job rounded up to a whole minute, and the
-# whole suite (test_all.py + both jsdom smoke tests) runs in about 16 s. Splitting it
-# into parallel jobs would multiply billed minutes and barely shorten feedback.
+# whole suite is one command, test_all.py (the jsdom page scripts included), which uses
+# both cores itself. Splitting it into parallel jobs would multiply billed minutes and
+# barely shorten feedback.
 name: CI
 
 on:
@@ -58,30 +59,20 @@ jobs:
         working-directory: _authoring/tools/build
         run: npm ci --no-audit --no-fund
 
-      # The launcher writes App/Local/pc-readiness.js from a scan of the PC on every start,
-      # so it is not in git. The DOM smoke test checks the lab view with a PC report, so a
-      # fresh checkout gets a fixed stand-in report (generic values) first.
+      # test_content.py runs the printed Mission scripts. Two of them need these, and a missing one fails the run here.
+      - name: Tools for the Mission scripts
+        run: |
+          if ! { python3 -c 'import yaml' && PATH="$PATH:/usr/sbin:/sbin" command -v mkfs.ext4; }; then
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-yaml e2fsprogs
+          fi
+
+      # The launcher writes App/Local/pc-readiness.js from a scan of the PC, so it is not in git.
+      # The page step brings its own stand-in. This one is for app_render_check.js (the app and
+      # release steps), which shows the course without a PC report when the file is missing.
       - name: Stand-in PC report
         run: mkdir -p App/Local && cp _authoring/tools/build/fixtures/pc-readiness.js App/Local/pc-readiness.js
 
-      # test_all.py and the jsdom smoke tests share no state (test_all writes only to
-      # scratch folders under ~, jsdom only reads the course), so they run side by side
-      # on the runner's 2 cores. Measured locally: 25 s one after the other, 16 s together.
-      # Every check still runs and every result is checked; the step fails if any fails.
-      - name: test_all.py + app DOM smoke tests (parallel)
+      # Every check: test_all.py also runs both jsdom page scripts, beside its other steps.
+      - name: test_all.py
         working-directory: _authoring/tools/build
-        shell: bash
-        run: |
-          ( node app_dom_smoke.js "$GITHUB_WORKSPACE" > /tmp/dom.json 2>&1
-            node app_tables_dom_smoke.js "$GITHUB_WORKSPACE" > /tmp/tables.txt 2>&1 ) &
-          smoke=$!
-          set +e
-          python3 test_all.py; ta=$?
-          wait "$smoke"
-          echo "::group::app_dom_smoke.js output"; cat /tmp/dom.json; echo "::endgroup::"
-          echo "::group::app_tables_dom_smoke.js output"; cat /tmp/tables.txt; echo "::endgroup::"
-          # Neither script sets a failing exit code on a FAIL line, so check their output.
-          node -e 'const r=JSON.parse(require("fs").readFileSync("/tmp/dom.json","utf8").trim().split("\n").pop()); process.exit(r.fatal || r.errors.length || r.passed!==r.total ? 1 : 0)'; dom=$?
-          grep -qx 'errors: \[\]' /tmp/tables.txt && ! grep -q '^FAIL' /tmp/tables.txt; tables=$?
-          echo "RESULT: test_all=$([ $ta = 0 ] && echo pass || echo FAIL) app_dom_smoke=$([ $dom = 0 ] && echo pass || echo FAIL) app_tables_dom_smoke=$([ $tables = 0 ] && echo pass || echo FAIL)"
-          [ $ta = 0 ] && [ $dom = 0 ] && [ $tables = 0 ]
+        run: python3 test_all.py

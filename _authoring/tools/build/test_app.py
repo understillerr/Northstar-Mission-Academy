@@ -1,4 +1,4 @@
-"""App checks:  python test_app.py   (run by test_all.py as step 5, "app")
+"""App checks:  python test_app.py   (run by test_all.py as step 6, "app")
 
 App/course-v3.js is the course index the app reads. These tests prove it is:
   - framed and parseable (const COURSE_V3 = {...};CRLF, one line, no em dash),

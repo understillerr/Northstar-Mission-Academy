@@ -4,7 +4,7 @@
 
 A sharing partner has sent Northstar another report about the account-verify campaign. Some of it is solid, some of it is repetition dressed up as confirmation, and some of its indicators are stale or sit on shared infrastructure. Your job is to do with it what Module 19 taught: decide which parts deserve trust, turn the one behavior in it into a hunt across a week of Northstar telemetry, say honestly what the hunt could and couldn't see, and then write a detection that would catch the behavior next week without burying the SOC in approved activity.
 
-This is a new, seed-generated training case. Every record is made up: the report, its sources, the hosts, the telemetry, the change record and the people. Addresses come only from the documentation ranges and domains end in `.example`. The only real data is a small table of ATT&CK v20.0 mitigation links for three techniques, copied from the bundle you used in [Indicators and OSINT](lesson:iocs-and-osint). The course pins ATT&CK v20.0; v20.1 has been current since October 13, 2026. Nothing touches a real network or your Windows host.
+This is a new, seed-generated training case. Every record is made up: the report, its sources, the hosts, the telemetry, the change record and the people. Addresses come only from the documentation ranges and domains end in `.example`. The only real data is a small table of ATT&CK v20.0 mitigation links for three techniques, copied from the bundle you used in [Indicators and OSINT](lesson:iocs-and-osint). The course pins ATT&CK v20.0; v20.1 followed on November 5 and v20.2 on December 23, 2026. Nothing touches a real network or your Windows host.
 
 ## Before you start
 

@@ -517,11 +517,49 @@ def _iso_ok(s):
         return False
 
 
+# MF-273, MF-267: sources, outputs and keys can all pass while the advice is wrong. Every review dated JUDGMENT_FROM or
+# later writes one answer per question of REVIEW-CHECKLIST.txt and the day somebody looked for a newer edition.
+JUDGMENT_FROM = '2027-01-02'
+JUDGMENT = {1: 'what would a responder still have to do', 2: 'which bad case must the script refuse, and did it',
+            3: 'which other lesson uses the same account, host or date, and does it agree'}
+JUDGMENT_LINE = re.compile(r'^JUDGMENT (\d+): (.*)$')
+SUCCESSOR_LINE = re.compile(r'^SUCCESSOR LOOKED FOR ON: (\d{4}-\d{2}-\d{2})\b(.*)$')
+ANSWERED_BY = re.compile(r'\(answered by [^()]+\)\s*$')
+
+
+def judgment_problems(lines):
+    """Needs "JUDGMENT n: <answer> (answered by <who, not the writer>)" once for each n in 1..3, and one
+    "SUCCESSOR LOOKED FOR ON: YYYY-MM-DD <what was found>" line. A bare yes, no, PASS or none is no answer."""
+    out, seen = [], {}
+    for ln in lines:
+        m = JUDGMENT_LINE.match(ln)
+        if m:
+            seen.setdefault(int(m.group(1)), []).append(m.group(2).strip())
+        elif ln.startswith('JUDGMENT'):
+            out.append('judgment line not in the "JUDGMENT n: answer (answered by who)" form: %r' % ln[:60])
+    for n, question in JUDGMENT.items():
+        got = seen.pop(n, [])
+        if len(got) != 1:
+            out.append('judgment question %d (%s) answered %d times, needs 1' % (n, question, len(got)))
+            continue
+        if not ANSWERED_BY.search(got[0]):
+            out.append('judgment answer %d does not end with "(answered by ...)"' % n)
+        if len(ANSWERED_BY.sub('', got[0]).split()) < 5:
+            out.append('judgment answer %d is not a written answer: %r' % (n, got[0][:60]))
+    if seen:
+        out.append('judgment numbers outside 1..3: %s' % sorted(seen))
+    found = [m for m in map(SUCCESSOR_LINE.match, lines) if m]
+    if len(found) != 1 or not _iso_ok(found[0].group(1)) or not found[0].group(2).strip():
+        out.append('needs exactly one "SUCCESSOR LOOKED FOR ON: YYYY-MM-DD <what was found>" line')
+    return out
+
+
 def record_problems(text):
     """Problems with a review record, judged as the record of a lesson whose status is reviewed or published.
     Format (handoff/REVIEW-CHECKLIST.txt): a "DATE: YYYY-MM-DD" line; "CHECK n: PASS|FIXED|OPEN ..." exactly once for
     each n in 1..6 and no other n; none OPEN; the last non-blank line is "OWNER: yes YYYY-MM-DD" (a real date), and it
-    is the only OWNER line."""
+    is the only OWNER line. A record dated JUDGMENT_FROM or later also answers the three judgment questions and says
+    when a newer edition was looked for (judgment_problems)."""
     out = []
     lines = [ln.rstrip() for ln in text.replace('\r\n', '\n').split('\n')]
     dates = [m.group(1) for m in map(RECORD_DATE.match, lines) if m]
@@ -554,6 +592,8 @@ def record_problems(text):
         nxt = lines[vl[0] + 1] if vl[0] + 1 < len(lines) else ''
         if rest.lower().rstrip('.') != 'none' or nxt.startswith('- '):
             out.append('VERIFY LATER is not "none"')
+    if len(dates) == 1 and _iso_ok(dates[0]) and dates[0] >= JUDGMENT_FROM:
+        out += judgment_problems(lines)
     body = [ln for ln in lines if ln.strip()]
     m = RECORD_OWNER.match(body[-1]) if body else None
     if not m or not _iso_ok(m.group(1)):
@@ -663,6 +703,27 @@ class ReviewRecords(unittest.TestCase):
                 record(text)
                 with self.subTest(case=name):
                     self.assertNotEqual(lesson_record_problems(lesson('reviewed'), reviews), [], name)
+            # From JUDGMENT_FROM on: three written answers and a look for newer editions (MF-273, MF-267).
+            newer = GOOD_RECORD.replace('DATE: 2026-11-20', 'DATE: ' + JUDGMENT_FROM)
+            answers = ('JUDGMENT 1: end the open sessions; the lesson says so in Part 3 (answered by second reader)\n'
+                       'JUDGMENT 2: an empty log must be refused; it printed NO DATA (answered by second reader)\n'
+                       'JUDGMENT 3: ws21 also stands in 16.3, same address and day (answered by second reader)\n'
+                       'SUCCESSOR LOOKED FOR ON: 2027-01-02 none newer at the publisher\n')
+            full = newer.replace('VERIFY LATER:', answers + 'VERIFY LATER:')
+            first = answers.split('\n')[0]
+            for name, text in {
+                    'new record without answers': newer,
+                    'judgment 2 missing': re.sub(r'JUDGMENT 2:.*\n', '', full),
+                    'judgment 1 twice': full.replace(first, first + '\n' + first),
+                    'judgment 1 a bare yes': full.replace(first, 'JUDGMENT 1: yes (answered by second reader)'),
+                    'judgment 1 by nobody': full.replace(first, first.split(' (answered')[0]),
+                    'no look for a successor': re.sub(r'SUCCESSOR.*\n', '', full),
+                    'successor line says nothing': full.replace(' none newer at the publisher', '')}.items():
+                record(text)
+                with self.subTest(case=name):
+                    self.assertNotEqual(lesson_record_problems(lesson('reviewed'), reviews), [], name)
+            record(full)
+            self.assertEqual(lesson_record_problems(lesson('reviewed'), reviews), [], 'new record with answers')
             record(GOOD_RECORD)
             for st in ('reviewed', 'published'):
                 with self.subTest(case='%s, good record' % st):
