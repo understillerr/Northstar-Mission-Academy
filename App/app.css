@@ -415,7 +415,7 @@ dl.glossary dt.lesson-head a:hover, dl.glossary dt.lesson-head a:focus-visible {
 @media (forced-colors: active) { .fold-btn .fold-state, .histnav button { border-color: ButtonText; } }
 @media print {
   .histnav, .fold-tools, .fold-btn .fold-state, .fold-btn .chev { display: none; }
-  .fold-body[hidden] { display: block !important; }
+  .fold-body[hidden] { display: block !important; content-visibility: visible !important; } /* hidden="until-found" hides by content-visibility */
 }
 /* December 11, 2026 (Owner): lab write-ups for GitHub and the portfolio export (app.js views.writeup, portfolio/export) */
 .steps { counter-reset: s; list-style: none; padding: 0; }
