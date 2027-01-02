@@ -1800,7 +1800,7 @@
    "doc": "Reference_Library/Lab_Setup/34_misp.html",
    "first": "iocs-and-osint",
    "match": "misp-docker",
-   "use": "Lesson 19.2 Try it Part 6 runs a MISP 3.0.0 server, loads the incident's six indicators into a TLP-tagged event, sees MISP correlate them with an older report, exports the detection feed before and after publishing and as STIX 2.1, and turns on warning lists. Lessons 19.1 and 19.2 also download MISP's Admiralty, estimative language and TLP taxonomies.",
+   "use": "Lesson 19.2 Try it Part 6 runs a MISP 3.0.2 server, loads the incident's eight indicators into a TLP-tagged event, sees MISP correlate them with an older report, exports an alert feed and a block feed before and after publishing and the event as STIX 2.1, and turns on warning lists. Lessons 19.1 and 19.2 also download MISP's Admiralty, estimative language and TLP taxonomies.",
    "hands": "Try it Part 6",
    "handsMatch": "misp-docker"
   },

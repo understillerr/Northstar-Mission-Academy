@@ -167,7 +167,7 @@
         "That two other services list it too"
       ],
       "answer": 0,
-      "explanation": "A lookup tells the service what you are looking at, and VirusTotal adds queried indicators to its dataset.",
+      "explanation": "A lookup tells the service what you are looking at, and VirusTotal adds queried indicators to its dataset. Check the sharing label too: a value known only from a TLP:AMBER or GREEN report needs its source's yes.",
       "lesson": "iocs-and-osint"
     },
     {
