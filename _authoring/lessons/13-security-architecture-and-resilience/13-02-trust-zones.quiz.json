@@ -295,7 +295,7 @@
         "prompt": "Where should the management controller go?",
         "options": [
           "The server zone, beside the portal it manages",
-          "The management zone, or better a separate out-of-band network",
+          "Its own small zone, or better a separate out-of-band network",
           "The staff zone, so admins can reach it from desks",
           "The outside zone, so the vendor can reach it in outages"
         ],
@@ -329,7 +329,7 @@
       {
         "type": "self",
         "prompt": "Write your six answers: zone, flows in, the vendor's rule, first change, vendor access, remaining risk.",
-        "expected": "Management zone or separate out-of-band network; 443 only from the jump host; refuse the rule; first confirm it's not reachable from the internet (BOD 23-02), then move it and add matrix lines; P5-style named just-in-time vendor access; the jump host is now the one way in, and a management zone on production switches fails with them.",
+        "expected": "Its own small zone or a separate out-of-band network; 443 only from the jump host; refuse the rule; first confirm it's not reachable from the internet (BOD 23-02), then move it and add matrix lines; P5-style named just-in-time vendor access; the jump host is now the one way in, and a controller zone on production switches fails with them.",
         "explanation": "Not scored. Your wording will differ; the reasoning should match."
       }
     ]
