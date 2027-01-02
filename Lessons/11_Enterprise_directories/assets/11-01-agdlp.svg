@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
-<title>AGDLP in four steps: the account jlee goes into the global group GG-Analysts, GG-Analysts goes into the domain local group DL-FS01-Research-Modify, and only that domain local group appears in the research share's ACL with Modify. A distribution group such as All-Staff-Mail has no SID, so it never reaches the token or the ACL.</title>
+<title>AGDLP in four steps: the account jlee goes into the global group GG-Analysts, GG-Analysts goes into the domain local group DL-FS01-Research-Modify, and only that domain local group appears in the research share's ACL with Modify. A distribution group such as All-Staff-Mail isn't security-enabled, so its SID never reaches the token and an ACL entry for it grants nothing.</title>
 <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
 <defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
@@ -29,5 +29,5 @@
 <text x="680" y="120" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">granted</text>
 <rect x="250" y="220" width="400" height="70" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
 <text x="450.0" y="251.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">All-Staff-Mail (distribution group)</text>
-<text x="450.0" y="269.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">no SID: never in a token, useless in an ACL</text>
+<text x="450.0" y="269.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">its SID is never in a token: useless in an ACL</text>
 </svg>

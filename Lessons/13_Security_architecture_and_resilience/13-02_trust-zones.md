@@ -671,12 +671,12 @@ If it differs: if you left the controller in the server zone or accepted the ven
 6. The output lists `P3 jdoe managed jit`, `P4 jdoe paw jit`, `P5 kestrel engineers unmanaged jit` and `P6 kestrel-shared unmanaged standing`. **P6** has standing access, and **ADR 0003** says the shared VPN account is deleted and replaced by named, MFA, 8-hour access through the jump host.
 7. A model answer.
 
-    - **Zone:** the management zone, or better a physically separate out-of-band network, never the server zone: the controller can switch off or reinstall the server, so it's at least as trusted as the jump host.
+    - **Zone:** its own small zone (a separate VLAN for management controllers), or better a physically separate out-of-band network. Not the server zone: the controller can switch off or reinstall the server, so it's at least as trusted as the jump host. And not the jump host's own zone: two machines in one zone talk without crossing the router, so the zone policy would never see that traffic.
     - **Flows in:** port 443 only from the jump host, so administrators reach it from a PAW through the jump host; nothing from staff, outside or the server zone.
     - **The vendor's rule:** refuse it. It names no source, so it would open every server's port 443 to every zone, including the internet.
     - **First change:** confirm the controller can't be reached from the internet (it's exactly the kind of interface BOD 23-02 covers), then move it off the server network and add matrix lines for it, with an allowed line from the jump host that proves it's listening.
     - **Vendor access:** the P5 pattern: a named account in Northstar's IdP, phishing-resistant MFA, just in time, through a recorded jump-host session, which applies rules 1, 2, 4, 5 and 6.
-    - **Risk that remains:** the jump host is now the one way in, so its compromise reaches every controller, and a management zone that shares production switches fails with them in an outage. A physically separate network removes that second risk at a cost the system owner has to accept or refuse.
+    - **Risk that remains:** the jump host is now the one way in, so its compromise reaches every controller, and a controller zone that shares production switches fails with them in an outage. A physically separate network removes that second risk at a cost the system owner has to accept or refuse.
 
 ## Sources and further reading
 
@@ -684,6 +684,7 @@ Sources and facts checked as of November 5, 2026.
 
 - CISA, [Binding Operational Directive 23-02: Mitigating the Risk from Internet-Exposed Management Interfaces](https://www.cisa.gov/news-events/directives/binding-operational-directive-23-02) (June 13, 2023), and its press release, [CISA Directs Federal Agencies to Secure Internet-Exposed Management Interfaces](https://content.govdelivery.com/accounts/USDHSCISA/bulletins/35fc39d) (June 13, 2023): remove specific networked management interfaces from the internet or protect them with zero trust access control "within 14 days of discovery."
 - CISA, NSA and partners, [Enhanced Visibility and Hardening Guidance for Communications Infrastructure](https://www.ic3.gov/CSA/2024/241203.pdf) (December 3, 2024): "Use an out-of-band management network that is physically separate from the operational data flow network."
+- NSA and CISA, [Harden Baseboard Management Controllers](https://media.defense.gov/2023/Jun/14/2003241405/-1/-1/0/CSI_HARDEN_BMCS.PDF) (June 2023): an isolated VLAN for management controllers, with few machines allowed to reach them.
 - NSA, [Performing Out-of-Band Network Management](https://media.defense.gov/2020/Sep/17/2002499616/1/-1/0/PERFORMING_OUT_OF_BAND_NETWORK_MANAGEMENT20200911.PDF) (September 2020): out-of-band management isolates management traffic from operational traffic.
 - NIST, [SP 800-207, Zero Trust Architecture](https://csrc.nist.gov/pubs/sp/800/207/final) (August 2020): zero trust "focuses on protecting resources ... not network segments"; policy enforcement points in front of resources.
 - man7.org, [unshare(1)](https://man7.org/linux/man-pages/man1/unshare.1.html) (opened November 8, 2026): `-r` maps your user to root in a new user namespace so an unprivileged user can configure network interfaces or mount filesystems; `-n` and `-m` create new network and mount namespaces. This is the lesson's rootless lab route.

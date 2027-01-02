@@ -538,7 +538,7 @@ The app writes it for you: on the Portfolio page, open this Mission's write-up a
 
 ## If your computer can't run a VM
 
-You don't need a VM for this Mission: the WSL2 Ubuntu 24.04 terminal from Module 1 runs it. If you can't use WSL2 or a VM, use a free Ubuntu playground on Killercoda (it needs a free account). First check that the lab line can work there: `unshare -rnm true && echo ok` should print `ok`; if it doesn't, use the supplied-data route below. Install any missing tools with `sudo apt install tcpdump curl bind9-dnsutils busybox`. A free Killercoda session lasts one hour and is then deleted, so save your capture output and logs into your notes as you go, and record that the environment was temporary.
+You don't need a VM for this Mission: the WSL2 Ubuntu 24.04 terminal from Module 1 runs it. If you can't use WSL2 or a VM, try a GitHub Codespace ([Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7) says how; it needs a free GitHub account and no payment card). First check that the lab line can work there: `unshare -rnm true && echo ok` should print `ok`; if it doesn't, use the supplied-data route below. Install any missing tools with `sudo apt install tcpdump curl bind9-dnsutils busybox`. Nobody has run this Mission in a Codespace. Save your capture output and logs into your notes as you go, and record that the environment was temporary.
 
 If you can't use any Linux environment, use the real outputs in this Mission and in the DNS, DHCP and HTTP lessons as your supplied data. Build the timeline and answer the auditor's questions from those outputs. In each evidence note, state under "What I don't know" that you analyzed recorded output from a run you didn't do yourself.
 

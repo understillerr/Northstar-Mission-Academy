@@ -325,12 +325,12 @@ Some computers can't run a lab: a school-managed laptop with locked firmware, a 
 
 First, many labs and Missions offer a **supplied-data route**: files or outputs from a real run that you analyze without running the tools yourself. Where a lesson has one, it says so.
 
-Second, browser-based environments give you a real Linux machine without installing anything. As of October 2026:
+Second, browser-based environments give you a real Linux machine without installing anything. As of January 2027:
 
 - **GitHub Codespaces** gives each free personal GitHub account 120 core hours of compute and 15 GB of storage a month. GitHub's documentation says that if your account has no payment method on file, usage is blocked once you use up the quota, so you can't be charged by accident. The smallest machine has 2 cores and uses 2 core hours for every hour it runs, so the free quota gives about 60 hours of use a month on it. A GitHub account (email sign-up) is required.
-- **Killercoda** runs short interactive scenarios in the browser. Its FAQ says the free membership is completely free, with each environment lasting up to one hour before it's deleted, and no daily or monthly caps, though it does limit how quickly you can start new environments. It requires free registration.
+- **Killercoda** runs short interactive scenarios in the browser. Its free membership costs nothing, and each environment lasts up to one hour before it's deleted. But its FAQ now says that new accounts must add a payment card once, as a check against abuse; nothing is charged. This course never needs a card, so don't add one for it: use WebVM, a Codespace or the supplied data.
 
-Both need an email account. An account-free option exists: WebVM runs an unmodified Debian Linux entirely inside your browser tab, with no setup and no sign-up (accounts are only for its optional networking feature). It's slower and more limited: `ping` doesn't work in it, it reaches other networks only through its optional Tailscale networking, and `sudo` isn't installed because you already work as the administrator (root) there. It suits practicing ordinary commands. None of these is a place for attack tools against outside targets: their own terms limit what you may do, and the safety rules above still apply.
+Both need an email account. **WebVM needs no account and no card, so try it first for plain commands.** It runs an unmodified Debian Linux entirely inside your browser tab, with no setup. You sign in only if you want internet access inside it. It's slower and more limited: `ping` doesn't work in it, it has no internet access until you sign in to one of its networking options, and `sudo` isn't installed because you already work as the administrator (root) there. It suits practicing ordinary commands. None of these is a place for attack tools against outside targets: their own terms limit what you may do, and the safety rules above still apply.
 
 ### Worked example: a first snapshot routine
 
@@ -443,7 +443,7 @@ On a Mac: open the Apple menu and choose About This Mac. Write down whether the 
 - Plan around cores, memory and disk to avoid resource exhaustion.
 - Use internal or host-only networks for attack labs, NAT only for updates, and never bridged mode for anything vulnerable.
 - Snapshot before every risky step. Snapshots are not backups.
-- With no VM support, use the supplied-data routes, GitHub Codespaces, Killercoda or WebVM.
+- With no VM support, use the supplied-data routes, WebVM or GitHub Codespaces; none of them needs a payment card.
 
 ### Key terms
 
@@ -472,7 +472,7 @@ On a Mac: open the Apple menu and choose About This Mac. Write down whether the 
 6. **No.** NAT hides the guest behind VirtualBox's router. A device on your LAN can reach it only if you set up port forwarding for that connection.
 7. **Because firmware controls how the computer starts.** Changing a setting you don't understand can stop the computer from booting or weaken its security. Change the one setting you came for.
 8. **Snapshots live on the same disk as the VM.** If that disk fails or the VM's files are deleted, the snapshots are lost too. A backup is a copy kept somewhere else.
-9. **The supplied-data route, GitHub Codespaces and Killercoda (or WebVM).** Codespaces and Killercoda need a free account created with an email address; WebVM needs no account.
+9. **The supplied-data route, WebVM and GitHub Codespaces.** WebVM needs no account; Codespaces needs a free GitHub account created with an email address, and no payment card. Killercoda is a browser lab too, but it asks new accounts for a card.
 
 **Try it answers.**
 
@@ -488,9 +488,9 @@ On a Mac: open the Apple menu and choose About This Mac. Write down whether the 
 - Oracle, [VirtualBox 7.2 User Guide: Working with Virtual Machines](https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/working-with-vms.html) (green turtle status icon: a native hypervisor such as Hyper-V is running), [Using Hyper-V with Oracle VM VirtualBox](https://docs.oracle.com/en/virtualization/virtualbox/6.0/admin/hyperv-support.html) (some hosts see significant performance degradation) and the [7.2 release notes](https://docs.oracle.com/en/virtualization/virtualbox/7.2/relnotes/relnotes-rn-features.html) (x86_64 VMs won't run on an Arm64 host), checked November 9, 2026. The `VBox.log` line is from a Windows 11 PC running VirtualBox 7.2.10 with a Windows hypervisor active.
 - Oracle, [VirtualBox User Guide: Virtual Networking](https://www.virtualbox.org/manual/topics/networkingdetails.html) (network modes, access table, NAT as default).
 - Microsoft, [Install Hyper-V](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/get-started/install-hyper-v) (supported editions; not available on Windows Home) and [System requirements for Hyper-V](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/host-hardware-requirements) (SLAT, firmware virtualization, checking with `systeminfo`).
-- GitHub, [About billing for GitHub Codespaces](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces) (free quota; usage blocked without a payment method), accessed October 29, 2026.
-- Killercoda, [FAQ](https://killercoda.com/faq) (free membership, one-hour environments, free registration), accessed October 29, 2026.
-- Leaning Technologies, [WebVM](https://github.com/leaningtech/webvm) (unmodified Debian running client-side in the browser, no setup; accounts only for optional networking), accessed November 8, 2026.
+- GitHub, [About billing for GitHub Codespaces](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces) (free quota; usage blocked without a payment method), accessed November 10, 2026.
+- Killercoda, [FAQ](https://killercoda.com/faq) (free membership, one-hour environments, a payment card once for new accounts), accessed January 1, 2027.
+- Leaning Technologies, [WebVM](https://github.com/leaningtech/webvm) (unmodified Debian running client-side in the browser, no setup; a sign-in only for internet access), accessed December 11, 2026.
 - Microsoft, [How to install Linux on Windows with WSL](https://learn.microsoft.com/en-us/windows/wsl/install) (`wsl --install`, `-d` for a distribution, `--list --online`, Windows 10 version 2004 or later or Windows 11, WSL 2 by default), [Comparing WSL versions](https://learn.microsoft.com/en-us/windows/wsl/compare-versions) (lightweight utility VM), [Accessing network applications with WSL](https://learn.microsoft.com/en-us/windows/wsl/networking) (NAT by default) and [Working across Windows and Linux file systems](https://learn.microsoft.com/en-us/windows/wsl/filesystems) (running `notepad.exe` from WSL, `/mnt/c`), accessed November 8, 2026.
 - Microsoft, [Enable virtualization on Windows](https://support.microsoft.com/en-us/windows/enable-virtualization-on-windows-c5578302-6e43-4b4b-a449-8ced115f58e1) (reaching UEFI settings from Windows 11), [Set up a WSL development environment](https://learn.microsoft.com/en-us/windows/wsl/setup/environment) (first Linux user account, no echo while typing the password) and [Advanced settings configuration in WSL](https://learn.microsoft.com/en-us/windows/wsl/wsl-config) (default memory share and virtual disk size), accessed November 12, 2026.
 - Oracle, [VirtualBox 6.1 release notes](https://docs.oracle.com/en/virtualization/virtualbox/6.1/relnotes/rn-features.html) (software virtualization retired; hardware virtualization required) and the 7.2 User Guide's Snapshots section in Working with Virtual Machines, linked above (a snapshot keeps the VM settings and restores them), accessed November 12, 2026.

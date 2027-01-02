@@ -228,11 +228,11 @@ The app writes it for you: on the Portfolio page, open this Mission's write-up a
 
 ## If your computer can't run a VM
 
-Use a free Ubuntu playground on Killercoda or a GitHub Codespace, as in Mission 1. Every task works there, with three differences you should record honestly:
+Use a GitHub Codespace, as in Mission 1: it needs a free GitHub account and no payment card. Nobody has run this Mission in one, so record what differs. Expect three things:
 
 1. **Task 5:** if `strace` isn't installed and you can't install it, skip it and write in "What you don't know" which links of the chain you couldn't observe directly.
 2. **Task 6:** browser labs are themselves virtual machines or containers, so the boot result describes the provider's environment, not a computer you control. Say so in your evidence note.
-3. **Time limit:** a free Killercoda session ends after one hour and its files are deleted, and this Mission takes about two. Copy every output into notes kept outside the browser lab as you go. If a session ends before task 7, start a new one, run task 4's `sleep 3600 &` again and record the new process ID; your notes already hold the outputs of the earlier tasks.
+3. **Time limit:** a browser lab stops when you leave it alone, and this Mission takes about two hours. Copy every output into notes kept outside the browser lab as you go. If it stops before task 7, start it again, run task 4's `sleep 3600 &` again and record the new process ID; your notes already hold the outputs of the earlier tasks.
 
 Everything else, including the hand-in, is the same.
 
