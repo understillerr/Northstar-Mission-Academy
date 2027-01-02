@@ -73,7 +73,8 @@ def side(files):
     for rel, text in sorted(files.items()):   # git and the disk list files in different orders
         kind = 'module test' if rel.endswith('/module-test.json') else 'checkpoint' if rel.startswith(CHECKPOINTS + '/') else None
         if kind and rel.endswith('.json'):
-            for q in parsed(rel, text)['questions']:
+            t = parsed(rel, text)
+            for q in t['questions'] + t.get('review', []):
                 tagged[q.get('lesson')][kind].append(q)
     out = {}
     for rel, text in sorted(files.items()):

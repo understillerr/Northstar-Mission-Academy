@@ -240,6 +240,8 @@ class Build:
         # S4: section checks + Try it boxes (<lesson>.quiz.json) and module tests (module-test.json); a bad file fails the build
         self.quizzes, self.tests, qp = Q.load_all(self.cur, self.lessons, self.sources)
         self.problems += qp
+        self.problems += ['module %s test: looking back asks about %s, an optional lesson' % (n, q['lesson'])
+                          for n, t in self.tests.items() for q in t.get('review') or [] if q['lesson'] in self.optional]
         # Phase 5 step 3: cumulative checkpoints, checked against every lesson quiz and module test before a release drops any
         self.checkpoints, cpp = Q.load_checkpoints(CHECKPOINTS, self.cur['modules'], set(self.sources), self.quizzes, self.tests)
         self.problems += cpp
@@ -626,6 +628,11 @@ class Build:
                 })
                 if m['number'] in self.tests:
                     mods[-1]['test'] = self.tests[m['number']]['questions']
+                    t = self.tests[m['number']]
+                    for k, v in (('testEvidence', t.get('evidence')), ('testRevised', t.get('revised')),
+                                 ('testReview', [q for q in t.get('review') or [] if q['lesson'] in self.sources])):
+                        if v:
+                            mods[-1][k] = v
             parts.append({'title': part['title'], 'level': part['level'], 'modules': mods})
         data = {'version': 1, 'map_version': self.cur.get('version'), 'course_map': self.doc_key(L.INDEX_REL),
                 'abilities': self.doc_key(AB.PAGE_REL),          # MF-269: the page beside the course map

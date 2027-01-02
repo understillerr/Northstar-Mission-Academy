@@ -326,21 +326,21 @@
       },
       {
         "type": "choice",
-        "prompt": "What is the corrected order?",
+        "prompt": "Once node-a is out of the cluster and the other kubelets run 1.35, what is the order for the rest?",
         "options": [
-          "Kubelets first, then the API server, then kubectl",
-          "The kubectl client first, then the kubelets, then the API server",
-          "All components at once in a single maintenance window",
-          "API server first, then kubelets, kubectl within one minor"
+          "Kubelets to 1.37, then the API server to 1.37, then kubectl",
+          "The API server straight to 1.37, then kubelets, then kubectl",
+          "API server and kubelets to 1.37 at once in a single window",
+          "API server to 1.36, then to 1.37, then the kubelets to 1.37"
         ],
         "answer": 3,
-        "explanation": "Upgrade the API server first, then the kubelets."
+        "explanation": "The API server goes first and passes every minor version. Kubelets follow, and kubectl 1.36 is within one minor at each step."
       },
       {
         "type": "self",
-        "prompt": "Write the three sentences for `pwalsh`, including what skew.py does not prove.",
-        "expected": "Reject the January plan: node-a's kubelet 1.37.2 would be newer than the 1.36.6 API server, which the Kubernetes skew policy does not allow. Upgrade the API server first, then the kubelets, with kubectl within one minor of the API server. skew.py compared version numbers from an inventory; it cannot show that the inventory matches the real nodes, that the nodes have the newest patch, or that the workloads keep running after the upgrade.",
-        "explanation": "Reject, node-a's line and the never-newer rule, the order, and the limits of an inventory check."
+        "prompt": "Write the short note for `pwalsh`. Say what happens to node-a and node-c before the API server moves, and what skew.py does not prove.",
+        "expected": "Reject the January plan: node-a's kubelet 1.37.2 would be newer than the 1.36.6 API server, and it is newer than today's 1.35.9 already. First rebuild node-c, four minors behind, and then node-b on 1.35. Then drain node-a and take it out of the cluster. Then move the API server one minor at a time, 1.36 and then 1.37, with kubectl 1.36, and the kubelets after it, so none stays on 1.35 past February 28. skew.py compared version numbers from an inventory; it cannot show that the inventory matches the real nodes, that they have the newest patch, or that the workloads keep running.",
+        "explanation": "Reject, node-a's line and the never-newer rule, the nodes that come first, one minor at a time, and the limits of an inventory check."
       }
     ],
     "Part 6: Write and test a Sigma rule for the cross-namespace Secret read": [

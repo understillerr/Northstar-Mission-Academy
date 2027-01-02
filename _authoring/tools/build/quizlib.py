@@ -15,6 +15,13 @@ Files (in _authoring/lessons/<module folder>/):
   module-test.json
     {"module": "<module number>", "questions": [question + "lesson": "<lesson id in this module>", ...]}
                                                                    every lesson of the module covered at least once
+    A test rewritten since January 2, 2027 (audit R-24) also has
+      "revised": "<day>"       the day its questions changed; the rules of rewritten_problems() then apply, and the app says
+                               that an older score belongs to the earlier questions
+      "evidence": {"<id>": {"title", "text"}}   5 to 20 lines of plain text that several questions read; such a question
+                               has "evidence": "<id>", and the questions of one excerpt stand together
+      "review": [question + "lesson": "<lesson of an earlier module>", ...]   looking back, with a result of its own
+    A question may have "again": true: it asks something a lesson asked already, and the app says so.
   question  {"type": "choice", "prompt", "options": [3 to 5], "answer": <index>, "explanation"}
             {"type": "fill", "prompt", "accepted": [2 or 3], "explanation"}
   Try it box: choice or fill (AUTO-GRADED), or
@@ -26,6 +33,7 @@ module its module-test.json; load_all reports each missing file as a problem (so
 and verify.py fail). Other modules stay optional until their S5 session adds them to the list. Never remove a module.
 """
 import collections
+import difflib
 import json
 import os
 import re
@@ -200,13 +208,51 @@ def check_lesson_quiz(q, slug, concepts, body):
     return out
 
 
+TEST_EXTRAS = {'revised', 'evidence', 'review'}
+EVIDENCE_LINES, EVIDENCE_WIDTH, EVIDENCE_USES = (5, 20), 120, 3
+
+
+def _bare(item):
+    """A test question without its optional keys, so that check_item sees the common ones."""
+    return {k: v for k, v in item.items() if k not in ('evidence', 'again')} if isinstance(item, dict) else item
+
+
+def check_evidence(ev, qs, where):
+    """Each excerpt is short, is read by at least EVIDENCE_USES questions, and those stand together."""
+    out = []
+    if not isinstance(ev, dict):
+        return ['%s: evidence must be an object' % where]
+    for k, e in ev.items():
+        if not (isinstance(e, dict) and set(e) == {'title', 'text'} and _text(e['title']) and _text(e['text'])):
+            out.append('%s: evidence %r needs exactly a title and a text' % (where, k))
+            continue
+        lines = e['text'].split('\n')
+        if not EVIDENCE_LINES[0] <= len(lines) <= EVIDENCE_LINES[1]:
+            out.append('%s: evidence %r has %d lines, needs %d to %d' % ((where, k, len(lines)) + EVIDENCE_LINES))
+        if max(map(len, lines)) > EVIDENCE_WIDTH or '\t' in e['text']:
+            out.append('%s: evidence %r: no tabs, and no line over %d characters' % (where, k, EVIDENCE_WIDTH))
+    used = [q.get('evidence') if isinstance(q, dict) else None for q in qs]
+    for k in set(used) - {None}:
+        if k not in ev:
+            out.append('%s: a question names evidence %r, which is not there' % (where, k))
+    for k in ev:
+        at = [i for i, u in enumerate(used) if u == k]
+        if len(at) < EVIDENCE_USES:
+            out.append('%s: evidence %r is read by %d questions, needs %d' % (where, k, len(at), EVIDENCE_USES))
+        elif at[-1] - at[0] + 1 != len(at):
+            out.append('%s: the questions of evidence %r do not stand together' % (where, k))
+    return out
+
+
 def check_module_test(t, number, lesson_slugs):
     where = 'module %s test' % number
     if not isinstance(t, dict):
         return ['%s: not an object' % where]
     out = _no_em_dash(t, where)
-    if set(t) != {'module', 'questions'}:
-        out.append('%s: keys must be exactly module, questions (got %s)' % (where, sorted(t)))
+    if set(t) - TEST_EXTRAS != {'module', 'questions'}:
+        out.append('%s: keys must be module, questions and only %s beside them (got %s)' % (where, sorted(TEST_EXTRAS), sorted(t)))
+    if 'revised' in t and not (_text(t['revised']) and re.fullmatch(r'20[0-9]{2}-[01][0-9]-[0-3][0-9]', t['revised'])):
+        out.append('%s: "revised" is a day, as 2027-01-02' % where)
     if t.get('module') != number:
         out.append('%s: "module" is %r, expected %r' % (where, t.get('module'), number))
     qs = t.get('questions')
@@ -215,13 +261,90 @@ def check_module_test(t, number, lesson_slugs):
         return out
     for i, item in enumerate(qs):
         w = '%s #%d' % (where, i + 1)
-        out += check_item(item, w, QUESTION_TYPES, extra=('lesson',))
+        out += check_item(_bare(item), w, QUESTION_TYPES, extra=('lesson',))
         if isinstance(item, dict) and item.get('lesson') not in lesson_slugs:
             out.append('%s: lesson %r is not in this module' % (w, item.get('lesson')))
+        if isinstance(item, dict) and item.get('again', True) is not True:
+            out.append('%s: "again" is true or left out' % w)
     covered = {item.get('lesson') for item in qs if isinstance(item, dict)}
     for s in lesson_slugs:
         if s not in covered:
             out.append('%s: no question from lesson %s' % (where, s))
+    out += check_evidence(t.get('evidence') or {}, qs, where)
+    for i, item in enumerate(t.get('review') or []):
+        w = '%s looking back #%d' % (where, i + 1)
+        out += check_item(item, w, QUESTION_TYPES, extra=('lesson',))
+        if isinstance(item, dict) and item.get('lesson') in lesson_slugs:
+            out.append('%s: lesson %r is in this module, not an earlier one' % (w, item.get('lesson')))
+    return out
+
+
+# ------------------------------------------------------------------ module tests rewritten once (audit R-24, January 2027)
+# A test with "revised" must not give its answers away or ask a lesson's question again. Every test gets that day once, when it
+# is rewritten; never take it out. Limits:
+#   always picking the longest option, and always picking the shortest, scores under GUESS_LIMIT percent (ties shared);
+#   no prompt is more than LIKE_LIMIT alike to a question in a lesson, except at most AGAIN_MAX marked "again";
+#   two neighbors share a lesson in at most NEIGHBOR_LIMIT of all neighboring pairs (the questions of one excerpt left out);
+#   from Module EVIDENCE_FROM on, at least one excerpt;
+#   looking back asks about lessons of earlier modules, none of them optional.
+GUESS_LIMIT = 40
+LIKE_LIMIT = 0.6
+NEIGHBOR_LIMIT = 0.25
+AGAIN_MAX = 5
+EVIDENCE_FROM = '3'
+
+
+def guess_scores(questions):
+    """(percent for always picking the longest option, percent for the shortest); options of equal length share the point."""
+    n, hit = 0, [0.0, 0.0]
+    for q in questions:
+        if q.get('type') != 'choice':
+            continue
+        n += 1
+        lens = [len(o) for o in q['options']]
+        for i, end in enumerate((max(lens), min(lens))):
+            if lens[q['answer']] == end:
+                hit[i] += 1 / lens.count(end)
+    return tuple(100 * h / n for h in hit) if n else (0.0, 0.0)
+
+
+def most_alike(prompt, prompts):
+    """(likeness 0 to 1, prompt) of the closest of prompts, or (0, '') when none is above LIKE_LIMIT."""
+    m = difflib.SequenceMatcher(None, autojunk=False)
+    m.set_seq2(_squash(prompt))
+    best = (0, '')
+    for p in prompts:
+        m.set_seq1(_squash(p))
+        if m.real_quick_ratio() > LIKE_LIMIT and m.quick_ratio() > LIKE_LIMIT:
+            best = max(best, (m.ratio(), p))
+    return best if best[0] > LIKE_LIMIT else (0, '')
+
+
+def rewritten_problems(number, test, prompts_of, before, needs_evidence=True):
+    """Problems of a rewritten test. prompts_of = {lesson: its quiz prompts}; before = lessons of the modules before this one."""
+    where, out, questions, review = 'module %s test' % number, [], test['questions'], test.get('review') or []
+    for part, qs in ((where, questions), (where + ' looking back', review)):
+        for name, score in zip(('longest', 'shortest'), guess_scores(qs)):
+            if score >= GUESS_LIMIT and not (part != where and score <= 100 / max(1, len(qs))):   # one hit in a short list is no pattern
+                out.append('%s: always picking the %s option scores %.0f percent, needs under %d' % (part, name, score, GUESS_LIMIT))
+    own = sorted({q['lesson'] for q in questions})
+    here = [p for s in own for p in prompts_of.get(s, [])]
+    for i, q in enumerate(questions + review):
+        like, p = most_alike(q['prompt'], here if i < len(questions) else prompts_of.get(q['lesson'], []))
+        if p and not q.get('again'):
+            out.append('%s #%d: %.0f percent like a lesson question: %r' % (where, i + 1, 100 * like, p))
+    again = sum(1 for q in questions if q.get('again'))
+    if again > AGAIN_MAX:
+        out.append('%s: %d questions asked again, at most %d' % (where, again, AGAIN_MAX))
+    pairs = [(a, b) for a, b in zip(questions, questions[1:]) if not (a.get('evidence') and a.get('evidence') == b.get('evidence'))]
+    same = sum(1 for a, b in pairs if a['lesson'] == b['lesson'])
+    if same > NEIGHBOR_LIMIT * max(1, len(pairs)):
+        out.append('%s: %d neighboring pairs share a lesson: mix the order' % (where, same))
+    if needs_evidence and not test.get('evidence'):
+        out.append('%s: no excerpt of evidence to read' % where)
+    for q in review:
+        if q['lesson'] not in before:
+            out.append('%s: looking back asks about %s, which is not in an earlier module' % (where, q['lesson']))
     return out
 
 
@@ -282,6 +405,15 @@ def load_all(cur, lessons, sources):
             else:
                 problems.append('%s: matches no lesson quiz path or module-test path' % rel)
     problems += missing_required(cur['modules'], quizzes, tests)
+    prompts_of = {slug: [it['prompt'] for part in ('sections', 'tryit') for items in q.get(part, {}).values() for it in items]
+                  for slug, q in quizzes.items()}
+    before, evidence = set(), False
+    for m in cur['modules']:
+        evidence = evidence or m['number'] == EVIDENCE_FROM
+        t = tests.get(m['number'])
+        if t and 'revised' in t:
+            problems += rewritten_problems(m['number'], t, prompts_of, before, evidence)
+        before |= {l['slug'] for l in m['lessons']}
     return quizzes, tests, problems
 
 
@@ -317,7 +449,7 @@ def existing_prompts(quizzes, tests):
                 for it in items:
                     out.setdefault(prompt_key(it.get('prompt', '')), 'lesson %s quiz' % slug)
     for n, t in tests.items():
-        for it in t.get('questions') or []:
+        for it in (t.get('questions') or []) + (t.get('review') or []):
             out.setdefault(prompt_key(it.get('prompt', '')), 'module %s test' % n)
     return out
 

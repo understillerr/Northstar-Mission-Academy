@@ -825,7 +825,7 @@
         const changed = function (o, all) { return keys.some(function (k, i) { if (!all && bl.items[i].type === 'self') return false; const at = 'answer|' + sc + '|' + k; return (own(o, k) ? hashOf(o[k]) : '') !== (own(baseF || {}, at) ? baseF[at] : ''); }); };
         if (baseF && (!changed(A, true) || !changed(B, true))) return; // one side only: the places above have taken that side
         const ca = !baseF || changed(A), cb = !baseF || changed(B); // without the written answers
-        const p = sc.split(':'), sa = p.length === 1 ? (a.lessons[sc] || {}).quiz : p[0] === 'module' ? ((a.modules || {})[p[1]] || {})[/\|x$/.test(bl.id) ? 'extra' : 'test'] : (a.checkpoints || {})[p[1]];
+        const p = sc.split(':'), sa = p.length === 1 ? (a.lessons[sc] || {}).quiz : p[0] === 'module' ? ((a.modules || {})[p[1]] || {})[/\|x$/.test(bl.id) ? 'extra' : /\|r$/.test(bl.id) ? 'none' : 'test'] : (a.checkpoints || {})[p[1]];
         // A case has no score, so a draft over a handed-in copy is told by its content: with anything of its own in it, it stays a draft.
         const redo = p[0] === 'case' && done(B) && !done(A) && keys.some(function (k, i) { return own(A, k) && (bl.items[i].type !== 'self' ? A[k].v !== B[k].v : written(A[k]) && B[k].t.indexOf(A[k].t) < 0); });
         const from = redo ? A : ca !== cb ? (ca ? A : B) : stay || done(A) ? A : done(B) ? (typed(A) && sa ? A : B) : typed(A) || !typed(B) ? A : B, d = done(from);
@@ -1885,16 +1885,26 @@
     const m = idx.byModule[n];
     if (!m || !Array.isArray(m.test) || !m.test.length) return null;
     const need = m.test.filter(function (q) { return !(idx.bySlug[q.lesson] || {}).optional; });
-    return { id: 'm|' + n, kind: 'test', key: 'Module test', items: need.length ? need : m.test };
+    return { id: 'm|' + n, kind: 'test', key: 'Module test', items: need.length ? need : m.test, evidence: m.testEvidence };
   }
   // The questions of a module test on optional lessons: a form and a score of their own (MF-144). null when there are none.
   function moduleExtra(idx, n) {
     const m = idx.byModule[n], main = moduleBlock(idx, n), rest = main ? m.test.filter(function (q) { return main.items.indexOf(q) < 0; }) : [];
-    return rest.length ? { id: 'm|' + n + '|x', kind: 'test', key: 'Questions on optional lessons', items: rest } : null;
+    return rest.length ? { id: 'm|' + n + '|x', kind: 'test', key: 'Questions on optional lessons', items: rest, evidence: m.testEvidence } : null;
+  }
+  // Looking back (MF-114): a few questions on lessons of earlier modules, with a result of their own that is not stored as a score.
+  function moduleReview(idx, n) {
+    const q = (idx.byModule[n] || {}).testReview;
+    return q && q.length ? { id: 'm|' + n + '|r', kind: 'review', key: 'From earlier modules', items: q } : null;
+  }
+  // The questions of a looking-back part that fit the learner's track, as numbers; without a track all of them.
+  function reviewShown(idx, progress, b) {
+    const tr = trackOf(idx, progress);
+    return b.items.map(function (q, i) { return !tr || tr.set[q.lesson] ? i : -1; }).filter(function (i) { return i >= 0; });
   }
   function checkpointBlock(idx, k) {
     const c = (idx.byCheckpoint || {})[k];
-    return c && Array.isArray(c.questions) && c.questions.length ? { id: 'c|' + c.number, kind: 'test', key: 'Checkpoint ' + c.number, items: c.questions } : null;
+    return c && Array.isArray(c.questions) && c.questions.length ? { id: 'c|' + c.number, kind: 'test', key: 'Checkpoint ' + c.number, items: c.questions, evidence: c.evidence } : null;
   }
   // ---- Unguided cases. The page and the key come from _authoring/cases/. The key travels encoded (caselib.py), so that it
   // does not stand in plain sight in the data or the repository. It is a lid, not a safe: these lines open it.
@@ -1966,14 +1976,15 @@
   }
   // The questions of a lesson, a module test or a checkpoint with the keys their answers are stored under.
   function scopeOf(id) { const p = String(id).split('|'); return p[0] === 'm' ? 'module:' + p[1] : p[0] === 'c' ? 'checkpoint:' + p[1] : p[0] === 'u' ? 'case:' + p[1] : p[1]; }
+  function excerptOf(b, it) { return it.evidence && own(b.evidence || {}, it.evidence) ? b.evidence[it.evidence] : null; }
   function questionsOf(idx, scope) {
     const all = idx.questions = idx.questions || {};
     if (own(all, scope)) return all[scope];
-    const p = String(scope).split(':'), one = p[0] === 'module' ? [moduleBlock(idx, p[1]), moduleExtra(idx, p[1])] : p[0] === 'checkpoint' ? [checkpointBlock(idx, p[1])] : p[0] === 'case' ? [caseBlock(idx, p[1])] : [];
+    const p = String(scope).split(':'), one = p[0] === 'module' ? [moduleBlock(idx, p[1]), moduleExtra(idx, p[1]), moduleReview(idx, p[1])] : p[0] === 'checkpoint' ? [checkpointBlock(idx, p[1])] : p[0] === 'case' ? [caseBlock(idx, p[1])] : [];
     const blocks = p.length > 1 ? one.filter(Boolean) : lessonBlocks(idx, scope), out = { blocks: blocks, keys: {}, byKey: {} };
     blocks.forEach(function (b) {
       out.keys[b.id] = b.items.map(function (it) {
-        const h = hashOf([it.type, it.prompt, it.options || '']);
+        const h = hashOf([it.type, it.prompt, it.options || ''].concat(excerptOf(b, it) ? [excerptOf(b, it).text] : []));
         let k = h, n = 1;
         while (own(out.byKey, k)) k = h + '~' + (++n); // the same question twice in one lesson
         out.byKey[k] = { item: it, block: b };
@@ -2043,25 +2054,28 @@
     const b = blockOf(idx, id), scope = scopeOf(id), kind = String(id).charAt(0), arg = String(id).split('|')[1];
     if (!b || (b.kind === 'case' && unanswered(b, resps).length)) return { progress: progress, saved: null, remaining: 0 }; // the key opens after the answer, never before
     const p = changeAnswers(idx, progress, b, function (k, it, i) { return answerEntry(it, (resps || {})[i], true); });
-    if (b.kind === 'case') return { progress: p, saved: null, remaining: 0 };   // no score: a key to compare with, not a grade
+    if (b.kind === 'case' || b.kind === 'review') return { progress: p, saved: null, remaining: 0 };   // no score: a key to compare with, not a grade
     const left = questionsOf(idx, scope).blocks.filter(function (x) { return kind === 'q' && isGraded(x) && !blockState(idx, p, x).done; }).length;
     if (left || !isGraded(b)) return { progress: p, saved: null, remaining: left };
     const v = lessonResult(idx, p, scope, kind === 'q' ? null : b.id), done = ui.scored = ui.scored || {}, again = !!done[scope];
     done[scope] = true;
-    return { progress: kind === 'm' ? setTestScore(p, arg, v, nowIso, /\|x$/.test(b.id), !!moduleExtra(idx, arg)) : kind === 'c' ? setCheckpointScore(p, arg, v, nowIso) : setQuizScore(p, arg, v, nowIso, again), saved: v, remaining: 0 };
+    return { progress: kind === 'm' ? setTestScore(p, arg, v, nowIso, /\|x$/.test(b.id), !!moduleExtra(idx, arg) || !!idx.byModule[arg].testRevised) : kind === 'c' ? setCheckpointScore(p, arg, v, nowIso) : setQuizScore(p, arg, v, nowIso, again), saved: v, remaining: 0 };
   }
   const BOX_LABEL = {
     choice: ['auto', 'Auto-graded'], fill: ['auto', 'Auto-graded'],
     format: ['format', 'Format check only: the shape is checked, not the value. Not scored.'],
     self: ['self', 'Self-check: compare with the answer shown after you check. Not scored.']
   };
-  function quizFeedback(it, r) {
+  function lessonOf(idx, it) { return it.lesson && idx && own(idx.bySlug, it.lesson) ? idx.bySlug[it.lesson] : null; }
+  function lessonName(l) { return 'Lesson ' + l.number + ': ' + l.title; }
+  function quizFeedback(it, r, idx) {
+    const l = lessonOf(idx, it);
     let h;
     if (it.type === 'choice') h = r.correct ? '<p class="fb ok">Correct.</p>' : '<p class="fb no">' + (r.answered ? 'Not quite.' : 'Not answered.') + ' Answer: ' + esc(it.options[it.answer]) + '</p>';
     else if (it.type === 'fill') h = r.correct ? '<p class="fb ok">Correct.</p>' : '<p class="fb no">' + (r.answered ? 'Not quite.' : 'Not answered.') + ' Accepted: ' + esc(it.accepted.join(' / ')) + '</p>';
     else if (it.type === 'format') h = '<p class="fb ' + (r.formatOk ? 'ok">Format looks right (the value itself is not checked).' : 'no">That does not match the expected format. Example: ' + esc(it.example)) + '</p>';
     else h = '<p class="fb self">Compare with: ' + esc(it.expected) + '</p>';
-    return h + '<p class="explain">' + esc(it.explanation) + '</p>';
+    return h + '<p class="explain">' + esc(it.explanation) + '</p>' + (l ? '<p class="small taught">Taught in ' + link('lesson/' + l.slug, esc(lessonName(l))) + '</p>' : '');
   }
   // Audit fix (December 18, 2026): choice options are shown in a fixed shuffled order per question, so the right answer
   // is not usually the first one. Seeded by the block id and question number (FNV-1a + a small LCG + Fisher-Yates):
@@ -2082,10 +2096,13 @@
   // order holds until the next submit, also after a reload. Each question keeps its own number (data-i), so nothing else changes.
   function questionOrder(block, done, tries) {
     const n = Math.max(0, (tries || 0) - (done ? 1 : 0));
-    return n && block.kind === 'test' ? optionOrder(block.id + '#' + n, block.items.length) : block.items.map(function (_, i) { return i; });
+    const units = []; // the questions of one excerpt stay together
+    block.items.forEach(function (it, i) { if (i && it.evidence && it.evidence === block.items[i - 1].evidence) units[units.length - 1].push(i); else units.push([i]); });
+    return (n && block.kind === 'test' ? optionOrder(block.id + '#' + n, units.length) : units.map(function (_, i) { return i; }))
+      .reduce(function (a, u) { return a.concat(units[u]); }, []);
   }
   // Only the questions that were missed, as practice: no score and no answer is saved. list: their numbers in the test.
-  function practiceBlock(b, list) { return { id: b.id + '|p', kind: 'practice', key: 'Practice', items: list.map(function (i) { return b.items[i]; }) }; }
+  function practiceBlock(b, list) { return { id: b.id + '|p', kind: 'practice', key: 'Practice', evidence: b.evidence, items: list.map(function (i) { return b.items[i]; }) }; }
   function missedOf(st) { return st.done ? st.score.results.map(function (r, i) { return r.graded && !r.correct ? i : -1; }).filter(function (i) { return i >= 0; }) : []; }
   function practicePart(ctx, b) { // under a submitted test, while the learner practices
     const x = ((ctx.ui || {}).practice || {})[b.id];
@@ -2121,15 +2138,33 @@
       '<h3>Where does your answer stand?</h3><ul>' + key.levels.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
       '<p class="actions"><button type="button" class="btn" data-action="quiz-reset" data-quiz="' + id + '">Change my answer</button></p></form>';
   }
-  // Pure: one block as a form. Explanations and answers appear only after the block is submitted (st.done).
-  function quizBlock(block, st, idx, tries) {
+  // The excerpt above the questions that read it (MF-118). The box scrolls sideways on a narrow screen, so the keyboard can reach it.
+  function excerptBox(ev, from, to) {
+    return '<div class="excerpt"><p class="excerpt-head"><b>' + esc(ev.title) + '</b> <span class="small">' + (from === to ? 'Question ' + from + ' reads this.' : 'Questions ' + from + ' to ' + to + ' read this.') + '</span></p>' +
+      '<pre tabindex="0" role="region" aria-label="' + esc('Evidence: ' + ev.title) + '">' + esc(ev.text) + '</pre></div>';
+  }
+  // The lessons of the missed questions, each once (MF-1594).
+  function missedLessons(block, st, idx) {
+    const seen = {}, out = [];
+    missedOf(st).forEach(function (i) { const l = lessonOf(idx, block.items[i]); if (l && !own(seen, l.slug)) { seen[l.slug] = true; out.push('<li>' + link('lesson/' + l.slug, esc(lessonName(l))) + '</li>'); } });
+    return out.length ? '<p>You missed questions from ' + (out.length === 1 ? 'this lesson' : 'these lessons') + ':</p><ul class="missed-lessons">' + out.join('') + '</ul>' : '';
+  }
+  // Pure: one block as a form. Explanations, answers and the lesson of a question appear only after the block is submitted
+  // (st.done). only: the numbers of the questions to show and count; without it all of them.
+  function quizBlock(block, st, idx, tries, only) {
     st = st || {};
     const resp = st.resp || {}, done = !!st.done, labels = block.kind === 'tryit';
     let h = '<form class="quiz' + (done ? ' done' : '') + '" data-quiz="' + esc(block.id) + '" novalidate>';
-    questionOrder(block, done, tries).forEach(function (i, at) {
-      const it = block.items[i];
+    const order = questionOrder(block, done, tries).filter(function (i) { return !only || only.indexOf(i) >= 0; });
+    order.forEach(function (i, at) {
+      const it = block.items[i], ev = excerptOf(block, it);
+      if (ev && (!at || block.items[order[at - 1]].evidence !== it.evidence)) {
+        let to = at;
+        while (to + 1 < order.length && block.items[order[to + 1]].evidence === it.evidence) to++;
+        h += excerptBox(ev, at + 1, to + 1);
+      }
       const r = done ? st.score.results[i] : null, attrs = ' data-q="' + esc(block.id) + '" data-i="' + i + '"', val = resp[i] === undefined ? '' : String(resp[i]);
-      const from = it.lesson && idx && idx.bySlug[it.lesson] ? ' <span class="meta">(Lesson ' + esc(idx.bySlug[it.lesson].number) + ')</span>' : '';
+      const from = it.again ? ' <span class="meta">(review: a lesson asked this too)</span>' : '';
       h += '<fieldset class="qitem"><legend>' + (at + 1) + '. ' + esc(it.prompt) + from + '</legend>';
       if (labels) h += '<p><span class="badge qkind ' + BOX_LABEL[it.type][0] + '">' + esc(BOX_LABEL[it.type][1]) + '</span></p>';
       if (it.type === 'choice') {
@@ -2142,12 +2177,12 @@
       } else {
         h += '<input type="text" autocomplete="off" spellcheck="false" maxlength="' + MAX_SHORT + '"' + attrs + ' aria-label="Your answer" value="' + esc(val) + '"' + (done ? ' readonly' : '') + '>';
       }
-      if (r) h += quizFeedback(it, r);
+      if (r) h += quizFeedback(it, r, idx);
       h += '</fieldset>';
     });
     if (done) {
-      const s = st.score;
-      h += '<p class="qscore">' + (s.total ? s.correct + ' of ' + plural(s.total, 'auto-graded answer') + ' correct (' + percent(s.correct, s.total) + '%).' : 'Nothing in this block is auto-graded.') + '</p>' +
+      const s = !only ? st.score : only.reduce(function (a, i) { const x = st.score.results[i]; if (x.graded) { a.total++; if (x.correct) a.correct++; } return a; }, { correct: 0, total: 0 });
+      h += '<p class="qscore">' + (s.total ? s.correct + ' of ' + plural(s.total, 'auto-graded answer') + ' correct (' + percent(s.correct, s.total) + '%).' : 'Nothing in this block is auto-graded.') + '</p>' + (block.kind === 'test' ? missedLessons(block, st, idx) : '') +
         (block.kind === 'practice' ? '<p class="actions"><button type="button" class="btn" data-action="practice-again" data-quiz="' + esc(block.id) + '">Practice again</button><button type="button" class="btn" data-action="practice-end" data-quiz="' + esc(block.id) + '">Close the practice</button></p>' :
         '<p class="actions"><button type="button" class="btn" data-action="quiz-reset" data-quiz="' + esc(block.id) + '">Try again</button>' +
         (block.kind === 'test' && missedOf(st).length ? '<button type="button" class="btn" data-action="quiz-missed" data-quiz="' + esc(block.id) + '">Only the ones I missed</button>' : '') + '</p>');
@@ -2165,8 +2200,10 @@
   }
   // A score in a few words: the last one stands first when it is below the best.
   // A module test taken before January 2, 2027 held the questions on optional lessons too. Its score says so (MF-144).
-  function splitNote(m, n) { // m: the module's part of the record, n: how many questions the test has now
+  function splitNote(m, n, revised) { // m: the module's part of the record, n: how many questions the test has now
     if (!m || !m.test || m.since === m.test.best) return '';
+    if (revised) return m.since === undefined ? ' This score is from the earlier questions of this test. Take it again for a score on the ones it has now.' :
+      ' The best score is from the earlier questions of this test. Your best on the ones it has now is ' + m.since + '%.';
     return m.since === undefined ? ' This score is from when the test also held the questions on optional lessons. Take it again for a score of these ' + plural(n, 'question') + ' alone.' :
       ' The best score is from when the test also held the questions on optional lessons. Your best since then is ' + m.since + '%.';
   }
@@ -2593,10 +2630,10 @@
     const lessonCard = '<section class="card" id="lessons" data-open>' + head('Lessons', st.read + ' of ' + st.total + (st.track ? ' track lessons' : '') + ' read', st.lessonsDone ? 'ok' : 'muted') +
       '<ol class="lessons">' + m.lessons.map(function (l) { return lessonRow(idx.bySlug[l.slug], p, o); }).join('') + '</ol></section>';
     const testCard = tb ? '<section class="card check test" id="module-test">' + head('Module test', tsaved ? scoreShort(tsaved) : 'not taken', scoreColor(tsaved)) +
-      '<p>' + plural(tb.items.length, 'question') + ' from this module\'s lessons, all auto-graded. Take it before the Mission. ' + GOOD_MARK + '</p><p class="small">' + scoreLine(tsaved, 'Module test', Date.now()) + (te ? splitNote((p.modules || {})[n], tb.items.length) : '') + '</p>' +
+      '<p>' + plural(tb.items.length, 'question') + ' from this module\'s lessons, all auto-graded. Take it before the Mission. ' + GOOD_MARK + '</p><p class="small">' + scoreLine(tsaved, 'Module test', Date.now()) + (te || m.testRevised ? splitNote((p.modules || {})[n], tb.items.length, !!m.testRevised) : '') + '</p>' +
       quizBlock(tb, tst, idx, tsaved ? tsaved.attempts : 0) + practicePart(ctx, tb) +
       (te ? '<h3>Questions on optional lessons</h3><p>' + plural(te.items.length, 'question') + ' from the lessons marked optional, with a score of ' + (te.items.length === 1 ? 'its' : 'their') + ' own. Skip this part if you did not read them.</p><p class="small">' + (!esaved && blockState(idx, p, te).done ? 'Optional questions: you answered them before this part had a score of its own. Answer them again to get one.' : scoreLine(esaved, 'Optional questions', Date.now())) + '</p>' +
-        quizBlock(te, blockState(idx, p, te), idx, esaved ? esaved.attempts : 0) + practicePart(ctx, te) : '') + '</section>' : '';
+        quizBlock(te, blockState(idx, p, te), idx, esaved ? esaved.attempts : 0) + practicePart(ctx, te) : '') + reviewPart(ctx, n) + '</section>' : '';
     const items = m.mission.doc ? handinItems(idx.A.docs[m.mission.doc].text) : [];
     const missionCard = '<section class="card handin" id="mission" data-open>' + head(m.mission.title, m.mission.doc ? st.mission : 'not yet written', st.mission === 'handed in' ? 'ok' : 'muted') +
       '<p>' + esc(m.mission.assignment) + (st.track && !st.needed && m.mission.doc ? ' ' + badge('not in your track', 'muted') : '') + '</p>' +
@@ -2616,6 +2653,12 @@
       '<nav class="pager" aria-label="Module navigation">' + (before ? moduleLink(before, '← ', '', 'btn') : link('home', '← Roadmap', 'btn')) +
       (after ? moduleLink(after, 'Next: ', ' →', 'btn') : link('home', 'Roadmap →', 'btn')) + '</nav>';
   };
+  function reviewPart(ctx, n) { // under the module test: a few questions from earlier modules
+    const idx = ctx.idx, b = moduleReview(idx, n), shown = b ? reviewShown(idx, ctx.progress, b) : [], tr = trackOf(idx, ctx.progress);
+    if (!shown.length) return '';
+    return '<h3>From earlier modules</h3><p>' + plural(shown.length, 'question') + ' on lessons you read a while ago' + (tr && shown.length < b.items.length ? ', only from your ' + esc(tr.title) + ' track' : '') +
+      '. They count toward no score. A miss only tells you what to read again.</p>' + quizBlock(b, blockState(idx, ctx.progress, b), idx, 0, shown);
+  }
   // MF-67: the learner sets a module aside, or brings it back. Not offered once the module is done.
   function asideBox(progress, m, st) {
     const btn = function (on, label) { return '<button type="button" class="btn" data-action="aside" data-on="' + on + '" data-module="' + esc(m.number) + '">' + label + '</button>'; };
@@ -2624,12 +2667,13 @@
     return '<div class="skip-note">' + (m.number === '0' ? '<p>Already work in IT support? You can skip this module and start at ' + link('module/1', 'Module 1') + '.</p>' : '') +
       '<p class="actions">' + btn('1', 'I already know this module') + '<span class="small">Continue then passes it over. Nothing is marked read, and you can undo it here.</span></p></div>';
   }
+  function checkpointMix(idx, c) { return idx.byCheckpoint[c.number - 1] ? '. Most come from the modules since the last checkpoint' : ''; }
   function checkpointCard(ctx, m, head) {
     const c = (ctx.idx.checkpointAfter || {})[m.number];
     if (!c) return '';
     const sc = checkpointScore(ctx.progress, c.number);
     return '<section class="card check checkpoint" id="checkpoint" data-open>' + head(checkpointLabel(c), sc ? scoreShort(sc) : 'not taken', scoreColor(sc)) +
-      '<p>' + plural(c.questions.length, 'mixed question') + ' from every module so far, weighted toward the newest ones. Take it after this module\'s Mission. Practice only: it counts toward nothing.' + optionalNote(ctx.idx, c.questions) + ' ' + GOOD_MARK + '</p>' +
+      '<p>' + plural(c.questions.length, 'mixed question') + ' from every module so far' + checkpointMix(ctx.idx, c) + '. Take it after this module\'s Mission. Practice only: it counts toward nothing.' + optionalNote(ctx.idx, c.questions) + ' ' + GOOD_MARK + '</p>' +
       '<p class="small">' + scoreLine(checkpointScore(ctx.progress, c.number), 'Checkpoint ' + c.number, Date.now()) + '</p>' +
       '<p class="actions">' + link('checkpoint/' + c.number, 'Open checkpoint ' + c.number, 'btn primary') + '</p></section>';
   }
@@ -2674,7 +2718,7 @@
     const m = idx.byModule[c.after], after = nextModule(idx, ctx.progress, c.after);
     return crumbs([['Roadmap', 'home'], [m.label, 'module/' + m.number], ['Checkpoint ' + c.number, '']]) +
       '<header class="page-head"><p class="kicker">Checkpoint ' + c.number + '</p><h1>' + esc(checkpointLabel(c)) + '</h1>' +
-      '<p>' + plural(c.questions.length, 'question') + ', all new and all auto-graded, drawn from every module from ' + esc(moduleName(idx.byModule[c.covers[0]])) + ' to ' + esc(moduleName(m)) + ' and weighted toward the newest. Each question names the lesson that teaches it, so a miss tells you what to reread.' + optionalNote(idx, c.questions) + '</p>' +
+      '<p>' + plural(c.questions.length, 'question') + ', all auto-graded, drawn from every module from ' + esc(moduleName(idx.byModule[c.covers[0]])) + ' to ' + esc(moduleName(m)) + checkpointMix(idx, c) + '. Some ask an earlier idea in new words. After you check, each question names the lesson that teaches it, so a miss tells you what to reread.' + optionalNote(idx, c.questions) + '</p>' +
       '<p class="small">Practice only: the score is kept in your progress apart from module tests and counts toward no module. ' + GOOD_MARK + '</p>' +
       '<p class="small">' + scoreLine(checkpointScore(ctx.progress, c.number), 'Checkpoint ' + c.number, Date.now()) + '</p></header>' +
       '<section class="card check test">' + quizBlock(b, st, idx, (checkpointScore(ctx.progress, c.number) || {}).attempts) + practicePart(ctx, b) + '</section>' +
@@ -5314,7 +5358,7 @@
     function submitQuiz(id, byEnter) {
       const form = quizForm(id), of = /\|p$/.test(id) ? id.slice(0, -2) : '', play = of ? ui.practice[of] : null, b = of ? play && practiceBlock(blockOf(idx, of), play.list) : blockOf(idx, id);
       if (!form || !b || (of ? play.done : blockState(idx, progress, b).done)) return;
-      const resps = formAnswers(form), empty = unanswered(b, resps), many = plural(empty.length, 'question') + (empty.length === 1 ? ' is' : ' are') + ' not answered';
+      const resps = formAnswers(form), shown = b.kind === 'review' ? reviewShown(idx, progress, b) : null, empty = unanswered(b, resps).filter(function (i) { return !shown || shown.indexOf(i) >= 0; }), many = plural(empty.length, 'question') + (empty.length === 1 ? ' is' : ' are') + ' not answered';
       if (empty.length && byEnter) {
         const el = Array.prototype.filter.call(form.querySelectorAll('[data-i]'), function (x) { return empty.indexOf(Number(x.getAttribute('data-i'))) >= 0; })[0];
         if (el) el.focus();
@@ -6154,7 +6198,7 @@
     THEMES: THEMES, TEXT_SIZES: TEXT_SIZES, cleanSettings: cleanSettings, settingsOf: settingsOf, setSetting: setSetting, displayPanel: displayPanel,
     MAX_PROGRESS_BYTES: MAX_PROGRESS_BYTES, MAX_NOTE: MAX_NOTE, MAX_ATTEMPTS: MAX_ATTEMPTS, setNotes: setNotes, notesOf: notesOf,
     freshAttempt: freshAttempt, takeWork: takeWork, setCheck: setCheck, earlierWork: earlierWork, handedWork: handedWork, attemptKey: attemptKey, backupDue: backupDue, workMark: workMark,
-    moduleExtra: moduleExtra, questionOrder: questionOrder, practiceBlock: practiceBlock, missedOf: missedOf, setCard: setCard, cardOf: cardOf, dueCards: dueCards, cardRun: cardRun, answerCard: answerCard,
+    moduleExtra: moduleExtra, moduleReview: moduleReview, reviewShown: reviewShown, questionOrder: questionOrder, practiceBlock: practiceBlock, missedOf: missedOf, setCard: setCard, cardOf: cardOf, dueCards: dueCards, cardRun: cardRun, answerCard: answerCard,
     startAttempt: startAttempt, handInLatest: handInLatest, attemptsOf: attemptsOf, missionStatus: missionStatus, handInFolder: handInFolder,
     exportProgress: exportProgress, exportFile: exportFile, importProgress: importProgress, oldProgressDump: oldProgressDump, safeWrite: safeWrite,
     saveProgressToFolder: saveProgressToFolder, myWorkDir: myWorkDir, ownFolder: ownFolder, courseCandidates: courseCandidates, isOwnFolder: isOwnFolder,

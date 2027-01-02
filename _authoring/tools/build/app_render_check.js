@@ -876,6 +876,35 @@ async function folderTests() {
     const h1 = App.renderRoute({ idx, A, progress: pr, ui, pc, now: 0 }, '#lesson/' + slug).html;
     ok('S4 ' + slug + ': page shows the saved score and feedback', /Lesson checks: best 100%, last \d+% \(2 attempts\)\. First: 100% on /.test(h1) && /Not answered/.test(h1) && /class="fb ok"/.test(h1));
   }
+  // ---- R-24 (January 2027): what a module test shows before and after it is handed in, excerpts, and the looking-back part
+  function moduleTestPage(m, mb, before) {
+    const n = m.number, form = (h, id) => { const a = h.indexOf('data-quiz="' + id + '"'); return h.slice(a, h.indexOf('</form>', a)); };
+    const page = (p, more) => App.renderRoute(Object.assign({ idx, A, progress: p, ui: {}, pc, now: 0 }, more), '#module/' + n).html;
+    const T = '2027-01-05T10:00:00.000Z', open0 = form(before, mb.id), names = mb.items.map(q => 'Lesson ' + idx.bySlug[q.lesson].number + ': ');
+    ok('R-24 module ' + n + ': no question names its lesson before the test is handed in', !/Lesson [0-9ABC]+\.\d/.test(open0.replace(/<pre[\s\S]*?<\/pre>/g, '')) && open0.indexOf('#lesson/') < 0);
+    const none = App.submitBlock(idx, App.emptyProgress(), {}, mb.id, {}, T).progress, all = App.submitBlock(idx, App.emptyProgress(), {}, mb.id, correctResp(mb), T).progress;
+    const missed = form(page(none), mb.id), right = form(page(all), mb.id), uniq = new Set(mb.items.map(q => q.lesson)).size;
+    ok('R-24 module ' + n + ': afterward each question links its lesson, and the lessons of the misses are listed once', (missed.match(/class="small taught"/g) || []).length === mb.items.length &&
+      ((missed.match(/<ul class="missed-lessons">(.*?)<\/ul>/) || ['', ''])[1].match(/<li>/g) || []).length === uniq && names.every(x => missed.indexOf(x) >= 0) && right.indexOf('missed-lessons') < 0);
+    Object.keys(m.testEvidence || {}).forEach(k => {
+      const box = h => (h.match(/<pre tabindex="0" role="region"[^>]*>/g) || []).length, used = mb.items.filter(q => q.evidence === k).length;
+      if (!used) return;
+      const all3 = [1, 2, 3, 4, 5].every(t => { const o = App.questionOrder(mb, false, t), at = o.map((i, a) => mb.items[i].evidence === k ? a : -1).filter(a => a >= 0); return at.length === used && at[at.length - 1] - at[0] === used - 1 && new Set(o).size === mb.items.length; });
+      ok('R-24 module ' + n + ': the excerpt stands once, above its questions, also on a retry', box(open0) === new Set(mb.items.map(q => q.evidence).filter(Boolean)).size && all3);
+      const one = JSON.parse(JSON.stringify(mb)); one.evidence[k].text += ' ';
+      ok('R-24 module ' + n + ': a changed excerpt makes its questions new ones', (() => { const C2 = Object.assign({}, idx, { questions: {}, byModule: Object.assign({}, idx.byModule, { [n]: Object.assign({}, m, { testEvidence: one.evidence }) }) });
+        const a = App.questionsOf(idx, 'module:' + n).keys[mb.id], b = App.questionsOf(C2, 'module:' + n).keys[mb.id]; return a.every((x, i) => (x === b[i]) === (mb.items[i].evidence !== k)); })());
+    });
+    const rb = App.moduleReview(idx, n);
+    if (!rb) return;
+    const r = App.submitBlock(idx, App.emptyProgress(), {}, rb.id, correctResp(rb), T), h = form(page(r.progress), rb.id), track = Object.keys(idx.tracks)[0];
+    ok('R-24 module ' + n + ': looking back keeps its answers and stores no score', r.saved === null && !Object.keys(r.progress.modules).length && h.indexOf(rb.items.length + ' of ' + rb.items.length + ' auto-graded') >= 0 &&
+      JSON.stringify(App.cleanProgress(JSON.parse(JSON.stringify(r.progress)), idx)) === JSON.stringify(r.progress));
+    for (const t of Object.keys(idx.tracks)) {
+      const p = Object.assign(App.emptyProgress(), { settings: { track: t } }), want = rb.items.filter(q => idx.tracks[t].set[q.lesson]).length, f = page(p);
+      ok('R-24 module ' + n + ', track ' + t + ': looking back asks only about lessons of the track', App.reviewShown(idx, p, rb).length === want && (want ? (form(f, rb.id).match(/<fieldset/g) || []).length === want : f.indexOf('data-quiz="' + rb.id + '"') < 0));
+    }
+  }
   for (const m of idx.modules) {
     const mb = App.moduleBlock(idx, m.number);
     if (!mb) continue;
@@ -891,6 +920,7 @@ async function folderTests() {
       JSON.stringify(App.cleanProgress(JSON.parse(JSON.stringify(r.progress)), idx)) === JSON.stringify(r.progress) &&
       App.mergeProgress(p1, r.progress).modules[m.number].test.best === 100);
     out.counts.moduleTests = (out.counts.moduleTests || 0) + 1;
+    moduleTestPage(m, mb, h0);
   }
   out.counts.quizLessons = Object.keys(qz).length;
   // ---- Phase 5 step 3: checkpoints. A card on the page of the module each follows and on no other, one roadmap row

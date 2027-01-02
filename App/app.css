@@ -726,6 +726,10 @@ input[data-check] { width: 100%; box-sizing: border-box; font: inherit; padding:
 @media print { #content details:not([open]) > summary::after { content: " (Closed, so not printed. Open it on the page first, then print.)"; font-weight: normal; font-style: italic; } }
 .fc-due { margin: .6em 0 .2em; }
 .flashcard .fc-answer { margin-bottom: 0; }
+.excerpt { margin: 0 0 .8em; }
+.excerpt-head { margin: 0 0 .3em; }
+.excerpt pre { margin: 0; }
+.quiz .taught { margin: .3em 0 0; }
 .practice { margin: 1em 0; padding: .8em 1em; border: 1px dashed var(--line); border-radius: var(--radius); }
 /* The browser check of January 1, 2027 (SC-BR-3 to SC-BR-15) */
 :root { --field-line: #6f8499; }
