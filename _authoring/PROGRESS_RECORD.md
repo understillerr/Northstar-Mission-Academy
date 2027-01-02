@@ -20,6 +20,7 @@ Fields are only added, and every added field may be missing.
 | the same, `handed` and `undone` | time it was marked handed in, and unmarked | the side with the later mark counts |
 | `modules.<n>.work.<attempt>` | `handin`, `tables`: the texts of an earlier attempt, moved here when the next one was started. `check`: what the learner copied from the checker, up to 300 characters. `<attempt>` is `<started>_<seed>`, or `draft` before the first attempt | by place, like notes |
 | `modules.<n>.extra` | a score like `test`, for the questions on optional lessons | like `test` |
+| `modules.<n>.since` | only for a module with questions on optional lessons: the best `test` since these are apart (January 2, 2027). Missing beside a `test` means that the score also held them, and the page says so | the higher one |
 | `answers.<scope>.<question>` | `{ t }` a written answer or `{ v }` another one, `d: true` once submitted | see Answers below |
 | `cards.<slug>.<term>` | `box` (0: missed, 1 to 5: known, back after 1, 3, 7, 21 and 60 days), `due` (a day), `on`. `<term>` is the hash of the term's text (`setCard`) | the later answer |
 | `modules.<n>.aside` | module set aside with "I already know this module" (`on`: when, `off`: when it was undone) | the later mark counts |
@@ -92,15 +93,18 @@ over it. So the main browser record holds only what those copies know. Everythin
 Clear from a change, as for the second copy. Only when the browser has no room for the key does it all stand in the record.
 
 A record whose `by` or `places` is newer than this copy is shown but not written (`newerThan`, `hold` in boot). The learner
-can export it, or choose to change it here all the same. The folder save leaves a newer `progress.json` alone. Copies from
-before January 2, 2027 do not look at the stamp.
+can export it, or choose to change it here all the same. The folder save asks before it writes over a newer `progress.json`.
+Cancel leaves it alone. Save here anyway joins both: unknown parts stay (`more`), `places` keeps the newer number, and the
+file as the newer copy wrote it stays as `progress.from-newer-copy-<date>.json`. A file of another version is always
+refused. While `hold` is set, closing the page asks once something was changed. Copies from before January 2, 2027 do not look at the stamp.
 
 ## Records the app cannot read (MF-51)
 
 Text under the main key that is damaged, has another version or is something else is copied to
 `northstar-progress-unreadable-<time>` before anything is written, together with the other three keys. The same text is
 copied once, and a copy is never replaced. If there is no room, nothing is written until the learner has downloaded the
-text. A record with a higher version is not overwritten either, until the learner says so.
+text. The message comes back on every visit until the learner closes it or removes that record (`nma-unread-closed` in the
+browser holds the names of the closed ones; no export has it). A record with a higher version is not overwritten either, until the learner says so.
 
 ## The course folder
 
@@ -108,8 +112,11 @@ text. A record with a higher version is not overwritten either, until the learne
   keeps it as `progress.before-clear-<date>.json`.
 - The pages in the hand-in folders carry a check in their first line (`pageSeal`). A page that the learner changed is never
   replaced: the app writes its own beside it, with `.from-app` in the name (MF-50). A page without the check counts as the
-  app's own only when it is, letter for letter, what the app would have written for the state before. So the first save
-  after an update can keep a page that nobody changed. Nothing is lost by that.
+  app's own only when it is, letter for letter, what the app would have written for the state before, with the line of
+  January 1, 2027 and earlier taken for the present one (`WORK_LINE_OLD`). When an update changes the layout of these pages in
+  another way, the first save after it keeps pages that nobody changed. So keep the old wording beside the new one.
+- Starting over after Clear leaves the pages of earlier work in the folders until the learner writes there again. The
+  message says so.
 - Every folder is tried, and the message names the ones that failed (MF-1508). A file that the app made for a write that
   then failed is removed again (MF-1507).
 
@@ -124,6 +131,8 @@ download was started, not that the file was kept, and says so ("Last export star
 
 A text over a limit is not stored. It stays on the page in `ui.over`, also after a redraw, with a message beside it, and is
 tried again when another text gets shorter. Closing the page asks first. It is lost only when the page is closed.
+No Mission attempt starts and none is marked handed in while such a text stands on that Mission, because it would get into
+the wrong attempt. Export and the folder save name the texts that are not in the file.
 
 ## Places
 
@@ -131,7 +140,7 @@ Hand-in boxes, tables, write-up steps and rubric lines are stored by number, and
 `tools/build/app_places.js` compares them with `build/saved_places.json`, and test_app.py fails when one moves. Accepting a
 change with `--write` adds the moves to that list, each with a number `n`. The build puts them into `course-v3.js`
 (`places`), and the app takes the learner's work along (`movePlaces`): notes, boxes, tables, answers, cards, kept texts and the
-common state. A text whose place is gone goes to `kept`. Each stored text says with `places` how far it was moved, so nothing
+common state. A text whose place is gone goes to `kept`. A renamed case takes its answers along (`--case`). Each stored text says with `places` how far it was moved, so nothing
 moves twice. After a move the late key is written last, for the same reason. The numbers stay the storage format: older
 copies read it, and a list of moves is enough to follow a change (the choice made for MF-48, steps 2 to 5).
 

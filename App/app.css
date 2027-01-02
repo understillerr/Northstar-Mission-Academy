@@ -749,4 +749,9 @@ ol.lessons .meta a, ol.lessons .small a, ol.lessons p a, .doclist li > a ~ a, .d
   }
   .wu-preview { background: #ffffff; color: var(--ink); max-height: none; overflow: visible; }
   pre, .wu-pb pre { background: #f5f7fa; color: #1c2733; }
+  /* a box for typing prints its whole text: the copy made before printing (app.js), or the box as high as its text */
+  .print-copy { display: block; white-space: pre-wrap; border: 1px solid var(--line); border-radius: 6px; padding: .5em .7em; margin: .3em 0 .8em; }
+  textarea { field-sizing: content; height: auto !important; }
+  textarea.copied { display: none !important; }
 }
+@media screen { .print-copy { display: none; } }

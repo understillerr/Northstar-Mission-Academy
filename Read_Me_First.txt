@@ -66,5 +66,5 @@ COMING FROM AN OLDER COPY
 3. Copy everything inside the old My_Work folder into My_Work here. When Windows asks, skip the files that are here already, such as README.md and 00_HAND_IN_HERE.txt. Very old copies call the folder 06_My_Work.
 4. Open the new copy. If it shows no progress, open Progress & backup and import the file from step 1.
 5. Check that your lessons, notes and hand-ins are there. Press Save to course folder, and pick the new folder when the browser asks.
-6. Put the old folder into a ZIP, or delete it, and go on in the new copy only. An old copy shares the progress record of the browser and doesn't know what newer copies save. Copies up to Release 13 drop what they don't know. Newer ones keep it and say when a record comes from a newer copy.
+6. Put the old folder into a ZIP, or delete it, and go on in the new copy only. An old copy shares the progress record of the browser and doesn't know what newer copies save. Copies up to Release 13 drop what they don't know. Newer ones keep it and say when a record comes from a newer copy. They also ask before they save into a folder that a newer copy saved.
 The launcher opens the last course folder it was used with. Start the .exe in the new folder once, so that it remembers that one.

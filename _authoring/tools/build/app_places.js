@@ -3,12 +3,12 @@
 // a learner's text stands under the wrong heading or is dropped. This compares the course with the committed list
 // _authoring/build/saved_places.json and fails on every difference.
 // Check:  node app_places.js <course root>
-// Accept: node app_places.js <course root> --write "why" [--keep "<place>"] [--gone "<place>"] [--lesson old-name=new-name]
+// Accept: node app_places.js <course root> --write "why" [--keep "<place>"] [--gone "<place>"] [--lesson old-name=new-name] [--case old=new]
 //         The note is required when something moved or went away, and stays in the list. New places at the end need none.
 //         A place whose words are found again in the same Mission, lesson or capstone is a move: the app then takes the
 //         learner's text along (movePlaces in app.js; build.py puts the moves into course-v3.js). What cannot be found again
 //         must be named: --keep when only its wording changed (the text stays), --gone when it was taken out (the text is then
-//         listed on Progress & backup), --lesson for a renamed lesson. Each flag may be given more than once. Build after it.
+//         listed on Progress & backup), --lesson for a renamed lesson, --case for a renamed case. Each flag may be given more than once. Build after it.
 // Check questions are not in the list: their answers are stored under the question's own text (questionsOf in app.js).
 const fs = require('fs'), path = require('path'), vm = require('vm');
 function places(root) {
@@ -45,11 +45,12 @@ function compare(old, now) { // { bad: moved, renamed or gone; added: new places
   return { bad, added };
 }
 // The moves that take a learner's saved work from the old places to the new ones, as [{ from, to }]. to null: it is gone.
-// opt: { keep: [places], gone: [places], lesson: { old: new } }. ask: places nobody can decide without one of these.
+// opt: { keep: [places], gone: [places], lesson: { old: new }, case: { old: new } }. ask: places nobody can decide without one of these.
 function makeMoves(old, now, opt) {
-  const o = Object.assign({ keep: [], gone: [], lesson: {} }, opt), moves = [], ask = [], ren = Object.keys(o.lesson);
+  const o = Object.assign({ keep: [], gone: [], lesson: {}, case: {} }, opt), moves = [], ask = [], ren = Object.keys(o.lesson);
   const was = {}, group = k => { const m = /^(.*), (hand-in box|table|write-up (?:step|rubric)) ?\d+$/.exec(k); return m ? m[1] + ', ' + m[2] : k; };
   for (const a of ren) { if (!('lesson ' + a in old) || !('lesson ' + o.lesson[a] in now)) ask.push('lesson ' + a + ' to ' + o.lesson[a] + ': no such rename'); else moves.push({ from: 'lesson ' + a, to: 'lesson ' + o.lesson[a] }); }
+  for (const a of Object.keys(o.case)) { if (!('case ' + a in old) || !('case ' + o.case[a] in now)) ask.push('case ' + a + ' to ' + o.case[a] + ': no such rename'); else { moves.push({ from: 'case ' + a, to: 'case ' + o.case[a] }); o.keep = o.keep.concat('case ' + a); } }
   for (const k of Object.keys(old)) { const m = /^lesson ([^,]+)(.*)$/.exec(k); was[m && ren.includes(m[1]) ? 'lesson ' + o.lesson[m[1]] + m[2] : k] = old[k]; } // in the new lesson names
   for (const k of Object.keys(was)) {
     if (now[k] === was[k] || o.keep.includes(k)) continue;
@@ -61,15 +62,15 @@ function makeMoves(old, now, opt) {
 }
 if (require.main === module) {
   const root = process.argv[2], write = process.argv[3] === '--write', note = (process.argv[4] || '').trim();
-  const opt = { keep: [], gone: [], lesson: {} };
-  for (let i = 5; i < process.argv.length; i += 2) { const f = process.argv[i], v = process.argv[i + 1] || ''; if (f === '--keep') opt.keep.push(v); else if (f === '--gone') opt.gone.push(v); else if (f === '--lesson' && v.includes('=')) opt.lesson[v.split('=')[0]] = v.split('=')[1]; else { console.log('Not understood: ' + f + ' ' + v); process.exit(1); } }
+  const opt = { keep: [], gone: [], lesson: {}, case: {} };
+  for (let i = 5; i < process.argv.length; i += 2) { const f = process.argv[i], v = process.argv[i + 1] || ''; if (f === '--keep') opt.keep.push(v); else if (f === '--gone') opt.gone.push(v); else if (f === '--lesson' && v.includes('=')) opt.lesson[v.split('=')[0]] = v.split('=')[1]; else if (f === '--case' && v.includes('=')) opt.case[v.split('=')[0]] = v.split('=')[1]; else { console.log('Not understood: ' + f + ' ' + v); process.exit(1); } }
   const file = path.join(root, '_authoring', 'build', 'saved_places.json');
   const old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { notes: [], places: {} };
   const now = places(root), d = compare(old.places, now);
   if (write) {
     if (d.bad.length && note.length < 10) { console.log('A place moved or went away. Say why:\n' + d.bad.join('\n')); process.exit(1); }
     const mv = makeMoves(old.places, now, opt), n = Math.max(0, ...(old.moves || []).map(x => x.n)) + 1;
-    if (mv.ask.length) { console.log('Say for each of these what happens to saved work (--keep, --gone or --lesson):\n' + mv.ask.join('\n')); process.exit(1); }
+    if (mv.ask.length) { console.log('Say for each of these what happens to saved work (--keep, --gone, --lesson or --case):\n' + mv.ask.join('\n')); process.exit(1); }
     if (mv.moves.length) old.moves = (old.moves || []).concat(mv.moves.map(x => ({ n, from: x.from, to: x.to })));
     if (note) old.notes.push({ date: new Date().toISOString().slice(0, 10), note, changed: d.bad });
     fs.writeFileSync(file, JSON.stringify({ about: 'Written by tools/build/app_places.js, which explains it. Do not edit places by hand.', notes: old.notes, moves: old.moves || [], places: now }, null, 1) + '\n');

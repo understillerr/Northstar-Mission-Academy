@@ -289,11 +289,13 @@ vc.on('error', e => errs.push('console.error: ' + e));
   const type = (sel, v) => { const t = d.querySelector(sel); t.value = v; t.dispatchEvent(new w.Event('input', { bubbles: true })); };
   const note = v => type('textarea[data-notes]', v), noteOf = s => (prog().lessons[s] || {}).notes || '';
   const T = (n, c, why) => R.push([n + (c ? '' : ' -> ' + why), !!c]);
-  let gate = null, open = null;
-  const hold = () => { gate = new Promise(r => { open = r; }); }, letGo = () => { gate = null; open(); };
+  // held: kept as soon as the save stands still at the gate. A fixed wait was too short on a busy computer: a Clear then came
+  // before the save had looked for one, and the page asked its question after Clear in the middle of the test.
+  let gate = null, open = null, held = null, atGate = null;
+  const hold = () => { gate = new Promise(r => { open = r; }); held = new Promise(r => { atGate = r; }); }, letGo = () => { gate = null; open(); };
   const fakeDir = (name, files) => {
     const dirs = {}, nf = () => { const e = new Error('nf'); e.name = 'NotFoundError'; return e; };
-    const fh = n => ({ getFile: async () => { if (gate) await gate; return { size: files[n].length, text: async () => files[n] }; },
+    const fh = n => ({ getFile: async () => { if (gate) { atGate(); await gate; } return { size: files[n].length, text: async () => files[n] }; },
       createWritable: async () => { let b = ''; return { write: async x => { b += x; }, close: async () => { files[n] = b; }, abort: async () => {} }; } });
     return { name, files, getFileHandle: async (n, o) => { if (!(n in files)) { if (!(o && o.create)) throw nf(); files[n] = ''; } return fh(n); },
       dirs, removeEntry: async n => { delete files[n]; },
@@ -310,15 +312,16 @@ vc.on('error', e => errs.push('console.error: ' + e));
   let asks = 0, offer = home, copied = '';
   w.showDirectoryPicker = async () => { asks++; if (!offer) { const e = new Error('no'); e.name = 'AbortError'; throw e; } return offer; };
   Object.defineProperty(w.navigator, 'clipboard', { value: { writeText: async t => { copied = t; } }, configurable: true });
+  const folderAsked = async () => { for (const end = Date.now() + 60000; Date.now() < end && !fbox();) await wait(5); await wait(20); }; // until the course asks for the folder
   const fbox = () => d.querySelector('dialog.folder-box[open]'), pickNow = async () => { d.getElementById('status').textContent = ''; fbox().querySelector('[data-pick]').click(); await wait(80); };
   Object.defineProperty(w.navigator, 'locks', { value: { request: async (n, f) => f() }, configurable: true });
   let asked = ''; w.confirm = q => { asked = q; return true; };
   const click = a => d.querySelector('#content [data-action="' + a + '"]').click();
-  const done = async () => { for (let i = 0; i < 400 && /^(Saving.*|)$/.test(status()); i++) { const q = d.querySelector('dialog.ask-box [data-ask="back"]'); if (q) { asksAfterClear++; q.click(); } await wait(10); } await wait(20); }; let asksAfterClear = 0; // the question after Clear (MF-1504) is answered with Bring it back
+  const done = async () => { for (const end = Date.now() + 60000; Date.now() < end && /^(Saving.*|)$/.test(status());) { const q = d.querySelector('dialog.ask-box [data-ask="back"]'); if (q) { asksAfterClear++; q.click(); } await wait(10); } await wait(20); }; let asksAfterClear = 0; // the question after Clear (MF-1504) is answered with Bring it back
   const saveNow = async () => { await go('#progress'); click('save-folder'); await done(); };
-  await go('#progress'); click('save-folder'); await wait(60); T('FOLDER the first save asks for the folder', !!fbox() && !work.files['progress.json'], 'no question'); await pickNow(); await done(); T('FOLDER the first save goes on after the right pick', !fbox() && !!work.files['progress.json'], status());
+  await go('#progress'); click('save-folder'); await folderAsked(); T('FOLDER the first save asks for the folder', !!fbox() && !work.files['progress.json'], 'no question'); await pickNow(); await done(); T('FOLDER the first save goes on after the right pick', !fbox() && !!work.files['progress.json'], status());
   LS.removeItem(KEY); delete work.files['progress.json'];
-  const startHeld = async () => { await go('#progress'); hold(); click('save-folder'); await wait(20); };
+  const startHeld = async () => { await go('#progress'); hold(); click('save-folder'); await held; };
   const finish = async () => { d.getElementById('status').textContent = ''; letGo(); await done(); };
   const importText = async text => {
     const inp = d.querySelector('input[type=file][data-action="import"]');
@@ -405,6 +408,19 @@ vc.on('error', e => errs.push('console.error: ' + e));
   };
   await clearedMeanwhile('CLEAR by an older copy of the app during the first save: the folder copy is whole', { version: 4, lessons: {}, modules: {} }, '');
   await clearedMeanwhile('CLEAR and new typing in a second window during the first save: the folder copy is whole and has the new text', { version: 4, lessons: { [S2]: { notes: 'NEW AFTER CLEAR' } }, modules: {} }, 'NEW AFTER CLEAR');
+  // A folder that a newer copy saved (second reading, January 2, 2027): a question with a way on, and Cancel leaves it alone
+  const askOpen = async () => { for (const end = Date.now() + 60000; Date.now() < end && !d.querySelector('dialog.ask-box');) await wait(5); return d.querySelector('dialog.ask-box') || { textContent: '', querySelector: () => ({ click: () => {} }) }; };
+  const clean = folder(), theirs = JSON.stringify(Object.assign(JSON.parse(clean), { by: { r: 99, name: 'Release 99' }, journal: 'FROM THE NEWER COPY' })); work.files['progress.json'] = theirs;
+  await go('#progress'); click('save-folder'); let q7 = await askOpen(); const said7 = q7.textContent; T('NEWER the folder save names the newer copy and asks', /Release 99/.test(said7) && /Save here anyway/.test(said7) && d.activeElement.getAttribute('data-ask') === '', said7);
+  q7.querySelector('[data-ask=""]').click(); await done(); T('NEWER Cancel changes nothing in the folder', folder() === theirs && /canceled/.test(status()), status());
+  await go('#mission/1'); type('[data-handin="1|0"]', 'FROM THIS COPY'); type('[data-handin="1|1"]', 'q'.repeat(30000)); await go('#progress'); click('save-folder'); q7 = await askOpen(); q7.querySelector('[data-ask="go"]').click(); d.getElementById('status').textContent = ''; await done();
+  const kept7 = Object.keys(work.files).filter(n => /^progress\.from-newer-copy-/.test(n));
+  T('NEWER Save here anyway: joined, the unknown part stays, and the file of the newer copy is kept', /FROM THE NEWER COPY/.test(folder()) && /KEEP AFTER CLEAR/.test(folder()) && kept7.length === 1 && work.files[kept7[0]] === theirs && /from the newer copy is kept in/.test(status()), status());
+  T('SAVE a text that is too long is named as not in the file', /Not in the file, because this text is too long to save: Mission 1[^.]*hand-in box 2/.test(status()), status());
+  await go('#mission/1'); type('[data-handin="1|1"]', ''); await go('#progress');
+  click('reset'); await wait(20); click('save-folder'); (await askOpen()).querySelector('[data-ask="replace"]').click(); d.getElementById('status').textContent = ''; await done();
+  T('CLEAR then Start over: the message says that pages of earlier work stay in the folders', /Pages of your earlier work stay in the hand-in folders/.test(status()) && !/KEEP AFTER CLEAR/.test(folder()), status());
+  work.files['progress.json'] = clean; await importText(clean);
   // The Save button in the menu bar, on every page, and the folder it writes to (MF-47)
   const top = () => d.querySelector('.mainnav [data-action="save-folder"]'), saveTop = async () => { d.getElementById('status').textContent = ''; top().focus(); top().click(); await done(); };
   const before = asks;
@@ -412,12 +428,12 @@ vc.on('error', e => errs.push('console.error: ' + e));
   T('TOP Save on a lesson page writes the course folder', /saved from the lesson/.test(folder()) && status().indexOf('ready in "' + home.name + '"') > 0, status());
   T('TOP Save leaves the page, its text and the focus in place', w.location.hash === '#lesson/' + S1 && d.querySelector('textarea[data-notes]').value === 'saved from the lesson' && d.activeElement === top() && !top().disabled, w.location.hash + ' ' + d.activeElement.tagName);
   await go('#mission/1'); await saveTop(); T('TOP Save on a Mission page, without asking for the folder again', asks === before && w.location.hash === '#mission/1' && /^(Saved|Course folder was)/.test(status()), asks + status());
-  hold(); d.getElementById('status').textContent = ''; top().click(); await wait(20); d.querySelector('#content a, #content button').focus(); const other = d.activeElement; letGo(); await done();
+  hold(); d.getElementById('status').textContent = ''; top().click(); await held; d.querySelector('#content a, #content button').focus(); const other = d.activeElement; letGo(); await done();
   T('TOP a save does not take the focus from where the learner went meanwhile', d.activeElement === other || !other.isConnected, d.activeElement.outerHTML.slice(0, 80));
   // The course points to its own folder and uses no other
   const key = Object.keys(stored).find(k => /^course:/.test(k)), forget = () => { delete stored[key]; };
   await go('#progress'); T('FOLDER opened as a file: the page names its own folder and offers no other', txt().indexOf('/' + parts.join('/') + '/My_Work') > 0 && !d.querySelector('#content [data-pick]'), 'not named');
-  forget(); stored.course = course('Some test copy', fakeDir('My_Work', {})); await go('#lesson/' + S1); note('for the right folder'); const n0 = asks; top().click(); await wait(60);
+  forget(); stored.course = course('Some test copy', fakeDir('My_Work', {})); await go('#lesson/' + S1); note('for the right folder'); const n0 = asks; top().click(); await folderAsked();
   T('FOLDER a folder of another copy, remembered before, is not used: the course shows its own path first', asks === n0 && !!fbox() && fbox().textContent.indexOf('/' + parts.join('/')) > 0 && !stored.course.dirs.My_Work.files['progress.json'], 'asks ' + (asks - n0));
   const twin = course(home.name, fakeDir('My_Work', {})); offer = twin; await pickNow();
   T('FOLDER another copy with the same name is refused, and nothing stays in it', !!fbox() && /not the folder/.test(fbox().textContent) && !Object.keys(twin.files).length && !Object.keys(twin.dirs.My_Work.files).length && !stored[key], fbox() ? fbox().textContent.slice(0, 200) : 'closed');
@@ -427,20 +443,20 @@ vc.on('error', e => errs.push('console.error: ' + e));
   let above = home; for (let i = parts.length - 2; i >= 0; i--) { const u = fakeDir(parts[i], {}); u.dirs[parts[i + 1]] = above; above = u; }
   offer = above; await pickNow(); await done();
   T('FOLDER a folder above the course: the course finds itself in it and saves', !fbox() && /for the right folder/.test(folder()) && stored[key] === home && !Object.keys(above.files).length, status());
-  forget(); delete stored.course; offer = work; top().click(); await wait(60); await pickNow();
+  forget(); delete stored.course; offer = work; top().click(); await folderAsked(); await pickNow();
   T('FOLDER My_Work itself: the course says to pick the folder above it, and leaves nothing in it', /one step above My_Work/.test(fbox().textContent) && !stored[key] && !work.dirs.My_Work && !work.files['northstar-folder-check.gif'], fbox().textContent.slice(0, 200));
   // Cancel while the picked folder is being checked: nothing is written or remembered
   const make = home.getFileHandle, ro = () => { const e = new Error('read-only'); e.name = 'NoModificationAllowedError'; throw e; }, was = folder();
   for (const how of ['the Cancel button', 'the Escape key']) {
-    if (!fbox()) { top().click(); await wait(60); }
+    if (!fbox()) { top().click(); await folderAsked(); }
     offer = home; note('canceled by ' + how); let go2; const slow = new Promise(r => { go2 = r; }); home.getFileHandle = async (n, o) => { await slow; return make(n, o); };
     await pickNow(); if (how === 'the Cancel button') fbox().querySelector('[data-action="folder-cancel"]').click(); else fbox().dispatchEvent(new w.Event('cancel', { cancelable: true }));
     go2(); await wait(80); home.getFileHandle = make;
     T('FOLDER ' + how + ' during the check stops the save', !fbox() && folder() === was && !stored[key] && /canceled/.test(status()) && !Object.keys(home.files).length, status());
   }
-  home.getFileHandle = async (n, o) => ro(); top().click(); await wait(60); await pickNow();
+  home.getFileHandle = async (n, o) => ro(); top().click(); await folderAsked(); await pickNow();
   T('FOLDER the right folder cannot be written: the reason is in the window', !!fbox() && /could not write.*read-only/.test(fbox().textContent) && !stored[key], fbox() ? fbox().textContent.slice(0, 200) : status()); home.getFileHandle = make; fbox().querySelector('[data-action="folder-cancel"]').click();
-  stored.course = course(home.name, fakeDir('My_Work', {})); stored.course.getFileHandle = async () => ro(); const n2 = asks; top().click(); await wait(60);
+  stored.course = course(home.name, fakeDir('My_Work', {})); stored.course.getFileHandle = async () => ro(); const n2 = asks; top().click(); await folderAsked();
   T('FOLDER an old folder of the same name that cannot be written: the course asks, and blames no pick', asks === n2 && !!fbox() && fbox().querySelector('.folder-why').textContent === '', fbox() ? fbox().textContent.slice(0, 120) : status()); fbox().querySelector('[data-action="folder-cancel"]').click();
   forget(); stored.course = home; const n1 = asks; note('old choice'); await saveTop(); T('FOLDER the right folder, chosen before the update, is used without asking', asks === n1 && /old choice/.test(folder()) && stored[key] === home, status());
   // The page as opened again: a remembered folder that is no longer beside the page (a link that points elsewhere now) is not used
