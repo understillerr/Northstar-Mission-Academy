@@ -638,7 +638,7 @@ event.dataset:zeek.dns | groupby source.ip dns.query.name dns.answers.name
 
 6. Pull the packets. Still in **Hunt**, search `event.dataset:suricata.alert`, click the rule name **ET ATTACK_RESPONSE Output of id command from HTTP server** in the events list, then choose **Actions** and **PCAP**. A job page opens with that session's packets; click **Expand All** to see each packet's bytes and read the request and the reply.
 
-7. Decide. Write a disposition for the alerts with its evidence, as in Part 5: which are a true positive and which a false positive, at what priority, what to collect next, and whether to tune anything.
+7. Decide. Write a disposition for the alerts with its evidence, as in Part 5: which are true positives, which benign true positives or false positives, and which can't be decided yet, at what priority, what to collect next, and whether to tune anything.
 
 8. Shut the VM down as the setup page's Save and stop section shows.
 
@@ -841,7 +841,7 @@ The container ID and the emulator's version will differ from the course's run; t
 - SOC tiers divide triage, investigation and hunting; escalation transfers ownership with evidence; playbooks make handling consistent.
 - Measuring time to acknowledge against service levels shows where the process breaks. The same question in KQL and SPL can come back different, because each engine stores the data its own way, so check a query's result on data whose answer you know.
 - A shift handoff lists every open item with owner, state and next action, and leaves nothing unowned.
-- In a real IDS console the same triage uses the alert, the network logs and the packets together; in Security Onion the only "high" alert was a false positive, and four medium ones were the attack.
+- In a real IDS console the same triage uses the alert, the network logs and the packets together; in Security Onion the only "high" alert came from an admin's tool, and four medium ones were the attack.
 
 ### Key terms
 
@@ -877,7 +877,7 @@ The container ID and the emulator's version will differ from the course's run; t
 
     **The four medium alerts are one true positive: escalate it at P1** to Tier 2 or incident response with the times, the two requests and the DNS lookup. Collect web03's web server logs, the `diag.cgi` script, every connection web03 made after 14:12, and any other host that talked to 203.0.113.66. Tune nothing.
 
-    **The only high alert is the false positive.** Rule 2063592 looks for the exact user agent `Mozilla/5.0 (Windows NT 10.0; Win64; x64)` with nothing after it, a fake browser string from an attack tool's profile (its reference is a Brute Ratel profile page). Here it matched the admin workstation, 10.14.10.22, making an ordinary diagnostics request at 14:05 with a tool that sends that short string. Its own rule text says `signature_severity Minor` and confidence Medium. Confirm which tool the admin used and close the alert as a false positive with that evidence; if the tool is approved, a narrow exception for that host and that string is the fix, not turning the rule off.
+    **The only high alert isn't part of the attack.** Rule 2063592 looks for the exact user agent `Mozilla/5.0 (Windows NT 10.0; Win64; x64)` with nothing after it, a fake browser string from an attack tool's profile (its reference is a Brute Ratel profile page). Here it matched the admin workstation, 10.14.10.22, making an ordinary diagnostics request at 14:05 with a tool that sends that short string. Its own rule text says `signature_severity Minor` and confidence Medium. The rule found exactly the string it looks for, so this isn't a false positive. Until you know which tool sent it, the disposition is undetermined: ask the admin. If the tool is approved, close the alert as a benign true positive with that evidence, and add a narrow exception for that host and that string; don't turn the rule off. If nobody knows the tool, escalate.
 
     Ranked by severity label alone, the queue would have put the harmless request first.
 9. The course's run (December 18, 2026) printed these tables. Question 1 in KQL:

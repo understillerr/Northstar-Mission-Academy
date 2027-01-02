@@ -38,6 +38,7 @@ EDITORIAL REVIEW WAVE 3 FIXES 2026-12-21: wording and clarity edits from the edi
 EDITORIAL REVIEW WAVE 3 SIGN-OFF 2026-12-21: Owner's yes for all 32 modules (decision card in the editorial review thread); status reviewed until a release ships it.
 EDITORIAL REVIEW WAVE 3 FIXES 2026-12-22: facts, steps, clarity and quiz fixes from the editorial review; captured results unchanged.
 EDITORIAL REVIEW WAVE 3 SIGN-OFF 2026-12-22: Owner's yes for Modules 0 to 28, A, B and C (decision card in the editorial review thread); status reviewed until a release ships it.
+AUDIT LEFTOVERS, January 1, 2027: SC-D7: May 15, 2023 at the latest, since the estimate rests on 30 days of logs; SC-D8 and SC-L2: link to CISA's page for the report (the old PDF address is gone); SC-L23: inkl's copy of the Politico article is offline, link removed. Source: the CSRB report (CISA, March 20, 2024), sections 1.2.1 and 1.2.3.2, read January 1, 2027.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).

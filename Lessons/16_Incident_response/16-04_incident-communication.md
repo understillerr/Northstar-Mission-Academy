@@ -632,7 +632,7 @@ A time such as `tomorrow 08:00` is never flagged as late, because letters sort a
 - Do you tell Pat now or at the 15:30 update, and over which channel?
 - Who should own the new action? Write it as one handoff line with an @name and an HH:MM time.
 - May the staff report go out now? What does it leave out on purpose?
-- Does the 17:00 holding statement need to change? Write one sentence for the statement that will still be true at 17:00.
+- Does the public update promised for 17:00 need to change? Write one sentence for it that will still be true at 17:00.
 
 If it differs: if "Whether other staff received the phishing link" still appears, the text in `incident.json` doesn't match the script: rerun the worked example's first block, then this block. A `KeyError` or `No such file or directory` means `incident.json` is missing or changed in the same way.
 

@@ -31,6 +31,7 @@ EDITORIAL REVIEW WAVE 3 FIXES 2026-12-21: wording and clarity edits from the edi
 EDITORIAL REVIEW WAVE 3 SIGN-OFF 2026-12-21: Owner's yes for all 32 modules (decision card in the editorial review thread); status reviewed until a release ships it.
 EDITORIAL REVIEW WAVE 3 FIXES 2026-12-22: facts, steps, clarity and quiz fixes from the editorial review; captured results unchanged.
 EDITORIAL REVIEW WAVE 3 SIGN-OFF 2026-12-22: Owner's yes for Modules 0 to 28, A, B and C (decision card in the editorial review thread); status reviewed until a release ships it.
+AUDIT LEFTOVERS, January 1, 2027: SC-A8: the source line says the page was read at v15.22 and that v15.31 followed on December 15, 2026. Source: MicrosoftDocs/sysinternals sysmon.md, read January 1, 2027. The printed output stays the real 15.22 run.
 VERIFY LATER: none
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 TIMES AND MARKS 2027-01-01 (audit R-16): lesson time 95 to 85 minutes, a line that says the lesson shows Python. Times come from the model in tools/build/minutes.py; nobody was timed. Second reader, two rounds. Owner's yes for all modules on a card, 2027-01-01. Not in a release yet.

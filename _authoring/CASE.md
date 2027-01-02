@@ -75,7 +75,7 @@ Check this list before you give an address a role. All are documentation address
 
 ## Backups of portal01 in 16.5
 
-Nightly, 02:00 UTC. November 3 is the restore point; November 4 already holds the four attacker items. Uploads between Nov 3, 02:00 and Nov 4, 14:00 (36 hours) are lost from the backup. The ransomware case in 13.5 is a separate example, and so are the week in 13.6, the mail events in 15.2 and the shifts in Missions 14 and 15.
+Nightly, 02:00 UTC. November 3 is the restore point; November 4 already holds the four attacker items. Uploads between Nov 3, 02:00 and Nov 4, 14:00 (36 hours) are lost from the backup. The ransomware case in 13.5 is a separate example, and so are the week in 13.6, the mail events in 15.2, the intrusion in 14.2 and 14.3 and the shifts in Missions 14 and 15. Module 12's samples (12.2, 12.3, 12.5 to 12.7) are one practice attack of their own on November 2 to 4 that ends with ransomware on fs01; 12.2 says so.
 
 ## Clock of the attack (UTC)
 
