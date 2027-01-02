@@ -92,7 +92,7 @@
           "Rename the code field"
         ],
         "answer": 0,
-        "explanation": "OWASP's NoSQL Security Cheat Sheet: validate the expected scalar type before constructing the filter."
+        "explanation": "OWASP's NoSQL Security Cheat Sheet: validate the expected scalar type before constructing the filter. Behind it, store the code as a salted slow hash, and replace a code that was already read."
       }
     ],
     "Blind NoSQL extraction and what the firewall sees": [

@@ -44,4 +44,4 @@ OWN WORK 2027-01-01 (audit R-26 step 3, MF-9): new last part "Write it from blan
 JUDGMENT 1: Double the backslashes, read the converted search, backtest it, turn on 4698 auditing on db01, and triage the ws09 task. (answered by second reader)
 JUDGMENT 2: An exception without the account, or one for every lab laptop; both fail at 14 of 15. (answered by second reader)
 JUDGMENT 3: Lesson 19.3 uses the same tasks, makers and hosts and agrees. (answered by second reader)
-OWNER: yes 2027-01-01
+OWNER: yes 2027-01-02

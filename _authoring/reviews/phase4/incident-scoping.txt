@@ -43,4 +43,4 @@ OWN WORK 2027-01-01 (audit R-26 step 3, MF-9): new last part "Write it from blan
 JUDGMENT 1: Run the next hunt on all three hosts, find out how the password of bcole was taken, collect the portal log again, and contain the accounts and machines (Lesson 16.3). (answered by second reader)
 JUDGMENT 2: A program that names the last holder after a release; it fails at 5 of 8 cases. Sorting by time only and a missing dhcp.csv are refused too. (answered by second reader)
 JUDGMENT 3: Lesson 16.3 uses the same three accounts, ws21, ws09 and the 12:31 sign-in on November 4, and agrees. (answered by second reader)
-OWNER: yes 2027-01-01
+OWNER: yes 2027-01-02

@@ -770,7 +770,7 @@ Sources and facts checked as of November 5, 2026.
 - Linux man-pages, [mount(8)](https://man7.org/linux/man-pages/man8/mount.8.html): the `relatime` option. [fstrim(8)](https://man7.org/linux/man-pages/man8/fstrim.8.html): discarding unused blocks on SSDs and thinly provisioned storage.
 - extundelete, [About extundelete](https://extundelete.sourceforge.net/): recovering ext3/ext4 files from older inode copies in the journal, with no guarantee.
 - Oleg Afonin, Elcomsoft, [What TRIM, DRAT, and DZAT Really Mean for SSD Forensics](https://blog.elcomsoft.com/2025/06/what-trim-drat-and-dzat-really-mean-for-ssd-forensics/) (June 2, 2025): undefined, deterministic and zero-returning reads after TRIM.
-- The Sleuth Kit wiki, [Mactime output](https://wiki.sleuthkit.org/index.php?title=Mactime_output): what m, a, c and b mean on each filesystem, including NTFS's MFT Modified time as c.
+- The Sleuth Kit wiki, [Mactime output](https://wiki.sleuthkit.org/Mactime-output/): what m, a, c and b mean on each filesystem, including NTFS's MFT Modified time as c.
 - Linux kernel documentation, [ext4 General Information](https://docs.kernel.org/admin-guide/ext4.html): the `discard` mount option, off by default.
 - Linux kernel documentation, [Multigrain Timestamps](https://docs.kernel.org/filesystems/multigrain-ts.html): the kernel has historically stamped inodes with a coarse clock updated every jiffy.
 - GNU tar manual, [Basic Tar Format](https://www.gnu.org/software/tar/manual/html_node/Standard.html): the ustar header layout, the `ustar` and `00` magic and version, GNU's older `ustar` plus two spaces magic, and the checksum rule.

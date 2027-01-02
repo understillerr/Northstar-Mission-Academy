@@ -44,4 +44,4 @@ FOLDED OUTPUTS 2027-01-01 (audit MF-147): the app folds printed results in Try i
 JUDGMENT 1: After this lesson a responder still has to find out whether the leaver's access was used before it was closed; Mission 10, task 7 asks exactly that. (answered by second reader)
 JUDGMENT 2: No script changed but its clock; the bad case is an account that is disabled while sessions, tokens and shared secrets stay, and the run ends all of them. (answered by second reader)
 JUDGMENT 3: mchen is also in Lessons 10.1, 11.6 and 12.2 and in Mission 10; with the new date all of them agree. (answered by second reader)
-OWNER: yes 2027-01-01
+OWNER: yes 2027-01-02

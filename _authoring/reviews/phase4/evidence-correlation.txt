@@ -35,4 +35,4 @@ OWN WORK 2027-01-01 (audit R-26 step 3, MF-9): new last part "Write it from blan
 JUDGMENT 1: Ask for clock measurements of the sources that could not be placed, for the two mailbox results and for the transfer records of files02. (answered by second reader)
 JUDGMENT 2: A program that gives an unmeasured clock a correction of 0; it fails at 6 of 8. Calling two records of the same second sure is refused too. (answered by second reader)
 JUDGMENT 3: Lessons 17.1 (mailboxes of tgray and bcole, 12:31:02) and 16.3 (ws09) agree on dates and accounts. (answered by second reader)
-OWNER: yes 2027-01-01
+OWNER: yes 2027-01-02

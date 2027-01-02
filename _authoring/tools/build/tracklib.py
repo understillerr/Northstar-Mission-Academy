@@ -10,7 +10,8 @@ PAGE_TEXTS = ('moved', 'start', 'abilities', 'job', 'lacks', 'project', 'extras'
 # every lesson its lessons need). It replaced a limit of 70 lessons, which counted a 65 and a 355 minute lesson alike.
 # Set again the same day, when 64 lessons got corrected minutes (audit R-16): the lists did not change, the numbers did.
 # GRC from 7400 to 7500 on January 1, 2027 (Owner's choice on a card): new parts that learners write from blank in 18.5 and 25.2.
-TRACK_LIMITS = {'soc': 9400, 'sysadmin': 9000, 'grc': 7500}
+# SOC from 9400 to 9500 on January 2, 2027 (Owner's choice on a card): the same kind of parts, and the longer Lessons 16.4 and 16.6.
+TRACK_LIMITS = {'soc': 9500, 'sysadmin': 9000, 'grc': 7500}
 MARKS = ('recall', 'helpful')
 BEFORE = re.compile(r'\n## Before you start\n(.*?)(?=\n## |\Z)', re.S)
 LINK = re.compile(r'\]\(lesson:([a-z0-9-]+)(?:#[^)\s]*)?\)')

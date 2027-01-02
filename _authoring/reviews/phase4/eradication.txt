@@ -37,4 +37,4 @@ CLOSED CASES 2027-01-01 (audit R-22): which step the upload flaw explains and wh
 JUDGMENT 1: Somebody must still find out which account PortalWeb runs as and close that step; the text says so. (answered by second reader)
 JUDGMENT 2: No script changed; the bad case is calling the upload flaw the cause of administrator rights, and the quiz explanation rejects it. (answered by second reader)
 JUDGMENT 3: 11:36:20 on November 3 and PORTAL01$ agree with Lesson 16.3 and CASE.md; Lesson 16.6 also keeps the question open. (answered by second reader)
-OWNER: yes 2027-01-01
+OWNER: yes 2027-01-02

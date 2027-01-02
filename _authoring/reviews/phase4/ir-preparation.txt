@@ -42,4 +42,4 @@ OWN WORK 2027-01-01 (audit MF-696 and R-22): new Part 8 (who decides at night wh
 JUDGMENT 1: Somebody must name the deputies, get the CFO's agreement in writing, print the contact card and rehearse at night; the answer says so. (answered by second reader)
 JUDGMENT 2: Part 8 has no script; the bad case is a plan where the sponsor can't be reached and the portal stays on, and the sample answer rejects it. (answered by second reader)
 JUDGMENT 3: The roles agree with roster-v2.json in this lesson, and the separate channel agrees with Part 7; Lesson 16.3 does not contradict. (answered by second reader)
-OWNER: yes 2027-01-01
+OWNER: yes 2027-01-02

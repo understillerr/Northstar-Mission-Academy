@@ -45,4 +45,4 @@ OWN WORK 2027-01-01 (audit R-26 step 3, MF-9): new last part "Write it from blan
 JUDGMENT 1: Test the rule on real clean files and on samples they may use, then run it on the servers and look into each match. (answered by second reader)
 JUDGMENT 2: A rule that accepts part of a name, and a rule that misses some XOR keys; both are refused. Two more rules from round 2 are refused since. (answered by second reader)
 JUDGMENT 3: Paperkite appears in no other lesson; Mission 26 plays on the same day with Pat and Jordan in the same roles, and agrees. (answered by second reader)
-OWNER: yes 2027-01-01
+OWNER: yes 2027-01-02

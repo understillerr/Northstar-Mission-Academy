@@ -37,4 +37,4 @@ OWN WORK 2027-01-01 (audit R-26 step 3, MF-9): new last part "Write it from blan
 JUDGMENT 1: Search the logs for notes that were read or renamed before the repair, and tell Dana, who owns the data. (answered by second reader)
 JUDGMENT 2: A list that shows every note of the group; it fails at 21 of 25 with TOO OPEN. (answered by second reader)
 JUDGMENT 3: Mission 21 has the same base rule; the shared field is new here and the page says so. Lessons 21.8 and 21.9 also give the field notes to mpatel. They agree. (answered by second reader)
-OWNER: yes 2027-01-01
+OWNER: yes 2027-01-02

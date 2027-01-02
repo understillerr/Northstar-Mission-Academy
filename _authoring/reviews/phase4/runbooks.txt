@@ -40,4 +40,4 @@ FOLDED OUTPUTS 2027-01-01 (audit MF-147): the app folds printed results in Try i
 JUDGMENT 1: The edits only move text, so they add no new work for a responder. (answered by second reader)
 JUDGMENT 2: A closed ticket with false evidence: T-108 with EV-281-O3 gives "NOT DONE: unknown evidence ID" and exit code 1; four more bad tickets were refused. (answered by second reader)
 JUDGMENT 3: Ana Vega is a help desk technician in Lesson 0.1 and junior analyst from March 2027, which fits March 15, 2027 here. (answered by second reader)
-OWNER: yes 2027-01-01
+OWNER: yes 2027-01-02

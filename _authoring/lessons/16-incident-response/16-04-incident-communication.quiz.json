@@ -98,7 +98,7 @@
         "options": [
           "Two datasets were exported from the portal",
           "A lookalike page collected staff passwords",
-          "Task PortalSync was created on portal01 on November 3",
+          "Task PortalSync was created on November 3",
           "The attacker signed in from 203.0.113.77"
         ],
         "answer": 2,
@@ -251,10 +251,10 @@
           "Yes: it should name the three new recipients",
           "Yes: it should give the attacker's address",
           "No: staff shouldn't hear anything until 17:00",
-          "No: its request already fits, and the three are contacted directly"
+          "No: its request fits, and the three get a call"
         ],
         "answer": 3,
-        "explanation": "Phone the service desk if you entered your password."
+        "explanation": "It asks anyone who entered a password to phone the service desk. The number of new recipients stays with the team and leadership."
       },
       {
         "type": "self",

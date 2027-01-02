@@ -918,7 +918,7 @@ kill $F $X; wait 2>/dev/null
 21163 400 http://portal.northstar.localhost:21162/callback/
 ```
 
-Expected: the found identity provider issues a code for all four, the fixed one only for the first. The last address differs from the registered one by a single `/`. Why does the exact match refuse it anyway?
+Expected: the found identity provider issues a code for all four, the fixed one only for the first. Why does the exact match refuse the last address, which differs from the registered one only by a `/`?
 
 **Part 2: Alerts from the identity provider's log**
 
@@ -940,7 +940,7 @@ theft-idp.log 22:19:34 dana http://portal.northstar.localhost:21162/go?next=http
 pkce-idp.log 22:19:48 dana refused: code_verifier does not match the code_challenge
 ```
 
-Expected: one line from each log. The times differ on every run. What would you do first for each, and whose account would you look at?
+Expected: one line from each log. The times differ on every run. What would you do first for each of the two alerts, and whose account would you look at?
 
 **Part 3: A new record, caught before anyone claims it**
 
@@ -968,7 +968,7 @@ www.northstar.localhost    -> ns-www.pages.localhost.    page 200 Northstar Rese
 docs.northstar.localhost   -> ns-docs.pages.localhost.   page 404 404: No such site at pages.loc DANGLING: no site on the platform holds this name; anyone can claim it
 ```
 
-Expected: the main website is `ok` and `docs` is `DANGLING`. The record isn't serving anyone else's content yet. Why is it already a risk, and what should happen first: creating the site or adding the record?
+Expected: the main website is `ok` and `docs` is `DANGLING`. The `docs` record isn't serving anyone else's content yet. Why is this dangling record already a risk, and what should happen first: creating the site or adding the record?
 
 ## Summary
 

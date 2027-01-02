@@ -36,4 +36,4 @@ RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 1
 CONTAINMENT REPAIR 2027-01-01, group 4 (audit MF-10, 17, 18, 39 to 42, 1002, 1004, 1005, 1024, 1036, 1037): portal-export gets its password as a mounted file, and its unused Role goes in the fix; old Pod deleted and passwords replaced; quiz expected text follows. Changed blocks rerun for real. Second reader in two fresh rounds on this group of lessons, points repaired. Owner's yes for Lessons 10.3, 20.6, 21.15, 23.7, 24.3, 24.4 on a card, 2027-01-01. Not in a release yet.
 TIMES AND MARKS 2027-01-01 (audit R-16): a line that says the lesson shows Python. Times come from the model in tools/build/minutes.py; nobody was timed. Second reader, two rounds. Owner's yes for all modules on a card, 2027-01-01. Not in a release yet.
 CASE FACTS 2027-01-02 (audit R-22): the introduction no longer says who made the extra access in the portal namespace, as in Lesson 24.4. One sentence; no block changed. Second reader in two fresh rounds, points repaired. Owner's yes on a card, 2027-01-02. Not in a release yet.
-OWNER: yes 2027-01-01
+OWNER: yes 2027-01-02

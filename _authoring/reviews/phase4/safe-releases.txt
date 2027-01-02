@@ -39,4 +39,4 @@ OWN WORK 2027-01-01 (audit R-26 step 3, MF-9): new last part "Write it from blan
 JUDGMENT 1: After GO someone still hashes the deployed artifact and checks that approvals and tests are genuine; after STOP someone gets new approvals or waits for the end of the freeze. (answered by second reader)
 JUDGMENT 2: A gate that says GO when a test was skipped, and one that goes on without a policy field; both are refused. Two over-strict gates passed in round 2 and are refused since. (answered by second reader)
 JUDGMENT 3: Mission 20 uses the same kind of record and policy and the page says that its rules differ; the service owner jdoe agrees with CASE.md. (answered by second reader)
-OWNER: yes 2027-01-01
+OWNER: yes 2027-01-02

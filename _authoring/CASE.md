@@ -75,13 +75,14 @@ Check this list before you give an address a role. All are documentation address
 
 ## Backups of portal01 in 16.5
 
-Nightly, 02:00 UTC. November 3 is the restore point; November 4 already holds the four attacker items. Uploads between Nov 3, 02:00 and Nov 4, 14:00 (36 hours) are lost from the backup. The ransomware case in 13.5 is a separate example, and so are the week in 13.6, the mail events in 15.2 and the shifts in Missions 14 and 15.
+Nightly, 02:00 UTC. November 3 is the restore point; November 4 already holds the four attacker items. Uploads between Nov 3, 02:00 and Nov 4, 14:00 (36 hours) are lost from the backup. The ransomware case in 13.5 is a separate example, and so are the week in 13.6, the mail events in 15.2, the intrusion in 14.2 and 14.3 and the shifts in Missions 14 and 15. Module 12's samples (12.2, 12.3, 12.5 to 12.7) are one practice attack of their own on November 2 to 4 that ends with ransomware on fs01; 12.2 says so.
 
 ## Clock of the attack (UTC)
 
 | Time | Event | Lesson |
 |---|---|---|
 | Nov 3, 08:40:12 | Phishing mail to Maya | 17.1 |
+| 08:41:05 to 08:41:07 | "Renew your MFA today" from the same domain reaches five mailboxes. Practice retelling: 14.5 has its own samples and a team that reads the reports the same morning. Modules 16 and 17 don't use them: in the case nobody looked before Nov 4, 12:10 | 14.5 |
 | 08:43:51, 08:44:19 | ws21 opens the lookalike page and sends a password | 16.2, 17.4 |
 | 09:12:05 | Sign-in as `mpatel` from 203.0.113.77 | 16.2 |
 | 09:19:02 | Export of arctic-seq, 48,211 rows | 16.2 |
@@ -115,14 +116,9 @@ Nightly, 02:00 UTC. November 3 is the restore point; November 4 already holds th
 | 27 | Risk register starts from the incident; `svc-backup2` found in IAM on Feb 15, 2027 and handed to the incident lead |
 | 28 | Case of `svc-backup2` still with Pat; Northstar's stale accounts are ordinary housekeeping |
 
-## Settled facts that some lessons still contradict
+## More settled facts
 
-Proposed corrections, from the course audit. Each waits for its own lesson edit.
-
-| Fact | Use this | Lessons that still differ |
-|---|---|---|
-| Phishing mail to Maya at 08:40:12, visits at 08:43:51 and 08:44:19 | November 3 | 14.5 dates the mail November 5, 08:41:02, and the visits November 5 |
-| Portal reachable through the VPN only | After the reopening on Nov 6 the portal is on the internet: 203.0.113.77 reaches it on Nov 7, 08:15:03 (16.5) | 18.4 and 19.1 count control C1, portal only through the VPN, as tested on Nov 6. In 18.4 the fix for Log4Shell goes on the rebuilt server on Nov 7 |
+The portal is on the internet again since it reopened on November 6: 203.0.113.77 reaches it on November 7, 08:15:03 (16.5). Control C1 in 18.4 and 19.1 is its sign-in with a security key, not a VPN.
 
 The names `update.northstar-cdn.example` and `login-northstar.example` pointed at 203.0.113.77 from November 1 and 2 (19.2); both are blocked. 14.1 sizes the proxy log for 180 days of searchable storage, which is a plan: on November 9 the proxy still keeps seven days (17.1).
 
@@ -132,7 +128,7 @@ Sign-in with a security key (16.5, 16.6, 27.1, 27.4): the portal's sign-in page 
 
 1. How did the intruder get in to write the web shell? 16.5 (Try it) names the upload feature as the likely way, with no record that shows it; 27.1 says the entry path is not established. Both agree. The step to administrator is open too.
 2. How did an account named `svc-backup2` survive in IAM, and was it used after November 3? 27.6 hands this to the incident lead. No lesson answers it.
-3. What did counsel answer about the November exports, and who was notified? Pat takes the action to ask on November 4 (16.4), telling counsel and the datasets' owners is marked done, due November 10 (16.6), Jordan sends Rosa the candidate dates in February 2027 (27.5), and Dana's question of March 15, 2027 still waits (28.2). No lesson has the answer, and none may decide whether a law applies.
+3. What did counsel answer about the November exports, and who was notified? Pat briefs counsel on November 4, due 13:45 (16.4), telling counsel and the datasets' owners is marked done, due November 10 (16.6), Jordan sends Rosa the candidate dates in February 2027 (27.5), and Dana's question of March 15, 2027 still waits (28.2). No lesson has the answer, and none may decide whether a law applies.
 4. How was the password of `bcole` taken? 16.3 resets the account and ends its sessions; 17.1 adds its mailbox to the scope, but no lesson has the result.
 5. Was `svc-report-old` disabled? 16.5 asks Joe to do it that day.
 6. The firewall block of 203.0.113.77 didn't cover the new server until Nov 9 (16.6). A request from it reached it on Nov 7, 08:15:03 (16.5). 19.2 uses that request as the address's last sighting; the sharing group's report last saw it on November 6.

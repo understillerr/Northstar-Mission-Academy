@@ -39,4 +39,4 @@ RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 TIMES AND MARKS 2027-01-01 (audit R-16): lesson time 80 to 130 minutes, a line for people who already do this at work, exercise time raised to fit. Times come from the model in tools/build/minutes.py; nobody was timed. Second reader, two rounds. Owner's yes for all modules on a card, 2027-01-01. Not in a release yet.
 FOLDED OUTPUTS 2027-01-01 (audit MF-147): the app folds printed results in Try it; on this page a task, guess or warning that stood inside the fold moved outside it. Commands and outputs unchanged. Second reader in two fresh rounds, points repaired. Owner's yes on a card, 2027-01-02. Not in a release yet.
-OWNER: yes 2027-01-01
+OWNER: yes 2027-01-02

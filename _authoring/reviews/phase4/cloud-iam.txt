@@ -45,4 +45,4 @@ OWN WORK 2027-01-01 (audit R-26 step 3, MF-9): new last part "Write it from blan
 JUDGMENT 1: Fix the policy with its owner, and check the cloud log for deletes without MFA and for access to the outside bucket while the policy was active. (answered by second reader)
 JUDGMENT 2: A checker that accepts BoolIfExists on an Allow that deletes; it fails at 16 of 18 with MISSED. (answered by second reader)
 JUDGMENT 3: Mission 23 wants BoolIfExists on an MFA Deny and this part wants Bool on an Allow; both are right and the page explains it. (answered by second reader)
-OWNER: yes 2027-01-01
+OWNER: yes 2027-01-02

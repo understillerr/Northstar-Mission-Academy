@@ -43,4 +43,4 @@ OWN WORK 2027-01-01 (audit R-26 step 3, MF-9): new last part "Write it from blan
 JUDGMENT 1: Ask who used platform-admin on the morning of December 10, replace that credential, have Pat stop or accept the early copy, replace the secrets read in the practice night and search the database log for their use. (answered by second reader)
 JUDGMENT 2: A policy that selects every Pod and then lets somebody in, counted as default deny; it is refused, also in the form with an empty rule. (answered by second reader)
 JUDGMENT 3: The copy of December 15 agrees with the Mission 24 briefing; Lesson 24.3 now names nobody as the maker of jdoe-debug, as this lesson does. (answered by second reader)
-OWNER: yes 2027-01-01
+OWNER: yes 2027-01-02

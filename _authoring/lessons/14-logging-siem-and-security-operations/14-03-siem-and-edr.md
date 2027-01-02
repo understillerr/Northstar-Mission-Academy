@@ -121,10 +121,10 @@ The picture sets the three sensors' views side by side: one row per sensor, one 
 The first three lines show each sensor's view on its own (`IDE` is the first three letters of "identity"):
 
 - **Identity** saw how the attacker got in (steps 1 and 2: the failed sign-ins on the domain controller `dc01`, then the push sign-in at the identity provider, `idp`) and nothing after.
-- **EDR** saw what ran on ws07 (steps 3, 4 and 6), including the program and the files. It didn't report the five-minute beacon pattern (step 5), which only shows up across many connections over time. Many EDR products, and Sysmon's network connection event (Event ID 3, off by default), can record every connection a process makes, so the raw material may be on the endpoint too; whether anything spots the rhythm depends on the product. In this example the EDR reported only the first connection, and NDR is the sensor built to analyze timing across all of them.
+- **EDR** saw what ran on ws07 (steps 3, 4 and 6), including the program and the files. It didn't report the five-minute beacon pattern (step 5), which only shows up across many connections over time. Many EDR products, and Sysmon's network connection event (Event ID 3, off by default), can record every connection a process makes, so the raw material may be on the endpoint too. In this example the EDR reported only the first connection, and NDR is the sensor built to analyze timing.
 - **NDR** saw the traffic (steps 4, 5 and 6), including the beacon and the 1.9 GB upload, but only as `10.20.30.71`, with no user and no program.
 
-The merged timeline, sorted by time, tells the whole story in eight lines: phished sign-in, malicious attachment, command channel, beacon, theft. Notice that step 4 appears twice, once from each side, which is how a SIEM joins the two views: the same destination at the same time. Real sensors' clocks rarely agree to the second (the clock offset from [DHCP, ICMP and NTP](lesson:dhcp-icmp-ntp)), so a real join allows a short window rather than demanding identical timestamps. Notice also the join an analyst still has to make by hand: NDR's `10.20.30.71` is EDR's `ws07`, which you'd confirm from the DHCP lease log from [DHCP, ICMP and NTP](lesson:dhcp-icmp-ntp). Adding that mapping automatically is called enrichment, and good SIEMs do it at ingestion.
+The merged timeline, sorted by time, tells the whole story in eight lines: phished sign-in, malicious attachment, command channel, beacon, theft. Step 4 appears twice, which is how a SIEM joins the two views: the same destination at the same time. Real sensors' clocks rarely agree to the second (the clock offset from [DHCP, ICMP and NTP](lesson:dhcp-icmp-ntp)), so a real join allows a short window rather than demanding identical timestamps. One join an analyst still makes by hand: NDR's `10.20.30.71` is EDR's `ws07`, which you'd confirm from the DHCP lease log from [DHCP, ICMP and NTP](lesson:dhcp-icmp-ntp). Adding that mapping automatically is called enrichment, and good SIEMs do it at ingestion.
 
 ### Check your understanding
 
@@ -261,7 +261,7 @@ sudo bash ./wazuh-install.sh -a
 sudo tar -O -xvf wazuh-install-files.tar wazuh-install-files/wazuh-passwords.txt
 ```
 
-The first command downloads the installation assistant, and `less` lets you read what you are about to run as root before you run it. The third command installs the indexer, server and dashboard on this one machine; it takes several minutes and prints the `admin` password in its summary at the end. The last command prints all generated passwords from the archive the installer created; store them somewhere safe and delete the archive when you're done. This route gives you generated passwords instead of public ones, which is its advantage. To remove Wazuh later, run the installation assistant again with `-u`.
+The first command downloads the installation assistant, and `less` lets you read what you are about to run as root before you run it. The third command installs the indexer, server and dashboard on this one machine; it takes several minutes and prints the `admin` password in its summary at the end. The last command prints all generated passwords from the archive the installer created; store them somewhere safe and delete the archive when you're done. To remove Wazuh later, run the installation assistant again with `-u`.
 
 Either way, you then open `https://<the VM's address>` in a browser on your PC, accept the self-signed certificate warning (expected in a lab) and sign in as `admin`.
 
@@ -556,7 +556,7 @@ msDS-ManagedServiceAccount           NOT covered
 msDS-DelegatedManagedServiceAccount  NOT covered
 ```
 
-Three entries apply only to the domain object, among them the extended-rights entries a DCSync detection needs ([Attacking and defending Active Directory](lesson:ad-attacks)). Two reach down, but only to organizational units. Nothing audits writes to users, groups, computers or service accounts, so even with Directory Service Access on, changing an account writes no 4662. Fixing both is a Tier 0 change, not a read: an audit policy GPO on the Domain Controllers OU and six SACL entries, as Microsoft's page describes; then rerun the scripts.
+Three entries apply only to the domain object, among them the extended-rights entries a DCSync detection needs ([Attacking and defending Active Directory](lesson:ad-attacks)). Two reach down, but only to organizational units. Nothing audits writes to users, groups, computers or service accounts, so even with Directory Service Access on, changing an account writes no 4662. Fixing both is a Tier 0 change, not a read: an audit policy GPO on the Domain Controllers OU and six SACL entries, as Microsoft's page describes; then rerun the scripts. `covered` means only that some write right is audited, even for one attribute. Microsoft's entries have Full Control without List contents, Read all properties and Read permissions; compare each new entry with that.
 
 ### Check your understanding
 

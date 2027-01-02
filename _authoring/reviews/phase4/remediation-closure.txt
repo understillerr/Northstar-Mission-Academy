@@ -49,4 +49,4 @@ OWN WORK 2027-01-01 (audit R-26 step 3, MF-9): new last part "Write it from blan
 JUDGMENT 1: Retest the hosts nobody checked, escalate what is overdue, and search the exposed period of portal01 for use of the flaw; a trace goes to the incident lead. (answered by second reader)
 JUDGMENT 2: A program that closes a finding after one clean host, or on a scan whose login failed; both fail at 4 of 8. (answered by second reader)
 JUDGMENT 3: Lesson 18.4 uses the same F1, F2, C1 and dates; the deadline differed and was repaired there. CASE.md and Lesson 16.5 agree on the rebuild. (answered by second reader)
-OWNER: yes 2027-01-01
+OWNER: yes 2027-01-02
