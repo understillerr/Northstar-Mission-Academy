@@ -367,6 +367,7 @@ class PrintedCode(unittest.TestCase):
 # Originals that are not named setup-mission-*: file under tools/lab -> (module, what the page calls it)
 OTHER_ORIGINALS = {
     'mission14-reference/live14.py': ('14', 'live14.py'),
+    'mission16-reference/recovery16.py': ('16', 'recovery16.py'),
     'mission8-reference/tests/test_contract.py': ('8', 'test_contract.py'),
 }
 # Run in an empty folder, with a fixed seed: file -> (arguments, what else it needs). No root, no network, no namespaces.
@@ -383,6 +384,7 @@ RUN.update({
     'setup-mission-28.py': ('make --seed 8 --out state', ('git', 'write:/tmp/northstar-m28-make-')),
     'setup-mission-C.py': ('pairs', ()),
     'mission14-reference/live14.py': ('make --seed 8 --out state', ()),
+    'mission16-reference/recovery16.py': ('make --seed 8 --out recovery', ()),
 })
 COMPARED_ONLY = {
     'setup-mission-3.sh': 'it needs root and systemd: it writes to /opt and /etc',

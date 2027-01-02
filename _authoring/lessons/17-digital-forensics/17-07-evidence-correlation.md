@@ -5,7 +5,7 @@ module: 17
 uses: []
 concepts:
   - Correlation and reproducibility
-minutes: 95
+minutes: 135
 status: reviewed
 verified: 2026-11-08
 ---
@@ -297,6 +297,8 @@ Claim: stage-0311.tar left files02 -> unresolved; no transfer evidence supplied
 
 Notice what's missing: no row shows `stage-0311.tar` arriving on another machine. The portal exports happened earlier, and the archive is a later object on files02. Reusing the attacker's address or seeing a large byte count wouldn't identify a transferred file. Keep the archive question unresolved and request files02's address mapping, sensor coverage and transfer or destination records for the right interval.
 
+Two mailbox searches, a sign-in and a workstation are missing too, so say why. [Handling evidence you can defend](lesson:evidence-handling) added the mailboxes of `tgray` and `bcole` to the scope, and these records hold no result for either. Theo's account has a row, the export A2, but nothing shows how the password was taken. For `bcole` there isn't even a row for the sign-in from 203.0.113.77 on November 4 at 12:31:02 UTC. How that password was taken stays open too: write both down as gaps, not as "nothing found". Theo's workstation ws09 is the other case. It opened the lookalike page. Its process list was read on November 4 and showed no unknown process, no new task and no connection to 203.0.113.77. That's a result to report, with its limit: it doesn't prove that ws09 is clean.
+
 The hash check means something just as narrow. It detects a change relative to the stored baseline. If an examiner edits both the data and its baseline, this simple local check can't authenticate the earlier version. Preserve originals and baseline records separately, and label derived experiments as derived. The third Try it makes a new baseline only for a deliberately reordered teaching copy.
 
 ### Repeatable computation and defensible interpretation
@@ -360,7 +362,7 @@ Our teaching merger starts after extraction, with small normalized JSON records.
 
 ## Try it
 
-This exercise takes about 60 minutes. Work in `~/m17lab/correlation` after the worked examples. If `merge.py`, `records.jsonl` or `timeline.jsonl` is missing, run the worked examples' blocks again first; the first one rewrites the inputs and the timeline. Every part writes derived files under new names with `>`, so you can repeat a part safely, and none of them changes `records.jsonl`, `records.sha256` or `clocks.json`. To start the Try it over, delete the derived files (`rm clocks-zero.json uncorrected* changed* reordered* finding.txt shared-event.jsonl uncertainty.json measure-offset.py order-check.py order-note.txt`); the worked example's files stay. The exact results are in "Try it answers" at the end of the lesson, so run each part before you look.
+Parts 1 to 5 take about 60 minutes, and Part 6, in a folder of its own, 30 to 45 minutes more. Work in `~/m17lab/correlation` for Parts 1 to 5, after the worked examples. If `merge.py`, `records.jsonl` or `timeline.jsonl` is missing, run the worked examples' blocks again first; the first one rewrites the inputs and the timeline. Every part writes derived files under new names with `>`, so you can repeat a part safely, and none of them changes `records.jsonl`, `records.sha256` or `clocks.json`. To start the Try it over, delete the derived files (`rm clocks-zero.json uncorrected* changed* reordered* finding.txt shared-event.jsonl uncertainty.json measure-offset.py order-check.py order-note.txt`); the worked example's files stay. The exact results are in "Try it answers" at the end of the lesson, so run each part before you look.
 
 **Part 1: Remove the clock correction in a derived run**
 
@@ -582,6 +584,204 @@ Expected: two lines from the measurement, the record in `uncertainty.json`, then
 
 If it differs: `STOP: timeline differs from the one the analysis log records` means `timeline.jsonl` or `analysis-log.json` didn't come from the same default run; run `python3 merge.py` and repeat the block. A `FileNotFoundError` names a file from the worked example's first block; run that block again. If a verdict differs from the answer, `uncertainty.json` was edited after the measurement; repeat the block, which rewrites it.
 
+**Part 6: Write it from blank: a timeline that says what it can't place.**
+
+Purpose: write the program an examiner needs when several clocks are involved: it applies the documented corrections, states the uncertainty of every time, and refuses the records it has no basis to place. Mission 17 asks for a small timeline with one clock that ran fast; this program is the first step to it, on another case and with other rules.
+
+Do: start from an empty file and type the code yourself. You may look at `merge.py` and `order-check.py` in this lesson and at Python's own help; don't paste from them, and don't ask an AI assistant to write it, because the point is to find out what you can produce alone. Compare with "Check your answers" only when you're done. Allow 30 to 45 minutes. Python's standard library is enough.
+
+`merge.py` stops at the first time without an offset, and it keeps a source nobody measured with a correction of 0. Your program decides both differently, so read the rules closely. Write `place.py`, run as `python3 place.py FOLDER`. FOLDER holds two files:
+
+- `records.jsonl`: one JSON object on each line with `source`, `ref`, `time` and `detail`, all text. Times that can be read are whole seconds.
+- `clocks.json`: one JSON object with an entry for each source whose clock was measured. `fast_seconds` is how far the clock ran ahead of the true time, so a clock that ran behind has a negative number. `uncertainty_seconds` is a whole number, and `basis` says how the error was measured.
+
+What it does:
+
+- A record can be placed when its time can be read, the time has an offset or a `Z`, and its source has an entry in `clocks.json` whose `basis` isn't empty. Its place is the corrected time in UTC.
+- It prints one line for each placed record, the earliest first; records of the same second are ordered by `source:ref`. A line has five parts with one space between them: the time, `+/-` with the uncertainty of its source, `source:ref`, a word about the order, and the detail. Example: `2026-11-18T08:43:54Z +/-5 door:D1 open badge 17 opened the server room`.
+- The word is about the record and the line above it: `first` on the first line; `open` if both show the same second, or if they come from two sources and the gap between them is no larger than their two uncertainties together; otherwise `sure`. Two records of one source share one clock, so any gap between them is enough.
+- After that, it prints one line for each record it can't place, ordered by `source:ref`: `NOT PLACED`, `source:ref` and the reason. The reason is the first of these that fits: `bad time` if the time can't be read, `no offset`, or `no measured clock`.
+- It exits with 0 if every record was placed and with 1 if at least one wasn't. If it didn't get exactly one argument, or can't read one of the two files as JSON, it prints a message to standard error, prints nothing else and exits with 2.
+
+This block writes a small made-up case, which has nothing to do with November 3. Place two of its records by hand before you write code:
+
+**Linux**
+
+```bash
+# Make a folder for this part with a folder for the case, and move into it (-p: no error if it exists)
+mkdir -p ~/m17own/case && cd ~/m17own
+# Write clocks.json: the clock errors that were measured, and one that somebody only guessed
+cat > case/clocks.json <<'EOF'
+{"proxy":   {"fast_seconds": 120, "uncertainty_seconds": 1, "basis": "one test request, read against a reference clock"},
+ "door":    {"fast_seconds": -45, "uncertainty_seconds": 5, "basis": "display compared with a reference clock"},
+ "portal":  {"fast_seconds": 0, "uncertainty_seconds": 2, "basis": "one test sign-in, read against a reference clock"},
+ "browser": {"fast_seconds": 0, "uncertainty_seconds": 1, "basis": "time service log of the workstation"},
+ "camera":  {"fast_seconds": 30, "uncertainty_seconds": 1, "basis": ""}}
+EOF
+# Write records.jsonl: eight records from six sources (<<'EOF': text taken exactly as typed)
+cat > case/records.jsonl <<'EOF'
+{"source": "proxy", "ref": "P2", "time": "2026-11-18T08:46:44Z", "detail": "ws40 POST files.example"}
+{"source": "door", "ref": "D1", "time": "2026-11-18T08:43:09Z", "detail": "badge 17 opened the server room"}
+{"source": "proxy", "ref": "P1", "time": "2026-11-18T08:45:51Z", "detail": "ws40 GET files.example"}
+{"source": "portal", "ref": "A1", "time": "2026-11-18T01:44:40-07:00", "detail": "export under rkhan"}
+{"source": "vpn", "ref": "V1", "time": "2026-11-18T08:40:00Z", "detail": "rkhan connected"}
+{"source": "browser", "ref": "B1", "time": "2026-11-18T08:43:52", "detail": "visit to files.example"}
+{"source": "camera", "ref": "C1", "time": "2026-11-18T08:44:02Z", "detail": "a person at the server room"}
+{"source": "portal", "ref": "A2", "time": "18/11/2026 08:50", "detail": "note typed by the help desk"}
+EOF
+# Write check-place.py: runs your program on the case above and on further cases it makes itself
+cat > check-place.py <<'PY'
+"""Test place.py (Lesson 17.7, Part 6). It changes nothing outside a temporary folder."""
+import json, os, random, shutil, subprocess, sys, tempfile
+from datetime import datetime, timedelta, timezone
+
+PROGRAM = os.path.abspath('place.py')
+PARTS = ('time', 'uncertainty', 'source:ref', 'word about the order', 'detail')
+# What the case on the page must give
+CASE = '''2026-11-18T08:43:51Z +/-1 proxy:P1 first ws40 GET files.example
+2026-11-18T08:43:54Z +/-5 door:D1 open badge 17 opened the server room
+2026-11-18T08:44:40Z +/-2 portal:A1 sure export under rkhan
+2026-11-18T08:44:44Z +/-1 proxy:P2 sure ws40 POST files.example
+NOT PLACED browser:B1 no offset
+NOT PLACED camera:C1 no measured clock
+NOT PLACED portal:A2 bad time
+NOT PLACED vpn:V1 no measured clock'''
+
+def compare(got, want):
+    """What kind of thing is wrong in the first wrong line, or None."""
+    got, want = got.splitlines(), want.splitlines()
+    for n, (g, w) in enumerate(zip(got, want), 1):
+        if g == w:
+            continue
+        if g.startswith('NOT PLACED') != w.startswith('NOT PLACED'):
+            return 'line %d: a record is placed that can\'t be, or the other way around' % n
+        if sorted(got) == sorted(want):
+            return 'the lines are right, but their order is not (see line %d)' % n
+        if w.startswith('NOT PLACED'):
+            return 'line %d: the reference or the reason is not right' % n
+        a, b = g.split(' ', 4), w.split(' ', 4)
+        if len(a) != 5:
+            return 'line %d does not have five parts with one space between them' % n
+        return 'line %d: the %s is not right' % (n, PARTS[[x == y for x, y in zip(a, b)].index(False)])
+    if len(got) != len(want):
+        return '%d lines, and there must be %d' % (len(got), len(want))
+
+def problem(args, status, want):
+    """Run the program and say what is wrong, or None."""
+    try:
+        r = subprocess.run([sys.executable, PROGRAM] + args, stdin=subprocess.DEVNULL, capture_output=True, timeout=5)
+    except subprocess.TimeoutExpired:
+        sys.exit('FAIL  place.py was still running after 5 seconds: look for a loop that never ends')
+    out, err = r.stdout.decode('utf-8', 'replace'), r.stderr.decode('utf-8', 'replace')
+    if 'Traceback' in err or 'SyntaxError' in err or 'IndentationError' in err:
+        return 'Python stopped with: ' + err.strip().splitlines()[-1][:150]
+    wrong = compare(out, want)
+    if wrong:
+        return wrong
+    if r.returncode != status:
+        return 'exit status %d, and it must be %d' % (r.returncode, status)
+    if status == 2 and not err.strip():
+        return 'no message on standard error'
+
+def further(rnd, kind, folder):
+    """Write one more case. Returns the exit status and the output it must give."""
+    names = rnd.sample(['alarm', 'dns', 'files', 'mail', 'portal', 'proxy', 'vpn'], 5)
+    clocks = {n: {'fast_seconds': rnd.choice([-3700, -61, -8, 7, 95, 4000]) if kind == 'clocks that ran fast or slow' else 0,
+                  'uncertainty_seconds': rnd.randint(1, 20), 'basis': 'test event %d' % rnd.randint(1, 9)} for n in names[:4]}
+    records, lines, count = [], [], {}
+    def record(source, time):
+        count[source] = count.get(source, 0) + 1
+        records.append({'source': source, 'ref': 'R%d' % count[source], 'time': time, 'detail': 'event  %d: a=b' % rnd.randint(1, 99)})
+        return '%s:R%d' % (source, count[source]), records[-1]['detail']
+    def written(source, moment):
+        offset = timezone(timedelta(minutes=rnd.choice([0, -420, 120, 330])))
+        text = (moment + timedelta(seconds=clocks[source]['fast_seconds'])).astimezone(offset).isoformat()
+        return text.replace('+00:00', 'Z')
+    moment, before = datetime(2026, 11, rnd.randint(18, 27), 21, rnd.randint(0, 59), 7, tzinfo=timezone.utc), None
+    for _ in range(9):
+        source = rnd.choice(names[:4])
+        reach = clocks[source]['uncertainty_seconds'] + (clocks[before]['uncertainty_seconds'] if before else 0)
+        near = rnd.random() < (0.7 if kind == 'records close to each other' else 0.2)
+        # Sometimes the record shows the same second as the one before it, from the same source or from a later name
+        same = kind == 'records close to each other' and before and source >= before and rnd.random() < 0.5
+        if before and not same:
+            moment += timedelta(seconds=rnd.choice([1, reach]) if near else reach + rnd.choice([1, 2, 400, 9000]))
+        word = 'first' if not before else 'open' if same or near and source != before else 'sure'
+        label, detail = record(source, written(source, moment))
+        lines.append(' '.join([moment.strftime('%Y-%m-%dT%H:%M:%SZ'), '+/-%d' % clocks[source]['uncertainty_seconds'], label, word, detail]))
+        before = source
+    lost = []
+    if kind == 'records that cannot be placed':
+        clocks['camera'] = {'fast_seconds': 5, 'uncertainty_seconds': 1, 'basis': ''}
+        for source, time, reason in ((names[0], rnd.choice(['', 'unknown', '2026-11-18T25:10:00Z']), 'bad time'), (names[1], '2026-11-18T07:00:00', 'no offset'),
+                                     (names[4], '2026-11-18T07:00:00+02:00', 'no measured clock'), ('camera', '2026-11-18T07:00:00Z', 'no measured clock'),
+                                     ('camera', '2026-11-18T07:00:00', 'no offset'), (names[4], 'yesterday', 'bad time')):
+            lost.append('NOT PLACED %s %s' % (record(source, time)[0], reason))
+    rnd.shuffle(records)
+    with open(os.path.join(folder, 'records.jsonl'), 'w') as f:
+        f.writelines(json.dumps(r) + '\n' for r in records)
+    with open(os.path.join(folder, 'clocks.json'), 'w') as f:
+        json.dump(clocks, f)
+    return 1 if lost else 0, '\n'.join(lines + sorted(lost))
+
+def main():
+    if not os.path.isfile(PROGRAM):
+        sys.exit('FAIL  there is no place.py in this folder yet')
+    if not os.path.getsize(PROGRAM):
+        sys.exit('FAIL  place.py is empty')
+    if not all(os.path.isfile(os.path.join('case', n)) for n in ('records.jsonl', 'clocks.json')):
+        sys.exit('FAIL  the folder case is not complete: run the block that writes it again')
+    tmp = tempfile.mkdtemp()
+    try:
+        missing = damaged = None
+        for name in ('clocks.json', 'records.jsonl'):
+            folder = os.path.join(tmp, name)
+            shutil.copytree('case', folder)
+            with open(os.path.join(folder, name), 'a') as f:
+                f.write('{"source": "proxy", "ref":\n')
+            damaged = damaged or problem([folder], 2, '')
+            os.remove(os.path.join(folder, name))
+            missing = missing or problem([folder], 2, '')
+        results = [('not exactly one argument: status 2', problem([], 2, '') or problem(['case', 'case'], 2, '')),
+                   ('a case with one file missing: status 2', missing),
+                   ('a case with a damaged file: status 2', damaged),
+                   ('the case on the page', problem(['case'], 1, CASE))]
+        rnd = random.Random(1707)
+        for kind in ('clocks that were right', 'clocks that ran fast or slow', 'records close to each other', 'records that cannot be placed'):
+            wrong = None
+            for n in range(6):
+                folder = os.path.join(tmp, '%s %d' % (kind, n))
+                os.mkdir(folder)
+                status, want = further(rnd, kind, folder)
+                wrong = wrong or problem([folder], status, want)
+            results.append(('6 further cases, %s' % kind, wrong))
+    finally:
+        shutil.rmtree(tmp)
+    for name, w in results:
+        print('FAIL  %s: %s' % (name, w) if w else 'PASS  %s' % name)
+    good = sum(not w for _, w in results)
+    print('%d of %d passed' % (good, len(results)))
+    sys.exit(0 if good == len(results) else 1)
+
+main()
+PY
+```
+
+Run the checker once before you have written a line, then write `place.py` and run it until everything passes:
+
+**Linux**
+
+```bash
+# Go to this part's folder
+cd ~/m17own
+# Test your program
+python3 check-place.py
+```
+
+Expected: the first run prints `FAIL  there is no place.py in this folder yet`. When your program is right, the last line is `8 of 8 passed`. Note which line held out longest, because that is what to practice.
+
+If it differs: each `FAIL` names the first part that's wrong, and your own run on the folder `case` shows you the line. A wrong time only in "clocks that ran fast or slow" means the correction goes in the wrong direction, which two minutes on paper settle: a clock that runs fast shows a later time than the true one. A wrong word about the order often means you compared with the next line, or before the records were corrected and sorted. If a case with a damaged file prints part of a timeline, read both files completely before you print anything. If the timeline is right but the exit status isn't, check what your program does after its last line.
+
 ## Summary
 
 - Combine sources while retaining original times, source references and provenance limits.
@@ -591,7 +791,7 @@ If it differs: `STOP: timeline differs from the one the analysis log records` me
 - Keep observations and inferences labeled, with reasons for confidence.
 - Record inputs, tool bytes, arguments, environment and outputs in the analysis log.
 - Repeat the computation and review its assumptions separately.
-- Leave unsupported transfer claims unresolved and request specific missing evidence.
+- Leave unsupported transfer claims unresolved and request specific missing evidence. Name the accounts and computers in scope that have no row, and say whether nothing was found or no result exists.
 
 ### Key terms
 
@@ -647,6 +847,64 @@ If it differs: `STOP: timeline differs from the one the analysis log records` me
     ```
 
     A defensible rewrite: "The proxy GET (proxy-retimed:P1) and the browser visit (browser:B1) are stamped 0.208 s apart; the proxy logs whole seconds and its measured uncertainty is 1 s, so their order is unresolved. The lims-samples export (portal:A2) is stamped 115 s before the creation of stage-0311.tar (files02:F1); neither clock was measured, so the export came first only if the two clocks' errors total less than 115 s. Request next: time-sync and time-change records for ws21, the proxy, the portal and files02 for November 3 and 4, and an offset measurement for each." The note doesn't say the events were simultaneous, and it doesn't treat 10 or 60 seconds as a finding. The 1 s figure rests on one shared event measured a day after the incident rows, so it fails if the proxy's clock was stepped or drifted in between.
+
+6. This program passes all eight lines. **It decides first whether a record can be placed, and only then corrects, sorts and compares.**
+
+**Linux**
+
+```python
+"""place.py FOLDER: one corrected UTC timeline, and the records that have no place in it."""
+import json, os, sys
+from datetime import datetime, timedelta, timezone
+
+def why_not(record, clocks):
+    """The reason a record can't be placed, or None."""
+    try:
+        moment = datetime.fromisoformat(record['time'])
+    except ValueError:
+        return 'bad time'
+    if moment.utcoffset() is None:
+        return 'no offset'
+    if not clocks.get(record['source'], {}).get('basis'):
+        return 'no measured clock'
+
+if len(sys.argv) != 2:
+    print('usage: place.py FOLDER', file=sys.stderr)
+    sys.exit(2)
+try:
+    with open(os.path.join(sys.argv[1], 'clocks.json')) as f:
+        clocks = json.load(f)
+    with open(os.path.join(sys.argv[1], 'records.jsonl')) as f:
+        records = [json.loads(line) for line in f]
+except (OSError, ValueError) as err:
+    print('cannot read the case: %s' % err, file=sys.stderr)
+    sys.exit(2)
+
+placed, lost = [], []
+for r in records:
+    label, reason = '%s:%s' % (r['source'], r['ref']), why_not(r, clocks)
+    if reason:
+        lost.append('NOT PLACED %s %s' % (label, reason))
+        continue
+    clock = clocks[r['source']]
+    true = datetime.fromisoformat(r['time']).astimezone(timezone.utc) - timedelta(seconds=clock['fast_seconds'])
+    placed.append((true, label, r['source'], clock['uncertainty_seconds'], r['detail']))
+
+before = None
+for row in sorted(placed):
+    true, label, source, plus_minus, detail = row
+    word = 'sure' if before else 'first'
+    gap = (true - before[0]).total_seconds() if before else None
+    if before and (gap == 0 or source != before[2] and gap <= plus_minus + before[3]):
+        word = 'open'
+    print('%s +/-%d %s %s %s' % (true.strftime('%Y-%m-%dT%H:%M:%SZ'), plus_minus, label, word, detail))
+    before = row
+for line in sorted(lost):
+    print(line)
+sys.exit(1 if lost else 0)
+```
+
+The sort comes after the correction, and each word compares a record with the placed record above it, so a corrected time can't keep its old neighbor. Two records of the same second are `open` even when they share a clock: they're printed in the order of their references, which says nothing about which came first. `why_not` gives no time to a record without a basis for one, and the record still appears in the output, so a reader sees the gap. Another good solution adds the reason to each record and prints both groups from one list. The common wrong one gives a source without a measurement a correction of 0 and an uncertainty of 0: the camera and the VPN then look more exact than the clocks somebody measured. `merge.py` also uses 0, but it writes the missing basis into the row; a timeline that drops that note claims too much. Even here, `+/-5` is only as good as the measurement behind it, and it holds for the day on which the clock was read. The word compares only neighbors, so a record with a large uncertainty can still overlap one further away.
 
 ## Sources and further reading
 

@@ -1,0 +1,21 @@
+{
+ "module": "16",
+ "lesson": "incident-scoping",
+ "part": "Part 9: Write it from blank: where an address or account was, and when.",
+ "workdir": "~/m16own",
+ "answer": "activity.py",
+ "check": "python3 check-activity.py",
+ "wrong": [
+  "wrong-missing-leases-are-none.py",
+  "wrong-network-without-the-dot.py",
+  "wrong-never-ends.py",
+  "wrong-newest-by-line.py",
+  "wrong-no-lease-is-outside.py",
+  "wrong-part-of-a-name.py",
+  "wrong-release-ignored.py",
+  "wrong-sorted-as-text.py",
+  "wrong-sorted-by-time-only.py",
+  "wrong-third-argument-accepted.py"
+ ],
+ "needs": []
+}

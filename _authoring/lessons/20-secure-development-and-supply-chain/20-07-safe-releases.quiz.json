@@ -378,6 +378,35 @@
         "expected": "Send it back, then approve the corrected record. The approver is now separate from the author, but the record still names the build that renames the column. It must name the rebuilt plan B build, tested in the separated staging, and version 2 of the detection rule must be live before the window. Rollback plan: if exports fail or the large-export rule stops matching during the window, redeploy 1.3.0 by digest; no schema rollback is needed because count is kept. The contract step gets its own change record later.",
         "explanation": "Decision, reasons, rollback plan and its trigger."
       }
+    ],
+    "Part 7: Write it from blank: a release gate": [
+      {
+        "type": "fill",
+        "prompt": "What is the checker's last line when your gate.py is right?",
+        "accepted": [
+          "41 of 41 cases hold",
+          "41 of 41"
+        ],
+        "explanation": "The first case is the sample; the others are made new on each run."
+      },
+      {
+        "type": "choice",
+        "prompt": "A gate reads the policy with .get and an empty list as the default. What goes wrong?",
+        "options": [
+          "It crashes when a record has no approvals",
+          "It stops every release on a freeze day",
+          "It says GO when the policy has lost its list of tests",
+          "It counts one person's two approvals twice"
+        ],
+        "answer": 2,
+        "explanation": "No list means no test to ask for. A gate that can't read its rules must refuse with status 2."
+      },
+      {
+        "type": "self",
+        "prompt": "How many runs did it take, and which case held out longest?",
+        "expected": "Per learner. The last line should read 41 of 41 cases hold. The case that held out longest is the one to practice.",
+        "explanation": "The sample solution is under Check your answers."
+      }
     ]
   }
 }

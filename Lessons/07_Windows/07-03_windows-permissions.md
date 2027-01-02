@@ -597,7 +597,7 @@ icacls C:\NorthstarLab\Reports\Q3\results.txt
 
 On a clean Windows 11 Pro 26H2 test VM (November 12, 2026), in an Administrator window, the last two commands printed this (the first command's two lines are left out):
 
-```text
+```text keep-open
 C:\NorthstarLab\Reports\Q3 NSLAB-PC\nslab-user:(DENY)(W)
                            NSLAB-PC\nslab-user:(OI)(CI)(R)
                            BUILTIN\Administrators:(OI)(CI)(F)

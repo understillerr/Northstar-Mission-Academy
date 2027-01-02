@@ -627,7 +627,7 @@
     if (isAnswerPlace(String(place))) return answerPlace(idx, String(place).split('|'));
     const p = String(place).split('|'), l = p[0] === 'lesson' && own(idx.bySlug, p[1]) ? idx.bySlug[p[1]] : null, m = p[0] === 'module' && own(idx.byModule, p[1]) ? idx.byModule[p[1]] : null;
     const cap = p[0] === 'capstone' && own(idx.byWriteup || {}, 'c' + p[1]), nr = Number(p[3]) + 1;
-    const at = l ? 'Lesson ' + l.number : m ? m.mission.title : p[0] === 'capstone' ? 'Capstone ' + p[1] : p[0] === 'portfolio' ? 'Portfolio' : p.slice(0, 2).join(' ');
+    const at = l ? 'Lesson ' + l.number : m ? m.mission.title : p[0] === 'capstone' ? (cap ? idx.byWriteup['c' + p[1]].label : 'Capstone ' + p[1]) : p[0] === 'portfolio' ? 'Portfolio' : p.slice(0, 2).join(' ');
     const what = p[2] === 'notes' ? 'notes' : p[2] === 'tables' ? 'table ' + nr : p[2] === 'handin' ? 'hand-in box ' + nr : p[2] === 'writeup' ? 'write-up, ' + p[3] : p[0] === 'portfolio' ? p[1] : '';
     const route = l ? 'lesson/' + p[1] : m ? (p[2] === 'writeup' ? 'writeup/' : 'mission/') + p[1] : cap ? 'writeup/c' + p[1] : p[0] === 'portfolio' ? 'portfolio' : null;
     return { text: at + (what ? ', ' + what : ''), route: route };
@@ -789,13 +789,14 @@
       (!last || open ? btn('mission-handin', 'Mark ' + (open && list.length > 1 ? 'latest attempt ' : '') + 'handed in', open || hasDraft(ctx.progress, m.number) ? ' primary' : '') : '') +
       (st.state === 'handed in' ? btn('mission-undo', 'Undo handed in') : '') + '</p>';
   }
+  function folderMark(name) { return esc(name).replace(/_/g, '_<wbr>'); } // a long folder name may go on after an underscore: no word is cut
   function handinCard(ctx, m) {
     const items = handinItems(ctx.idx.A.docs[m.mission.doc].text), box = handinOf(ctx.progress, m.number);
     if (!items.length) return '';
     const n = m.number, folder = handInFolder(m);
     return '<section class="card handin-box" id="my-handin"><p class="kicker">Your hand-in</p><h2>Write your hand-in here</h2>' +
-      '<p class="small">One box for each item above. It saves as you type and shows under My work on the ' + esc(moduleName(m)) + ' page. Save to course folder writes it into My_Work\\' +
-      esc(folder) + ' as ' + esc(handinFile(m)) + '. Program and data files you make in WSL (.py, .json and the like) stay in your lab folder: paste their output, or say where they are.</p>' +
+      '<p class="small">One box for each item above. It saves as you type and shows under My work on the ' + esc(moduleName(m)) + ' page. Save to course folder writes it into My_Work\\<wbr>' +
+      folderMark(folder) + ' as ' + esc(handinFile(m)) + '. Program and data files you make in WSL (.py, .json and the like) stay in your lab folder: paste their output, or say where they are.</p>' +
       items.map(function (it, i) {
         const id = 'hi-' + esc(n) + '-' + i;
         return '<div class="hi-item"><label for="' + id + '"><span class="hi-num">' + (i + 1) + '</span> ' + esc(it.label) + '</label>' +
@@ -1253,9 +1254,11 @@
     const noCase = (tr ? tr.cases : idx.cases || []).filter(function (c) { return here(idx.byModule[c.module]) && !caseDone(idx, progress, c); });
     if (open.length && noTest.indexOf(open[0]) >= 0) return { kind: 'test', main: testOf(open[0]), also: mission(open[0]), lesson: null, module: open[0], optional: optional, open: open.length, noCase: noCase };
     if (open.length) return { kind: 'mission', main: ['mission/' + open[0].number, 'Continue: ' + open[0].mission.title], also: null, lesson: null, module: open[0], optional: optional, open: open.length, noCase: noCase };
-    // what the portfolio still misses: the track's own project, or every capstone
+    // what the portfolio still misses: the track's own project, or every capstone. A portfolio package is finished work, so
+    // it never holds up a learner of the whole course (MF-8).
     const t = tr && idx.C.tracks.filter(function (x) { return x.id === tr.id; })[0], pr = t && t.project;
-    const goals = !tr ? idx.capstones : pr.capstone ? idx.capstones.filter(function (c) { return c.number === 'c' + pr.capstone; })
+    const fresh = idx.capstones.filter(function (c) { return !c.pack; }), range = function (c) { return c.sections.length > 0; };   // the range asks for every Mission: last
+    const goals = !tr ? fresh.filter(function (c) { return !range(c); }).concat(fresh.filter(range)) : pr.capstone ? idx.capstones.filter(function (c) { return c.number === 'c' + pr.capstone; })
       : (pr.missions || []).map(function (n) { return idx.byModule[n]; }).filter(function (m) { return m && m.mission.doc && here(m); });
     // Missions of the track's project in a module set aside, without a write-up marked ready: then the project is not ready.
     const away = tr && !pr.capstone ? (pr.missions || []).map(function (n) { return idx.byModule[n]; }).filter(function (m) { return m && m.mission.doc && !here(m) && !writeupOf(progress, m.number).ready; }) : [];
@@ -1788,6 +1791,122 @@
     });
     return { html: out, rest: tb.filter(function (b) { return !used[b.id]; }) };
   }
+  // MF-147 (January 1, 2027): in the Try it card of a lesson, what a command printed waits under "Compare your output", with
+  // the "Expected" and "If it differs" text that belongs to it, so the learner commits to a result first. What may be there
+  // to be read first stays open: a text block folds only right after a command, or after a line that calls it output.
+  // Commands, tables and steps stay open too. ```text keep-open in the lesson keeps one block open (GitHub doesn't show those
+  // words). A question or next step inside an "Expected" paragraph goes below the fold, where it is seen.
+  const OUT_TEXT = /^(Expected\b|Success check:)|^(If (?:it|your result|your output) differs\b)/;
+  const OUT_LEAD = /^(?:Expected\b|Output\b|(?:On|From) (?:a clean|the same|the course|the lab)\b)[^]*:$/; // a line that only leads in the output below it
+  const OUT_ALSO = /\b(?:output|from the test VM's export[^:]*):$/; // the line says more, so it stays and only the block folds
+  const OUT_TASK = new RegExp('^(?:\\([a-z0-9]\\) )?(?:(?:Then|Now|Next|Also|Finally),? )?(?:(?:in|on|as|using) [^.]{3,60}, |before you [^,.]{3,40}, |for each\\b[^,.:]{0,60}, |in your notes?, (?:also )?)?' +
+    '(?:answer|write|explain|decide|record|note|say|name|compare|look|check|pick|choose|open|run|rerun|read|change|keep|save|state|describe|list|find|suppose|draw|try|copy|add|split|predict|use|put|mark|match(?! for)|count|work out|undo|resolve|sketch|ask yourself)\\b(?! (?:is|are|mode|ports?)\\b)', 'i');
+  const OUT_ASKS = /^(?:Then|Now) (?:answer|write|decide|explain|say)\b|^(?:Which|What|Why|How|Who|Whose|Where|When)\b[^]*\?$/;
+  const OUT_LEADS = /:$|\b(?:the next (?:command|block)|with this block|the block below)\b/i; // it leads in the command below it
+  // A warning, and a "don't" that needs the sentence before it to say about what.
+  const OUT_WARNS = new RegExp("(?:^|[,;:(] |\\b(?:and|then|but|so) )(?:don't|do not|never) (?:run|publish|paste|delete|change|add|copy|stop|kill|install|loosen|use|load|point|test|write|replace|remove|leave|share|post|upload|commit|scan|try|open|connect|send|disable|turn off)\\b" +
+    "|\\byou may not be allowed\\b|\\byou're (?:not )?allowed to\\b|\\b(?:change|scan) nothing\\b|\\brestore the snapshot\\b|\\bchanges the system\\b|\\b(?:lab guest|lab VM) only\\b|\\bon a work PC, tell\\b|^on a PC you use every day, uninstall\\b", 'i');
+  const OUT_LEANS = /^on a PC you use every day\b|^(?:don't|do not|never|record|write|stop|rerun|decide|restore)\b[^:]*\b(?:it|them|both|else|which one|that setting|your groups|the (?:hold|paths|process|result|time))\b/i;
+  const OUT_GUESS = /(?:^|: |, |\b(?:first|then|and) )(?:predict|guess)\b|\bwrite down (?:what|which|your|the)\b[^.]*\b(?:expect|prediction|guess)\b|\bwrite (?:down )?what you expect\b/i;
+  const OUT_KINDS = [['printed', 'the printed result'], ['expected', 'what to expect'], ['differs', 'what to do if yours differs']];
+  function topBlocks(html) { // the elements side by side in a piece of HTML
+    const out = [], re = /<(\/?)([a-z][a-z0-9]*)\b[^>]*>/gi;
+    let depth = 0, from = 0, tag = '', m;
+    while ((m = re.exec(html))) {
+      if (!m[1] && !depth) { from = m.index; tag = m[2].toLowerCase(); }
+      if (!/^(?:br|hr|img|input)$/i.test(m[2])) depth += m[1] ? -1 : 1;
+      if (!depth) out.push({ tag: tag, from: from, to: re.lastIndex, html: html.slice(from, re.lastIndex) });
+    }
+    return out;
+  }
+  function wordsOf(html) { return decodeEntities(stripTags(html)).replace(/\s+/g, ' ').trim(); }
+  function sentencesOf(inner, label) { // where the sentences of a paragraph start; flat has the same length, without the signs inside code
+    const flat = inner.replace(/<code>[^]*?<\/code>|<[^>]*>|&[a-z#0-9]+;/g, function (x) { return (/^<code>/.test(x) ? 'x' : x === '&#39;' ? "'\u0001\u0001\u0001\u0001" : x.charAt(0) === '&' ? '_' : '\u0001').padEnd(x.length, /^<code>/.test(x) ? 'x' : '\u0001'); });
+    const at = [0], re = /[.?!:]["')\u0001]*\s+/g, coded = /\w[.?!]<\/code>["')]*\s+(?=[A-Z])/g; // a message in code can end the sentence with its own full stop
+    let m;
+    while ((m = re.exec(flat))) if (m[0].charAt(0) !== ':' || (label && at.length === 1)) at.push(re.lastIndex); // of the colons only the label's
+    while ((m = coded.exec(inner))) at.push(coded.lastIndex);
+    at.sort(function (a, b) { return a - b; });
+    return { flat: flat, at: at, text: function (i) { return flat.slice(at[i], at[i + 1]).replace(/\u0001+/g, '').trim(); } };
+  }
+  function wholeTags(x) { return (x.match(/<[a-z]/g) || []).length === (x.match(/<\//g) || []).length; } // a cut here is not inside an element
+  // Takes the warnings out of a text: [the rest, the warnings as one paragraph]. A learner needs them before anything differs.
+  function splitWarnings(inner, label) {
+    const s = sentencesOf(inner, label), out = s.at.map(function (_, i) { return OUT_WARNS.test(s.text(i)); });
+    for (let i = s.at.length - 1; i > (label ? 1 : 0); i--) if (out[i] && OUT_LEANS.test(s.text(i))) out[i - 1] = true;
+    const pick = function (want) { return s.at.map(function (a, i) { return out[i] === want ? inner.slice(a, s.at[i + 1]).trim() : ''; }).filter(Boolean); };
+    const told = pick(false), warn = pick(true);
+    if (!warn.length || !told.every(wholeTags) || !warn.every(wholeTags)) return [inner, ''];
+    return [told.join(' '), '<p>' + warn.map(function (x) { return x.replace(/^(?:<[^>]*>)*[a-z]/, function (c) { return /^<code/.test(c) ? c : c.slice(0, -1) + c.slice(-1).toUpperCase(); }); }).join(' ') + '</p>'];
+  }
+  // An "Expected" or "If it differs" paragraph as [what it tells, its warnings and the rest from its first question or step on].
+  function splitExpected(html, differs) {
+    const inner = html.slice(3, -4), s = sentencesOf(inner, true), isLabel = /:[\s\u0001]*$/.test(s.flat.slice(0, s.at[1]));
+    let told = inner, rest = '';
+    for (let i = 1; i < s.at.length; i++) {
+      const t = s.text(i);
+      if (!(differs ? OUT_ASKS.test(t) : OUT_TASK.test(t) || /\?["')]*$/.test(t))) continue;
+      if (i === 1 && /^compare\b[^?]*\b(?:predictions?|guess|guesses)\b/i.test(t)) continue;
+      if (!wholeTags(inner.slice(0, s.at[i]))) continue;
+      if (i === 1 && isLabel) return ['', html];
+      told = inner.slice(0, s.at[i]).trim(); rest = '<p>' + inner.slice(s.at[i]) + '</p>'; break;
+    }
+    const two = splitWarnings(told, true);
+    if (!two[1]) return [rest ? '<p>' + told + '</p>' : html, rest];
+    if (/^(?:<strong>)?[^.:]*:(?:<\/strong>)?$/.test(two[0])) return ['', html]; // nothing but warnings and steps
+    return ['<p>' + two[0] + '</p>', two[1] + (rest ? '\n' + rest : '')];
+  }
+  function foldOutputs(html) { // the body of a Try it card, Part by Part
+    const starts = topBlocks(html).filter(function (b) { const m = /^<p><strong>([^]*?)<\/strong>/.exec(b.html); b.label = m && partLabel(m[1]); return b.label; });
+    const out = foldPart(html.slice(0, starts.length ? starts[0].from : html.length), '') +
+      starts.map(function (b, i) { return foldPart(html.slice(b.from, i + 1 < starts.length ? starts[i + 1].from : html.length), b.label.split(':')[0]); }).join('');
+    return (out.split('<details class="output">').length > 2 ? '<p class="actions"><button type="button" class="btn" data-action="outputs-all">Open all outputs</button></p>' : '') + out;
+  }
+  function foldPart(html, name) {
+    const isCmd = function (b) { return /^<pre><code class="language-(?:bash|powershell|bat|kusto|spl)"/.test(b.html); };
+    const isSystem = function (b) { return !!b && b.tag === 'p' && /^(?:Linux|Windows)\b/.test(wordsOf(b.html)) && wordsOf(b.html).length < 80; }; // the line above a command; a text block under it is a command for a test machine
+    const list = topBlocks(html), hasCmd = list.some(function (b, i) { return isCmd(b) || (b.tag === 'pre' && isSystem(list[i - 1])); }), out = [], folds = [];
+    // above: what stands right above, 'command', 'system' (a line such as Linux), 'lead', 'label' (ends with its colon) or 'output'
+    let run = null, at = 0, above = '', guess = false;
+    const put = function (kind, gap, raw, told, rest, now) {
+      if (!run) run = { gap: gap, raw: '', told: '', rest: '', has: {} }; else { run.raw += gap; run.told += gap; }
+      run.raw += raw; run.told += told; run.rest += rest; run.has[kind] = true; above = now;
+    };
+    const close = function () {
+      if (run && (run.has.printed || run.has.expected)) { run.guess = guess; guess = false; folds.push(run); out.push(run); } else if (run) out.push(run.gap + run.raw);
+      run = null;
+    };
+    list.forEach(function (b, i) {
+      const gap = html.slice(at, b.from), t = b.tag === 'p' ? wordsOf(b.html) : '', kind = hasCmd && OUT_TEXT.exec(t), next = list[i + 1];
+      const text = /^<pre><code class="language-text">/.test(b.html), nested = /^[uo]l$/.test(b.tag) && /<pre>/.test(b.html);
+      at = b.to;
+      if (text && (above === 'command' || above === 'lead' || above === 'label' || above === 'output')) { put('printed', gap, b.html, b.html, '', 'output'); return; }
+      if (kind && kind[2] && isSystem(next) && OUT_LEADS.test(t)) { close(); above = ''; out.push(gap + b.html); return; } // the command below stays, so its warning or condition does too
+      if (kind) {
+        const two = splitExpected(b.html, !!kind[2]);
+        if (two[0] || run) { put(kind[1] ? 'expected' : 'differs', gap, b.html, two[0], two[1], two[1] ? '' : /^[^:]*:$/.test(t) ? 'label' : 'output'); return; }
+      }
+      if (hasCmd && next && /^<pre><code class="language-text">/.test(next.html) && OUT_LEAD.test(t)) { put('printed', gap, b.html, b.html, '', 'lead'); return; }
+      if (run && above === 'output' && /^\([^)]*\)$/.test(t)) { put('printed', gap, b.html, b.html, '', 'output'); return; }
+      if (run && above === 'label' && /^[uo]l$/.test(b.tag) && !/<pre>|<table/.test(b.html)) {
+        let warn = '';
+        const told = b.html.replace(/<li>([^]*?)<\/li>/g, function (_, x) { const two = splitWarnings(x, false); warn += two[1]; return two[0] ? '<li>' + two[0] + '</li>' : ''; });
+        put('expected', gap, b.html, told, warn, 'output'); return;
+      }
+      close();
+      above = isCmd(b) || (text && above === 'system') ? 'command' : isSystem(b) ? 'system' : hasCmd && OUT_ALSO.test(t) ? 'lead' : '';
+      if (b.tag !== 'pre' && !nested) guess = guess || wordsOf(b.html).split(/[.?!] /).some(function (s) { return OUT_GUESS.test(s); });
+      let n = 0;
+      out.push(gap + (nested ? b.html.replace(/<li>\n[^]*?\n<\/li>/g, function (li) { n++; return '<li>' + foldPart(li.slice(4, -5), name + (name ? ', step ' : 'Step ') + n) + '</li>'; }) : b.html));
+    });
+    close();
+    return out.map(function (x) {
+      if (typeof x === 'string') return x;
+      const where = name + (folds.length > 1 ? (name ? ', ' : '') + (folds.indexOf(x) + 1) + ' of ' + folds.length : '');
+      return x.gap + '<details class="output"><summary>Compare your output' + (x.guess ? ' (write your guess first)' : '') + ' <span class="hint">' + (where ? esc(where) + ': ' : '') +
+        OUT_KINDS.filter(function (k) { return x.has[k[0]]; }).map(function (k) { return k[1]; }).join(', ') + '</span></summary>' + x.told + '</details>' + (x.rest ? '\n' + x.rest : '');
+    }).join('') + html.slice(at);
+  }
   function sectionCards(sections, concepts, terms, opts) {
     const conceptList = concepts || [];
     let ci = 0;
@@ -1799,6 +1918,7 @@
       let body = (opts && opts.last === i) ? dropBuildNav(s.body) : s.body;
       if (opts && opts.before && s.heading === 'Before you start') body = opts.before(body);
       if (kind === 'concept' || kind === 'intro' || kind === 'try') body = highlightTerms(body, terms);
+      if (s.heading === 'Try it') body = foldOutputs(body); // before the answer boxes go in, so they stand outside every fold
       const id = 'sec-' + (i + 1);
       if (kind === 'answers') {
         return '<section class="card answers" id="' + id + '"><details><summary><h2>' + s.headingHtml + '</h2><span class="hint">Show answers after you try the questions</span></summary>' + body + '</details></section>';
@@ -2217,7 +2337,7 @@
     const caps = docsUnder(A, 'Capstones/');
     const missions = idx.modules.filter(function (m) { return m.mission.doc; });
     const readyAll = readyWriteups(idx, ctx.progress), ready = readyAll.length, readyLabs = readyAll.filter(function (m) { return !m.cap; }).length;
-    let h = '<header class="page-head"><p class="kicker">Portfolio</p><h1>Capstones and hand-ins</h1><p>What you build to show an employer: the capstone projects, and the hand-in from each module’s Mission.</p></header>';
+    let h = '<header class="page-head"><p class="kicker">Portfolio</p><h1>Capstones and hand-ins</h1><p>What you build to show an employer: the capstones, which ask for new work, the portfolio packages, which collect finished work, and the hand-in from each module’s Mission.</p></header>';
     h += '<section class="card publish"><h2>Publish your work on GitHub</h2>' +
       '<p>Turn a finished Mission or capstone into a write-up an employer can read: what you built, what you found, the evidence and what you learned. The app gives you the headings, a question for each part and your hand-in as evidence; you write the rest and add your scripts and screenshots. Only what you wrote or picked is published.</p>' +
       '<ol class="steps"><li><b>Write it up.</b> Open a write-up below. A Mission&#39;s has one box per task and takes over your hand-in boxes, a capstone&#39;s has one box per part of its brief.</li>' +
@@ -2228,17 +2348,21 @@
     h += '<section class="card"><h2>Your front page</h2><p class="small">The README.md at the top of your portfolio repository: the first thing a visitor sees. Leave your name out if you prefer.</p>' +
       '<div class="wu-item"><label for="pf-name">Name or handle shown in the title</label><input type="text" id="pf-name" data-pf="name" maxlength="' + MAX_PORTFOLIO_NAME + '" value="' + esc(p.name || '') + '"></div>' +
       '<div class="wu-item"><label for="pf-about">About you: two or three sentences</label><textarea id="pf-about" data-pf="about" rows="3" maxlength="' + MAX_PORTFOLIO_ABOUT + '" placeholder="For example: Help desk technician moving into security operations. These labs show Linux, networking and detection work.">' + esc(p.about || '') + '</textarea></div></section>';
-    h += '<section class="card"><h2>Lab write-ups: ' + plural(readyLabs, 'ready') + '</h2><table class="progress handins"><tbody>' + missions.map(function (m) {
+    h += '<section class="card"><h2>Lab write-ups: ' + readyLabs + ' ready</h2><table class="progress handins"><tbody>' + missions.map(function (m) {
       const s = writeupState(idx, ctx.progress, m);
       return '<tr><th scope="row">' + link('mission/' + m.number, esc(m.mission.title + ': ' + m.mission.assignment)) + '</th><td>' + badge(s.text, s.cls) + '</td><td>' +
         link('writeup/' + m.number, s.ready || s.draft ? 'Edit write-up' : 'Start write-up', 'btn' + (s.draft ? ' primary' : '')) + '</td></tr>';
     }).join('') + '</tbody></table><p class="small">You can start a write-up at any time; it is best once the Mission is handed in.</p></section>';
-    h += '<section class="card"><h2>Capstones: ' + plural(ready - readyLabs, 'write-up', 'write-ups') + ' ready</h2><ul class="doclist">' + caps.map(function (k) {
+    const row = function (k) {
       const legacy = A.docs[k].text.indexOf(LEGACY_MARK) >= 0, c = (idx.capstones || []).filter(function (x) { return x.doc === k; })[0];
       const s = c ? writeupState(idx, ctx.progress, c) : null;
       return '<li>' + link(docRoute(k), esc(A.docs[k].title)) + (legacy ? ' ' + badge('legacy brief, port pending', 'muted') : '') +
         (c ? ' ' + badge(s.text, s.cls) + ' ' + link('writeup/' + c.number, s.ready || s.draft ? 'Edit write-up' : 'Start write-up', 'btn' + (s.draft ? ' primary' : '')) : '') + '</li>';
-    }).join('') + '</ul><p class="small">A capstone built on Missions is written up in that Mission&#39;s folder, as CAPSTONE.md next to its README.md, so nothing is copied twice.</p></section>';
+    };
+    const isPack = function (k) { return (idx.capstones || []).some(function (c) { return c.doc === k && c.pack; }); }, packs = caps.filter(isPack), readyPacks = readyAll.filter(function (m) { return m.pack; }).length;
+    h += '<section class="card"><h2>Capstones: ' + plural(ready - readyLabs - readyPacks, 'write-up', 'write-ups') + ' ready</h2><p class="small">New work: you decide what to do and defend it. Nobody has solved it for you in a Mission.</p><ul class="doclist">' + caps.filter(function (k) { return !isPack(k); }).map(row).join('') + '</ul></section>';
+    if (packs.length) h += '<section class="card"><h2>Portfolio packages: ' + plural(readyPacks, 'write-up', 'write-ups') + ' ready</h2><p class="small">Finished Missions and lessons, put together as one project for a reader. They ask for little or no new work.</p><ul class="doclist">' + packs.map(row).join('') +
+      '</ul><p class="small">A package built on Missions is written up in that Mission&#39;s folder, as CAPSTONE.md next to its README.md, so nothing is copied twice.</p></section>';
     const states = idx.modules.map(function (m) { return missionStatus(ctx.progress, m.number); });
     const handed = states.filter(function (x) { return x.state === 'handed in'; }).length;
     h += '<section class="card"><h2>Mission hand-ins: ' + handed + ' of ' + idx.modules.length + ' handed in</h2><p class="small">Each Mission&#39;s hand-in goes in its own folder in My_Work. Mark it handed in under the boxes on the Mission page; the status below comes from your progress.</p>' +
@@ -2332,7 +2456,7 @@
       if (!last.blocked) h += '<p>' + plural(last.written.length, 'file') + ' written, ' + last.same.length + ' unchanged.' +
         (last.replaced.length ? ' Of these, replaced with the new text: ' + last.replaced.map(code).join(', ') + '.' : '') +
         (last.skipped.length ? ' Not replaced, because the app did not write them: ' + last.skipped.map(esc).join(', ') + '.' : '') + '</p>';
-      if (last.alone && last.alone.length) h += '<p><b>A capstone without its Mission:</b> ' + last.alone.map(function (x) { return '<code>' + esc(x) + '</code>'; }).join(', ') + ' holds CAPSTONE.md but no README.md yet. Mark that Mission&#39;s write-up ready too and export again, so the folder has its front page.</p>';
+      if (last.alone && last.alone.length) h += '<p><b>A portfolio package without its Mission:</b> ' + last.alone.map(function (x) { return '<code>' + esc(x) + '</code>'; }).join(', ') + ' holds CAPSTONE.md but no README.md yet. Mark that Mission&#39;s write-up ready too and export again, so the folder has its front page.</p>';
       if (last.missing.length) h += '<p><b>Missing files</b> your write-ups name: ' + last.missing.map(function (x) { return '<code>' + esc(x) + '</code>'; }).join(', ') + '. Add them with Add files on the write-up, or fix the name.</p>';
       if (last.binaries.length) h += '<p><b>Look at these before you publish:</b> ' + last.binaries.map(function (x) { return '<code>' + esc(x) + '</code>'; }).join(', ') + '. Programs, archives, captures, disk images and course lab kit files do not belong in a portfolio: move them out of the folder.</p>';
       if (!last.blocked) h += '<p>Next: in GitHub Desktop, commit and push. ' + guideLink(idx, 'Publishing guide') + ' shows each click. Nothing found does not mean nothing is there: read the folder once as a stranger would.</p>';
@@ -2851,7 +2975,7 @@
         return '<li>Attempt ' + (i + 1) + ', started ' + esc(x.started.slice(0, 10)) + (x.seed === null ? '' : ', seed <code>' + x.seed + '</code>') + ': ' + esc(x.status === 'handed-in' ? 'handed in' + (x.handed ? ' ' + dayOf(x.handed) : '') : 'started') + '</li>';
       }).join('') + '</ol>' : '<p class="small">No attempt recorded yet.</p>') +
       (m.mission.seeded ? '<p class="small">Each new attempt gets its own seed. Give that number to this Mission&#39;s generator with <code>' + (m.number === '14' ? 'SEED=' : '--seed') + '</code> so your data belongs to that attempt.</p>' : '') +
-      '<p class="small">Put your hand-in files in <code>My_Work\\' + esc(handInFolder(m)) + '\\</code>. Use Progress &amp; backup, Save to course folder, to write your attempt record there too.</p>' +
+      '<p class="small">Put your hand-in files in <code>My_Work\\<wbr>' + folderMark(handInFolder(m)) + '\\</code>. Use Progress &amp; backup, Save to course folder, to write your attempt record there too.</p>' +
       handinActions(ctx, m, false) + '</section>';
   }
   // ------------------------------------------------------------------ lab write-ups and portfolio export (December 11, 2026)
@@ -2957,11 +3081,13 @@
   // sections of its hand-in report), its rubric lines and the evidence it asks for. A capstone built on Missions names the
   // Mission folder that holds the project and says not to make a second copy: its write-up goes there as CAPSTONE.md.
   // The others get their own capstone-NN folder with a README.md.
+  // What Release 13 said of a capstone that has a new brief since. Only the old starting text needs it (oldCapstoneStart).
+  const OLD_BRIEF = { 2: 'the capture you recorded in Lesson 4.6, Try it, Part C, and the two detection tools you ran on that same file in Lesson 6.6, Try it, Parts 8 and 9, packaged as one investigation.' };
   function capstoneOf(key, d) {
     const n = Number(/^Capstones\/(\d+)_/.exec(key)[1]), text = String((d && d.text) || '').replace(/\r\n/g, '\n');
     if (!n || text.indexOf(LEGACY_MARK) >= 0) return null;
     const plain = function (s) { return String(s).replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[`*]/g, '').trim(); };
-    const h1 = /^# (.+)$/m.exec(text), head = plain(h1 ? h1[1] : (d && d.title) || key), hm = /^Capstone (\d+): (.+)$/.exec(head);
+    const h1 = /^# (.+)$/m.exec(text), head = plain(h1 ? h1[1] : (d && d.title) || key), hm = /^(Capstone|Portfolio package) (\d+): (.+)$/.exec(head);
     const lead = /\b[Ii]n `(module-\d+)`'s README,? add one line under "What it is"/.exec(text) || /Keep it all in the `(module-\d+)` portfolio folder/.exec(text);
     const section = function (name) {
       const a = text.indexOf('\n## ' + name + '\n');
@@ -2983,14 +3109,16 @@
       const r = /^- (.+?): (\d+)\. (.+)$/.exec(line);
       if (r && rubric.length < 10) rubric.push({ name: plain(r[1]), points: Number(r[2]), what: plain(r[3]) });
     });
-    const brief = /This capstone is not new work\. It is (.+?\.)(?=\s|$)/.exec(text);
-    return { number: 'c' + n, cap: n, doc: key, heading: head, title: hm ? hm[2] : head, label: hm ? 'Capstone ' + hm[1] : head.split(':')[0],
+    // pack: a page that collects finished work (MF-8, January 2, 2027). Its number, file and saved write-up stay as they were.
+    const brief = /This package is not new work\. It is (.+?\.)(?=\s|$)/.exec(text), pack = !!hm && hm[1] === 'Portfolio package';
+    return { number: 'c' + n, cap: n, doc: key, heading: head, title: hm ? hm[3] : head, label: hm ? hm[1] + ' ' + hm[2] : head.split(':')[0],
+      pack: pack, kind: pack ? 'portfolio package' : 'capstone',
       folder: lead ? lead[1] : 'capstone-' + missionCode(n), file: lead ? 'CAPSTONE.md' : 'README.md', lead: !!lead,
-      parts: parts, sections: sections, rubric: rubric, brief: brief ? plain(brief[1]) : '',
+      parts: parts, sections: sections, rubric: rubric, brief: brief ? plain(brief[1]) : own(OLD_BRIEF, String(n)) ? OLD_BRIEF[n] : '',
       evidence: section('Required evidence').split(/\n\s*\n/).map(plain).filter(Boolean).slice(0, 8) };
   }
   function wuSubject(idx, n) { return own(idx.byWriteup || {}, String(n)) ? idx.byWriteup[n] : null; }
-  function wuName(m) { return m.cap ? m.label : m.mission.title; }   // 'Capstone 1' or the Mission's title
+  function wuName(m) { return m.cap ? m.label : m.mission.title; }   // 'Capstone 2', 'Portfolio package 1' or the Mission's title
   function wuFile(m) { return m.cap ? m.file : 'README.md'; }
   function wuWhere(m) { return m.cap ? writeupFolder(m) + '/' + m.file : writeupFolder(m) + ' write-up'; }
   function writeupFields(idx, m) {
@@ -2999,7 +3127,7 @@
     if (m.cap) {
       const names = m.parts.length ? m.parts.map(function (p) { return p.step; }) : m.sections.length ? m.sections : ['What I did'];
       steps = names.map(function (t, i) { return { key: 'step' + i, label: m.parts.length ? t : 'Step ' + (i + 1) + ': ' + t, rows: 3, step: t, numbered: !m.parts.length }; });
-      stepNote = m.parts.length ? 'One box per part of the capstone. A part you built in a Mission can link that Mission\'s write-up instead of repeating it: the brief says not to make a second copy. Put commands between lines of three backticks (```).'
+      stepNote = m.parts.length ? 'One box per part of the ' + m.kind + '. A part you built in a Mission can link that Mission\'s write-up instead of repeating it: the brief says not to make a second copy. Put commands between lines of three backticks (```).'
         : 'One box per section of your hand-in report. Put commands between lines of three backticks (```). Show a screenshot with ![what it shows](screenshots/file-name.png).';
       if (m.evidence.length) evNote += '\n\nWhat the brief asks for:\n\n' + m.evidence.join('\n\n');
     } else {
@@ -3040,7 +3168,7 @@
     ];
     if (!m.cap) return groups;
     groups[groups.length - 1].fields = groups[groups.length - 1].fields.slice(0, 2); // a capstone writes no NOTES.md
-    if (m.rubric.length) groups.splice(5, 0, { group: 'Rubric self-score', note: 'Score each line from your own notes, as the brief says: a passing checker is not the score. A line left empty stays out of the README.',
+    if (m.rubric.length) groups.splice(5, 0, { group: 'Rubric self-score', note: 'Score each line from your own notes, as the brief says: a passing checker is not the score. A line left empty stays out of the README.' + (m.cap === '2' || m.cap === 2 ? ' The points changed on January 2, 2027, and Part C is new: if you scored an older version, score again.' : ''),
       fields: m.rubric.map(function (r, i) { return { key: 'rubric' + i, label: r.name + ' (' + r.points + ' points): ' + r.what, line: true, hint: 'For example: ' + Math.round(r.points * 0.8) + '/' + r.points + ', see E1 and E2' }; }) });
     return groups;
   }
@@ -3069,7 +3197,7 @@
       return out.filter(function (s, i) { return out.indexOf(s) === i; }).join('\n');
     }
     if (key === 'notshow') return 'Work in a lab I set up myself, not on a production system\nPractice data, not a real organization\'s data';
-    if (key === 'reproduce') return (m.sections.length ? 'The range and its tickets come from the course.' : 'The project comes from ' + m.label + ' of the course' +
+    if (key === 'reproduce') return (m.sections.length ? 'The range and its tickets come from the course.' : 'The project comes from Capstone ' + m.cap + ' of the course' +
       (missions.length ? ', which packages ' + missions.map(function (p) { return idx.byModule[p.mission].mission.title; }).join(' and ') : '') + '.') +
       ' This repository holds only my own work, not the course\'s lab kit.';
     return '';
@@ -3087,7 +3215,7 @@
     /This repository holds only my own work/];
   // What the app fills in by itself: the title, the learner's own hand-in as evidence, and links to write-ups that are ready.
   function writeupDefault(idx, progress, m, key) {
-    if (key === 'title') return m.cap ? m.title + ' (course capstone, FAKE data)' : m.mission.assignment.replace(/\.$/, '') + ' (course lab, FAKE data)';
+    if (key === 'title') return m.cap ? m.title + ' (course ' + m.kind + ', FAKE data)' : m.mission.assignment.replace(/\.$/, '') + ' (course lab, FAKE data)';
     const st = /^step(\d+)$/.exec(key), p = m.cap && st ? m.parts[Number(st[1])] : null;
     if (p && p.mission && idx.byModule[p.mission] && writeupOf(progress, p.mission).ready) {
       const f = 'module-' + missionCode(p.mission);
@@ -3211,12 +3339,13 @@
     let out = '# ' + (p.name ? p.name.trim() + ': security lab portfolio' : 'Security lab portfolio') + '\n\n';
     out += (p.about ? p.about.trim() : 'Write-ups from a self-paced cybersecurity course, with practice data.') + '\n\n';
     const row = function (m) {
-      const t = writeupValue(idx, progress, m, 'title').replace(/\s*\(course (lab|capstone), FAKE data\)\s*$/, '') || (m.cap ? m.title : m.mission.title);
+      const t = writeupValue(idx, progress, m, 'title').replace(/\s*\(course (lab|capstone|portfolio package), FAKE data\)\s*$/, '') || (m.cap ? m.title : m.mission.title);
       return '| [' + mdCell(t).replace(/[\[\]]/g, '') + '](' + writeupFolder(m) + '/' + wuFile(m) + ') | ' + mdCell(writeupValue(idx, progress, m, 'result').replace(/\s+/g, ' ')) + ' |';
     };
-    const labs = list.filter(function (m) { return !m.cap; }), caps = list.filter(function (m) { return m.cap; });
-    if (labs.length || !caps.length) out += '## Lab write-ups\n\n| Lab | Result |\n| --- | --- |\n' + labs.map(row).join('\n') + '\n\n';
+    const labs = list.filter(function (m) { return !m.cap; }), caps = list.filter(function (m) { return m.cap && !m.pack; }), packs = list.filter(function (m) { return m.pack; });
+    if (labs.length || !caps.length && !packs.length) out += '## Lab write-ups\n\n| Lab | Result |\n| --- | --- |\n' + labs.map(row).join('\n') + '\n\n';
     if (caps.length) out += '## Capstone projects\n\n| Project | Result |\n| --- | --- |\n' + caps.map(row).join('\n') + '\n\n';
+    if (packs.length) out += '## Portfolio packages\n\n| Package | Result |\n| --- | --- |\n' + packs.map(row).join('\n') + '\n\n';
     list.forEach(function (m) {
       linesOf(writeupValue(idx, progress, m, 'skills')).forEach(function (s) {
         const k = skillName(s);
@@ -3893,7 +4022,7 @@
     const s = writeupState(idx, ctx.progress, c);
     return '<section class="card publish"><p class="kicker">Show your work</p><h2>Publish it on GitHub</h2>' +
       '<p>An employer can&#39;t see your notes. A write-up on GitHub shows what you built, what you found, the evidence and what you learned. This one brings the headings from the brief: its parts, the evidence it asks for' + (c.rubric.length ? ' and the rubric lines to score yourself on' : '') + '.</p>' +
-      '<ol class="steps"><li><b>Write it up.</b> ' + (c.lead ? 'It goes in your <code>' + esc(c.folder) + '</code> folder as <code>' + esc(c.file) + '</code>, next to the Mission write-up this capstone builds on, as the brief says: nothing is copied twice. Each part can link its Mission&#39;s write-up.'
+      '<ol class="steps"><li><b>Write it up.</b> ' + (c.lead ? 'It goes in your <code>' + esc(c.folder) + '</code> folder as <code>' + esc(c.file) + '</code>, next to the Mission write-up this ' + c.kind + ' builds on, as the brief says: nothing is copied twice. Each part can link its Mission&#39;s write-up.'
         : 'It gets its own <code>' + esc(c.folder) + '</code> folder, with your scripts in files and your images in screenshots.') + '</li>' +
       '<li><b>Mark it ready, then export.</b> The Portfolio page checks it and the text files in your export folder for passwords, keys and tokens in the forms it knows, and for user names in paths, email addresses, phone numbers and public IP addresses, then writes it into your portfolio folder. Read it yourself before you publish: no check finds everything.</li>' +
       '<li><b>Publish.</b> ' + guideLink(idx, 'Publish your portfolio with GitHub Desktop') + ': click by click, no command line. The course never asks for your GitHub password.</li></ol>' +
@@ -3917,11 +4046,11 @@
     const idx = ctx.idx, m = wuSubject(idx, n), w = writeupOf(ctx.progress, n), c = writeupProgressCount(idx, ctx.progress, m);
     const groups = writeupFields(idx, m), ui = ctx.ui || {}, gaps = writeupGaps(idx, ctx.progress, m);
     let h = crumbs([['Portfolio', 'portfolio'], [wuName(m) + ' write-up', '']]) +
-      '<header class="page-head"><p class="kicker">' + esc(m.cap ? m.heading : m.label + ': ' + m.title) + ' · ' + (m.cap ? 'Capstone' : 'Lab') + ' write-up</p><h1>Write up ' + esc(m.cap ? m.title : m.mission.title) + ' for GitHub</h1>' +
+      '<header class="page-head"><p class="kicker">' + esc(m.cap ? m.heading : m.label + ': ' + m.title) + ' · ' + (m.pack ? 'Portfolio package' : m.cap ? 'Capstone' : 'Lab') + ' write-up</p><h1>Write up ' + esc(m.cap ? m.title : m.mission.title) + ' for GitHub</h1>' +
       '<p class="meta-line"><span class="meter" aria-hidden="true"><span style="width:' + Math.round(100 * c.done / c.total) + '%"></span></span>' + c.done + ' of ' + c.total + ' parts filled · saves as you type' +
       (w.ready ? ' · ' + badge('ready ' + w.ready, 'ok') : '') + '</p>' +
       '<p class="small">A box marked <span class="wu-src">from the course</span>' + (m.cap ? '' : ' or <span class="wu-src">from your hand-in</span>') + ' is filled in for you: change anything. Every other box is yours to write, and the questions above them are never published. A part you leave empty is left out. Write for a stranger: someone who has never seen this course. ' +
-      (m.cap ? link(docRoute(m.doc), 'Back to the capstone') + '</p><p class="small">It goes in <code>' + esc(m.folder + '\\' + m.file) + '</code> in your portfolio folder' +
+      (m.cap ? link(docRoute(m.doc), 'Back to the ' + m.kind) + '</p><p class="small">It goes in <code>' + esc(m.folder + '\\' + m.file) + '</code> in your portfolio folder' +
         (m.lead ? ', next to the Mission write-up it builds on.' : '.') : link('mission/' + n, 'Back to the Mission')) + '</p></header><div class="wu-grid"><div class="wu-form">';
     groups.forEach(function (g, gi) {
       h += '<fieldset class="wu-group"><legend>' + (gi + 1) + '. ' + esc(g.group) + '</legend>' + (g.note ? g.note.split('\n\n').map(function (t) { return '<p class="small">' + esc(t) + '</p>'; }).join('') : '') +
@@ -4053,6 +4182,22 @@
         '<button type="button" class="btn" data-action="fold-all" data-open="1">Show all sections</button>' +
         '<button type="button" class="btn" data-action="fold-all" data-open="0">Hide all sections</button>';
       cards[0].parentNode.insertBefore(tools, cards[0]);
+    }
+    // The folded outputs of a Try it card (MF-147): what is open stays open when the page is drawn again, as after an answer
+    // is checked, and when the learner comes back to it in this visit.
+    const outOpen = {};
+    function outputs() { return content.querySelectorAll ? Array.prototype.slice.call(content.querySelectorAll('details.output')) : []; }
+    function outputsButton(list) {
+      const b = content.querySelector && content.querySelector('[data-action="outputs-all"]');
+      if (b) b.textContent = list.every(function (d) { return d.open; }) ? 'Close all outputs' : 'Open all outputs';
+    }
+    function readyOutputs() {
+      const list = outputs(), h = win.location.hash || '#home', was = outOpen[h] || {}; // h now: the browser tells of a change later, maybe on the next page
+      list.forEach(function (d, i) {
+        d.open = !!was[i];
+        d.addEventListener('toggle', function () { (outOpen[h] = outOpen[h] || {})[i] = d.open; if (d.isConnected) outputsButton(list); });
+      });
+      outputsButton(list);
     }
     function refold() { // after a filter is cleared: back to what the learner had open
       const saved = foldOpen[win.location.hash || '#home'] || {};
@@ -4301,6 +4446,7 @@
       hidePop();
       content.innerHTML = out.html;
       foldCards(out.route.view);
+      readyOutputs();
       if (content.setAttribute) content.setAttribute('data-view', out.route.view); // app.css: reading width for lessons, Missions, documents
       // app.css hides the empty progress bars until the learner has read at least one lesson
       if (content.setAttribute) content.setAttribute('data-started', Object.keys(progress.lessons || {}).some(function (k) { return isRead(progress, k); }) ? 'yes' : 'no');
@@ -4602,6 +4748,12 @@
       const act = e.target.closest('[data-action]');
       if (act && act.tagName !== 'SELECT' && act.tagName !== 'INPUT') {
         const a = act.getAttribute('data-action');
+        if (a === 'outputs-all') {
+          const list = outputs(), open = !list.every(function (d) { return d.open; });
+          list.forEach(function (d) { d.open = open; });
+          say(open ? 'All outputs open.' : 'All outputs closed.');
+          return;
+        }
         if (a === 'fold-all') {
           content.querySelectorAll('.foldable').forEach(function (c) { if (!c.hidden) setFold(c, act.getAttribute('data-open') === '1', true); });
           say(act.getAttribute('data-open') === '1' ? 'All sections shown.' : 'All sections hidden.');
@@ -5046,7 +5198,7 @@
     questionsOf: questionsOf, blockState: blockState, setDraft: setDraft, reopenBlock: reopenBlock, unanswered: unanswered, lostAnswers: lostAnswers, dropAnswer: dropAnswer, isGraded: isGraded, MAX_ANSWER: MAX_ANSWER, MAX_SHORT: MAX_SHORT,
     PARTS_KEY: PARTS_KEY, ASIDE_KEY: ASIDE_KEY, asideText: asideText, recordText: recordText, partsText: partsText, readRecord: readRecord, undoHandIn: undoHandIn, scoreLine: scoreLine, scoreShort: scoreShort, dayOf: dayOf,
     openKey: openKey, caseKey: caseKey, caseBlock: caseBlock, caseState: caseState, factsNamed: factsNamed, CASE_VERDICTS: CASE_VERDICTS, CASE_BOXES: CASE_BOXES, caseTime: caseTime,
-    submitBlock: submitBlock, setQuizScore: setQuizScore, setTestScore: setTestScore, quizBlock: quizBlock, sectionCards: sectionCards,
+    submitBlock: submitBlock, setQuizScore: setQuizScore, setTestScore: setTestScore, quizBlock: quizBlock, sectionCards: sectionCards, foldOutputs: foldOutputs,
     cleanWriteup: cleanWriteup, cleanPortfolio: cleanPortfolio, setPortfolio: setPortfolio, writeupOf: writeupOf,
     setWriteupField: setWriteupField, resetWriteupField: resetWriteupField, setWriteupReady: setWriteupReady, missionTasks: missionTasks,
     writeupFields: writeupFields, writeupKeys: writeupKeys, capstoneOf: capstoneOf, wuSubject: wuSubject, writeupDefault: writeupDefault, writeupValue: writeupValue, writeupFolder: writeupFolder,

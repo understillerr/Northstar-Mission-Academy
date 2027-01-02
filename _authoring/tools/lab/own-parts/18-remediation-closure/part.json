@@ -1,0 +1,21 @@
+{
+ "module": "18",
+ "lesson": "remediation-closure",
+ "part": "Part 10: Write it from blank: which findings may close.",
+ "workdir": "~/m18own",
+ "answer": "decide.py",
+ "check": "python3 check-decide.py",
+ "wrong": [
+  "wrong-coverage-ignored.py",
+  "wrong-exception-closes.py",
+  "wrong-last-in-the-file.py",
+  "wrong-missing-exceptions-are-none.py",
+  "wrong-no-change-closes.py",
+  "wrong-one-clean-host-is-enough.py",
+  "wrong-only-login-failed-is-bad.py",
+  "wrong-same-day-retest.py",
+  "wrong-second-argument-accepted.py",
+  "wrong-self-approved.py"
+ ],
+ "needs": []
+}

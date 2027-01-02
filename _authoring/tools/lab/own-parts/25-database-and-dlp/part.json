@@ -1,0 +1,20 @@
+{
+  "module": "25",
+  "lesson": "database-and-dlp",
+  "part": "Part 5: Write it from blank: grants and policies for a visit list",
+  "workdir": "~/m25own",
+  "answer": "access.sql",
+  "check": "python3 check_grants.py",
+  "wrong": [
+    "wrong-no-update-policy.sql",
+    "wrong-not-planned.sql",
+    "wrong-owner-shut-out.sql",
+    "wrong-policy-for-everyone.sql",
+    "wrong-right-not-needed.sql",
+    "wrong-table-then-revoke.sql",
+    "wrong-update-any-column.sql"
+  ],
+  "needs": [
+    "psql"
+  ]
+}

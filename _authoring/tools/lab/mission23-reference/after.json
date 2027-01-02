@@ -1,0 +1,26 @@
+{
+ "secret-in-state": {
+  "used": {"answer": "no", "shown_by": ["state-access-log"]},
+  "exposed": ["db-password"],
+  "replace": ["save-logs", "change-password", "end-sessions", "clean-state", "fix-design", "search-logs", "tell-owner"],
+  "not_known": [{"question": "Did anybody sign in to research-db with this password?", "ask": "db-signin-log"}]
+ },
+ "public-snapshot": {
+  "used": {"answer": "not-known", "shown_by": ["event-history"]},
+  "exposed": ["research-data"],
+  "replace": ["save-logs", "stop-exposure", "fix-design", "search-logs", "tell-owner"],
+  "not_known": [{"question": "Did another account copy or restore the snapshot while it was shared with all?", "ask": "provider"}]
+ },
+ "public-storage": {
+  "used": {"answer": "yes", "shown_by": ["exports-access-log"]},
+  "exposed": ["export-files"],
+  "replace": ["save-logs", "stop-exposure", "fix-design", "search-logs", "tell-owner"],
+  "not_known": [{"question": "Whose research data stood in the files that were read?", "ask": "dana"}]
+ },
+ "public-database-port": {
+  "used": {"answer": "no", "shown_by": ["exists"]},
+  "exposed": [],
+  "replace": ["fix-design"],
+  "not_known": [{"question": "Why did the design open this port to everyone?", "ask": "jdoe"}]
+ }
+}
