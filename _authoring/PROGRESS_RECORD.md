@@ -21,7 +21,7 @@ Fields are only added, and every added field may be missing.
 | `modules.<n>.work.<attempt>` | `handin`, `tables`: the texts of an earlier attempt, moved here when the next one was started. `check`: what the learner copied from the checker, up to 300 characters. `<attempt>` is `<started>_<seed>`, or `draft` before the first attempt | by place, like notes |
 | `modules.<n>.extra` | a score like `test`, for the questions on optional lessons | like `test` |
 | `answers.<scope>.<question>` | `{ t }` a written answer or `{ v }` another one, `d: true` once submitted | see Answers below |
-| `cards.<slug>.<term>` | `box`, `due`, `on`. Reserved for flashcards (MF-94): no page writes it yet | the later answer |
+| `cards.<slug>.<term>` | `box` (0: missed, 1 to 5: known, back after 1, 3, 7, 21 and 60 days), `due` (a day), `on`. `<term>` is the hash of the term's text (`setCard`) | the later answer |
 | `modules.<n>.aside` | module set aside with "I already know this module" (`on`: when, `off`: when it was undone) | the later mark counts |
 | `settings`, `kept` | display (`theme`, `text`), track (`track`) and whether Module 0 is left out of it (`m0`: `out` or `in`), hours a week for the time estimates (`pace`: 1 to 60); texts kept from another copy | by place |
 | `base` | the common state after the last folder save; `m` is the hash of `more` at that time | stays in this browser |

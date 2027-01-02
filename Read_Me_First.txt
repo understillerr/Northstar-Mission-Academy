@@ -33,11 +33,11 @@ Roadmap: the home page. Every part folds, with its goal, hours and progress; the
 Role tracks: shorter routes through the same lessons, one for each kind of entry-level job. Follow a track and Continue, the next buttons and your lesson count stay on it.
 Menu: Learn (Roadmap, Role tracks, Exam maps), Practice (Flashcards, PC & lab setup), My work (Portfolio, Progress & backup) and Reference (Library, Glossary, Stuck?).
 Display (top right): dark, light or sepia theme and four text sizes, kept with your progress. On a phone the page links sit behind the Menu button.
-Lesson pages: each section is its own card. Key terms are highlighted where the lesson first uses them (hover for the definition). Common mistakes and Try it are marked. Check your answers stays hidden until you open it. Mark a lesson as read at the bottom.
+Lesson pages: each section is its own card. Key terms are highlighted where the lesson first uses them (hover for the definition). Common mistakes and Try it are marked. Check your answers stays hidden until you open it. Mark a lesson as read at the bottom. Facts checked, with a date, means that the sources were read on that day. Things can have changed since.
 Mission pages: the Mission brief, with the hand-in section marked.
 Portfolio: the capstone projects and every module's Mission hand-in.
 Library: the lab toolkit and the reference library.
-Glossary and Flashcards: every key term from every lesson, with the lesson that teaches it. Flashcards open on the module you are studying.
+Glossary and Flashcards: every key term from every lesson, with the lesson that teaches it. Flashcards open on the module you are studying. Press Again or Knew it after the flip: missed cards come back in the same round, known ones after 1, 3, 7, 21 and 60 days, and Due today collects them.
 Search: the box at the top searches lessons, module overviews, Missions, capstones and the glossary.
 Progress & backup: lessons read per module; save to the course folder, export and import a backup file, download the old app's records.
 PC & lab setup: the launcher's read-only PC check and a setup guide for every tool. Green check marks mean detected, red crosses mean not detected. Guest tools and online accounts need manual checks.

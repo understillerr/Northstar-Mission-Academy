@@ -698,3 +698,6 @@ input[data-check] { width: 100%; box-sizing: border-box; font: inherit; padding:
 .pf-files li { margin: .5em 0; }
 /* MF-90: closed answers stay out of the print on purpose, and the paper says so */
 @media print { #content details:not([open]) > summary::after { content: " (Closed, so not printed. Open it on the page first, then print.)"; font-weight: normal; font-style: italic; } }
+.fc-due { margin: .6em 0 .2em; }
+.flashcard .fc-answer { margin-bottom: 0; }
+.practice { margin: 1em 0; padding: .8em 1em; border: 1px dashed var(--line); border-radius: var(--radius); }

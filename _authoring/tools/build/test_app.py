@@ -640,7 +640,7 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         r = subprocess.run([node, os.path.join(HERE, 'app_save_check.js'), L.COURSE], capture_output=True, text=True, timeout=170)
         self.assertEqual(r.returncode, 0, '\n'.join(x for x in r.stdout.splitlines() if not x.startswith('PASS')) + r.stderr[-2000:])
         self.assertRegex(r.stdout, r'(?m)^(\d+) of \1 pass')
-        self.assertGreaterEqual(r.stdout.count('PASS '), 144, 'a saving test was removed')
+        self.assertGreaterEqual(r.stdout.count('PASS '), 152, 'a saving test was removed')
 
     def test_14d_export_check(self):
         """January 1, 2027 (MF-122 to MF-125): no key, password or claim the learner did not write leaves in a portfolio
