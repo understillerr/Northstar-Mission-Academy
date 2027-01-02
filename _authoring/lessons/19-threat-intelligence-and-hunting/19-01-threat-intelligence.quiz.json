@@ -45,7 +45,7 @@
         "prompt": "R2 lists addresses that replayed stolen credentials. Why route it to SOC tools rather than `pwalsh`?",
         "options": [
           "As a list of addresses it's data for automated matching",
-          "Pat's requirement doesn't concern the VPN at all",
+          "Pat's requirement doesn't concern the portal at all",
           "Addresses are classified and can't go to managers",
           "SOC tools are the only consumers allowed raw reports"
         ],
@@ -100,7 +100,7 @@
           "No chance at all while C1 holds"
         ],
         "answer": 2,
-        "explanation": "We don't expect the operators to get back in through the VPN while C1 holds."
+        "explanation": "We don't expect the operators to get back in with a stolen password while C1 holds."
       },
       {
         "type": "choice",
@@ -257,7 +257,7 @@
         "prompt": "Which line would the lint flag?",
         "options": [
           "We judge with moderate confidence that a return is likely",
-          "A return through the VPN while C1 holds is unlikely",
+          "A return with a stolen password while C1 holds is unlikely",
           "Our confidence is low, resting on one unsourced warning",
           "We recommend a decision on extending C1 by November 18"
         ],
@@ -267,7 +267,7 @@
       {
         "type": "self",
         "prompt": "Write your three-line answer to PIR-1.",
-        "expected": "Model (the lesson's answer.txt). Line 1: We assess that it is likely (55-80%) that the account-verify campaign will send Northstar staff new lookalike domains before November 20, and very unlikely (05-20%) that its operators will regain access to portal01 through the VPN while C1 is in place. Line 2: We have moderate confidence in the first judgment and low confidence in the second, because one RSX member's telemetry supports the first and the only warning about Northstar-type portals (R7) is unsourced. Line 3: We recommend keeping C1 in place past November 20 and reviewing it when RSX says who reported R7. All three lines print ok in the lint.",
+        "expected": "Model (the lesson's answer.txt). Line 1: We assess that it is likely (55-80%) that the account-verify campaign will send Northstar staff new lookalike domains before November 20, and very unlikely (05-20%) that its operators will get back into the portal with a stolen password while C1 is in place. Line 2: We have moderate confidence in the first judgment and low confidence in the second, because one RSX member's telemetry supports the first and the only warning about Northstar-type portals (R7) is unsourced. Line 3: We recommend keeping C1 in place past November 20 and reviewing it when RSX says who reported R7. All three lines print ok in the lint.",
         "explanation": "If a MIXES line appears, move one of the words into its own sentence on its own line."
       }
     ]
