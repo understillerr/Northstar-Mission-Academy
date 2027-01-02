@@ -54,9 +54,10 @@ EDITORIAL REVIEW WAVE 3 FIXES 2026-12-22: facts, steps, clarity and quiz fixes f
 EDITORIAL REVIEW WAVE 3 SIGN-OFF 2026-12-22: Owner's yes for Modules 0 to 28, A, B and C (decision card in the editorial review thread); status reviewed until a release ships it.
 DEC 21 SPOT-CHECK FIXES 2026-12-22: quiz: doubled word, in the correct answer; quiz: broken sentence. No command, captured output or answer key changed.
 DEC 21 SPOT-CHECK SIGN-OFF 2026-12-22: Owner's yes for Modules 3, 4, 6, 9, 11, 12, 13, 14, 16, 17, 25, 26, 27, B and C (decision card in the spot-check thread); status reviewed until a release ships it.
+AUDIT LEFTOVERS, January 1, 2027: SC-A8: Sysmon 15.31 came out on December 15, 2026, so a learner's version numbers will be higher. Source: MicrosoftDocs/sysinternals sysmon.md. SC-C11: M-21-31 itself is cited (archives.gov copy, August 27, 2021, Appendix C: 12 months active and 18 months cold for most types). Both read January 1, 2027. The printed output stays the real 15.22 run.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 RELEASED in release 1 refresh (Modules 1 to 28, A, B and C, 199 lessons) to Desktop\Northstar-release-1 on November 27, 2026; status published after Owner's OK in the P5-RELEASE chat.
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 THREE TRACKS 2027-01-01 (audit R-15, MF-4): every lesson this page needs is named and, for a role track, in the track; lessons that are only recalled or helpful are marked so, with a short reminder where one is needed. Second reader, two rounds. Owner's yes for the changed lessons on a card, 2027-01-01. Not in a release yet.
-OWNER: yes 2027-01-01
+OWNER: yes 2027-01-02

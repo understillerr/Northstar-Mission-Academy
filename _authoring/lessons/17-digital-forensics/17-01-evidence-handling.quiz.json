@@ -174,7 +174,7 @@
           "Search for them without changing the record"
         ],
         "answer": 0,
-        "explanation": "That's more defensible than collecting everything up front."
+        "explanation": "That's more defensible than collecting everything up front. Check the list of people too: every account used in the incident needs a line, or a reason why not."
       },
       {
         "type": "choice",

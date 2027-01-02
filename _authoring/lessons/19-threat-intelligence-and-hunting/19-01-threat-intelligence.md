@@ -24,7 +24,7 @@ That's intelligence doing its job. It reached people who had a decision to make 
 
 - Recall hypotheses, observations, inferences and confidence from [Reasoning from evidence](lesson:evidence-reasoning). This lesson uses those words exactly as defined there.
 - Know tactics, techniques and procedures (TTPs), MITRE ATT&CK, threat actors and campaigns from [Attack frameworks: kill chain and ATT&CK](lesson:attack-frameworks).
-- Remember the Northstar portal incident from [Scoping and building a timeline](lesson:incident-scoping), and control C1 from [Prioritizing and patching](lesson:patching): portal01 reachable only through the VPN, verified, and due to expire on November 20, 2026.
+- Remember the Northstar portal incident from [Scoping and building a timeline](lesson:incident-scoping), and control C1 from [Prioritizing and patching](lesson:patching): the portal takes requests only after a sign-in with a security key. It was verified on November 6 and is due to expire on November 20, 2026.
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3. Nothing in this lesson needs root; one block downloads MISP's taxonomies, so it needs the network. Tested on Kali 2026.2 with Python 3.13.12 and re-run on Ubuntu 24.04 under WSL2 with Python 3.12.3, with the same output.
 
 Everything about the report in this lesson is made up: the Research Sector Exchange (RSX), report RSX-2026-114, its items, sources and the "account-verify campaign" label. The two rating tables come from real public data, MISP's machine-readable taxonomies, downloaded on November 6, 2026.
@@ -49,7 +49,7 @@ After the portal incident, Northstar joined RSX, a made-up sharing community for
 
 ### Start from the decision
 
-**Threat intelligence** is information about threats that has been collected, evaluated and analyzed so that it helps someone make a decision. The last part is what separates it from data. A list of IP addresses is data. "The addresses that replayed stolen portal credentials last week are still active, so keep the portal off the internet" is intelligence, because it changes what someone does.
+**Threat intelligence** is information about threats that has been collected, evaluated and analyzed so that it helps someone make a decision. The last part is what separates it from data. A list of IP addresses is data. "The addresses that replayed stolen portal credentials last week are still active, so a password alone must not open the portal" is intelligence, because it changes what someone does.
 
 An **Intelligence requirement** is a question that intelligence must answer, tied to the decision it supports, the person who makes that decision and the date they need the answer. Military doctrine calls the most important ones priority intelligence requirements (PIRs), and many security teams borrow the name. The 2015 paper by MWR InfoSecurity, a UK security consultancy, written with the UK government's Centre for the Protection of National Infrastructure (CPNI) and its national computer emergency response team (CERT-UK), puts it plainly: "Requirements remain the cornerstone and a good entry point into the cycle."
 
@@ -75,7 +75,7 @@ cat > requirements.json <<'EOF'
 [
  {"id": "PIR-1", "decider": "pwalsh", "needed_by": "2026-11-18",
   "question": "Is the account-verify campaign still targeting Northstar's portal or staff?",
-  "decision": "extend control C1 (portal VPN-only) past November 20?",
+  "decision": "extend control C1 (security-key sign-in) past November 20?",
   "topics": ["account-verify", "portal"], "collection": ["RSX reports", "proxy logs", "mail gateway"]},
  {"id": "PIR-2", "decider": "jlee", "needed_by": "2026-11-16",
   "question": "Which techniques does the campaign use after access that we might not detect?",
@@ -136,7 +136,7 @@ python3 triage.py
 ```
 ```text
 Report RSX-2026-114 received 2026-11-09, 7 items
-PIR-1 pwalsh decides by 2026-11-18 (9 days): extend control C1 (portal VPN-only) past November 20?
+PIR-1 pwalsh decides by 2026-11-18 (9 days): extend control C1 (security-key sign-in) past November 20?
     items: R1, R2, R5, R7
 PIR-2 jlee decides by 2026-11-16 (7 days): which detection work goes first in the next sprint?
     items: R3, R4
@@ -406,8 +406,8 @@ cat > judgments.json <<'EOF'
   "claim": "the account-verify campaign will send Northstar staff new lookalike domains before November 20",
   "basis": "one RSX member's telemetry shows weekly registrations (R1, B2), but our proxy and mail logs show none since November 9"},
  {"id": "J2", "probability": 0.10, "confidence": "low",
-  "claim": "the operators will regain access to portal01 through the VPN while C1 is in place",
-  "basis": "no report describes VPN access, and the only warning that names Northstar-type portals (R7) is unsourced (F6)"}
+  "claim": "the operators will get back into the portal with a stolen password while C1 is in place",
+  "basis": "no report describes a way past a security key, and the only warning that names Northstar-type portals (R7) is unsourced (F6)"}
 ]
 EOF
 # Write judge.py: turns each probability into an ICD 203 likelihood word, with a separate confidence sentence
@@ -455,11 +455,11 @@ python3 judge.py
 Confidence levels in the taxonomy: high, low, moderate
 J1: We assess that it is likely (55-80%) that the account-verify campaign will send Northstar staff new lookalike domains before November 20.
     We have moderate confidence in this judgment: one RSX member's telemetry shows weekly registrations (R1, B2), but our proxy and mail logs show none since November 9.
-J2: We assess that it is very unlikely (05-20%) that the operators will regain access to portal01 through the VPN while C1 is in place.
-    We have low confidence in this judgment: no report describes VPN access, and the only warning that names Northstar-type portals (R7) is unsourced (F6).
+J2: We assess that it is very unlikely (05-20%) that the operators will get back into the portal with a stolen password while C1 is in place.
+    We have low confidence in this judgment: no report describes a way past a security key, and the only warning that names Northstar-type portals (R7) is unsourced (F6).
 ```
 
-J1 says new lookalike domains are likely. Its confidence is moderate, because the source is decent but Northstar's own logs don't show the activity yet. J2 says a return through the VPN is very unlikely. Its confidence is low, because the main warning is F6. Read together, they give Pat something to decide with: the campaign probably isn't finished, and the portal is probably safe behind C1. The evidence for both statements is thin. That supports keeping C1 in place past November 20 while collection continues, which is a decision she can defend and revisit.
+J1 says new lookalike domains are likely. Its confidence is moderate, because the source is decent but Northstar's own logs don't show the activity yet. J2 says a return with a stolen password is very unlikely. Its confidence is low, because the main warning is F6. J2 is also narrow: C1 doesn't stop an intruder who takes over a session that is already signed in. Read together, they give Pat something to decide with: the campaign probably isn't finished, and C1 probably keeps stolen passwords out of the portal. The evidence for both statements is thin. That supports keeping C1 in place past November 20 while collection continues, which is a decision she can defend and revisit.
 
 Notice that J1's likelihood and confidence point in different directions. That's normal, and it's exactly why they need separate sentences.
 
@@ -599,7 +599,7 @@ python3 triage.py requirements-v3.json
 ```
 ```text
 Report RSX-2026-114 received 2026-11-09, 7 items
-PIR-1 pwalsh decides by 2026-11-18 (9 days): extend control C1 (portal VPN-only) past November 20?
+PIR-1 pwalsh decides by 2026-11-18 (9 days): extend control C1 (security-key sign-in) past November 20?
     items: R1, R2, R5, R7
 PIR-2 jlee decides by 2026-11-16 (7 days): which detection work goes first in the next sprint?
     items: R3, R4
@@ -627,7 +627,7 @@ Do: write your answer as one sentence per line, because the lint checks line by 
 cd ~/m19lab/intel
 # Write the final answer for pwalsh: two judgments, their confidence and the recommendation
 cat > answer.txt <<'EOF'
-We assess that it is likely (55-80%) that the account-verify campaign will send Northstar staff new lookalike domains before November 20, and very unlikely (05-20%) that its operators will regain access to portal01 through the VPN while C1 is in place.
+We assess that it is likely (55-80%) that the account-verify campaign will send Northstar staff new lookalike domains before November 20, and very unlikely (05-20%) that its operators will get back into the portal with a stolen password while C1 is in place.
 We have moderate confidence in the first judgment and low confidence in the second, because one RSX member's telemetry supports the first and the only warning about Northstar-type portals (R7) is unsourced.
 We recommend keeping C1 in place past November 20 and reviewing it when RSX says who reported R7.
 EOF
@@ -673,7 +673,7 @@ If it differs: a `MIXES` line names the confidence words and the likelihood word
 3. **Pick the consumer who can act on its form.** As a list of addresses, R2 is data for automated matching. Pat needs the conclusion drawn from it, such as whether the campaign is still active, which comes through analysis and her own requirement's answer.
 4. **Evaluation.** Pat's feedback said the warning had no source. Without that step, nobody would ask RSX, the next report would arrive with the same gap, and the C1 decision would be made on an unsourced warning or not at all.
 5. **All three derive from S3.** The script follows each source's `derived_from` link to its origin. S4, S5 and S6 all lead to the vendor blog, so there's one independent origin, and "confirmed by other sources" isn't true.
-6. **Likelihood: the event has roughly a 5 to 20 percent chance.** We don't expect the operators to get back in through the VPN while C1 holds. **Confidence: the basis is weak.** That estimate rests on an unsourced warning and no direct reporting, so new evidence could change it quickly.
+6. **Likelihood: the event has roughly a 5 to 20 percent chance.** We don't expect the operators to get back in with a stolen password while C1 holds. **Confidence: the basis is weak.** That estimate rests on an unsourced warning and no direct reporting, so new evidence could change it quickly.
 
 **Try it answers.**
 
@@ -690,7 +690,7 @@ Sources and facts checked as of November 6, 2026.
 - Cybersecurity and Infrastructure Security Agency, [ED 21-01: Mitigate SolarWinds Orion Code Compromise](https://www.cisa.gov/news-events/directives/ed-21-01-mitigate-solarwinds-orion-code-compromise) (December 13, 2020): Required Action 2, "immediately disconnect or power down" the affected Orion versions; disconnection as "the only known mitigation measure currently available"; reports due by 12pm Eastern Standard Time on Monday, December 14, 2020.
 - FireEye (now Mandiant, part of Google Cloud), [Highly Evasive Attacker Leverages SolarWinds Supply Chain to Compromise Multiple Global Victims With SUNBURST Backdoor](https://cloud.google.com/blog/topics/threat-intelligence/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor) (December 13, 2020): signatures "a mix of Yara, IOC, and Snort formats", published in the [sunburst_countermeasures](https://github.com/mandiant/sunburst_countermeasures) repository (archived August 6, 2024).
 - Brian Ulicny, Christopher J. Matheus, Gerald M. Powell and Mieczyslaw M. Kokar, [Current Approaches to Automated Information Evaluation and their Applicability to Priority Intelligence Requirement Answering](https://ece.northeastern.edu/fac-ece/kokar/publications/FUSION2010_0279.pdf) (FUSION 2010 conference paper): quotes the U.S. Army FM 2-0 definition of priority intelligence requirements as those a commander has stated a priority for in planning and decision making.
-- MWR InfoSecurity with CPNI and CERT-UK, David Chismon and Martyn Ruks, [Threat Intelligence: Collecting, Analysing, Evaluating](https://www.ismsforum.es/ficheros/descargas/threat-intelligence--collecting-analysing.pdf) (2015, mirror copy; the original publisher's site no longer hosts it): requirements as the cornerstone, the five-step cycle, the four subtypes and their consumers, and the short life of technical intelligence.
+- MWR InfoSecurity with CPNI and CERT-UK, David Chismon and Martyn Ruks, [Threat Intelligence: Collecting, Analysing, Evaluating](https://nsarchive.gwu.edu/media/17212/ocr) (2015; text copy of the National Security Archive at George Washington University): requirements as the cornerstone, the five-step cycle, the four subtypes and their consumers, and the short life of technical intelligence.
 - Office of the Director of National Intelligence, [ICD 203, Analytic Standards](https://archive.dni.gov/files/documents/ICD/ICD-203.pdf) (signed January 2, 2015; technical amendment January 21, 2022): expressing likelihood and confidence separately, the seven likelihood terms and ranges, and describing source quality.
 - MISP Project, [misp-taxonomies](https://github.com/MISP/misp-taxonomies): `admiralty-scale` and `estimative-language` machine tags (downloaded November 6, 2026; hashes printed in the lesson).
 - U.S. Army, [FM 2-22.3, Human Intelligence Collector Operations](https://irp.fas.org/doddir/army/fm2-22-3.pdf) (September 6, 2006): Appendix B, Source and Information Reliability Matrix. The FUSION 2010 paper above notes that this appendix prints the same A to F and 1 to 6 matrix, and MISP's `admiralty-scale` taxonomy names the manual as its reference.

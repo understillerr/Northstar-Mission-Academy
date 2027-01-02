@@ -704,11 +704,11 @@ kid: {'alg': 'HS256', 'typ': 'JWT', 'kid': "none' UNION SELECT 'mallory-chose-th
 jku: {'alg': 'RS256', 'typ': 'JWT', 'kid': 'mallory-1', 'jku': 'http://localhost:21179/jwks.json'}
 ```
 
-Expected: four headers, only the first with `RS256` and the key ID `idp-2026` and nothing else. Name the field that gives each of the other three away.
+Expected: four headers, only the first with `RS256` and the key ID `idp-2026` and nothing else. For each of the other three headers, name the field that gives it away.
 
 **Part 2: An alert on the API log**
 
-Purpose: write the check a reviewer would run on the API's log every day.
+Purpose: run the check a reviewer would run on the API's log every day.
 
 Do: list every request in the found API's log whose header isn't exactly what this identity provider issues: `RS256`, the key ID `idp-2026`, and no `jku`.
 
@@ -726,7 +726,7 @@ HS256 none' UNION SELECT 'mallory-chose-this - allowed
 RS256 mallory-1 http://localhost:21179/jwks.json allowed
 ```
 
-Expected: two lines, both `allowed`. The alert would have fired even though the found API let both through. What does that say about where to put such a check?
+Expected: two lines, both `allowed`. The alert would have fired even though the found API let both through. What does an alert that fires only after `allowed` say about where to put the check?
 
 **Part 3: An alert on the wiki's log**
 
@@ -748,7 +748,7 @@ python3 -c "import json; [print(e['assertions'], e['signed'], e.get('user'), e['
 ['_evil', '_a0af286eb6a69c837'] ['#_a0af286eb6a69c837'] dana@northstar.localhost signed in
 ```
 
-Expected: two lines, the stripped and the wrapped responses. The comment response isn't listed. Why not, and what other record would show that Dana never signed in?
+Expected: two lines, the stripped and the wrapped responses. Why isn't the comment response listed, and what other record would show that Dana never signed in?
 
 **Part 4: Signature exclusion in a real Java app, OWASP WebGoat**
 

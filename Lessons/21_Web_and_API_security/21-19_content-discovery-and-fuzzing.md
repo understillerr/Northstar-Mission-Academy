@@ -662,7 +662,7 @@ Expected: three answers, one of them a 302, because Jordan reused a password. Ho
 
 **Part 2: An alert on the login log**
 
-Purpose: write the check a reviewer would run on the shop's log.
+Purpose: run the check a reviewer would use on the shop's log.
 
 Do: from the fixed shop's log, list each address with how many sign-in attempts it made and how many were refused by the rate limit.
 

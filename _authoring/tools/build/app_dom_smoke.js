@@ -198,6 +198,23 @@ vc.on('error', e => errs.push('console.error: ' + e));
   R.push(['P5-3 checkpoint score saved apart from module scores', sp.checkpoints && sp.checkpoints['1'].best === 100 && sp.checkpoints['1'].attempts === 1 &&
     sp.modules['1'].test.best === 0 && !sp.modules['7'] && /Checkpoint score saved: 100%/.test(d.getElementById('status').textContent)]);
   await go('#progress'); R.push(['P5-3 progress page lists the checkpoint score', /Checkpoints \(practice only\)/.test(txt()) && /best 100%, last 100%/.test(txt())]);
+  // R-23: a case on the real page. An empty box opens nothing and asks nothing; a full answer opens the key beside it.
+  const case1 = (CI.cases || [])[0];
+  if (case1) {
+    await go('#case/' + case1.id);
+    const cf = () => formOf('u|' + case1.id), press = () => cf().querySelector('[data-action="quiz-submit"]').click(), fill = (el, v) => { el.value = v; el.dispatchEvent(new w.Event('input', { bubbles: true })); };
+    const wasConfirm = w.confirm; let asked = 0; w.confirm = () => { asked++; return true; };
+    press(); const boxes = () => Array.from(cf().querySelectorAll('textarea'));
+    const shut = !d.querySelector('.case-key') && asked === 0 && /not answered\. The key opens when every box has an answer/.test(d.getElementById('status').textContent);
+    cf().querySelector('input[type=radio][value="3"]').click(); boxes().slice(0, 4).forEach((b, i) => fill(b, 'case text ' + i)); press();
+    R.push(['R23 the key stays shut while a box is empty, and the empty box gets the focus', shut && !d.querySelector('.case-key') && d.activeElement === boxes()[4]]);
+    await go('#home'); await go('#case/' + case1.id);
+    R.push(['R23 the draft is there after leaving the page', boxes()[0].value === 'case text 0' && boxes()[4].value === '' && cf().querySelector('input[value="3"]').checked]);
+    fill(boxes()[4], 'case text 4'); press(); w.confirm = wasConfirm;
+    R.push(['R23 handed in: the key beside each box, kept in the record without a score', d.querySelectorAll('.case-key').length === 6 && /Handed in and saved/.test(d.getElementById('status').textContent) && Object.keys(JSON.parse(w.localStorage.getItem('northstar-progress-v4')).answers['case:' + case1.id]).length === 6]);
+    cf().querySelector('[data-action="quiz-reset"]').click();
+    R.push(['R23 change my answer: the text stays, the key is shut again', !d.querySelector('.case-key') && boxes()[0].value === 'case text 0']);
+  } else R.push(['R23 there is a case to try', false]);
   // Audit November 19, 2026: a save by another window (storage event) is adopted, so this window does not overwrite it.
   const other = JSON.parse(w.localStorage.getItem('northstar-progress-v4'));
   other.lessons['careers'] = { read: true };

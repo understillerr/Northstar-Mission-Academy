@@ -1,12 +1,12 @@
 # Lesson 16.6: Learning from incidents
 
-Module 16: Incident response · about 80 minutes · status: reviewed · facts checked 2026-11-05
+Module 16: Incident response · about 100 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
 In the summer of 2023, a China-linked espionage group that Microsoft calls Storm-0558 broke into the Microsoft-hosted mailboxes (Exchange Online) of 22 organizations and over 500 individuals, including senior U.S. government officials. It did it with forged authentication tokens signed by a Microsoft key created in 2016. On April 2, 2024, the U.S. Cyber Safety Review Board (CSRB), a government board set up to review major cyber incidents, published its review of the incident, dated March 20, 2024. Its conclusion was that the intrusion was preventable and should never have occurred, and that the attacker succeeded because of "a cascade of security failures at Microsoft." It also recorded that, as of the report, Microsoft didn't know how or when the attacker had obtained the key.
 
-What makes the report worth studying here isn't the criticism. It's where the review looked. It didn't stop at the technical question of how the key was misused, and it didn't name an engineer to blame. It asked why the failures were possible: which decisions, priorities and processes let them happen, and what would have to change so they don't happen again. (In January 2025 the Department of Homeland Security ended the memberships of all its advisory committees, which removed the CSRB's members; the report itself still stands.) Its recommendations were about the organization, not one person: Microsoft's security culture, and practices for cloud service providers in general.
+What makes the report worth studying here isn't the criticism. It's where the review looked. It didn't stop at the technical question of how the key was misused, and it didn't name an engineer to blame. It asked why the failures were possible: which decisions, priorities and processes let them happen, and what would have to change so they don't happen again. (In January 2025 the Department of Homeland Security ended the memberships of all its advisory committees, which removed the CSRB's members from outside government; the report itself still stands.) Its recommendations were about the organization, not one person: Microsoft's security culture, and practices for cloud service providers in general.
 
 Every incident, however small, deserves a review that asks the same questions. And the cheapest time to learn is before an incident, by rehearsing one. This lesson covers both.
 
@@ -55,7 +55,7 @@ A useful review covers:
 
 The most important rule is how people are discussed. A **blameless review** is a post-incident review that treats people's actions as the reasonable result of the information, tools and pressures they had at the time, and looks for the system conditions that made a mistake possible rather than for someone to punish. The idea comes from site reliability engineering: Google's SRE book calls blameless postmortems "a tenet of SRE culture", and says a blameless write-up "assumes that everyone involved in an incident had good intentions and did the right thing" with what they knew.
 
-Blameless doesn't mean nobody is responsible, or that negligence is ignored. It means the review assumes people did what made sense to them at the time, and asks why it made sense. The reason is practical: if people expect to be blamed, they hide mistakes, and the review loses the facts it needs. Maya Patel (`mpatel`) entering a password on a convincing lookalike page isn't the finding. The finding is that one password was enough to export research data, and that nothing alerted on a 48,000-row export.
+Blameless doesn't mean nobody is responsible, or that negligence is ignored. It means the review assumes people did what made sense to them at the time, and asks why it made sense. The reason is practical: if people expect to be blamed, they hide mistakes, and the review loses the facts it needs. Maya Patel (`mpatel`) entering a password on a convincing lookalike page isn't the finding. The finding is that one password was enough to export research data, and that nothing alerted on a 48,000-row export. What started the response was something else: the daily check of the proxy log against new lookalike domains, on November 4 at 12:10, a day after the exports.
 
 Compare two sentences that could appear in Northstar's report:
 
@@ -79,6 +79,8 @@ A **corrective action** is a specific change, with an owner and a due date, that
 The review's factors and its first draft of corrective actions are below. A teaching tool checks each action for an owner, a due date and vague wording, flags overdue actions on a given date, and lists any factor without an action.
 
 Look at the two input files first. factors.txt has one factor per line: a kind (`root` for the root cause, `contrib` for a contributing factor, `detection` for a detection gap, `response` for something the team's own response lacked, `open` for a question the investigation didn't settle), some spaces, then the factor's text. actions.csv is a CSV file ([Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3)) that uses `|` instead of a comma as the separator, because action text can contain commas, as in "5,000 rows". Its header row names five columns: `action`, `addresses` (the text of the factor the action deals with), `owner`, `due` (a date written YYYY-MM-DD) and `status` (`open` or `done`). In the fourth action, `|||` leaves the owner and due date empty.
+
+The 5,000 rows in the fifth action are a first guess. Before that alert goes live, Jordan Lee (`jlee`) compares it with a month of honest exports and moves it if normal work would set it off, as [Baselines, anomalies and measurement](../15_Detection_engineering/15-02_baselines.md) (Lesson 15.2) teaches.
 
 The last line of the block runs the checker as if today were December 5, 2026. The date is passed in rather than read from the clock, so everyone gets the same output:
 
@@ -328,7 +330,7 @@ Two findings have good actions. The third, nobody knowing how old the last clean
 
 ## Try it
 
-This exercise takes about 40 minutes. It reuses the files from both worked examples: `~/m16lab/review` (factors.txt, actions.csv and actioncheck.py) and `~/m16lab/tabletop` (scenario.json and tabletop.py). If either folder is missing, or you've changed its files, rerun that worked example's block; it rewrites every file from scratch. Each part starts with `cd` into the folder it needs.
+This exercise takes about 70 minutes. It reuses the files from both worked examples: `~/m16lab/review` (factors.txt, actions.csv and actioncheck.py) and `~/m16lab/tabletop` (scenario.json and tabletop.py). If either folder is missing, or you've changed its files, rerun that worked example's block; it rewrites every file from scratch. Each part starts with `cd` into the folder it needs.
 
 **Part 1: Check the actions two weeks later**
 
@@ -369,7 +371,7 @@ If it differs: `No such file or directory` means the review folder is missing; r
 
 Purpose: practice what a facilitator does before reading an inject aloud: look at it alone and know what the players must decide.
 
-Do: print inject 3 only.
+Do: print inject 3 only. Then answer three injects as the players would, in two or three sentences each: inject 3, and injects 2 and 4 from the worked example's script. Who decides, and what must they know first?
 
 **Linux**
 
@@ -530,6 +532,81 @@ Expected: INJECT 5 with your time, event and two questions. scenario.json itself
 
 If it differs: a `SyntaxError` or `JSONDecodeError` usually means a quote or bracket was lost while you edited; copy the block again and change only the text between quotes. If nothing prints, check the last line asks for inject 5.
 
+**Part 6: Write a short review from raw notes**
+
+Purpose: do what the first objective asks. So far the findings were given to you; here you write them, from notes as messy as real ones.
+
+Do: the first block saves the notes of Northstar's response. Times are UTC, the first number is the day in November, and the quotes come from the phone bridge. It also saves a weak review by a colleague and checks it. The notes and quotes were made up for this part.
+
+**Linux**
+
+```bash
+# Work in the review folder
+cd ~/m16lab/review
+# Write raw-notes.txt: the notes of the response, from detection to reopening
+cat > raw-notes.txt <<'EOF'
+04 morning  dana's account: an unknown phone, then a sign-in from 203.0.113.77. Account disabled. Handled as a case of its own
+04 12:10    daily proxy check: staff visited a new lookalike of the portal the day before
+04 12:16    jdoe: "That address? Jordan had it on the screen this morning and did nothing with it. Careless."
+04 12:31    bcole signs in to the portal from 203.0.113.77
+04 12:52    pwalsh: "Exports are STILL on? Who is asleep there?"
+04 12:55    portal exports switched off
+04 13:10    evidence collection starts on ws21 and portal01
+04 13:45    pwalsh briefs counsel on the two exports
+04 14:00    three accounts reset, ws21 and portal01 isolated. Containment declared
+04 15:00    mail search done: the message is in three more mailboxes
+05 08:10    clean portal server ready
+05 09:05    pwalsh: "Theo's old session still works. Jordan forgot it."
+05 09:20    tgray's sessions ended, an old one refused
+06 07:00    portal reopened, first for people with a security key
+EOF
+# Write factors-weak.txt: the colleague's two findings
+cat > factors-weak.txt <<'EOF'
+response    Jordan did nothing with the address from the morning case
+response    People were asleep while exports were still on
+EOF
+# Write actions-weak.csv: the colleague's two actions
+cat > actions-weak.csv <<'EOF'
+action|addresses|owner|due|status
+Remind analysts to look at closed cases|Jordan did nothing with the address from the morning case|jlee||open
+React faster next time|People were asleep while exports were still on||2026-12-18|open
+EOF
+# Check the weak review as of December 5
+python3 actioncheck.py factors-weak.txt actions-weak.csv 2026-12-05
+```
+
+```text
+open  Remind analysts to look at closed cases                            no due date; vague: what will change?
+open  React faster next time                                             no owner
+```
+
+The checker sees the missing date, the missing owner and the word "remind". It doesn't see that both findings blame people, or that "React faster next time" changes nothing. That's your job. Now write your own review in three steps:
+
+1. **The timeline of the response.** Six to eight lines: time, what happened, and nothing about what anyone should have done. Work out three gaps: from detection to exports off, from detection to briefing counsel, and from detection to the moment containment was really complete.
+2. **Two findings without blame** that aren't in factors.txt yet. Each says what the process, tool or plan lacked. If the notes show that something took long but not why, write the delay as the finding and the "why" as a question for the meeting.
+3. **Two actions**, one per finding, each with an owner and a date after December 5.
+
+Put the findings and actions in files of your own and check them:
+
+**Linux**
+
+```bash
+# Work in the review folder
+cd ~/m16lab/review
+# Start your files from the weak ones
+cp factors-weak.txt factors-response.txt && cp actions-weak.csv actions-response.csv
+# Replace both findings with yours (save with Ctrl+O, Enter; leave with Ctrl+X)
+nano factors-response.txt
+# Replace both actions with yours; copy each finding's text into the second column
+nano actions-response.csv
+# Check your review as of December 5
+python3 actioncheck.py factors-response.txt actions-response.csv 2026-12-05
+```
+
+Expected: two lines that end in `ok`, and no `NO ACTION` line. Then read your findings once more: does a name or a judgment about a person stand in them? If so, rewrite them, because the checker won't tell you.
+
+If it differs: `NO ACTION` means the second column doesn't match the finding's text exactly. An `IndexError` or `ValueError` from the checker means a line in factors-response.txt has only one word, so the kind (`response`) or the text is missing.
+
 ## Summary
 
 - A post-incident review examines what happened, why, what went well and what should change, and produces corrective actions.
@@ -560,17 +637,30 @@ If it differs: a `SyntaxError` or `JSONDecodeError` usually means a quote or bra
 
 1. The real run now shows the export alert, the command shell alert and the ws21 search as `overdue`, as well as the service account review. **Four actions have slipped, three of them since December 5.** The vague "Remind staff" action still has its problems too, and `head -13` hid the three `NO ACTION` lines, which haven't gone away. The team should check whether the late actions are blocked, re-plan them with realistic dates, and raise them with whoever owns the corrective action list, rather than letting them fade.
 2. The real run printed inject 3, the reporter's email, with `What does the holding statement say?` and `Who approves it?`. A good answer: a short statement acknowledging an incident affecting some systems, saying the team is working to restore them and will share an update at a stated time, with no claims about cause or data; approved by whoever the plan names, for example the incident commander together with communications.
+
+    Inject 2: **the incident commander may order it, and the plan should let the on-call IT admin act alone when encryption is spreading.** Disconnect the servers from the network and leave the power on, so memory survives. The research lead puts a number on each hour without the share; that number belongs in the plan, not in the meeting. Inject 4: **the data owner, here the research lead, decides whether 26 hours may be lost,** the role that knows which work can be repeated. IT says what other copies exist and what they cost, and leadership decides if the loss goes beyond what the plan allows. Nothing comes back before the way in is closed, the backup is checked for the attacker's items, and passwords and sessions are reset.
 3. **After your two rows, every factor has an action, and the only issue left is the overdue service account review.** Two rows that would do: `Name an owner for each dataset, with its fields listed, in the data inventory|Nobody owned the question of what lims-samples contains|dana|2026-12-18|open` and `Write a holding statement template and have it approved in advance|No approved holding statement was ready|pwalsh|2026-12-18|open`. Each leaves something behind that the next incident can use: a list and a text. The phishing report button changes a tool and has an owner and a date. The risk decision is recorded with an owner; in a real review, note who has the authority to accept that risk ([Architecture from requirements](../13_Security_architecture_and_resilience/13-01_security-architecture.md) (Lesson 13.1)). Your own wording can differ, as long as it avoids the vague phrases and its `addresses` text matches the factor exactly.
 4. **Chase the action that closes the biggest gap first.** A good update: "Five corrective actions are past due: the service account review (due December 1), the ws21 search (December 12), the export alert (December 15), the command shell alert (December 18) and the phishing report button (December 19). The export alert matters most, because nothing would yet alert on a repeat of the 48,000-row export. I'm asking Jordan Lee (`jlee`) and Joe Doe (`jdoe`) for new dates by Friday, and for what's blocking them." The ws21 search is a defensible first choice too: until it's finished, nobody can say who else received the same program. The real run marks those five `overdue`.
 5. A good inject adds pressure and forces a decision, for example "16:00: Finance asks whether the team can buy outside incident response help today", with the questions **"Who can approve the spending?"** and **"Who briefs the new team?"**. If nobody in the room can answer, that's a finding for the after-action report.
+6. Gaps: **45 minutes** from detection to exports off (12:10 to 12:55), **95 minutes** to briefing counsel (12:10 to 13:45), and **21 hours 10 minutes** to complete containment (November 4, 12:10 to November 5, 09:20), not the 1 hour 50 minutes that "declared at 14:00" suggests. Two findings that fit the notes:
+
+    - `response    A new case's addresses aren't looked up in the other recent cases`
+    - `response    Exports stayed on for 45 minutes after detection`
+
+    And two actions, both `ok` in the real run:
+
+    - `Add a step to the case form: search every address in the last 30 days of cases|A new case's addresses aren't looked up in the other recent cases|jlee|2026-12-11|open`
+    - `Let the on-call responder switch portal exports off alone; test it each quarter|Exports stayed on for 45 minutes after detection|jdoe|2026-12-18|open`
+
+    The second finding doesn't say why it took 45 minutes, because the notes don't. Ask in the meeting: did nobody know how, or did nobody dare without permission? The briefing of counsel after 95 minutes is a good finding too. `tgray`'s session is already in factors.txt. "Jordan forgot it" becomes "nothing in the containment checklist asked for a test of an old session". Compare the weak review: its findings name people, and nothing in it would be different at the next incident.
 
 ## Sources and further reading
 
-Sources and facts checked as of November 13, 2026. The review's findings and actions were extended, and the first worked example and Parts 1, 3 and 4 rerun, on December 31, 2026.
+Sources and facts checked as of November 13, 2026. The first worked example and Parts 1, 3 and 4 were run on December 31, 2026.
 
 - Cyber Safety Review Board, [Review of the Summer 2023 Microsoft Exchange Online Intrusion](https://www.cisa.gov/resources-tools/resources/CSRB-Review-Summer-2023-MEO-Intrusion) (CISA's page for the report, which is dated March 20, 2024 and was released April 2, 2024; checked November 19, 2026): the primary source for "preventable and should never have occurred", "a cascade of security failures at Microsoft", the 22 organizations and over 500 individuals, the forged tokens signed by a key created in 2016, that Microsoft did not know how or when Storm-0558 obtained the key, and the recommendations on Microsoft's security culture and on cloud service providers.
 - U.S. Department of Homeland Security, [Cyber Safety Review Board Releases Report on Microsoft Online Exchange Incident from Summer 2023](https://www.dhs.gov/news/2024/04/02/cyber-safety-review-board-releases-report-microsoft-online-exchange-incident-summer) (release date April 2, 2024, checked November 19, 2026).
-- Nextgov/FCW, [DHS cyber review board cleaned out in Trump move to eliminate 'misuse of resources'](https://www.nextgov.com/cybersecurity/2025/01/dhs-cyber-review-board-cleaned-out-trump-move-eliminate-misuse-resources/402386) (January 2025): the DHS memo "directing the termination of all current memberships on advisory committees within DHS", which cleared the CSRB's members.
+- Nextgov/FCW, [DHS cyber review board cleaned out in Trump move to eliminate 'misuse of resources'](https://www.nextgov.com/cybersecurity/2025/01/dhs-cyber-review-board-cleaned-out-trump-move-eliminate-misuse-resources/402386) (January 2025): the DHS memo "directing the termination of all current memberships on advisory committees within DHS", which cleared the CSRB of its members from outside government.
 - Google, Site Reliability Engineering, [Chapter 15: Postmortem Culture: Learning from Failure](https://sre.google/sre-book/postmortem-culture/): "Blameless postmortems are a tenet of SRE culture" and the blameless write-up that "assumes that everyone involved in an incident had good intentions and did the right thing".
 - NIST, [SP 800-84, Guide to Test, Training, and Exercise Programs for IT Plans and Capabilities](https://csrc.nist.gov/pubs/sp/800/84/final) (September 2006): tabletop exercises, the facilitator and data collector roles, and what an after-action report contains.
 - CISA, [CISA Tabletop Exercise Packages](https://www.cisa.gov/resources-tools/services/cisa-tabletop-exercise-packages): over 100 packages with customizable objectives, scenarios, discussion questions and after-action report templates.

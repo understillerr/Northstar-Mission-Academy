@@ -43,7 +43,7 @@
   const STUCK_DOC = 'Reference_Library/10_When_you_are_stuck.html';
   const NAV_GROUPS = [
     ['Learn', [['home', 'Roadmap'], ['tracks', 'Role tracks'], ['exams', 'Exam maps']]],
-    ['Practice', [['flashcards', 'Flashcards'], ['lab', 'PC & lab setup']]],
+    ['Practice', [['cases', 'Cases'], ['flashcards', 'Flashcards'], ['lab', 'PC & lab setup']]],
     ['My work', [['portfolio', 'Portfolio'], ['progress', 'Progress & backup']]],
     ['Reference', [['library', 'Library'], ['glossary', 'Glossary'], ['stuck', 'Stuck?']]]
   ];
@@ -113,16 +113,21 @@
     for (const t of C.tracks || []) {
       const all = t.lessons.map(function (s) { return bySlug[s]; }).filter(Boolean);
       const make = function (ls) {
-        const tr = { id: t.id, title: t.title, minutes: ls.reduce(function (a, l) { return a + (l.minutes || 0); }, 0), lessons: ls, set: {}, modules: {}, kept: {}, last: {}, order: [], light: null };
+        const tr = { id: t.id, title: t.title, minutes: ls.reduce(function (a, l) { return a + (l.minutes || 0); }, 0), lessons: ls, set: {}, modules: {}, kept: {}, last: {}, order: [], cases: [], caseAfter: {}, light: null };
         ls.forEach(function (l, i) { tr.set[l.slug] = true; tr.modules[l.module.number] = true; tr.last[l.module.number] = i; });
         t.missions.forEach(function (x) { if (x.keep && tr.modules[x.module]) tr.kept[x.module] = true; });
+        (C.cases || []).forEach(function (c) { const at = (c.tracks || {})[t.id]; if (at && tr.set[at]) { tr.cases.push(c); tr.caseAfter[at] = c; } });
+        tr.cases.sort(function (a, b) { return ls.indexOf(bySlug[a.tracks[t.id]]) - ls.indexOf(bySlug[b.tracks[t.id]]); });
         tr.order = modules.filter(function (m) { return tr.modules[m.number]; }).sort(function (a, b) { return tr.last[a.number] - tr.last[b.number]; });
         return tr;
       };
       tracks[t.id] = make(all);
       if (tracks[t.id].modules['0']) tracks[t.id].light = make(all.filter(function (l) { return l.module.number !== '0'; }));
     }
-    return { C: C, A: A, tracks: tracks, modules: modules, lessons: lessons, byModule: byModule, bySlug: bySlug, docRoutes: docRoutes, terms: terms,
+    // Unguided cases (January 2027, audit R-23): each stands in a module, after its Mission, and in some tracks after one lesson.
+    const byCase = {}, caseList = modules.reduce(function (a, m) { return a.concat((C.cases || []).filter(function (c) { return c.module === m.number; })); }, []);
+    caseList.forEach(function (c) { byCase[c.id] = c; });
+    return { C: C, A: A, byCase: byCase, cases: caseList, tracks: tracks, modules: modules, lessons: lessons, byModule: byModule, bySlug: bySlug, docRoutes: docRoutes, terms: terms,
       byCheckpoint: byCheckpoint, checkpointAfter: checkpointAfter, capstones: capstones, byWriteup: byWriteup };
   }
 
@@ -150,6 +155,7 @@
     if (kind === 'mission' && idx.byModule[rest] && idx.byModule[rest].mission.doc) return { view: 'mission', arg: rest };
     if (kind === 'lesson' && idx.bySlug[rest] && idx.bySlug[rest].doc) return { view: 'lesson', arg: rest };
     if (kind === 'checkpoint' && own(idx.byCheckpoint || {}, rest)) return { view: 'checkpoint', arg: rest };
+    if (kind === 'case' && own(idx.byCase || {}, rest)) return { view: 'case', arg: rest };
     if (kind === 'writeup' && own(idx.byWriteup || {}, rest)) return { view: 'writeup', arg: rest };   // a Mission's number, or c<N> for capstone N
     if (kind === 'doc') {
       const key = resolveDoc(idx.A, rest);
@@ -158,7 +164,7 @@
       return r ? parseRoute(idx, r) : { view: 'doc', arg: key };
     }
     if (kind === 'search') return { view: 'search', arg: rest };
-    if (['portfolio', 'library', 'glossary', 'flashcards', 'progress', 'lab', 'secplus', 'exams'].indexOf(kind) >= 0) return { view: kind, arg: rest };
+    if (['cases', 'portfolio', 'library', 'glossary', 'flashcards', 'progress', 'lab', 'secplus', 'exams'].indexOf(kind) >= 0) return { view: kind, arg: rest };
     if (kind === 'stuck') return parseRoute(idx, docRoute(STUCK_DOC));
     if (kind === 'exam' && own(idx.C.exammaps || {}, rest)) return { view: 'exam', arg: rest };   // Phase G
     if (kind === 'tracks' && (!rest || (idx.C.tracks || []).some(function (t) { return t.id === rest; }))) return { view: 'tracks', arg: rest };
@@ -171,7 +177,7 @@
   function fragmentRoute(route, frag) { return frag && /^(lesson|mission|doc)\//.test(route || '') ? sectionRoute(route, '#' + frag) : route; }
   function navKey(r) { // the menu entry that stands for a page; null when the menu has none
     const k = r.view === 'doc' && r.arg === STUCK_DOC ? 'stuck'
-      : { module: 'home', lesson: 'home', mission: 'home', checkpoint: 'home', secplus: 'exams', exam: 'exams' }[r.view] || r.view;
+      : { module: 'home', lesson: 'home', mission: 'home', checkpoint: 'home', 'case': 'cases', secplus: 'exams', exam: 'exams' }[r.view] || r.view;
     return NAV.some(function (x) { return x[0] === k; }) ? k : null;
   }
   function routeOfDoc(idx, key) {
@@ -312,7 +318,7 @@
   }
   function knownScope(idx, sc) {
     const p = String(sc).split(':');
-    return p.length === 1 ? own(idx.bySlug, sc) : p.length === 2 && own(p[0] === 'module' ? idx.byModule : p[0] === 'checkpoint' ? idx.byCheckpoint || {} : {}, p[1]);
+    return p.length === 1 ? own(idx.bySlug, sc) : p.length === 2 && own(p[0] === 'module' ? idx.byModule : p[0] === 'checkpoint' ? idx.byCheckpoint || {} : p[0] === 'case' ? idx.byCase || {} : {}, p[1]);
   }
   // Flashcard results (MF-94): progress.cards = { <lesson slug>: { <hash of the term>:
   // { box: 0 to 9, due: day, on: time of the last answer } } }. They are kept, joined and exported like the rest.
@@ -814,10 +820,12 @@
         if (baseF && (!changed(A, true) || !changed(B, true))) return; // one side only: the places above have taken that side
         const ca = !baseF || changed(A), cb = !baseF || changed(B); // without the written answers
         const p = sc.split(':'), sa = p.length === 1 ? (a.lessons[sc] || {}).quiz : p[0] === 'module' ? ((a.modules || {})[p[1]] || {})[/\|x$/.test(bl.id) ? 'extra' : 'test'] : (a.checkpoints || {})[p[1]];
-        const from = ca !== cb ? (ca ? A : B) : stay || done(A) ? A : done(B) ? (typed(A) && sa ? A : B) : typed(A) || !typed(B) ? A : B, d = done(from);
+        // A case has no score, so a draft over a handed-in copy is told by its content: with anything of its own in it, it stays a draft.
+        const redo = p[0] === 'case' && done(B) && !done(A) && keys.some(function (k, i) { return own(A, k) && (bl.items[i].type !== 'self' ? A[k].v !== B[k].v : written(A[k]) && B[k].t.indexOf(A[k].t) < 0); });
+        const from = redo ? A : ca !== cb ? (ca ? A : B) : stay || done(A) ? A : done(B) ? (typed(A) && sa ? A : B) : typed(A) || !typed(B) ? A : B, d = done(from);
         keys.forEach(function (k, i) {
           const at = 'answer|' + sc + '|' + k;
-          if (bl.items[i].type !== 'self') { value[at] = own(from, k) ? from[k] : undefined; return; }
+          if (bl.items[i].type !== 'self') { value[at] = own(from, k) ? from[k] : redo ? { v: B[k].v } : undefined; return; }
           const v = value[at], t = v && typeof v.t === 'string' ? v.t : '';
           value[at] = d ? { t: t, d: true } : t.trim() ? { t: t } : undefined;
         });
@@ -847,7 +855,7 @@
   function answerPlace(idx, p) {
     const q = questionsOf(idx, p[1]).byKey[p[2]], l = own(idx.bySlug, p[1]) ? idx.bySlug[p[1]] : null, sc = p[1].split(':');
     const short = q ? (q.item.prompt.length > 60 ? q.item.prompt.slice(0, 57).replace(/\s+\S*$/, '') + '...' : q.item.prompt) : '';
-    return { text: (l ? 'Lesson ' + l.number : sc[0] === 'module' ? 'Module ' + sc[1] + ' test' : 'Checkpoint ' + sc[1]) + (short ? ', answer to "' + short + '"' : ', written answer'),
+    return { text: (l ? 'Lesson ' + l.number : sc[0] === 'module' ? 'Module ' + sc[1] + ' test' : sc[0] === 'case' ? 'Case: ' + ((idx.byCase || {})[sc[1]] || { title: sc[1] }).title : 'Checkpoint ' + sc[1]) + (short ? ', answer to "' + short + '"' : ', written answer'),
       route: l ? 'lesson/' + p[1] : sc[0] + '/' + sc[1] };
   }
   function mergeNews(idx, r) { // the sentences a save or an import adds to its message; '' when there is nothing to say
@@ -1111,6 +1119,15 @@
         (lp && lp.notes ? '<p class="mw-sub">My notes</p><div class="notes">' + esc(lp.notes) + '</div>' : '') +
         (lp && lp.tables ? '<p class="mw-sub">My tables</p>' + tablesHtml(lp.tables) : '') +
         (mine.length ? '<p class="mw-sub">My written answers</p>' + mine.map(function (x) { return '<p class="t">' + esc(x[0]) + '</p><div class="notes">' + esc(x[1]) + '</div>'; }).join('') : ''));
+    });
+    (idx.cases || []).filter(function (c) { return c.module === m.number; }).forEach(function (c) {
+      const sc = 'case:' + c.id, ans = (progress.answers || {})[sc] || {}, qs = questionsOf(idx, sc).byKey;
+      const mine = Object.keys(qs).filter(function (k) { return own(ans, k) && written(ans[k]); }).map(function (k) { return [qs[k].item.prompt, ans[k].t]; })
+        .concat(lostAnswers(idx, progress, sc).map(function (x) { return ['Written for a question that has changed', x.text]; }));
+      const v = Object.keys(qs).filter(function (k) { return qs[k].item.type === 'choice' && own(ans, k) && CASE_VERDICTS[ans[k].v]; })[0];
+      if (!mine.length) return;
+      parts.push(head('case/' + c.id, 'Case: ' + c.title) + (v ? '<p class="t">' + esc(qs[v].item.prompt) + '</p><div class="notes">' + esc(CASE_VERDICTS[ans[v].v]) + '</div>' : '') +
+        mine.map(function (x) { return '<p class="t">' + esc(x[0]) + '</p><div class="notes">' + esc(x[1]) + '</div>'; }).join(''));
     });
     const mp = (progress.modules || {})[m.number];
     if (mp && (mp.tables || mp.handin)) {
@@ -1641,14 +1658,26 @@
       const optional = route.slice(b + 1, at).filter(unread), name = 'Lesson ' + next.number + ' ' + next.title, nextUp = ['lesson/' + next.slug, 'Next lesson: ' + name];
       const ready = open.filter(function (m) { return moduleState(idx, progress, m).lessonsDone; });
       const ended = b >= 0 && route[b].module !== next.module ? route[b].module : null, just = ended && ready.indexOf(ended) >= 0 ? ended : null;
+      // A case comes after its lesson in a track, and after its module's Mission in the whole course. Like the test, it is
+      // offered once: the learner who reads on passes it by, and the end names the cases left.
+      // Until then the note names every case that can be taken now, also after lessons read out of order.
+      const due = (b < 0 ? [] : tr ? route.slice(b, at).map(function (l) { return tr.caseAfter[l.slug]; }) : ended ? casesOf(idx, null, ended) : []).filter(function (c) { return c && !caseDone(idx, progress, c); })[0];
+      const reached = (tr ? tr.cases : idx.cases || []).filter(function (c) {
+        const m = idx.byModule[c.module], read = function (s) { return !idx.bySlug[s] || isRead(progress, s); };
+        return here(m) && (tr ? read(c.tracks[tr.id]) : moduleState(idx, progress, m).lessonsDone) && c.needs.every(read) && !caseDone(idx, progress, c);
+      });
+      const others = reached.filter(function (c) { return c !== due; });
+      const caseTo = due ? ['case/' + due.id, 'Case: ' + due.org] : null;
       const started = route.some(function (l) { return !unread(l); });
-      if (ended && noTest.indexOf(ended) >= 0) return { kind: 'test', main: testOf(ended), also: just ? mission(just) : nextUp, more: just ? nextUp : null, lesson: next, module: ended, optional: optional };
-      if (just) return { kind: 'mission', main: ['mission/' + just.number, 'Continue: ' + just.mission.title], also: nextUp, lesson: next, module: just, optional: optional };
-      return { kind: 'lesson', main: ['lesson/' + next.slug, (started ? 'Continue: ' : 'Start: ') + name], also: ready.length ? [mission(ready[0])[0], ready[0].mission.title + ' is still open'] : null, lesson: next, module: next.module, optional: optional };
+      if (ended && noTest.indexOf(ended) >= 0) return { kind: 'test', main: testOf(ended), also: just ? mission(just) : nextUp, more: just ? nextUp : null, lesson: next, module: ended, optional: optional, cases: reached };
+      if (just) return { kind: 'mission', main: ['mission/' + just.number, 'Continue: ' + just.mission.title], also: nextUp, lesson: next, module: just, optional: optional, cases: reached };
+      if (due) return { kind: 'case', main: [caseTo[0], 'Continue: ' + caseTo[1]], also: nextUp, lesson: next, module: route[b].module, optional: optional, cases: others };
+      return { kind: 'lesson', main: ['lesson/' + next.slug, (started ? 'Continue: ' : 'Start: ') + name], also: ready.length ? [mission(ready[0])[0], ready[0].mission.title + ' is still open'] : null, lesson: next, module: next.module, optional: optional, cases: reached };
     }
     const optional = route.filter(unread);
-    if (open.length && noTest.indexOf(open[0]) >= 0) return { kind: 'test', main: testOf(open[0]), also: mission(open[0]), lesson: null, module: open[0], optional: optional, open: open.length };
-    if (open.length) return { kind: 'mission', main: ['mission/' + open[0].number, 'Continue: ' + open[0].mission.title], also: null, lesson: null, module: open[0], optional: optional, open: open.length };
+    const noCase = (tr ? tr.cases : idx.cases || []).filter(function (c) { return here(idx.byModule[c.module]) && !caseDone(idx, progress, c); });
+    if (open.length && noTest.indexOf(open[0]) >= 0) return { kind: 'test', main: testOf(open[0]), also: mission(open[0]), lesson: null, module: open[0], optional: optional, open: open.length, noCase: noCase };
+    if (open.length) return { kind: 'mission', main: ['mission/' + open[0].number, 'Continue: ' + open[0].mission.title], also: null, lesson: null, module: open[0], optional: optional, open: open.length, noCase: noCase };
     // what the portfolio still misses: the track's own project, or every capstone
     const t = tr && idx.C.tracks.filter(function (x) { return x.id === tr.id; })[0], pr = t && t.project;
     const goals = !tr ? idx.capstones : pr.capstone ? idx.capstones.filter(function (c) { return c.number === 'c' + pr.capstone; })
@@ -1657,8 +1686,8 @@
     const away = tr && !pr.capstone ? (pr.missions || []).map(function (n) { return idx.byModule[n]; }).filter(function (m) { return m && m.mission.doc && !here(m) && !writeupOf(progress, m.number).ready; }) : [];
     const testBeside = noTest.length ? ['module/' + noTest[0].number + '/test', (noTest[0].number === '0' ? 'Module 0' : noTest[0].label) + ' test'] : null;
     const left = goals.filter(function (g) { return !writeupOf(progress, g.number).ready; })[0];
-    if (left) return { kind: 'portfolio', main: ['portfolio', 'Next: your portfolio'], also: left.cap ? [docRoute(left.doc), left.title.indexOf(left.label) === 0 ? left.title : left.label + ': ' + left.title] : ['writeup/' + left.number, 'Write up ' + left.mission.title], lesson: null, module: null, optional: optional, goal: left, noTest: noTest, more: testBeside };
-    return { kind: 'done', main: ['portfolio', 'Open your portfolio'], also: testBeside || (tr ? ['tracks', 'See the other tracks'] : null), lesson: null, module: null, optional: optional, project: !goals.length && !away.length ? 'none' : !away.length ? 'ready' : goals.length ? 'part' : 'aside', away: away, noTest: noTest };
+    if (left) return { kind: 'portfolio', main: ['portfolio', 'Next: your portfolio'], also: left.cap ? [docRoute(left.doc), left.title.indexOf(left.label) === 0 ? left.title : left.label + ': ' + left.title] : ['writeup/' + left.number, 'Write up ' + left.mission.title], lesson: null, module: null, optional: optional, goal: left, noTest: noTest, noCase: noCase, more: testBeside };
+    return { kind: 'done', main: ['portfolio', 'Open your portfolio'], also: testBeside || (tr ? ['tracks', 'See the other tracks'] : null), lesson: null, module: null, optional: optional, project: !goals.length && !away.length ? 'none' : !away.length ? 'ready' : goals.length ? 'part' : 'aside', away: away, noTest: noTest, noCase: noCase };
   }
   function stepButtons(step) { return link(step.main[0], esc(step.main[1]), 'btn primary') + [step.also, step.more].map(function (x) { return x ? link(x[0], esc(x[1]), 'btn') : ''; }).join(''); }
   // One line under the buttons: why this step, and what is passed over.
@@ -1667,17 +1696,22 @@
     const aside = idx.modules.filter(function (m) { return isAside(progress, m.number) && (!tr || tr.modules[m.number]); });
     if (step.kind === 'test') out.push((step.lesson ? 'You have read the lessons of ' + esc(moduleName(step.module)) + '.' : 'No needed lesson is left ' + where + '. ' + plural(step.open, 'Mission is', 'Missions are') + ' still open.') +
       ' The module test shows what stuck. Nothing depends on it, so you can pass it by.');
+    else if (step.kind === 'case') out.push('A case is a short problem at an organization you have not met, without steps or hints at the method. You write your answer first; then the key opens. You can pass it by: it stays under ' + link('cases', 'Cases') + '.');
     else if (step.kind === 'mission' && step.lesson) out.push('You have read the lessons of ' + esc(moduleName(step.module)) + '. Its Mission is the hands-on part.');
     else if (step.kind === 'mission') out.push('No needed lesson is left ' + where + '. ' + plural(step.open, 'Mission is', 'Missions are') + ' still open.');
     else if (step.kind === 'portfolio') out.push('No needed lesson or Mission is left ' + where + '. Now turn your work into write-ups.' + (step.goal.number === 'c7' ? ' The Northstar range (Capstone 7) runs only from the release ZIP: a copy from GitHub&#39;s Code button does not have its <code>range</code> folder.' : ''));
     else if (step.kind === 'done') {
       const gone = step.away.length, kept = step.project === 'ready' ? ', and ' + (tr ? 'its project is' : 'every capstone is') + ' marked ready' : '';
-      out.push((gone ? '<b>Almost done:</b>' : step.noTest.length ? '<b>The needed work is done:</b>' : '<b>You are done:</b>') + ' no needed lesson or Mission is left ' + where + kept + '.' +
+      out.push((gone ? '<b>Almost done:</b>' : step.noTest.length || (step.noCase || []).length ? '<b>The needed work is done:</b>' : '<b>You are done:</b>') + ' no needed lesson or Mission is left ' + where + kept + '.' +
         (gone ? ' But its project is set aside' + (step.project === 'part' ? ' in part' : '') + ': there is no finished write-up for ' + step.away.map(function (m) { return link('module/' + m.number, esc(moduleName(m))); }).join(' and ') + '. Bring ' + (gone === 1 ? 'that module' : 'those modules') + ' back to finish the project.'
           : ' Publish your portfolio and keep it up to date.'));
     }
     const nt = step.noTest || [];
     if (nt.length) out.push((nt.length === 1 ? 'One module test is' : nt.length + ' module tests are') + ' not taken: ' + nt.slice(0, 6).map(function (m) { return link('module/' + m.number + '/test', esc(moduleName(m))); }).join(', ') + (nt.length > 6 ? ' and ' + (nt.length - 6) + ' more, marked on the roadmap' : '') + '.');
+    const cs = step.cases || [];
+    if (cs.length) out.push((step.kind === 'case' ? 'Also open: ' : cs.length === 1 ? 'A case without steps that you can take now: ' : 'Cases without steps that you can take now: ') + cs.map(function (c) { return link('case/' + c.id, esc(c.org)); }).join(', ') + '.');
+    const nc = step.noCase || [];
+    if (nc.length) out.push((nc.length === 1 ? 'One case is' : nc.length + ' cases are') + ' not handed in: ' + nc.map(function (c) { return link('case/' + c.id, esc(c.org)); }).join(', ') + '.');
     if (o.length) out.push((o.length === 1 ? 'Optional and still unread: ' : plural(o.length, 'optional lesson') + ' still unread, the first is ') + link('lesson/' + o[0].slug, 'Lesson ' + esc(o[0].number + ' ' + o[0].title)) + '.');
     if (aside.length) out.push('Set aside: ' + aside.map(function (m) { return link('module/' + m.number, esc(moduleName(m))); }).join(', ') + '. Continue passes ' + (aside.length === 1 ? 'it' : 'them') + ' over; undo it on the module&#39;s page.');
     return out.length ? '<p class="small step-note">' + out.join(' ') + '</p>' : '';
@@ -1695,17 +1729,21 @@
     const n = (questions || []).filter(function (q) { return (idx.bySlug[q.lesson] || {}).optional; }).length;
     return n ? ' ' + plural(n, 'question') + (n === 1 ? ' comes' : ' come') + ' from optional lessons.' : '';
   }
+  function caseTime(list) { return list.reduce(function (a, c) { return [a[0] + c.minutes[0], a[1] + c.minutes[1]]; }, [0, 0]); }
+  function addTime(a, b) { return [a[0] + b[0], a[1] + b[1]]; }
   // What is left to do on the followed track, or in the whole course
-  function routeLeft(idx, progress, lessons, modules) {
+  function routeLeft(idx, progress, lessons, modules, cases) {
     return { lessons: sumMinutes(lessons.filter(function (l) { return !isRead(progress, l.slug) && !isAside(progress, l.module.number); })),
-      missions: missionTime(modules.filter(function (m) { return m.mission.doc && !isAside(progress, m.number) && missionStatus(progress, m.number).state !== 'handed in'; })) };
+      missions: missionTime(modules.filter(function (m) { return m.mission.doc && !isAside(progress, m.number) && missionStatus(progress, m.number).state !== 'handed in'; })),
+      cases: caseTime(cases.filter(function (c) { return !isAside(progress, c.module) && !caseDone(idx, progress, c); })) };
   }
   // Hours a week into calendar time. The short end is the printed times alone; the long end adds half again for review, repeats
   // and labs that go wrong. That half is a judgment, and the page says so.
   const REVIEW = 1.5, WEEKS_A_MONTH = 52 / 12;
   function paceOf(progress) { return ((progress && progress.settings) || {}).pace || PACE_DEFAULT; }
   function calendar(route, pace) {
-    const months = [route.lessons + route.missions[0], (route.lessons + route.missions[1]) * REVIEW].map(function (min) { return min / 60 / pace / WEEKS_A_MONTH; });
+    const work = addTime(route.missions, route.cases || [0, 0]);
+    const months = [route.lessons + work[0], (route.lessons + work[1]) * REVIEW].map(function (min) { return min / 60 / pace / WEEKS_A_MONTH; });
     if (months[1] < 1) return 'less than a month';
     if (months[0] < 24) return Math.max(1, Math.round(months[0])) + ' to ' + Math.ceil(months[1]) + ' months';
     return months.map(function (x) { return (Math.round(x / 6) / 2).toString(); }).join(' to ') + ' years';
@@ -1713,15 +1751,15 @@
   function paceField(progress) {
     return '<p><label>Hours a week I have for this: <input type="number" class="pace" min="1" max="' + PACE_MAX + '" step="1" inputmode="numeric" data-action="pace" value="' + paceOf(progress) + '"></label></p>';
   }
-  const PACE_NOTE = '<p class="small">These are estimates. Nobody has been timed. The shorter time is the lessons and Missions alone. The longer one adds half again, our guess, for review, repeats and labs that go wrong. Capstones and exam study come on top.</p>';
+  const PACE_NOTE = '<p class="small">These are estimates. Nobody has been timed. The shorter time is the lessons, Missions and cases alone. The longer one adds half again, our guess, for review, repeats and labs that go wrong. Capstones and exam study come on top.</p>';
   function paceTable(idx, progress) {
     const pace = paceOf(progress), mine = trackOf(idx, progress);
     const rows = (idx.C.tracks || []).map(function (x) {
       const tr = mine && mine.id === x.id ? mine : idx.tracks[x.id];
-      return [link('tracks/' + x.id, esc(x.title)), { lessons: tr.minutes, missions: missionTime(idx.modules.filter(function (m) { return tr.kept[m.number]; })) }];
-    }).concat([['The whole course', { lessons: sumMinutes(idx.lessons), missions: missionTime(idx.modules) }]]);
-    return '<table><thead><tr><th scope="col">Route</th><th scope="col">Lessons</th><th scope="col">Missions</th><th scope="col">At ' + plural(pace, 'hour') + ' a week</th></tr></thead><tbody>' +
-      rows.map(function (x) { return '<tr><th scope="row">' + x[0] + '</th><td>' + plural(Math.round(x[1].lessons / 60), 'hour') + '</td><td>' + hourRange(x[1].missions) + '</td><td>' + calendar(x[1], pace) + '</td></tr>'; }).join('') +
+      return [link('tracks/' + x.id, esc(x.title)), { lessons: tr.minutes, missions: missionTime(idx.modules.filter(function (m) { return tr.kept[m.number]; })), cases: caseTime(tr.cases) }];
+    }).concat([['The whole course', { lessons: sumMinutes(idx.lessons), missions: missionTime(idx.modules), cases: caseTime(idx.cases || []) }]]);
+    return '<table><thead><tr><th scope="col">Route</th><th scope="col">Lessons</th><th scope="col">Missions</th><th scope="col">Cases</th><th scope="col">At ' + plural(pace, 'hour') + ' a week</th></tr></thead><tbody>' +
+      rows.map(function (x) { return '<tr><th scope="row">' + x[0] + '</th><td>' + plural(Math.round(x[1].lessons / 60), 'hour') + '</td><td>' + hourRange(x[1].missions) + '</td><td>' + (x[1].cases[1] ? hourRange(x[1].cases) : 'none') + '</td><td>' + calendar(x[1], pace) + '</td></tr>'; }).join('') +
       '</tbody></table>';
   }
   function paceCard(idx, progress) {
@@ -1729,11 +1767,11 @@
       PACE_NOTE + '<p class="small">With under about 10 hours a week, take one track first and add single modules afterward.</p></section>';
   }
   function paceLeft(idx, progress) {
-    const tr = trackOf(idx, progress), left = tr ? routeLeft(idx, progress, tr.lessons, idx.modules.filter(function (m) { return tr.kept[m.number]; })) : routeLeft(idx, progress, idx.lessons, idx.modules);
-    const what = [left.lessons ? 'about ' + plural(Math.max(1, Math.round(left.lessons / 60)), 'hour') + ' of lessons' : '', left.missions[1] ? hourRange(left.missions) + ' of Missions' : ''].filter(Boolean);
+    const tr = trackOf(idx, progress), left = tr ? routeLeft(idx, progress, tr.lessons, idx.modules.filter(function (m) { return tr.kept[m.number]; }), tr.cases) : routeLeft(idx, progress, idx.lessons, idx.modules, idx.cases || []);
+    const what = [left.lessons ? 'about ' + plural(Math.max(1, Math.round(left.lessons / 60)), 'hour') + ' of lessons' : '', left.missions[1] ? hourRange(left.missions) + ' of Missions' : '', left.cases[1] ? hourRange(left.cases) + ' of cases' : ''].filter(Boolean);
     const aside = idx.modules.filter(function (m) { return isAside(progress, m.number) && (!tr || tr.modules[m.number]); }).length;
     return '<p>' + (tr ? 'In your ' + esc(tr.title) + ' track: ' : 'In the whole course: ') +
-      (what.length ? what.join(' and ') + '. At ' + plural(paceOf(progress), 'hour') + ' a week that is ' + calendar(left, paceOf(progress)) + '.' : aside ? 'nothing.' : 'every lesson is read and every Mission handed in.') +
+      (what.length ? what.slice(0, -1).join(', ') + (what.length > 1 ? ' and ' : '') + what[what.length - 1] + '. At ' + plural(paceOf(progress), 'hour') + ' a week that is ' + calendar(left, paceOf(progress)) + '.' : aside ? 'nothing.' : 'every lesson is read and every Mission and case handed in.') +
       (aside ? ' ' + plural(aside, 'module') + ' you set aside ' + (aside === 1 ? 'is' : 'are') + ' not counted here.' : '') + '</p>';
   }
   // A module as this learner has to do it. When the followed track covers the module, only the track's lessons count, and
@@ -1825,6 +1863,45 @@
     const c = (idx.byCheckpoint || {})[k];
     return c && Array.isArray(c.questions) && c.questions.length ? { id: 'c|' + c.number, kind: 'test', key: 'Checkpoint ' + c.number, items: c.questions } : null;
   }
+  // ---- Unguided cases. The page and the key come from _authoring/cases/. The key travels encoded (caselib.py), so that it
+  // does not stand in plain sight in the data or the repository. It is a lid, not a safe: these lines open it.
+  const CASE_VERDICTS = ['Somebody did something they were not allowed to do.', 'Something is broken or set up wrong. Nothing here shows that somebody caused it to do harm.',
+    'Nothing is wrong. Everything that stands out has an ordinary reason that the evidence shows.', 'The evidence does not decide between these.'];
+  const CASE_BOXES = [['found', 'What did you find? Tie every statement to the evidence, with times in UTC where there are any.'], ['affected', 'Who or what is affected, and how far does it go?'],
+    ['cleared', 'What looks wrong here but is not? Say for each thing how you know.'], ['unknown', 'What can this evidence not tell you, and what would settle it?'],
+    ['next', 'What should happen now, in which order, and who has to decide?']];
+  const CASE_QUESTION = 'Which of these fits the evidence best?';
+  function openKey(id, text) {
+    const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/', s = String(text).replace(/=+$/, '');
+    let x = 7, bits = 0, n = 0, out = '';
+    for (let i = 0; i < id.length; i++) x = (x * 31 + id.charCodeAt(i)) % 65521;
+    for (let i = 0; i < s.length; i++) {
+      bits = ((bits << 6) | abc.indexOf(s.charAt(i))) & 0xffffff; n += 6;
+      if (n >= 8) { n -= 8; x = (x * 75 + 74) % 65537; out += '%' + (256 + (((bits >> n) & 255) ^ (x & 255))).toString(16).slice(1); }
+    }
+    return JSON.parse(decodeURIComponent(out));
+  }
+  function caseKey(idx, id) {
+    const all = idx.caseKeys = idx.caseKeys || {};
+    return own(all, id) ? all[id] : (all[id] = openKey(id, idx.byCase[id].key));
+  }
+  function caseBlock(idx, id) {
+    if (!own(idx.byCase || {}, id)) return null;
+    const k = caseKey(idx, id);
+    return { id: 'u|' + id, kind: 'case', key: idx.byCase[id].title, items: [{ type: 'choice', prompt: CASE_QUESTION, options: CASE_VERDICTS, answer: k.verdict, explanation: k.verdict_why }].concat(CASE_BOXES.map(function (x) {
+      return { type: 'self', prompt: x[1], expected: k.answers[x[0]].expected, explanation: k.answers[x[0]].explanation }; })) };
+  }
+  function caseState(idx, progress, c) { // 'handed in', 'started' or 'open'
+    const st = blockState(idx, progress, questionsOf(idx, 'case:' + c.id).blocks[0]);
+    return st.done ? 'handed in' : Object.keys(st.resp).some(function (i) { return String(st.resp[i]).trim(); }) ? 'started' : 'open';
+  }
+  function caseDone(idx, progress, c) { return caseState(idx, progress, c) === 'handed in'; }
+  function casesOf(idx, tr, m) { return (tr ? tr.cases : idx.cases || []).filter(function (c) { return c.module === m.number; }); }
+  // What of the key's facts the learner's own words name. A search for words, so it can miss a good sentence: it never grades.
+  function factsNamed(key, texts) {
+    const all = texts.join('\n').toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2010-\u2015]/g, '-');
+    return key.facts.map(function (f) { return { say: f.say, named: f.find.every(function (x) { return new RegExp(x).test(all); }) }; });
+  }
   function checkpointScore(progress, k) { return (progress.checkpoints || {})[k] || null; }
   function setCheckpointScore(progress, k, value, nowIso) {
     const out = copyProgress(progress);
@@ -1853,11 +1930,11 @@
     return out;
   }
   // The questions of a lesson, a module test or a checkpoint with the keys their answers are stored under.
-  function scopeOf(id) { const p = String(id).split('|'); return p[0] === 'm' ? 'module:' + p[1] : p[0] === 'c' ? 'checkpoint:' + p[1] : p[1]; }
+  function scopeOf(id) { const p = String(id).split('|'); return p[0] === 'm' ? 'module:' + p[1] : p[0] === 'c' ? 'checkpoint:' + p[1] : p[0] === 'u' ? 'case:' + p[1] : p[1]; }
   function questionsOf(idx, scope) {
     const all = idx.questions = idx.questions || {};
     if (own(all, scope)) return all[scope];
-    const p = String(scope).split(':'), one = p[0] === 'module' ? [moduleBlock(idx, p[1]), moduleExtra(idx, p[1])] : p[0] === 'checkpoint' ? [checkpointBlock(idx, p[1])] : [];
+    const p = String(scope).split(':'), one = p[0] === 'module' ? [moduleBlock(idx, p[1]), moduleExtra(idx, p[1])] : p[0] === 'checkpoint' ? [checkpointBlock(idx, p[1])] : p[0] === 'case' ? [caseBlock(idx, p[1])] : [];
     const blocks = p.length > 1 ? one.filter(Boolean) : lessonBlocks(idx, scope), out = { blocks: blocks, keys: {}, byKey: {} };
     blocks.forEach(function (b) {
       out.keys[b.id] = b.items.map(function (it) {
@@ -1903,8 +1980,8 @@
     const b = blockOf(idx, id);
     return b ? changeAnswers(idx, progress, b, function (k, it, i, e) { return e && written(e) ? { t: e.t } : null; }) : progress;
   }
-  function unanswered(b, resps) { // numbers of the questions without an answer; a self-check may stay empty
-    return b.items.map(function (it, i) { return it.type === 'self' || gradeItem(it, (resps || {})[i]).answered ? -1 : i; }).filter(function (i) { return i >= 0; });
+  function unanswered(b, resps) { // numbers of the questions without an answer; a self-check may stay empty, a box of a case may not
+    return b.items.map(function (it, i) { return (it.type === 'self' ? b.kind !== 'case' || String((resps || {})[i] || '').trim() : gradeItem(it, (resps || {})[i]).answered) ? -1 : i; }).filter(function (i) { return i >= 0; });
   }
   function lostAnswers(idx, progress, slug) { // written answers whose question is no longer in the lesson: [{ key, text }]
     const saved = (progress.answers || {})[slug] || {}, now = questionsOf(idx, slug).byKey;
@@ -1929,8 +2006,9 @@
   // ui.scored: the lessons whose score was saved in this visit; redoing a block then is not another attempt.
   function submitBlock(idx, progress, ui, id, resps, nowIso) {
     const b = blockOf(idx, id), scope = scopeOf(id), kind = String(id).charAt(0), arg = String(id).split('|')[1];
-    if (!b) return { progress: progress, saved: null, remaining: 0 };
+    if (!b || (b.kind === 'case' && unanswered(b, resps).length)) return { progress: progress, saved: null, remaining: 0 }; // the key opens after the answer, never before
     const p = changeAnswers(idx, progress, b, function (k, it, i) { return answerEntry(it, (resps || {})[i], true); });
+    if (b.kind === 'case') return { progress: p, saved: null, remaining: 0 };   // no score: a key to compare with, not a grade
     const left = questionsOf(idx, scope).blocks.filter(function (x) { return kind === 'q' && isGraded(x) && !blockState(idx, p, x).done; }).length;
     if (left || !isGraded(b)) return { progress: p, saved: null, remaining: left };
     const v = lessonResult(idx, p, scope, kind === 'q' ? null : b.id), done = ui.scored = ui.scored || {}, again = !!done[scope];
@@ -1980,6 +2058,33 @@
     const pb = practiceBlock(b, x.list);
     return '<div class="practice" id="practice"><h3>Only the ones you missed</h3><p class="small">Practice: nothing here is saved, and your score stays as it is.</p>' +
       quizBlock(pb, x.done ? { resp: x.resp, done: true, score: scoreBlock(pb.items, x.resp) } : { resp: x.resp }, ctx.idx) + '</div>';
+  }
+  function lines(s) { return esc(s).replace(/\n/g, '<br>'); }
+  // A case as a form. Before the answer is handed in, nothing of the key is on the page. Afterward each box stands beside the key.
+  function caseForm(block, st, key) {
+    const resp = st.resp || {}, done = !!st.done, id = esc(block.id);
+    let h = '<form class="quiz case-form' + (done ? ' done' : '') + '" data-quiz="' + id + '" novalidate>';
+    block.items.forEach(function (it, i) {
+      const attrs = ' data-q="' + id + '" data-i="' + i + '"', val = resp[i] === undefined ? '' : String(resp[i]);
+      h += '<fieldset class="qitem"><legend id="case-q' + i + '">' + (i + 1) + '. ' + esc(it.prompt) + '</legend>';
+      if (it.type === 'choice') {
+        h += it.options.map(function (o, j) { return '<label class="opt"><input type="radio" name="' + id + '|' + i + '" value="' + j + '"' + attrs + (val === String(j) ? ' checked' : '') + (done ? ' disabled' : '') + '> ' + esc(o) + '</label>'; }).join('');
+        if (done) h += '<div class="case-key"><p>' + (val === String(it.answer) ? '<b>The key reads it the same way.</b>' : '<b>The key reads it differently:</b> ' + esc(it.options[it.answer])) + '</p><p>' + lines(it.explanation) + '</p></div>';
+      } else {
+        h += '<textarea rows="' + (done ? 5 : 7) + '" maxlength="' + MAX_ANSWER + '"' + attrs + ' aria-labelledby="case-q' + i + '"' + (done ? ' readonly' : '') + '>' + esc(val) + '</textarea>' +
+          (done ? '<div class="case-key"><p><b>One sound answer</b></p><p>' + lines(it.expected.replace(/([.:)]) (?=[1-9]\.? [A-Z])/g, '$1\n')) + '</p><p class="small">' + lines(it.explanation) + '</p></div>' : '');
+      }
+      h += '</fieldset>';
+    });
+    if (!done) return h + '<p class="small">Saved as you type, up to ' + MAX_ANSWER + ' characters in a box. Every box needs an answer before the key opens. If you don&#39;t know, write what you would look at.</p>' +
+      '<p class="actions"><button type="button" class="btn primary" data-action="quiz-submit" data-quiz="' + id + '">Hand in and open the key</button></p></form>';
+    const facts = factsNamed(key, block.items.map(function (it, i) { return it.type === 'self' ? String(resp[i] || '') : ''; })), n = facts.filter(function (f) { return f.named; }).length;
+    return h + '<p class="qscore">Handed in. Your answer has words for ' + n + ' of the ' + facts.length + ' facts that the key rests on.</p>' +
+      '<ul class="case-facts">' + facts.map(function (f) { return '<li class="' + (f.named ? 'ok' : '') + '">' + badge(f.named ? 'words found' : 'not found', f.named ? 'ok' : 'muted') + ' ' + esc(f.say) + '</li>'; }).join('') + '</ul>' +
+      '<p class="small">This only looks for words, so it can miss a fact that you put differently, and it can count one that you got wrong or denied. It is not a grade. Read your answer beside the key and judge for yourself.</p>' +
+      (key.also_right ? '<h3>Other answers that hold up</h3><p>' + lines(key.also_right) + '</p>' : '') +
+      '<h3>Where does your answer stand?</h3><ul>' + key.levels.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+      '<p class="actions"><button type="button" class="btn" data-action="quiz-reset" data-quiz="' + id + '">Change my answer</button></p></form>';
   }
   // Pure: one block as a form. Explanations and answers appear only after the block is submitted (st.done).
   function quizBlock(block, st, idx, tries) {
@@ -2203,6 +2308,11 @@
     return '<li class="checkpoint-row"><span class="tick" aria-hidden="true">◆</span>' + link('checkpoint/' + c.number, esc(checkpointLabel(c))) +
       '<span class="meta">' + plural(c.questions.length, 'question') + ', practice' + (sc ? ' · ' + scoreShort(sc) : '') + '</span></li>';
   }
+  function caseRow(idx, c, progress, track) { // track: the track this list is shown for; a case it does not hold says so
+    const st = caseState(idx, progress, c);
+    return '<li class="case-row"><span class="tick" aria-hidden="true">' + (st === 'handed in' ? '✓' : '?') + '</span><span>' + link('case/' + c.id, 'Case: ' + esc(c.title)) + (track && track.cases.indexOf(c) < 0 ? ' ' + badge('not in your track', 'muted') : '') + '</span>' +
+      '<span class="meta">' + hourRange(c.minutes) + (st === 'open' ? '' : ' · ' + st) + '</span></li>';
+  }
   function missionRow(m, progress, track) { // track: the track this list is shown for; a Mission it leaves out says so
     const t = esc(m.mission.title + ': ' + m.mission.assignment), st = missionStatus(progress, m.number);
     const meta = [m.mission.time ? hourRange(m.mission.time) : '', m.mission.seeded ? 'fresh data each attempt' : '', !m.mission.doc ? '' : st.state === 'handed in' ? 'handed in' + (st.date ? ' ' + st.date : '') : st.state].filter(Boolean).join(' · ');
@@ -2243,7 +2353,7 @@
     const isOpen = function (key, def) { return (own(road, key) ? road[key] : def) ? ' open' : ''; };
     const allMin = idx.lessons.reduce(function (a, l) { return a + (l.minutes || 0); }, 0), tracks = idx.C.tracks || [];
     const counts = tracks.map(function (t) { return t.count; });
-    const sizeNote = '<p class="small size-note">The whole course is long: ' + idx.lessons.length + ' lessons, about ' + Math.round(allMin / 60) + ' hours of lessons and about ' + hourRange(missionTime(idx.modules)) + ' of Missions, before capstones. ' + link('tracks', 'How long is that for me?') +
+    const sizeNote = '<p class="small size-note">The whole course is long: ' + idx.lessons.length + ' lessons, about ' + Math.round(allMin / 60) + ' hours of lessons and about ' + hourRange(missionTime(idx.modules)) + ' of Missions' + ((idx.cases || []).length ? ', plus ' + plural(idx.cases.length, 'case') + ' (' + hourRange(caseTime(idx.cases)) + ')' : '') + ', before capstones. ' + link('tracks', 'How long is that for me?') +
       (tracks.length ? ' A role track is the shorter route: it keeps the ' + Math.min.apply(null, counts) + ' to ' + Math.max.apply(null, counts) + ' lessons one entry-level job leans on. With under about 10 hours a week, take a track first and single modules afterward.' : '') + '</p>';
     const fine = '<p class="small level-note">The course prepares for entry-level security work. Some lessons go further, but this is not a specialist course.</p>' +
       '<p class="small promise-note">You get skills and a portfolio, not a certificate or college credit. No teacher checks your work: scripts, rubrics and model answers help you check it yourself. We have no figures on how many people finish or find work.</p>';
@@ -2285,7 +2395,7 @@
         h += '<details class="module" data-road="m-' + esc(m.number) + '"' + isOpen('m-' + m.number, !!cur && cur.number === m.number) + '><summary>' +
           '<span class="mlabel">' + esc(m.label) + '</span><span class="mtitle">' + esc(m.title) + (st.pill ? ' ' + badge(st.pill[0], st.pill[1]) : '') + '</span>' +
           '<span class="mcount">' + st.read + ' of ' + st.total + '</span>' + bar(st) + '</summary>' +
-          '<ol class="lessons">' + m.lessons.map(function (l) { return lessonRow(idx.bySlug[l.slug], p, o); }).join('') + missionRow(m, p, st.track) + checkpointRow(idx, m, p) + '</ol>' +
+          '<ol class="lessons">' + m.lessons.map(function (l) { return lessonRow(idx.bySlug[l.slug], p, o); }).join('') + missionRow(m, p, st.track) + casesOf(idx, null, m).map(function (c) { return caseRow(idx, c, p, st.track); }).join('') + checkpointRow(idx, m, p) + '</ol>' +
           '<p>' + link('module/' + m.number, 'Open ' + esc(m.label) + ' page') + '</p></details>';
       }
       h += '</div></details>';
@@ -2299,7 +2409,7 @@
     (idx.C.lab.check || []).forEach(function (x) { need[x.id] = x; });
     const w = need.wsl, g = need.guest, big = need.three, first = step.lesson, m0 = idx.byModule['0'];
     const time = !tr ? sizeNote : '<p class="small size-note">Your ' + esc(tr.title) + ' track is ' + tr.lessons.length + ' lessons, about ' + Math.round(tr.minutes / 60) + ' hours of lessons and about ' +
-      hourRange(missionTime(idx.modules.filter(function (m) { return tr.kept[m.number]; }))) + ' of Missions. ' + link('tracks', 'How long is that for me?') + '</p>';
+      hourRange(missionTime(idx.modules.filter(function (m) { return tr.kept[m.number]; }))) + ' of Missions' + (tr.cases.length ? ', plus ' + plural(tr.cases.length, 'case') + ' (' + hourRange(caseTime(tr.cases)) + ')' : '') + '. ' + link('tracks', 'How long is that for me?') + '</p>';
     return '<section class="start-card" id="before-you-start"><h2>Before you start</h2><dl><dt>Your time</dt><dd>' + time + '</dd>' +
       '<dt>Your computer</dt><dd><p class="small">' + (w ? 'Most labs run in WSL2, which is Linux inside Windows: ' + w.fits + ' GB of memory is enough. ' : '') +
       (g ? 'Some need a virtual machine: a whole computer in a window, run by the program VirtualBox. The course calls it a lab machine. One fits with ' + g.fits + ' GB' + (g.tight ? '; ' + g.tight + ' GB is tight' : '') + '. ' : '') +
@@ -2343,7 +2453,7 @@
       (extra.length ? ' ' + (extra.length === 1 ? 'One lesson is' : extra.length + ' lessons are') + ' marked optional, about ' + plural(Math.round(sumMinutes(extra) / 60), 'hour') + ': no Mission, capstone, track or needed lesson builds on ' + (extra.length === 1 ? 'it' : 'them') + '. Read ' + (extra.length === 1 ? 'it' : 'them') + ' for depth, now or later.' + (examNames.length ? ' The ' + examNames.join(' and the ') + (examNames.length === 1 ? ' names' : ' name') + (extra.length === 1 ? ' it.' : ' some of them.') : '') : '') +
       (st.track && st.total < m.lessons.length ? ' Your ' + esc(st.track.title) + ' track uses ' + st.total + ' of them.' : st.outside ? ' This module is not in your ' + esc(trackOf(idx, p).title) + ' track.' : '') + '</p>' + bar(st) +
       '<p class="small">' + st.read + ' of ' + st.total + (st.track ? ' track' : '') + ' lessons read.' + (st.pill && (!st.outside || st.aside) ? ' ' + badge(st.pill[0], st.pill[1]) : '') + '</p></header>' +
-      lessonCard + testCard + missionCard + checkpointCard(ctx, m, head) + myWorkCard(ctx, m) +
+      lessonCard + testCard + missionCard + casesOf(idx, null, m).map(function (c) { return caseCard(ctx, c, head, st.track); }).join('') + checkpointCard(ctx, m, head) + myWorkCard(ctx, m) +
       '<p class="small">' + link(docRoute(m.overview), 'Module overview as a document') + ' · ' + link('glossary/' + m.number, 'Key terms for this module') + '</p>' +
       '<nav class="pager" aria-label="Module navigation">' + (before ? moduleLink(before, '← ', '', 'btn') : link('home', '← Roadmap', 'btn')) +
       (after ? moduleLink(after, 'Next: ', ' →', 'btn') : link('home', 'Roadmap →', 'btn')) + '</nav>';
@@ -2365,6 +2475,41 @@
       '<p class="small">' + scoreLine(checkpointScore(ctx.progress, c.number), 'Checkpoint ' + c.number, Date.now()) + '</p>' +
       '<p class="actions">' + link('checkpoint/' + c.number, 'Open checkpoint ' + c.number, 'btn primary') + '</p></section>';
   }
+
+  function caseCard(ctx, c, head, track) {
+    const st = caseState(ctx.idx, ctx.progress, c), here = track && track.cases.indexOf(c) >= 0;
+    return '<section class="card case" id="case-' + esc(c.id) + '" data-open>' + head('Case: ' + c.title, st === 'open' ? 'not started' : st, st === 'handed in' ? 'ok' : 'muted') +
+      '<p>A short problem at an organization you have not met, without steps. You write your answer, then the key opens. ' + (here ? 'In your track it comes after Lesson ' + esc(ctx.idx.bySlug[c.tracks[track.id]].number) + '.' : 'It uses nothing that comes after this module.') + (track && !here ? ' ' + badge('not in your track', 'muted') : '') + '</p>' +
+      '<p class="small">About ' + hourRange(c.minutes) + '.</p><p class="actions">' + link('case/' + c.id, st === 'open' ? 'Open the case' : st === 'started' ? 'Go on with the case' : 'Read your answer and the key', 'btn primary') + '</p></section>';
+  }
+  const CASE_HONEST = 'A key shows one sound answer, not the only one. The program cannot judge your reasoning, and no teacher reads it: compare honestly, or let somebody else read both.';
+  views.cases = function (ctx) {
+    const idx = ctx.idx, p = ctx.progress, tr = trackOf(idx, p), list = idx.cases || [];
+    const rows = function (cs) { return '<ol class="lessons">' + cs.map(function (c) { return caseRow(idx, c, p, null).replace('<span class="meta">', '<span class="meta">' + esc(moduleName(idx.byModule[c.module])) + ' · '); }).join('') + '</ol>'; };
+    const mine = tr ? tr.cases : list, rest = list.filter(function (c) { return mine.indexOf(c) < 0; });
+    return '<header class="page-head"><p class="kicker">Practice</p><h1>Cases</h1>' +
+      '<p>A Mission tells you which steps to take. A case does not. You get a situation, some evidence and a few notes, and you decide what happened, or whether anything did.</p>' +
+      '<p>' + CASE_HONEST + '</p></header>' +
+      (!list.length ? '<section class="card"><p>This copy of the course holds no cases yet.</p></section>' :
+      (mine.length ? '<section class="card"><h2>' + (tr ? 'In your ' + esc(tr.title) + ' track' : 'All cases') + '</h2><p class="small">' + (tr ? 'Continue offers each one after its lesson. If you read on, its line under the button still names it.' : 'Each one stands after the Mission of its module. Continue offers it there, and names it until you have handed it in.') + '</p>' + rows(mine) + '</section>' : '') +
+      (rest.length ? '<section class="card"><h2>Other cases</h2><p class="small">Not in your track. Each one says on its page when it builds on lessons you have not read.</p>' + rows(rest) + '</section>' : ''));
+  };
+  views['case'] = function (ctx, id) {
+    const idx = ctx.idx, p = ctx.progress, c = idx.byCase[id], b = questionsOf(idx, 'case:' + id).blocks[0], st = blockState(idx, p, b), key = caseKey(idx, id);
+    const m = idx.byModule[c.module], tr = trackOf(idx, p), split = splitSections(c.html), wait = Math.round(c.minutes[0] / 10) * 5;
+    const unread = c.needs.filter(function (s) { return idx.bySlug[s] && !isRead(p, s); }).length;
+    const next = nextLesson(idx, p), lost = lostAnswers(idx, p, 'case:' + id);
+    return crumbs([['Cases', 'cases'], [c.title, '']]) +
+      '<header class="page-head"><p class="kicker">Case</p><h1>' + esc(c.title) + '</h1><p class="meta-line">About ' + hourRange(c.minutes) + ' · no steps, no score' + (st.done ? ' · ' + badge('handed in', 'ok') : '') + '</p>' +
+      (unread && !st.done ? '<div class="note"><p>This case builds on ' + plural(unread, 'lesson') + ' that you have not marked read yet. ' + (isAside(p, m.number) ? 'You set ' + esc(moduleName(m)) + ' aside, so Continue passes this case over.' : tr && tr.cases.indexOf(c) >= 0 ? 'Continue offers it after Lesson ' + esc(idx.bySlug[c.tracks[tr.id]].number) + '.' : 'It fits best after ' + esc(moduleName(m)) + '.') + '</p></div>' : '') +
+      '<p class="small">Everybody and everything in this case is made up.</p></header>' +
+      '<article class="lesson case-page">' + sectionCards(split.sections, [], null, {}) + '</article>' +
+      '<section class="card case-answer" id="case-answer"><h2>Your answer</h2>' +
+      (st.done ? '<p class="small">' + CASE_HONEST + '</p>' : '<p>Write in your own words. Short sentences are fine.</p><details class="case-hint"><summary>Stuck? Work on it for at least ' + wait + ' minutes before you open this hint</summary><p>' + esc(key.hint) + '</p></details>') +
+      caseForm(b, st, key) + '</section>' +
+      (lost.length ? '<section class="mynotes" id="lost-answers"><h2>Answers to questions that changed</h2><p class="small">You wrote these for questions that this case no longer has.</p>' + lost.map(function (x) { return '<pre class="kept-text">' + esc(x.text) + '</pre>'; }).join('') + '</section>' : '') +
+      '<nav class="pager" aria-label="Case navigation">' + link('cases', '← Cases', 'btn') + link('module/' + m.number, esc(m.label) + ' page', 'btn') + (next ? link('lesson/' + next.slug, 'Lesson ' + esc(next.number + ': ' + next.title) + ' →', st.done ? 'btn primary' : 'btn') : '') + '</nav>';
+  };
 
   views.checkpoint = function (ctx, k) {
     const idx = ctx.idx, c = idx.byCheckpoint[k], b = checkpointBlock(idx, k), st = blockState(idx, ctx.progress, b);
@@ -2412,6 +2557,7 @@
       : mine && testFirst ? (onward ? link('lesson/' + onward.slug, 'Lesson ' + esc(onward.number + ': ' + onward.title), 'btn') : link('tracks/' + tr.id, 'Your track', 'btn')) + testLink('btn primary')
       : onward ? lessonTo(onward) : mine ? link('tracks/' + tr.id, 'Your track →', 'btn primary') : link('module/' + m.number, esc(m.label) + ' page →', 'btn');
     const back = tr && !mine ? nextLesson(idx, ctx.progress) : null;
+    const caseHere = mine ? tr.caseAfter[slug] : null, caseLink = caseHere ? link('case/' + caseHere.id, 'Case: ' + esc(caseHere.org) + (caseDone(idx, ctx.progress, caseHere) ? ', handed in' : ''), 'btn') : '';
     const trackNote = !tr ? '' : '<p class="small track-note">' + (mine ? link('tracks/' + tr.id, esc(tr.title) + ' track') + ': lesson ' + (at + 1) + ' of ' + tr.lessons.length
       : 'This lesson is not in your ' + esc(tr.title) + ' track.' + (back ? ' Next in your track: ' + link('lesson/' + back.slug, 'Lesson ' + esc(back.number + ': ' + back.title)) : '')) + '</p>';
     const toggle = '<button type="button" class="btn' + (read ? '' : ' primary') + '" data-action="toggle-read" data-slug="' + esc(slug) + '">' + (read ? 'Marked read (undo)' : 'Mark as read') + '</button>';
@@ -2450,7 +2596,7 @@
       '<section class="mynotes"><h2>My notes</h2><label class="small" for="notes-' + esc(slug) + '">Kept with your progress in this browser (up to ' + MAX_NOTE + ' characters), saved as you type, and included in backups and the course-folder save. Never put passwords or other secrets here.</label>' +
       '<textarea id="notes-' + esc(slug) + '" data-notes="' + esc(slug) + '" maxlength="' + MAX_NOTE + '" rows="5">' + esc(notesOf(ctx.progress, slug)) + '</textarea></section>' +
       (blocks.length ? '<p class="small checks-line">Check blocks submitted: ' + submitted + ' of ' + blocks.length + '.</p>' : '') +
-      '<nav class="pager" aria-label="Lesson navigation">' + prevLink + toggle + nextLink + '</nav>';
+      '<nav class="pager" aria-label="Lesson navigation">' + prevLink + toggle + caseLink + nextLink + '</nav>';
   };
 
   function testLine(ctx, m, st) { // the test comes before the Mission, so its page says how the test stands (MF-74)
@@ -2493,7 +2639,7 @@
         return heading === 'What to hand in' ? { after: handinCard(ctx, m) } : null;
       } }) + '</article>' + attemptsCard(ctx, m) + publishCard(ctx, m) +
       '<nav class="pager" aria-label="Mission navigation">' + (last && last.doc ? link('lesson/' + last.slug, '← Lesson ' + esc(last.number), 'btn') : '') +
-      link('module/' + m.number, esc(m.label) + ' page', 'btn') + (cp ? link('checkpoint/' + cp.number, 'Checkpoint ' + cp.number, 'btn') : '') +
+      link('module/' + m.number, esc(m.label) + ' page', 'btn') + casesOf(idx, trackOf(idx, ctx.progress), m).map(function (c) { return link('case/' + c.id, 'Case: ' + esc(c.org), 'btn'); }).join('') + (cp ? link('checkpoint/' + cp.number, 'Checkpoint ' + cp.number, 'btn') : '') +
       link('portfolio', 'Portfolio' + (after ? '' : ' →'), after ? 'btn' : 'btn primary') + (after ? moduleLink(after, 'Next: ', ' →', 'btn primary') : '') + '</nav>';
   };
 
@@ -2687,6 +2833,7 @@
       add('exams', 'Exam maps', 'The maps for ' + examMaps(idx).map(function (x) { return x.S.exam; }).join(', ') + '.', 'certification certificate'),
       add('tracks', 'Role tracks', 'Shorter routes through the course, one for each kind of entry-level job.', 'job career hours time')],
       (idx.C.tracks || []).map(function (t) { return add('tracks/' + t.id, t.title + ' track', t.summary, 'role tracks ' + t.id); }), [
+      add('cases', 'Cases', 'Short problems without steps: you decide what happened, then compare with a key.', 'practice unguided investigation evidence')].concat((idx.cases || []).map(function (c) { return add('case/' + c.id, 'Case: ' + c.title, 'A case without steps, about ' + hourRange(c.minutes) + '.', 'cases practice'); }), [
       add('flashcards', 'Flashcards', 'Recall the key terms of every lesson.', 'cards practice'),
       add('lab', 'PC & lab setup', 'What to install for each module, and what the PC check found.', 'check computer memory ram virtualbox wsl2 tools install'),
       add('portfolio', 'Portfolio', 'Capstones, hand-ins and the export for GitHub.', 'capstones hand-ins export github'),
@@ -2694,7 +2841,7 @@
       add('progress', 'Progress & backup', 'Save, export and import your progress.', 'save export import'),
       add('library', 'Library', 'The lab toolkit and the reference library.', 'reference toolkit'),
       add('glossary', 'Glossary', 'Every key term, with the lesson that teaches it.', 'terms definitions')],
-      idx.A.docs[STUCK_DOC] ? [add('stuck', idx.A.docs[STUCK_DOC].title, 'How to search, where to ask, and who can review your work.', 'help ask question community review')] : []));
+      idx.A.docs[STUCK_DOC] ? [add('stuck', idx.A.docs[STUCK_DOC].title, 'How to search, where to ask, and who can review your work.', 'help ask question community review')] : [])));
   }
   function searchCourse(idx, query, limit) {
     const words = String(query || '').toLowerCase().split(/\s+/).filter(function (w) { return w.length > 1; });
@@ -2926,6 +3073,7 @@
         return '<tr><th scope="row">' + link('module/' + m.number, esc(m.label + ': ' + m.title)) + (isAside(p, m.number) ? ' ' + badge('set aside', 'muted') : '') + '</th><td>' + st.read + ' of ' + st.total + '</td><td>' + bar(st) + '</td></tr>';
       }).join('') + '</tbody></table></section>';
     }
+    if ((idx.cases || []).length) h += '<section class="card"><h2>Cases</h2><table class="progress"><tbody>' + idx.cases.map(function (c) { return '<tr><th scope="row">' + link('case/' + c.id, esc(c.title)) + '</th><td>' + esc(caseState(idx, p, c)) + '</td></tr>'; }).join('') + '</tbody></table></section>';
     const cps = idx.C.checkpoints || [];
     if (cps.length) h += '<section class="card"><h2>Checkpoints (practice only)</h2><table class="progress"><tbody>' + cps.map(function (c) {
       const sc = checkpointScore(p, c.number);
@@ -3099,7 +3247,7 @@
           const own = mine && mine.id === x.id, tr = own ? mine : idx.tracks[x.id], read = tr.lessons.filter(function (l) { return isRead(p, l.slug); }).length, total = tr.lessons.length;
           return '<section class="card"><h2>' + link('tracks/' + x.id, esc(x.title)) + (own ? ' ' + badge('you follow this track', 'ok') : '') + '</h2><p>' + esc(x.summary) + '</p>' +
             '<p class="meta-line">' + total + ' lessons · about ' + hours(tr.minutes) + ' hours · ' +
-            plural(Object.keys(tr.kept).length, 'Mission') + ' · NICE work roles: ' +
+            plural(Object.keys(tr.kept).length, 'Mission') + (tr.cases.length ? ' · ' + plural(tr.cases.length, 'case') + ' without steps' : '') + ' · NICE work roles: ' +
             x.roles.map(function (r) { return esc(r.name + ' (' + r.id + ')'); }).join(', ') + '</p>' +
             '<p><b>First job:</b> ' + esc(x.job) + '</p>' +
             bar({ read: read, total: total, pct: Math.round(100 * read / total) }, read + ' of ' + total + ' track lessons read') +
@@ -3110,7 +3258,7 @@
     const read = tr.lessons.filter(function (l) { return isRead(p, l.slug); }).length, pr = t.project;
     let h = crumbs([['Role tracks', 'tracks'], [t.title, null]]) +
       '<header class="page-head"><p class="kicker">Role track</p><h1>' + esc(t.title) + '</h1><p>' + esc(t.summary) + '</p>' +
-      '<p class="meta-line">' + total + ' lessons · about ' + hours(tr.minutes) + ' hours of reading and labs (the lessons\' own estimates added up), and ' + hourRange(missionTime(idx.modules.filter(function (m) { return tr.kept[m.number]; }))) + ' of Missions. ' + link('tracks', 'How long is that for me?') + (noM0 ? ' · without Module 0' : '') + ' · aimed at the NICE work roles ' +
+      '<p class="meta-line">' + total + ' lessons · about ' + hours(tr.minutes) + ' hours of reading and labs (the lessons\' own estimates added up), plus ' + hourRange(missionTime(idx.modules.filter(function (m) { return tr.kept[m.number]; }))) + ' of Missions' + (tr.cases.length ? ' and ' + hourRange(caseTime(tr.cases)) + ' for ' + plural(tr.cases.length, 'case') + ' without steps' : '') + '. ' + link('tracks', 'How long is that for me?') + (noM0 ? ' · without Module 0' : '') + ' · aimed at the NICE work roles ' +
       t.roles.map(function (r) { return esc(r.name + ' (' + r.id + ')'); }).join(' and ') + ', named in Lesson 1.2.</p>' +
       bar({ read: read, total: total, pct: Math.round(100 * read / total) }, read + ' of ' + total + ' track lessons read') +
       '<p class="actions">' + (own ? stepButtons(step) + trackButton('all', 'Switch to the whole course') + m0Button(idx.tracks[t.id], p) + badge('you follow this track', 'ok')
@@ -3118,7 +3266,7 @@
     h += '<section class="card"><h2>Is this track for you?</h2>' + listHtml(t.start.map(esc)) +
       '<p><b>What you can do after it.</b> A Mission of this track lets you show each of these, and under it stands what that Mission does not show:</p>' + listHtml(t.abilities.filter(function (x) { return tr.kept[x.mission]; }).map(function (x) { const m = idx.byModule[x.mission]; return esc(x.can) + ' ' + (m && m.mission.doc ? link('mission/' + x.mission, 'Mission&nbsp;' + esc(x.mission)) : 'Mission ' + esc(x.mission)) + '<br><span class="small">' + esc(x.limits) + '</span>'; })) +
       '<p><b>First job.</b> ' + esc(t.job) + '</p><p><b>What this track does not teach.</b> ' + esc(t.lacks) + '</p></section>';
-    h += '<section class="card"><h2>Lessons and Missions, in order</h2><p class="small">What a lesson needs from another lesson comes earlier in this track. Where a lesson only needs a fact from a lesson you skip, its "Before you start" gives you that fact. A Mission is kept only when the track holds every lesson it needs.</p>' +
+    h += '<section class="card"><h2>Lessons and Missions, in order</h2><p class="small">What a lesson needs from another lesson comes earlier in this track. Where a lesson only needs a fact from a lesson you skip, its "Before you start" gives you that fact. A Mission is kept only when the track holds every lesson it needs. A case stands where the track has taught what it takes.</p>' +
       t.moved.filter(function (x) { return x.lessons.some(function (s) { return tr.set[s]; }); }).map(function (x) { return '<p class="small">' + esc(x.note) + '</p>'; }).join('');
     // Runs of lessons of one module, in track order. A module that a moved lesson interrupts shows up twice.
     const seen = {};
@@ -3127,7 +3275,7 @@
       while (i < total && tr.lessons[i].module === m) run.push(tr.lessons[i++]);
       const all = tr.lessons.filter(function (l) { return l.module === m; }).length, ends = tr.last[m.number] === i - 1;
       h += '<h3>' + link('module/' + m.number, esc(m.label + ': ' + m.title)) + (seen[m.number] ? ', continued' : '') + (isAside(p, m.number) ? ' ' + badge('set aside', 'muted') : '') + ' <span class="meta">' + (run.length < all ? run.length + ' here, ' : '') + all + ' of ' + m.lessons.length + ' lessons in this track</span></h3>' +
-        '<ol class="lessons">' + run.map(function (l) { return lessonRow(l, p, own && next ? { next: next.slug } : null); }).join('') + (ends && tr.kept[m.number] ? missionRow(m, p) : '') + '</ol>';
+        '<ol class="lessons">' + run.map(function (l, k) { const c = tr.caseAfter[l.slug]; return lessonRow(l, p, own && next ? { next: next.slug } : null) + (!c ? '' : (ends && k === run.length - 1 ? '' : caseRow(idx, c, p))); }).join('') + (ends && tr.kept[m.number] ? missionRow(m, p) : '') + (ends && tr.caseAfter[run[run.length - 1].slug] ? caseRow(idx, tr.caseAfter[run[run.length - 1].slug], p) : '') + '</ol>';
       seen[m.number] = true;
     }
     h += '</section><section class="card"><h2>A project at the end</h2><p>' + esc(pr.note) + '</p>';
@@ -4358,6 +4506,7 @@
     if (r.view === 'mission') return idx.byModule[r.arg].mission.title;
     if (r.view === 'writeup') return wuName(idx.byWriteup[r.arg]) + ' write-up';
     if (r.view === 'portfolio' && r.arg === 'export') return 'Check and export your portfolio';
+    if (r.view === 'case') return 'Case: ' + idx.byCase[r.arg].title;
     if (r.view === 'checkpoint') return checkpointLabel(idx.byCheckpoint[r.arg]);
     if (r.view === 'doc') return idx.A.docs[r.arg].title;
     if (r.view === 'notfound') return 'Page not found';
@@ -4935,11 +5084,17 @@
         if (el) el.focus();
         say(many + ' yet, so nothing was submitted.'); return;
       }
+      if (empty.length && b.kind === 'case') {
+        const box = form.querySelector('[data-i="' + empty[0] + '"]');
+        if (box) box.focus();
+        say(many + '. The key opens when every box has an answer.'); return;
+      }
       if (empty.length && win.confirm && !win.confirm(many + '. Submitting shows every answer in this block. Submit anyway?')) return;
       const r = of ? null : submitBlock(idx, progress, ui, id, resps);
       if (of) { play.resp = resps; play.done = true; say('Checked. Practice saves no score.'); } else progress = r.progress;
       if (!of && store()) {
-        if (r.saved !== null) say((id.charAt(0) === 'm' ? (/\|x$/.test(id) ? 'Optional questions' : 'Module test') : id.charAt(0) === 'c' ? 'Checkpoint' : 'Lesson checks') + ' score saved: ' + r.saved + '%.');
+        if (b.kind === 'case') say('Handed in and saved. The key now stands beside your answer.');
+        else if (r.saved !== null) say((id.charAt(0) === 'm' ? (/\|x$/.test(id) ? 'Optional questions' : 'Module test') : id.charAt(0) === 'c' ? 'Checkpoint' : 'Lesson checks') + ' score saved: ' + r.saved + '%.');
         else if (r.remaining) say('Checked and saved. ' + (r.remaining === 1 ? 'Submit the last check block' : 'Submit the other ' + plural(r.remaining, 'check block')) + ' with auto-graded questions, today or later, to save a lesson score.');
         else say('Checked and saved.');
       }
@@ -5747,6 +5902,7 @@
     normalize: normalize, optionOrder: optionOrder, gradeItem: gradeItem, scoreBlock: scoreBlock, lessonBlocks: lessonBlocks, moduleBlock: moduleBlock, checkpointBlock: checkpointBlock, setCheckpointScore: setCheckpointScore, checkpointScore: checkpointScore, partLabel: partLabel, partKey: partKey,
     questionsOf: questionsOf, blockState: blockState, setDraft: setDraft, reopenBlock: reopenBlock, unanswered: unanswered, lostAnswers: lostAnswers, dropAnswer: dropAnswer, isGraded: isGraded, MAX_ANSWER: MAX_ANSWER, MAX_SHORT: MAX_SHORT,
     PARTS_KEY: PARTS_KEY, ASIDE_KEY: ASIDE_KEY, asideText: asideText, recordText: recordText, partsText: partsText, readRecord: readRecord, undoHandIn: undoHandIn, scoreLine: scoreLine, scoreShort: scoreShort, dayOf: dayOf,
+    openKey: openKey, caseKey: caseKey, caseBlock: caseBlock, caseState: caseState, factsNamed: factsNamed, CASE_VERDICTS: CASE_VERDICTS, CASE_BOXES: CASE_BOXES, caseTime: caseTime,
     submitBlock: submitBlock, setQuizScore: setQuizScore, setTestScore: setTestScore, quizBlock: quizBlock, sectionCards: sectionCards,
     cleanWriteup: cleanWriteup, cleanPortfolio: cleanPortfolio, setPortfolio: setPortfolio, writeupOf: writeupOf,
     setWriteupField: setWriteupField, resetWriteupField: resetWriteupField, setWriteupReady: setWriteupReady, missionTasks: missionTasks,

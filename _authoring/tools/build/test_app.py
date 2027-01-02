@@ -35,6 +35,7 @@ import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+FROM_FILE = "eval(require('fs').readFileSync(process.argv.splice(1, 1)[0], 'utf8'))"   # node -e: run a script file with the arguments after it
 sys.path.insert(0, HERE)
 import lessonlib as L  # noqa: E402
 import build  # noqa: E402
@@ -172,9 +173,10 @@ class AppTests(unittest.TestCase):
         self.assertEqual({m['number']: m['test'] for m in self.modules if 'test' in m},
                          {n: t['questions'] for n, t in b.tests.items()}, 'module tests != the module-test.json files')
         self.assertEqual(set(self.course), {'version', 'map_version', 'course_map', 'parts', 'quizzes', 'glossary', 'lab',
-                                            'tracks', 'marks', 'secplus', 'checkpoints', 'exammaps', 'release',
+                                            'tracks', 'marks', 'secplus', 'checkpoints', 'exammaps', 'release', 'cases',
                                             'abilities'})   # P5: tracks (and prereq_marks.json), Security+ map, checkpoints; G: exam maps; MF-261: release; MF-269: abilities page
         self.assertEqual(self.course['release'], build.release_info(), 'the app names another release than build/release.json')
+        self.assertEqual(self.course['cases'], b.cases, 'course-v3.js cases != _authoring/cases')
         self.assertEqual(self.course['checkpoints'], b.checkpoints, 'course-v3.js checkpoints != the checkpoint files')
 
     def test_02_current(self):
@@ -495,13 +497,13 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         self.assertIn(head, page, 'header counts do not match the course')
         self.assertNotIn('LEGACY', page.upper().replace('LEGACY_', ''))
         self.assertEqual(re.findall(r'data-nav="([^"]+)"', page),
-                         ['home', 'tracks', 'exams', 'flashcards', 'lab', 'portfolio', 'progress', 'library', 'glossary', 'stuck'])
+                         ['home', 'tracks', 'exams', 'cases', 'flashcards', 'lab', 'portfolio', 'progress', 'library', 'glossary', 'stuck'])
         # December 23, 2026: the same links, in four groups; each group is a button that controls its own links
         groups = re.findall(r'<span class="navgroup" role="group" aria-label="([^"]+)"><button type="button" class="navgroup-btn" data-navgroup '
                             r'aria-expanded="false" aria-controls="([^"]+)">([^<]+)<span class="navchev" aria-hidden="true"></span></button>'
                             r'<span class="navgroup-name" aria-hidden="true">([^<]+)</span><span class="navgroup-links" id="([^"]+)">(.*?)</span></span>', page)
         self.assertEqual([(g[0], re.findall(r'data-nav="([^"]+)"', g[5])) for g in groups],
-                         [('Learn', ['home', 'tracks', 'exams']), ('Practice', ['flashcards', 'lab']),
+                         [('Learn', ['home', 'tracks', 'exams']), ('Practice', ['cases', 'flashcards', 'lab']),
                           ('My work', ['portfolio', 'progress']), ('Reference', ['library', 'glossary', 'stuck'])])
         # January 1, 2027 (MF-73): the page holds the app's own menu, label for label, and Read_Me_First names it
         js = self.read_course('App/app.js').decode('utf-8')
@@ -650,8 +652,9 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
     def test_14_every_view_renders(self):
         node = shutil.which('node')
         self.assertIsNotNone(node, 'node not found')
-        js = open(os.path.join(HERE, 'app_render_check.js'), encoding='utf-8').read()
-        r = subprocess.run([node, '-e', js, L.COURSE], capture_output=True, text=True, timeout=170)
+        # read by node itself: as an argument the script would pass Linux's limit of 128 KB for one argument
+        js = os.path.join(HERE, 'app_render_check.js')
+        r = subprocess.run([node, '-e', FROM_FILE, js, L.COURSE], capture_output=True, text=True, timeout=170)
         self.assertEqual(r.returncode, 0, r.stderr[-2000:])
         out = json.loads(r.stdout)
         for k in ('errors', 'badLinks', 'badDocs', 'lessonProblems', 'pure'):
@@ -947,7 +950,7 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
 
     # ------------------------------------------------------------ Phase G: CySA+ CS0-004 and SC-200 maps
     # Item counts per objective: CySA+ from CompTIA's CS0-004 objectives document (Document Version 2.0, the top-level
-    # headings under each objective); SC-200 from Microsoft's study guide, skills measured as of October 21, 2026.
+    # headings under each objective); SC-200 from Microsoft's study guide, skills measured as of January 19, 2027.
     EXAM_ITEMS = {
         'cysa': {'1.1': 9, '1.2': 8, '1.3': 3, '1.4': 8, '1.5': 3, '1.6': 3, '2.1': 3, '2.2': 6, '2.3': 5, '2.4': 7,
                  '3.1': 3, '3.2': 7, '3.3': 20, '4.1': 7, '4.2': 8},
@@ -1115,6 +1118,104 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
             built.append({'number': n, 'after': after, 'covers': nums[:last + 1], 'questions': cp['questions']})
         self.assertEqual(len(seen), 100)
         self.assertEqual(self.course['checkpoints'], built)
+
+    def test_22_cases(self):
+        """R-23: every case of _authoring/cases is good, its key opens to what the app opens, no key stands in plain words in
+        a file of the repository, no track goes longer without a checked piece of work than before, and each kind of fault is caught."""
+        import caselib as CL
+        cases, problems = CL.load()
+        self.assertEqual(problems, [])
+        self.assertEqual({c['id'] for c in cases}, {c['id'] for c in self.course['cases']})
+        self.assertEqual({t: sum(t in c['tracks'] for c in cases) for t in ('soc', 'sysadmin', 'grc')}, {'soc': 3, 'sysadmin': 1, 'grc': 2})
+        keys = {c['id']: CL.unseal(c['id'], c['sealed']) for c in cases}
+        self.assertIn(2, [k['verdict'] for k in keys.values()], 'one case must be quiet, or "somebody did it" becomes a habit')
+        self.assertGreaterEqual(len({k['verdict'] for k in keys.values()}), 3)
+        with open(os.path.join(L.COURSE, build.COURSE_JS_REL), encoding='utf-8') as f:
+            plain = f.read()
+        for c in cases:
+            with open(os.path.join(CL.FOLDER, c['id'] + '.key'), encoding='ascii') as f:
+                plain += f.read()
+            plain += c['text']
+        for i, k in keys.items():
+            self.assertEqual(CL.unseal(i, CL.seal(i, k)), k)
+            for s in [k['verdict_why'], k['hint']] + [a[x] for a in k['answers'].values() for x in a]:
+                self.assertNotIn(json.dumps(s)[1:60], plain, i + ': a key text stands in plain words')
+        good, page = keys[cases[0]['id']], cases[0]['text']
+
+        def key(expect, change):
+            k = json.loads(json.dumps(good))
+            change(k)
+            p = CL.check_key('x', k)
+            self.assertTrue(any(expect in x for x in p), '%s not caught: %s' % (expect, p[:3]))
+            self.assertFalse([x for x in p if k['verdict_why'] in x], 'a message of the build shows the key')
+        key('the fields must be exactly', lambda k: k.pop('hint'))
+        key('verdict must be', lambda k: k.__setitem__('verdict', 4))
+        key('answers must be exactly', lambda k: k['answers'].pop('unknown'))
+        key('contains an em dash', lambda k: k['answers']['next'].__setitem__('expected', k['answers']['next']['expected'] + '\u2014'))
+        key('three levels', lambda k: k['levels'].pop())
+        key('4 to 8 facts', lambda k: k.__setitem__('facts', k['facts'][:3]))
+        key('not in the key', lambda k: k['facts'][0]['find'].append('zebra'))
+        key('does not compile', lambda k: k['facts'][0]['find'].append('('))
+        key('capital letter', lambda k: k['facts'][0]['find'].append('Zebra'))
+        key('matches an empty answer', lambda k: k['facts'][0]['find'].append('a*'))
+
+        def text(expect, t, org=cases[0]['org']):
+            p = CL.check_page('x', org, t)
+            self.assertTrue(any(expect in x for x in p), '%s not caught: %s' % (expect, p[:3]))
+        text('names no lesson', page + '\nAs in Lesson 5.1.')
+        text('names no lesson', page + '\nSee Module 7.')
+        text('em dash', page + '\u2014')
+        text('gives something away', page + '\nThis is harmless.')
+        text('outside the documentation', page + '\nFrom 8.8.8.8.')
+        text('headings must be', page.replace('## Your task', '## Task'))
+        text('with the organization', page, 'Another Firm')
+        text('lines of evidence', page.replace('```', ''))
+
+        b = build.Build()
+        self.assertEqual(b.problems, [])
+        fm, bodies = {s: v[0] for s, v in b.sources.items()}, {s: v[1] for s, v in b.sources.items()}
+
+        def place(expect, change, limits=None):
+            cs, old = json.loads(json.dumps(cases)), CL.STRETCH
+            cs = change(cs) or cs
+            try:
+                CL.STRETCH = limits or old
+                p = CL.check_places(cs, b.tracks, self.cur['modules'], fm, None, bodies)
+            finally:
+                CL.STRETCH = old
+            self.assertTrue(any(expect in x for x in p), '%s not caught: %s' % (expect, p[:3]))
+        soc = next(i for i, c in enumerate(cases) if c['tracks'].get('soc'))
+        last = self.cur['modules'][-1]['lessons'][-1]['slug']
+        place('has not taught', lambda cs: cs[soc]['needs'].append(next(s for s in b.tracks[0]['lessons'][::-1])))
+        place('but needs a later lesson', lambda cs: cs[soc]['needs'].append(last))
+        place('needs must name lessons', lambda cs: cs[soc].__setitem__('needs', ['no-such']))
+        place('has no lesson', lambda cs: cs[soc]['tracks'].__setitem__('soc', 'no-such'))
+        place('two cases at one place', lambda cs: cs.append(dict(cs[soc], id='y')))
+        place('already plays in', lambda cs: cs[soc].__setitem__('org', 'Northstar Research'))
+        place('without a checked piece of work', lambda cs: [c for c in cs if 'soc' not in c['tracks']])
+        place('without a checked piece of work', lambda cs: None, {'soc': 20, 'sysadmin': 34, 'grc': 25})
+
+    def test_22b_cases_folder(self):
+        """A plain key beside the cases, a missing key and a broken one fail the build, and then no case reaches the app."""
+        import caselib as CL
+        for name, data, expect in (('notes.json', '{}', 'belong to no case'), (None, None, 'FileNotFoundError'), ('x', 'AAAA', 'Error')):
+            top = tempfile.mkdtemp(prefix='northstar-cases-', dir=os.path.expanduser('~'))
+            old = CL.FOLDER
+            try:
+                shutil.copytree(old, os.path.join(top, 'cases'))
+                CL.FOLDER = os.path.join(top, 'cases')
+                key = os.path.join(CL.FOLDER, self.course['cases'][0]['id'] + '.key')
+                if name is None:
+                    os.remove(key)
+                else:
+                    with open(key if name == 'x' else os.path.join(CL.FOLDER, name), 'w', encoding='ascii') as f:
+                        f.write(data)
+                b = build.Build()
+                self.assertTrue(any(expect in x for x in b.problems), b.problems[:3])
+                self.assertEqual(b.cases, [])
+            finally:
+                CL.FOLDER = old
+                shutil.rmtree(top, ignore_errors=True)
 
     def test_21_checkpoint_bad_data_fails(self):
         """P5-3: quizlib rejects each kind of bad checkpoint, and build.py fails (problems, the bad checkpoint left out

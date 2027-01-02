@@ -50,16 +50,28 @@
    "note": "DATE-CHECKS-2 2026-12-23: csrc.nist.gov/pubs/ir/8596/iprd: still a draft",
    "source": "https://csrc.nist.gov/pubs/ir/8596/iprd"
   },
+  "01-security-orientation/01-02-careers.md|exam|CS0-003": {
+   "file": "01-security-orientation/01-02-careers.md",
+   "module": "1",
+   "kind": "exam",
+   "text": "CS0-003",
+   "newest": false,
+   "checked": "2027-01-01",
+   "checked_by": "audit leftovers",
+   "recheck_after": "2027-04-01",
+   "source": "see facts.json: exam-dates",
+   "note": "CompTIA CySA+ V3 page, 2027-01-01: English retirement December 22, 2026; Japanese, Portuguese and Spanish March 23, 2027"
+  },
   "01-security-orientation/01-02-careers.md|exam|CS0-004": {
    "file": "01-security-orientation/01-02-careers.md",
    "module": "1",
    "kind": "exam",
    "text": "CS0-004",
    "newest": false,
-   "checked": "2026-12-23",
-   "checked_by": "DATE-CHECKS-2",
-   "recheck_after": "2027-03-23",
-   "note": "DATE-CHECKS-2 2026-12-23: CompTIA certification page for the exam (comptia.org): CS0-004 is offered",
+   "checked": "2027-01-01",
+   "checked_by": "audit leftovers",
+   "recheck_after": "2027-04-01",
+   "note": "CompTIA CySA+ V4 page, 2027-01-01: launched June 23, 2026",
    "source": "see facts.json: exam-cysa-plus"
   },
   "01-security-orientation/01-02-careers.md|exam|N10-009": {
@@ -80,10 +92,10 @@
    "kind": "exam",
    "text": "SY0-701",
    "newest": false,
-   "checked": "2026-12-23",
-   "checked_by": "DATE-CHECKS-2",
-   "recheck_after": "2027-03-23",
-   "note": "DATE-CHECKS-2 2026-12-23: CompTIA certification page for the exam (comptia.org): SY0-701 retires in English June 11, 2027",
+   "checked": "2027-01-01",
+   "checked_by": "audit leftovers",
+   "recheck_after": "2027-04-01",
+   "note": "CompTIA Security+ V7 page, 2027-01-01: English retirement June 11, 2027; Japanese, Portuguese, Spanish and Thai August 13, 2027",
    "source": "see facts.json: exam-dates"
   },
   "01-security-orientation/01-02-careers.md|exam|SY0-801": {
@@ -92,10 +104,10 @@
    "kind": "exam",
    "text": "SY0-801",
    "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record careers.txt",
-   "recheck_after": "2027-02-15",
-   "note": "",
+   "checked": "2027-01-01",
+   "checked_by": "audit leftovers",
+   "recheck_after": "2027-04-01",
+   "note": "CompTIA Security+ V8 page, 2027-01-01: launched November 17, 2026",
    "source": "see facts.json: exam-security-plus"
   },
   "01-security-orientation/01-03-security-controls.md|as-of|as of October 2026": {
@@ -111,28 +123,16 @@
    "source": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
    "source_note": "the lesson cites this address beside the text; not opened when it was written here on January 1, 2027"
   },
-  "01-security-orientation/01-03-security-controls.md|eol|u: the page also still lists the SY0-701 course, whose exam retires on June 11, 2027 according to the same pag": {
-   "file": "01-security-orientation/01-03-security-controls.md",
-   "module": "1",
-   "kind": "eol",
-   "text": "u: the page also still lists the SY0-701 course, whose exam retires on June 11, 2027 according to the same pag",
-   "newest": false,
-   "checked": "2026-12-18",
-   "checked_by": "facts_due.py --mark",
-   "recheck_after": "2027-06-16",
-   "note": "Professor Messer SY0-801 course page FAQ, read 2026-12-18: SY0-701 retirement date June 11, 2027.",
-   "source": "https://www.professormesser.com/sy0-801-certification-course/"
-  },
   "01-security-orientation/01-03-security-controls.md|exam|SY0-701": {
    "file": "01-security-orientation/01-03-security-controls.md",
    "module": "1",
    "kind": "exam",
    "text": "SY0-701",
    "newest": false,
-   "checked": "2026-12-23",
-   "checked_by": "DATE-CHECKS-2",
-   "recheck_after": "2027-03-23",
-   "note": "DATE-CHECKS-2 2026-12-23: CompTIA certification page for the exam (comptia.org): SY0-701 retires in English June 11, 2027",
+   "checked": "2027-01-01",
+   "checked_by": "audit leftovers",
+   "recheck_after": "2027-04-01",
+   "note": "CompTIA Security+ V7 page, 2027-01-01: English retirement June 11, 2027; Japanese, Portuguese, Spanish and Thai August 13, 2027",
    "source": "see facts.json: exam-dates"
   },
   "01-security-orientation/01-03-security-controls.md|exam|SY0-801": {
@@ -141,10 +141,10 @@
    "kind": "exam",
    "text": "SY0-801",
    "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record security-controls.txt",
-   "recheck_after": "2027-02-15",
-   "note": "",
+   "checked": "2027-01-01",
+   "checked_by": "audit leftovers",
+   "recheck_after": "2027-04-01",
+   "note": "CompTIA Security+ V8 page, 2027-01-01: launched November 17, 2026",
    "source": "see facts.json: exam-security-plus"
   },
   "01-security-orientation/01-07-practice-lab.md|as-of|As of October 2026": {

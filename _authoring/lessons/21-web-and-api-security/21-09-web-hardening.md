@@ -38,7 +38,7 @@ The app, its routes, users, logs and sessions are made up; cookies are labeled `
 
 - Replace detailed error responses with generic ones that carry a correlation ID, and log the details server-side.
 - Check and set the security headers an API response should carry, and remove version banners.
-- Write logs that resist injection and don't store session secrets.
+- Test that a log resists injection and doesn't store session secrets, and explain how its code does it.
 - Put a web application firewall in front of an app, first detecting and then blocking, and read its audit log beside the access log and the app's own log.
 - Test every control against every route, and explain why breadth catches what a single test misses.
 

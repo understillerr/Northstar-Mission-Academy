@@ -340,6 +340,18 @@ exit 0
 
 Version 1 handed over the canary and version 2 refused the same request, so the check is shown to detect this flaw and then to stop detecting it after the fix. That pair is the retest evidence for the traversal finding, and the closure rules from that lesson apply: keep both outputs with their dates, and treat INCONCLUSIVE as a coverage failure, never as a pass. FIXED covers only this one request. The absolute path and encoded forms from this lesson are separate requests, and a full retest checks each of them the same way.
 
+### After the fix: replace what was read
+
+Version 2 closes the hole, but it doesn't take back what version 1 already handed out. The answer held `export_token`, which the portal uses for exports. A token that left the server is a leaked token, and it works from anywhere until someone revokes it. So the finding isn't finished when the retest says FIXED. Do the rest in this order:
+
+1. **Save the service's log and the log of every service that accepts the token.** Do it first, before a restart or a cleanup removes them. Then switch the download route off: a hole that stays open goes on leaking.
+2. **Revoke the old token now**, and check that it's refused. Exports stop for a while, and that's the smaller harm.
+3. **End the sessions that were opened with it.** A session can go on after its token is gone.
+4. **Put the fixed version live, then put the new token in place.** Keep this order: a new token written to `settings.ini` while version 1 still runs can be read the same way as the old one.
+5. **Search for past use.** In the service's log, look for a `file=` value that leaves `uploads`, in every spelling from this lesson. In the export log, look for the old token from the day the hole opened until it was revoked. What you find goes to Pat, the incident lead.
+
+Know what an empty search means. This lab's `files_app.py` keeps no request log at all. A real service like it couldn't tell you who read the file before you did, so the finding must say "not known", never "not used". The token is replaced either way, and so is every other secret the service account could read.
+
 ### Deserialization
 
 Serialization turns an object into bytes to store or send; deserialization rebuilds the object. Some formats, like JSON, can only describe data. Others, like Python's `pickle`, Java serialization and PHP's `unserialize`, describe how to rebuild objects, and rebuilding can mean calling functions. **Insecure deserialization** is a flaw where an application deserializes data an attacker controls with a format that can construct arbitrary objects or call functions, so the data can run code or change program state. Python's documentation opens its `pickle` page with a warning: the module is not secure; only unpickle data you trust, because malicious pickle data can execute arbitrary code during unpickling. GoAnywhere's CVE-2023-0669 was this class of flaw, in Java.
@@ -414,15 +426,15 @@ The fix is to never deserialize untrusted data with a format that can build arbi
 
 ## Common mistakes
 
-**Using the user's filename on disk.** It carries `../`, absolute paths and dangerous extensions. Generate the stored name and keep the original only as data.
+**Using the user's filename on disk.** It carries `../`, absolute paths and dangerous extensions. Generate the stored name and keep the original only as data. The extension is a name too, and proves nothing about the content: store and serve files so their content can't run.
 
 **Serving uploads with their own type.** An uploaded `.html` or `.svg` served inline runs in your origin. Serve as downloads with `nosniff`.
 
 **Filtering `../` out of the string.** Encoded forms, absolute paths and other separators get through. Resolve the path and check it's inside the base folder.
 
-**Unpickling, or deserializing objects from, anything a user can touch.** Cookies, hidden fields, caches and uploads all count. Use JSON or another data-only format.
+**Closing the finding when the retest passes.** The hole is shut and the token that was read still works. Revoke it, replace it and search for its past use.
 
-**Treating the file extension as proof of content.** It's a name. Store and serve files so their content can't run.
+**Unpickling, or deserializing objects from, anything a user can touch.** Cookies, hidden fields, caches and uploads all count. Use JSON or another data-only format.
 
 ## Try it
 
@@ -458,7 +470,7 @@ report.csv               join -> uploads/report.csv           inside uploads: Tr
 /etc/hostname            join -> /etc/hostname                inside uploads: False
 ```
 
-Expected: three lines, as shown. Read the last column: only `report.csv` is `True`. `../config/settings.ini` joins to a path that still contains `..`, and `/etc/hostname` makes `os.path.join` throw `uploads` away.
+Expected: three lines, as shown; only `report.csv` is `True`. Read the `join ->` column and say for each of the other two why it ends outside `uploads`.
 
 If it differs: an `AttributeError` that mentions `is_relative_to` means a Python older than 3.9; check `python3 --version` (the lab uses 3.12). `No such file or directory` from `cd` means the folder is missing: rerun the first worked example block.
 
@@ -571,7 +583,7 @@ If it differs: `No such file or directory: 'marker.pickle'` means you haven't ru
 
 Purpose: turn the traversal you showed into a finding a developer can act on, with the request, the evidence, the impact and the fix.
 
-Do: run this block. It captures version 1's whole answer to the traversal request, headers included (`-i`), without the `Date` and `Server` lines (`grep -ivE` drops lines that match either name, ignoring case), so the evidence is the same every time. It then creates `finding-download.txt` with four headings, but only if the file doesn't exist yet, so running the block again won't wipe what you wrote. Open the file in any text editor and fill in each heading in two or three sentences. Under Evidence, paste the status line, the `Content-Type` line and the token line; under Fix, name the layer that fixes it and say how you'd retest.
+Do: run this block. It captures version 1's whole answer to the traversal request, headers included (`-i`), without the `Date` and `Server` lines (`grep -ivE` drops lines that match either name, ignoring case), so the evidence is the same every time. It then creates `finding-download.txt` with four headings, but only if the file doesn't exist yet, so running the block again won't wipe what you wrote. Open the file in any text editor and fill in each heading in two or three sentences. Under Evidence, paste the status line, the `Content-Type` line and the token line; under Fix, name the layer that fixes it, say how you'd retest, and say what must be replaced and searched for because it was already read.
 
 **Linux**
 
@@ -629,6 +641,7 @@ If it differs: if your replacement is "sign the pickle" or "restrict the classes
 - Uploads are dangerous when the user picks the name, the type or how the file is served. Generate names, allowlist extensions, store outside anything that executes, and serve as downloads with `nosniff`.
 - Path traversal turns a filename into a path outside the intended folder. `../`, encoded forms and absolute paths all worked against version 1.
 - `os.path.join` discards earlier parts when given an absolute path. Resolve the final path and check it's inside the base folder.
+- Closing the hole doesn't take back what was read. Save the logs, switch the route off, revoke the secret, end its sessions, put the fix live, issue a new secret, then search for past use.
 - Formats like `pickle` can call functions while rebuilding objects. A harmless pickle made the version 1 server print a line during loading.
 - Use data-only formats such as JSON for anything a user can touch, and validate the result.
 - Inspect suspicious pickles with `pickletools`, never by loading them.
@@ -647,11 +660,11 @@ If it differs: if your replacement is "sign the pickle" or "restrict the classes
 
 **Try it answers.**
 
-1. The real run printed `uploads/report.csv` inside, `uploads/../config/settings.ini` not inside, and `/etc/hostname` not inside. **Joining isn't containing.** `os.path.join` builds a path that still escapes; the resolved check catches both escapes.
+1. The real run printed `uploads/report.csv` inside, `uploads/../config/settings.ini` not inside, and `/etc/hostname` not inside. **Joining isn't containing.** The first bad name keeps its `..`, and a name that starts with `/` makes `os.path.join` throw `uploads` away. The resolved check catches both escapes.
 2. The real run printed the fake token from version 1 and `not found` from version 2. **The query parser decodes before the handler sees it.** `%2e%2e%2f` became `../` by the time either version read the parameter, so string filters on the raw URL would miss it; version 2's check on the resolved path doesn't care how it was spelled.
 3. **The extension is a name, not a content check.** The real run stored the first upload as `uploads/741682ffaed3.txt` and refused `notes.HTML` with `refused: only .csv and .txt uploads`, because version 2 lowercases the suffix before checking it. The HTML is now on disk, but it's served as `text/plain` with `attachment` and `nosniff`, so a browser offers it as a download instead of rendering it. The serving rules, not the allowlist, are what stop stored XSS here.
 4. The real run printed `'builtins'`, `'print'`, `STACK_GLOBAL`, the marker string and `REDUCE`. **The pickle names the function it will call.** `STACK_GLOBAL` loads `builtins.print` and `REDUCE` calls it with the string. A malicious pickle has the same shape with another module and function name in place of `builtins` and `print`. Pickle records the module a function really lives in, so `os.system` shows up as `posix` and `system` on Linux. That's why you read pickles with `pickletools`, treat any function you don't expect as a finding, and never load them.
-5. **A finding someone else can reproduce.** A model: Request: `GET /download?file=..%2Fconfig%2Fsettings.ini` to version 1 on 127.0.0.1:21601, with no sign-in (`--data-urlencode` sent each `/` as `%2F`). Evidence: the server answered `200` with `Content-Type: application/octet-stream` and the contents of `config/settings.ini`, including `export_token = FAKE-export-token-0001 (made up)`; an absolute path to the same file returned the same contents. Impact: anyone who can reach the download endpoint can read any file the service account can read, including configuration files that hold credentials. This is path traversal (CWE-22). Fix: in the download handler, resolve the full path and refuse it unless it's still inside `uploads` (version 2's `resolve()` and `is_relative_to(BASE)`), or look files up by a generated ID, and answer `404` either way. Retest with `../`, an absolute path and `%2e%2e%2f`, and keep those three requests as a regression test. Your wording will differ; check that a developer could reproduce, judge and fix it from your text alone.
+5. **A finding someone else can reproduce.** A model: Request: `GET /download?file=..%2Fconfig%2Fsettings.ini` to version 1 on 127.0.0.1:21601, with no sign-in (`--data-urlencode` sent each `/` as `%2F`). Evidence: the server answered `200` with `Content-Type: application/octet-stream` and the contents of `config/settings.ini`, including `export_token = FAKE-export-token-0001 (made up)`; an absolute path to the same file returned the same contents. Impact: anyone who can reach the download endpoint can read any file the service account can read, including configuration files that hold credentials. This is path traversal (CWE-22). Fix: in the download handler, resolve the full path and refuse it unless it's still inside `uploads` (version 2's `resolve()` and `is_relative_to(BASE)`), or look files up by a generated ID, and answer `404` either way. Retest with `../`, an absolute path and `%2e%2e%2f`, and keep those three requests as a regression test. Replace what was read: save the logs, revoke `export_token` and check that it's refused, end sessions opened with it, and issue the new one only after the fix is live. Then search the export log for use of the old token, and the service's log for other downloads from outside `uploads`. This service keeps no request log, so whether someone read the file earlier is not known. Your wording will differ; check that a developer could reproduce, judge and fix it from your text alone, and that nobody could close it with the old token still working.
 6. **Request changes, with the replacement.** A model: "`settings = pickle.loads(data)` unpickles the request body, and unpickling can call any function the data names. The harmless marker pickle made this server print a line during loading, before the handler looked at the result (CWE-502). Signing or restricting classes doesn't fix this, because the body comes from the user. Replace it with `json.loads`, answer 400 if that raises `ValueError`, and accept only a dictionary with `dataset` (a string) and `rows` (a whole number below a set limit). Add tests that send the marker pickle and a JSON body with an extra field and expect 400, and one valid body that expects 200. Please also check that nothing else in the service unpickles cookies, hidden fields, caches or uploads."
 
 ## Sources and further reading

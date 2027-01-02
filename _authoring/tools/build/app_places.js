@@ -34,6 +34,7 @@ function placesOf(App, A, C) {
     put('mission ' + m.number, tableNames(tables(m.mission.doc))); writeup('mission ' + m.number, m);
   }
   for (const c of idx.capstones) { out['capstone ' + c.cap] = c.title; writeup('capstone ' + c.cap, c); }
+  for (const c of C.cases || []) out['case ' + c.id] = 'an unguided case';   // its answers are stored by this name
   for (const c of C.checkpoints || []) out['checkpoint ' + c.number] = 'after Module ' + c.after;   // its score is stored by number
   return out;
 }
