@@ -57,7 +57,7 @@
         "prompt": "`fab.rules` on a new sensor, last week's capture replayed, no alerts. Besides \"no unauthorized writes,\" what could explain it, and what tells them apart?",
         "options": [
           "The capture is too old for the rules; replay this week's capture through the sensor instead",
-          "The sensor is too slow for the capture; run Suricata twice and compare the alert counts",
+          "The sensor is too slow for the capture and dropped the writes; run Suricata twice on the same file and compare the alerts",
           "The rules or the parser were not set up, or the connection was already open or past 1 MB; replay known writes of each kind",
           "The writes were encrypted on the wire; ask the vendor for the session keys and replay"
         ],

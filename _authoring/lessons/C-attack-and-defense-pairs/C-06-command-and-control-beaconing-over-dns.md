@@ -238,7 +238,7 @@ Resolve-DnsName : atomicredteam.950114.northstar-c2.test : DNS operation refused
 Resolve-DnsName : atomicredteam.307903.northstar-c2.test : DNS operation refused
 ```
 
-On this server, `DENY` answers `REFUSED`. Kali's listener heard nothing after the policy: its last beacon line stayed at 21:30:50, and the only later lines were its own unrelated lookups through its NAT adapter. The channel is cut where every query passes, and nothing on the laptop had to change.
+On this server, `DENY` answers `REFUSED`. Kali's listener heard nothing after the policy: its last beacon line stayed at 21:30:50, and the only later lines were its own unrelated lookups through its NAT adapter. The channel is cut where every query passes, and nothing on the laptop had to change. The lab has one DNS server. A DNS policy works only on the server where you create it: it isn't copied with the zone. With several DNS servers or domain controllers, create it on each one, or the laptop gets its answer from the next server.
 
 The laptop didn't stop asking, though. Sysmon Event 22 over the next 5 minutes held 7 queries for the domain, all from `powershell.exe`, all with status 9005, which Microsoft's list names `DNS_ERROR_RCODE_REFUSED`. Zeek logged them as 7 `REFUSED` answers from `192.168.56.10` to `192.168.56.109`, with `rejected` set to `true`. The beacon detector above was run after the policy and still flagged the client, because a refused query is still a new name at a steady pace. That is the point of blocking at the resolver instead of quietly dropping: the infected machine keeps knocking, and the knocking names it.
 
@@ -404,7 +404,8 @@ Sources and facts checked as of November 27, 2026. The lab run was on November 2
 - Red Canary, [Invoke-AtomicTest.ps1](https://github.com/redcanaryco/invoke-atomicredteam/blob/master/Public/Invoke-AtomicTest.ps1) (read November 27, 2026): `$TimeoutSeconds = 120` is the parameter's default.
 - Microsoft Learn, [Add-DnsServerQueryResolutionPolicy](https://learn.microsoft.com/en-us/powershell/module/dnsserver/add-dnsserverqueryresolutionpolicy): actions, `-FQDN` criteria, server-level policies, and the two descriptions of `DENY`.
 - Microsoft Learn, [Add-DnsServerConditionalForwarderZone](https://learn.microsoft.com/en-us/powershell/module/dnsserver/add-dnsserverconditionalforwarderzone).
-- Microsoft Learn, [Sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon) (v15.22): Event ID 22, DNSEvent.
+- Microsoft Learn, [Use DNS Policy for Geo-Location Based Traffic Management with Primary-Secondary Deployments](https://learn.microsoft.com/en-us/windows-server/networking/dns/deploy/primary-secondary-geo-location) (source text read January 2, 2027): extra steps copy the policies to the other servers, one `Add-DnsServerQueryResolutionPolicy` per server.
+- Microsoft Learn, [Sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon) (v15.22 in the lab; v15.31 came out December 15, 2026): Event ID 22, DNSEvent.
 - Microsoft Learn, [System Error Codes (9000-11999)](https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes--9000-11999-): 9002 `DNS_ERROR_RCODE_SERVER_FAILURE` and 9005 `DNS_ERROR_RCODE_REFUSED`.
 - IETF, [RFC 6761, Special-Use Domain Names](https://www.rfc-editor.org/rfc/rfc6761.html), section 6.2: names under `.test`.
 - Zeek Project, [DNS::Info fields](https://docs.zeek.org/en/current/scripts/base/protocols/dns/main.zeek.html) (version 9.0.1 documentation; the lab ran Zeek 8.0.11): `query`, `qtype_name`, `rcode_name`, `rejected`.

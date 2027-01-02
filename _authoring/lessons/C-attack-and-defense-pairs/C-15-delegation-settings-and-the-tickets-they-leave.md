@@ -110,7 +110,7 @@ One "completed successfully" from `dsacls`, and both account settings read back 
 
 ### Worked example: the sweep
 
-`delegsweep.ps1` reads the whole domain, not only the accounts this lesson planted settings on. It reports six kinds of row. `unconstrained`: any account trusted for delegation that isn't a domain controller (primary group 516). `constrained`: any account with a delegation list, and whether it may use any protocol. `rbcd`: any computer whose own list names front ends. `can-set-rbcd`: any allow entry outside Tier 0 on a non-DC computer that writes the resource-based attribute, by name, through the Account Restrictions property set, through all properties, or through full control, generic write, or the right to rewrite the access list or take ownership. `quota`: the computer account quota, if it is above 0. `exposed`: enabled users in Domain Admins, Enterprise Admins or Administrators, nested groups included, who are neither marked sensitive nor in Protected Users.
+`delegsweep.ps1` reads the whole domain, not only the accounts this lesson planted settings on. It reports six kinds of row. `unconstrained`: any account trusted for delegation that isn't a domain controller (primary group 516). `constrained`: any account with a delegation list, and whether it may use any protocol. `rbcd`: any computer whose own list names front ends. `can-set-rbcd`: any allow entry outside Tier 0 on a non-DC computer that writes the resource-based attribute, by name, through the Account Restrictions property set, through all properties, or through full control, generic write, or the right to rewrite the access list or take ownership. `quota`: the computer account quota, if it is above 0. `exposed`: enabled users in Domain Admins, Enterprise Admins or Administrators, nested groups included, who are neither marked sensitive nor in Protected Users. If the built-in Administrator is missing from these rows, check that it has the flag and isn't only in the group.
 
 **Windows PowerShell**
 
@@ -256,7 +256,7 @@ When the domain controller issues a service ticket for an account trusted for de
 
 Event 4624 records the difference in its **impersonation level** field. A logon whose session can act as the user on other machines is logged as Delegation; one that can act as the user only on this machine is logged as Impersonation.
 
-Two controls stop this for the accounts that matter. Marking an account "Account is sensitive and cannot be delegated" (`NOT_DELEGATED`, 0x100000 in `userAccountControl`) stops any server from receiving or using that account's delegated identity, as [Service accounts and administrative tiers](lesson:service-accounts) said; the worked examples show what it does to the TGT itself. Putting a user in Protected Users does the same, along with other limits, among them no TGT renewal past four hours and AES only. Microsoft says never to put service or computer accounts in Protected Users: for them membership protects nothing, because their password is always on the host.
+Two controls stop this for the accounts that matter. Marking an account "Account is sensitive and cannot be delegated" (`NOT_DELEGATED`, 0x100000 in `userAccountControl`) stops any server from receiving or using that account's delegated identity, as [Service accounts and administrative tiers](lesson:service-accounts) said; the worked examples show what it does to the TGT itself. Putting a user in Protected Users does the same, along with other limits, among them no TGT renewal past four hours and AES only. Don't rely on the group alone for the domain's built-in Administrator, the account whose SID ends in 500. A test published in March 2023 could still delegate that account while it was in Protected Users, and the sensitive flag stopped it. So set the flag on that one. Microsoft says never to put service or computer accounts in Protected Users: for them membership protects nothing, because their password is always on the host.
 
 ### Worked example: an administrator checks the server
 
@@ -610,6 +610,8 @@ for r in csv.DictReader(open("rows.csv")):
         verdict = "PATH: can name its own front end; remove the entry with dsacls /R"
     elif k == "quota":
         verdict = "ingredient: any user can make a front end; set the quota to 0"
+    elif a == "Administrator":
+        verdict = "exposed: mark Administrator sensitive; for this account Protected Users isn't enough"
     else:
         verdict = "exposed: mark %s sensitive or add it to Protected Users" % a
     print("%-7s %-13s %s" % (r["source"], k, verdict))
@@ -628,7 +630,7 @@ run     can-set-rbcd  schema default: keep Account Operators empty
 run     can-set-rbcd  owner: keeps its creator's rights; the owner must be a Tier 0 account
 run     can-set-rbcd  PATH: can name its own front end; remove the entry with dsacls /R
 run     quota         ingredient: any user can make a front end; set the quota to 0
-run     exposed       exposed: mark Administrator sensitive or add it to Protected Users
+run     exposed       exposed: mark Administrator sensitive; for this account Protected Users isn't enough
 run     exposed       exposed: mark labadmin sensitive or add it to Protected Users
 sample  constrained   limited: acts only for users who signed in to svc-sql; review the list
 sample  rbcd          check: FILE02$ accepts APP01$; confirm each front end is one you meant
@@ -765,6 +767,7 @@ Sources and facts checked as of December 10, 2026. The lab run was on December 1
 - Microsoft Learn, [Default limit to number of workstations a user can join to the domain](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/default-workstation-numbers-join-domain): `ms-DS-MachineAccountQuota` and its default of 10.
 - Microsoft Support, [KB5020276 Netjoin: Domain join hardening changes](https://support.microsoft.com/en-us/help/5020276): computer account creators and owners, and owners' permissions that stay unless reviewed and removed.
 - Microsoft Learn, [Protected Users security group](https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/protected-users-security-group): members can't delegate with unconstrained or constrained delegation, no renewal past four hours, AES only, and never service or computer accounts.
+- SensePost, [Protected Users: you thought you were safe uh?](https://sensepost.com/blog/2023/protected-users-you-thought-you-were-safe-uh/) (March 31, 2023, a third party, read January 2, 2027): the built-in Administrator stayed delegable inside the group, and the sensitive flag stopped it. This lesson didn't test it.
 - IETF, [RFC 4120 The Kerberos Network Authentication Service (V5)](https://www.rfc-editor.org/rfc/rfc4120.html): forwardable and forwarded tickets (2.6) and `OK-AS-DELEGATE` (2.8).
 - Microsoft Learn, [4624(S): An account was successfully logged on](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624): the impersonation level field, Delegation and Impersonation.
 - Microsoft Learn, [4738(S): A user account was changed](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4738): the delegation flags in User Account Control and the advice to monitor them.

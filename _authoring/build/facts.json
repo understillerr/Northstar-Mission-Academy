@@ -819,6 +819,16 @@
      "file": "Reference_Library/Lab_Setup/56_atlas.md",
      "text": "(release 2026.11 on December 14, 2026)",
      "reason": "the release that was read, with its day"
+    },
+    {
+     "file": "Reference_Library/Lab_Setup/56_atlas.md",
+     "text": "ATLAS-2026.11.yaml",
+     "reason": "the file the exercise and its answer use"
+    },
+    {
+     "file": "_authoring/build/lab_tools.json",
+     "text": "ATLAS-2026.11.yaml",
+     "reason": "the file the exercise and its answer use"
     }
    ]
   },

@@ -23,7 +23,7 @@ Elective B is optional for most learners. If you are aiming at a role in a semic
 
 ## Before you start
 
-- This lesson builds directly on [OT and industrial control systems](lesson:ot-ics): the Purdue model, zones and conduits, Modbus function codes, passive monitoring, and that lesson's lab files. You need `server.py`, `client.py`, `ns-run.sh` and `cap1.pcapng` in `~/mBlab/ot`. If you removed that folder, run that lesson's first two worked-example blocks again before you start here.
+- This lesson builds directly on [OT and industrial control systems](lesson:ot-ics): the Purdue model, zones and conduits, Modbus function codes, passive monitoring, and that lesson's lab files. You need `server.py`, `client.py`, `ns-run.sh` and `cap1.pcapng` in `~/mBlab/ot`. If you removed that folder, run that lesson's worked examples again, up to and including "a write from the wrong zone", before you start here.
 - Recall Suricata, signatures and signature IDs from [Intrusion detection and prevention](lesson:ids-ips).
 - Recall tactics and techniques in MITRE ATT&CK from [Attack frameworks: kill chain and ATT&CK](lesson:attack-frameworks), and jump hosts from [Remote access: SSH and RDP](lesson:ssh-and-rdp).
 - Recall reading Python from [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts).

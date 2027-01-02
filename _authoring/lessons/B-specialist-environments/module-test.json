@@ -215,7 +215,7 @@
       "options": [
         "Replay last week's capture a second time and compare the two outputs",
         "Check that Suricata's exit code was 0 after the replay of that capture",
-        "Count the packets in the capture and compare them with the switch's count",
+        "Count the packets in the capture and compare that with the number the switch counted on the mirror port",
         "Replay known writes through the same configuration: in a short, an already open and a long connection"
       ],
       "answer": 3,

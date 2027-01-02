@@ -72,7 +72,7 @@
     "type": "choice",
     "prompt": "Before you remove SyncOps's rights, you search one domain controller's log for event 4662 with the replication GUIDs and get zero rows. What does that prove?",
     "options": [
-     "Nobody has ever pulled hashes from this domain",
+     "Nobody has ever pulled password hashes from this domain",
      "No audited account used the right there since the log's oldest event",
      "The audit policy for directory access is turned off",
      "SyncOps never had a working replication right"

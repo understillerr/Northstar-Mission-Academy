@@ -38,12 +38,12 @@ You will not stop an attack like that with a configuration file. But on phones y
 sudo apt-get install --no-install-recommends python3 file
 ```
 
-The Android app packages section needs six more packages. On the course machine, which already had OpenJDK 21, this line added 75 packages with their Java libraries, about 145 MB; none of them starts a service. That section also downloads jadx from GitHub into `~/mBlab/tools`, with no install:
+The Android app packages section needs seven more packages. On the course machine, which already had OpenJDK 21, the line added 75 packages, about 145 MB; yours adds the Java compiler too. None starts a service. That section also downloads jadx from GitHub into `~/mBlab/tools`, with no install:
 
 **Linux**
 ```
-# Install apktool, aapt, apksigner, zipalign, the dx tool and the Android 6 platform files, without the optional extras
-sudo apt-get install --no-install-recommends apktool aapt apksigner zipalign dalvik-exchange android-sdk-platform-23
+# Install the Java compiler, apktool, aapt, apksigner, zipalign, the dx tool and the Android 6 platform files, without the optional extras
+sudo apt-get install --no-install-recommends openjdk-21-jdk-headless apktool aapt apksigner zipalign dalvik-exchange android-sdk-platform-23
 ```
 
 The lab has no phone, no Mac and no Android emulator. You read and fix the same file formats Apple and Android devices use, but a file is a statement of intent, not a device. Gatekeeper, SIP and TCC are enforced by macOS and cannot run in Linux; only an MDM report or the device itself tells you what is actually applied. Every profile, app, record and rule here is made up and labeled FAKE.

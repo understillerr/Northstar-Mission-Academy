@@ -1002,18 +1002,18 @@ If it differs: if your note names the phrase filter or the system prompt as the 
 
 Purpose: MITRE ATLAS does for attacks on AI systems what ATT&CK does for attacks on networks: tactics, techniques and real case studies. Mapping one published indirect prompt injection step by step shows the same chain this lesson's planted document used, from planting the text to getting data out.
 
-**Before you do it:** ATLAS is free and needs no account. Its website, `https://atlas.mitre.org/`, needs JavaScript in your browser. MITRE also publishes the same data as a YAML file in the public GitHub repository mitre-atlas/atlas-data; the course read release 2026.11 from there on December 14, 2026.
+**Before you do it:** ATLAS is free and needs no account. MITRE publishes its data as one YAML file per release in the public GitHub repository mitre-atlas/atlas-data; the course read release 2026.11 from there on December 14, 2026, and the answer below follows that file. The direct address of this case study on the website no longer worked on January 1, 2027, so you read it in that file.
 
 Do:
 
-1. Open case study AML.CS0035, "Data Exfiltration from Slack AI via Indirect Prompt Injection", at `https://atlas.mitre.org/studies/AML.CS0035`.
+1. Open `https://raw.githubusercontent.com/mitre-atlas/atlas-data/main/dist/v6/ATLAS-2026.11.yaml` in your browser (about 1.3 MB of plain text). Search it with Ctrl+F for `AML.CS0035:`, with the colon. The first place holds the name, "Data Exfiltration from Slack AI via Indirect Prompt Injection", and the summary. The next one, under `employs`, holds the steps.
 2. Read its summary: a researcher posted crafted text in a public channel, and when a victim asked Slack AI about their API key, it retrieved the text and followed it.
-3. Make a table of its procedure: each step's technique ID, technique name and the tactic it belongs to (open the technique to see its tactic).
+3. Make a table of its steps in the order of `step-id`, S00 to S07: the technique ID (`target`), the technique's name and its tactic. Search for an ID followed by a colon, such as `AML.T0070:`, to find a name.
 4. Mark the steps that match something in this lesson's Try it (the planted line, retrieval, the tool or link that carries data out), and the step where the data leaves: which of this lesson's three controls breaks the chain there, and why do the other two not?
 
 Expected: a table of about eight steps, starting with an account and ending with data leaving in a rendered link.
 
-If it differs: if the page stays blank, allow JavaScript for atlas.mitre.org, or read the case study in `dist/v6` of the atlas-data repository on GitHub. ATLAS adds and renames techniques between releases, so your IDs may differ slightly from the answer.
+If it differs: if the address gives an error, open the repository mitre-atlas/atlas-data on GitHub and look in `dist/v6`. ATLAS adds and renames techniques between releases, so your IDs may differ slightly from the answer.
 
 ## Summary
 
@@ -1070,7 +1070,7 @@ Sources checked November 13, 2026 (Phoenix), and rechecked November 20, 2026 (Mo
 - Ollama, [Linux](https://docs.ollama.com/linux) and [qwen3:4b](https://ollama.com/library/qwen3:4b): the install script, manual install and uninstall steps; the model's 2.5 GB size, Q4_K_M quantization, tools and thinking capabilities, and Apache 2.0 license.
 - Ollama, [Generate a chat message](https://docs.ollama.com/api/chat): the /api/chat request fields (model, messages, tools, stream, options with temperature, seed and num_predict, think) and the response's message.content, message.thinking and message.tool_calls.
 - Ollama, [Local FAQ](https://docs.ollama.com/faq): the server binds 127.0.0.1 port 11434 by default, changed with OLLAMA_HOST.
-- MITRE, [ATLAS](https://atlas.mitre.org/), case study [AML.CS0035, Data Exfiltration from Slack AI via Indirect Prompt Injection](https://atlas.mitre.org/studies/AML.CS0035); techniques and tactics read from the official data file dist/v6/ATLAS-2026.11.yaml in [mitre-atlas/atlas-data](https://github.com/mitre-atlas/atlas-data) (collection version 2026.11, modified November 27, 2026), December 14, 2026, and read again January 1, 2027 (the key was the victim's own, in a private channel; step S07, AML.T0077: a clickable link). Used by the table of attacks and controls and by Try it Part 6 (optional).
+- MITRE, [ATLAS](https://atlas.mitre.org/), case study AML.CS0035, Data Exfiltration from Slack AI via Indirect Prompt Injection; techniques and tactics read from the official data file dist/v6/ATLAS-2026.11.yaml in [mitre-atlas/atlas-data](https://github.com/mitre-atlas/atlas-data) (collection version 2026.11, modified November 27, 2026), December 14, 2026, and read again January 1, 2027 (the key was the victim's own, in a private channel; step S07, AML.T0077: a clickable link). Used by the table of attacks and controls and by Try it Part 6 (optional).
 - PromptArmor, [Data Exfiltration from Slack AI via indirect prompt injection](https://promptarmor.substack.com/p/data-exfiltration-from-slack-ai-via) (read January 1, 2027): the researchers' own account. The victim's key stood in a channel only the victim could read, and it left when the victim clicked the link.
 
 ---
