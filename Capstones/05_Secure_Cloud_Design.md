@@ -1,14 +1,14 @@
-# Capstone 5: Secure cloud infrastructure
+# Portfolio package 5: Secure cloud infrastructure
 
 Prerequisites: [Mission 23: Review a cloud design before it is deployed](../Lessons/23_Cloud_security/99_Mission.md), [Mission 13: Make a secure design measurable and recoverable](../Lessons/13_Security_architecture_and_resilience/99_Mission.md) and the Try it in [Lesson 23.7: Cloud incident response and cleanup](../Lessons/23_Cloud_security/23-07_cloud-ir.md). Each Mission lists the lessons it builds on under "Before you start".
 
-Portfolio routes: choose two projects for the recommended route, or all six for the extended route. Any selected portfolio route adds one shared 12-hour polish/review block to its selected local build estimates. Use the build estimate below. Keep data synthetic and follow the [safe lab setup guide](../Reference_Library/Orientation/01_Safe_Lab_Setup.md).
+A portfolio package collects work you have already finished and shows it to a reader as one project. It asks for nothing new; the capstones do. The [portfolio playbook](00_Portfolio_Playbook.md) helps you choose. Keep data synthetic and follow the [safe lab setup guide](../Reference_Library/Orientation/01_Safe_Lab_Setup.md).
 
 ## Build brief
 
-This capstone is not new work. It is Mission 23's cloud design review, Mission 13's recovery plan and the cost and teardown parts of Lesson 23.7's Try it, packaged as one cloud infrastructure project: find every place a planned cloud design breaks its baseline without flagging what is allowed, prove the services can come back within their targets for a set budget, and show how spend is watched and how a teardown is verified. If both Missions and the Try it are finished, the build is finished and only the evidence list below is left. If one is unfinished, finish it there, not here.
+This package is not new work. It is Mission 23's cloud design review, Mission 13's recovery plan and the cost and teardown parts of Lesson 23.7's Try it, packaged as one cloud infrastructure project: find every place a planned cloud design breaks its baseline without flagging what is allowed, prove the services can come back within their targets for a set budget, and show how spend is watched and how a teardown is verified. If both Missions and the Try it are finished, the build is finished and only the evidence list below is left. If one is unfinished, finish it there, not here.
 
-Build estimate: Mission 13 says to plan two to three hours. Mission 23 gives no estimate. Lesson 23.7's Try it says about 25 minutes. Packaging is extra and comes out of the shared polish block.
+Build estimate: Mission 13 says to plan two to three hours. Mission 23 says the same. Lesson 23.7's Try it says about 25 minutes. Packaging is extra and comes out of the time for writing up that the playbook plans.
 
 Part A, the design review ([Mission 23](../Lessons/23_Cloud_security/99_Mission.md), tasks 1 to 7):
 
@@ -29,7 +29,7 @@ Part C, spend and teardown ([Lesson 23.7](../Lessons/23_Cloud_security/23-07_clo
 1. Part 3: run the cost check on the added December 12 day and explain what the fixed threshold misses.
 2. Part 5: run the teardown check on `inventory-final.json` and write the two- or three-sentence teardown sign-off for Pat Walsh (`pwalsh`).
 
-Label each part for what it is. Mission 23 is a static review of JSON descriptions: nothing is deployed, no cloud account is used and no network call is made. Mission 13's catalog and the Try it's billing and inventory files are made-up data. Nothing in this capstone is a live deployment.
+Label each part for what it is. Mission 23 is a static review of JSON descriptions: nothing is deployed, no cloud account is used and no network call is made. Mission 13's catalog and the Try it's billing and inventory files are made-up data. Nothing in this package is a live deployment.
 
 No VM is needed. Mission 23, Mission 13 and the Try it all run in WSL2 Ubuntu with Python 3, and Mission 13 also uses `jq` and `tsort`. Native Windows Python cannot run Mission 23's checker; if neither WSL2 nor a VM is available, follow Mission 23's "If your computer can't run a VM" section and label that part as reviewed by hand, not checked. Record which system and Python version you used, because Mission 13's catalog for a given seed can differ between Python versions.
 
@@ -41,7 +41,7 @@ From Part B: the items Mission 13 lists under "What to hand in": `answer.json` a
 
 From Part C: your answer to Part 3 and the Part 5 teardown sign-off with the check output it rests on.
 
-Both Missions already have you build a `module-23` and a `module-13` portfolio folder. Do not make a second copy. Put the Part C answer and sign-off in `module-23` as `teardown-signoff.md`, and in `module-23`'s README add one line under "What it is" that names `module-13` as the recovery half of this capstone.
+Both Missions already have you build a `module-23` and a `module-13` portfolio folder. Do not make a second copy. Put the Part C answer and sign-off in `module-23` as `teardown-signoff.md`, and in `module-23`'s README add one line under "What it is" that names `module-13` as the recovery half of this package.
 
 ## Portfolio rubric (100 points)
 

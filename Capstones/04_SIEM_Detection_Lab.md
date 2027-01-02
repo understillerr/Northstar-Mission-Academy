@@ -1,14 +1,14 @@
-# Capstone 4: SIEM detection lab
+# Portfolio package 4: SIEM detection lab
 
 Prerequisites: [SIEM, EDR, NDR and XDR](../Lessons/14_Logging_SIEM_and_security_operations/14-03_siem-and-edr.md) (Lesson 14.3) and [Mission 16: Reconstruct the portal incident without overstating the evidence](../Lessons/16_Incident_response/99_Mission.md). Each lists its own prerequisites.
 
-Portfolio routes: choose two projects for the recommended route, or all six for the extended route. Any selected portfolio route adds one shared 12-hour polish/review block to its selected local build estimates. Use the build estimate below. Keep data synthetic or public and follow the safety guide.
+A portfolio package collects work you have already finished and shows it to a reader as one project. It asks for nothing new; the capstones do. The [portfolio playbook](00_Portfolio_Playbook.md) helps you choose. Keep data synthetic or public and follow the safety guide.
 
 ## Build brief
 
-This capstone is not new work. It is the Wazuh lab you built in Lesson 14.3 and the investigation you ran on it in Mission 16 Part 2, packaged as one project. If both are finished, the build is finished and only the evidence list below is left. If either is unfinished, finish it there, not here.
+This package is not new work. It is the Wazuh lab you built in Lesson 14.3 and the investigation you ran on it in Mission 16 Part 2, packaged as one project. If both are finished, the build is finished and only the evidence list below is left. If either is unfinished, finish it there, not here.
 
-Build estimate: Lesson 14.3 is planned at 330 minutes for the whole lesson, and Mission 16 says to plan three to four hours for Part 2. Packaging is extra and comes out of the shared polish block.
+Build estimate: Lesson 14.3 takes about 355 minutes as a whole, and Mission 16 says to plan three to four hours for Part 2. Packaging is extra and comes out of the time for writing up that the playbook plans.
 
 Part A, the SIEM (Lesson 14.3, Try it, Parts 6 to 10):
 

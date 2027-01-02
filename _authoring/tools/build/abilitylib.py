@@ -20,7 +20,7 @@ KINDS = ('mission', 'capstone', 'none')
 FIELDS = {'id', 'name', 'can', 'tracks', 'proof', 'practiced_in'}
 PROOF_FIELDS = {'mission': {'kind', 'id', 'tasks', 'without_steps', 'limits'},
                 'capstone': {'kind', 'id', 'tasks', 'without_steps', 'limits'}, 'none': {'kind', 'id', 'why'}}
-PACKING_CAPSTONES = {'1', '2', '3', '4', '5', '6'}   # they pack finished work and ask for no new work, so they prove nothing
+PACKAGE = 'Portfolio package '     # how the title of a page starts that collects finished work (MF-8): it proves nothing new
 CAN = re.compile(r'You can [a-z]+ \S.*[^\s.]\.')
 TASKS_SECTION = re.compile(r'^## Your tasks[ \t]*\n(.*?)(?=^## |\Z)', re.M | re.S)
 TASK = re.compile(r'^ ?(\d+)\. ', re.M)
@@ -154,8 +154,8 @@ def check(data, modules, missions, capstones, tracks=None):
         elif p['kind'] == 'capstone':
             if p['id'] not in capstones:
                 errors.append('%s: its proof, Capstone %s, does not exist' % (who, p['id']))
-            if p['id'] in PACKING_CAPSTONES:
-                errors.append('%s: its proof, Capstone %s, packs finished work and asks for no new work' % (who, p['id']))
+            elif capstones[p['id']][1].startswith(PACKAGE):
+                errors.append('%s: its proof, page %s in Capstones, is a portfolio package: it collects finished work and asks for little or no new work' % (who, p['id']))
         else:
             if p['id'] not in missions:
                 errors.append('%s: its proof, Mission %s, does not exist' % (who, p['id']))
@@ -258,7 +258,7 @@ def page(data, modules, missions, capstones, tracks, lesson_path, not_yet):
              'Some tracks leave out a Mission that proves an ability. Each ability says so, and then the Mission is extra work for you.', '',
              '## At a glance', '', '| Ability | Proof |', '|---|---|']
     lines += ['| %s | %s |' % (a['name'], proof(a['proof'])) for a in abilities]
-    lines += ['', 'Capstones 1 to 6 are not named as proof, because each one packs work from finished lessons and Missions and asks for no new work.', '']
+    lines += ['', 'Portfolio packages are not named as proof, because each one collects finished lessons and Missions and asks for little or no new work.', '']
     for a in abilities:
         p = a['proof']
         lines += ['## ' + a['name'], '', a['can'], '', '**Needed for:** ' + ', '.join(track_titles[t] for t in a['tracks']), '']
