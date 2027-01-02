@@ -828,6 +828,8 @@ Count the new process-creation events for `cmd.exe`. This only reads, but it's f
 
 **Windows PowerShell**
 ```
+# Wait ten seconds: Windows writes the event a moment after the process starts
+Start-Sleep -Seconds 10
 # Count the cmd.exe processes started since $start
 Get-WinEvent -FilterHashtable @{LogName="Security"; Id=4688; StartTime=$start} | Where-Object { $_.Properties[5].Value -like "*\cmd.exe" } | Measure-Object
 ```
@@ -847,7 +849,7 @@ The sixth data field of a 4688, `Properties[5]`, is the new process's full path.
 
 Expected: a `Count` of at least 1. After the restore, the Process Creation line reads exactly as it did in Part 3.
 
-If it differs: a count of 0 means either Process Creation isn't `Success` (run the `auditpol /get` command to check) or `$start` is empty because you used a different window; variables disappear when a window closes. If you don't have a PC or VM you're allowed to change, skip this part and read the lesson's 4688 instead.
+If it differs: Windows can write the event a few seconds late, so on a count of 0 run the last command once more. In one of the course's runs the count was 0 at first and 1 six seconds later. If it stays 0, either Process Creation isn't `Success` (run the `auditpol /get` command to check) or `$start` is empty because you used a different window; variables disappear when a window closes. If you don't have a PC or VM you're allowed to change, skip this part and read the lesson's 4688 instead.
 
 **Part 6: test an include-only Sysmon configuration (optional)**
 

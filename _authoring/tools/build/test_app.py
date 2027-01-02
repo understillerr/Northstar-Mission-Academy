@@ -1372,7 +1372,7 @@ class Mission6GeneratorTests(unittest.TestCase):
                         self.assertRegex(y, M6_SEEDED_LINE, 'seed %d changed a line that is not seeded: %r' % (seed, y))
             self.assertNotEqual(setup, b_setup, 'seed %d gives the seed 0 lab' % seed)
             tries = [l for l in matrix if l.startswith('try ')]
-            self.assertEqual((len(tries), sum(' allow "' in l for l in tries)), (20, 8), seed)
+            self.assertEqual((len(tries), sum(' allow "' in l for l in tries)), (23, 8), seed)
             for h, a in hosts.items():   # every plug line carries that seed's address
                 self.assertTrue(all(a in l for l in setup if l.startswith('plug %-6s ' % h)), (seed, h))
             seen.add(f['setup-mission-6.sh'])

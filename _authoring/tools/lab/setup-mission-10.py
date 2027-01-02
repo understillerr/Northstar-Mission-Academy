@@ -203,7 +203,7 @@ def check(statedir, after_path):
     for k in truth["secrets_leaver_knew"]:
         before = truth["secret_values_before"][k]
         now = a.get("shared_secrets", {}).get(k, {}).get("value")
-        chk(now is not None and now != before, f"shared secret {k!r} rotated (new value)")
+        chk(isinstance(now, str) and now.strip() != "" and now != before, f"shared secret {k!r} rotated (new value)")
     for s in truth["svc_accounts_to_demember"]:
         mem = a.get("service_account_members", {}).get(s, [])
         chk(L not in mem, f"{L} removed from service account {s!r}")
@@ -244,6 +244,13 @@ def check(statedir, after_path):
             if g not in truth["grants_to_revoke"] and gv.get("active"):
                 chk(a.get("external_grants", {}).get(g, {}).get("active") is True,
                     f"external grant {g!r} still active (it isn't {L}'s)")
+        values = [v.get("value") for v in a.get("shared_secrets", {}).values()]
+        chk(len(set(values)) == len(values), "no two shared secrets have the same value")
+        parts = ("directory", "sessions", "refresh_tokens", "shared_secrets", "service_account_members", "external_grants")
+        names = lambda env: {(p, k) for p in parts for k in env.get(p, {})} | \
+            {(s, u) for s, mem in env.get("service_account_members", {}).items() for u in mem} | \
+            {(k, u) for k, v in env.get("shared_secrets", {}).items() for u in v.get("known_by", [])}
+        chk(set(a) <= set(before) and names(a) <= names(before), "nothing added that identity.json didn't have")
     print("ALL CHECKS PASSED" if ok else "SOME CHECKS FAILED")
     try:
         want = after_want(before, L)

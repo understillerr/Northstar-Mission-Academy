@@ -49,6 +49,8 @@ TRIES = [('ws', 'portal', 80, 'allow', 'staff to portal web'),
          ('guest', 'inet', 443, 'allow', 'guest to internet https'),
          ('guest', 'portal', 80, 'deny', 'guest to portal web'),
          ('guest', 'ws', 22, 'deny', 'guest to staff workstation'),
+         ('guest', 'portal', 22, 'deny', 'guest to portal admin'),
+         ('guest', 'db', 'dbport', 'deny', 'guest to database'),
          ('instr', 'portal', 'collector', 'allow', 'instrument to collector'),
          ('instr', 'portal', 80, 'deny', 'instrument to portal web'),
          ('instr', 'db', 'dbport', 'deny', 'instrument to database'),
@@ -56,6 +58,7 @@ TRIES = [('ws', 'portal', 80, 'allow', 'staff to portal web'),
          ('instr', 'inet', 443, 'deny', 'instrument to internet https'),
          ('portal', 'ws', 22, 'deny', 'server zone to staff workstation'),
          ('inet', 'portal', 80, 'deny', 'internet to portal web'),
+         ('inet', 'db', 'dbport', 'deny', 'internet to database'),
          ('inet', 'ws', 22, 'deny', 'internet to staff workstation')]
 CHANGE_REQUEST = ('adm', 'db', 'dbport', 'allow', 'admin workstation to database (change request)')
 MAX_SEED = 2147483647

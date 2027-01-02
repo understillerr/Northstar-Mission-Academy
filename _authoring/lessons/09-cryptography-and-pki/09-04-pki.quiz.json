@@ -44,7 +44,7 @@
         "type": "choice",
         "prompt": "A server sends only its own certificate. Some visitors see a trust error and others don't. Why?",
         "options": [
-          "Some clients already hold the missing intermediate or can fetch it, and others can't",
+          "Some clients hold or fetch the missing intermediate, others can't",
           "Some clients ignore certificate errors on servers that use port 443",
           "The server sends a different certificate to each of its visitors",
           "Some visitors have the server's private key in their trust store"

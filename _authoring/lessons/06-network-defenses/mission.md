@@ -115,6 +115,8 @@ TRIES = [('ws', 'portal', 80, 'allow', 'staff to portal web'),
          ('guest', 'inet', 443, 'allow', 'guest to internet https'),
          ('guest', 'portal', 80, 'deny', 'guest to portal web'),
          ('guest', 'ws', 22, 'deny', 'guest to staff workstation'),
+         ('guest', 'portal', 22, 'deny', 'guest to portal admin'),
+         ('guest', 'db', 'dbport', 'deny', 'guest to database'),
          ('instr', 'portal', 'collector', 'allow', 'instrument to collector'),
          ('instr', 'portal', 80, 'deny', 'instrument to portal web'),
          ('instr', 'db', 'dbport', 'deny', 'instrument to database'),
@@ -122,6 +124,7 @@ TRIES = [('ws', 'portal', 80, 'allow', 'staff to portal web'),
          ('instr', 'inet', 443, 'deny', 'instrument to internet https'),
          ('portal', 'ws', 22, 'deny', 'server zone to staff workstation'),
          ('inet', 'portal', 80, 'deny', 'internet to portal web'),
+         ('inet', 'db', 'dbport', 'deny', 'internet to database'),
          ('inet', 'ws', 22, 'deny', 'internet to staff workstation')]
 CHANGE_REQUEST = ('adm', 'db', 'dbport', 'allow', 'admin workstation to database (change request)')
 MAX_SEED = 2147483647
@@ -366,7 +369,7 @@ So use the default policy or `drop` to deny flows in this Mission; then they sho
 
 Record each command and its real output in your notes as you go, with the time and your time zone.
 
-1. **Measure the starting point.** Run `bash test-matrix.sh` before changing anything. Count the FAIL lines. Then try a port nothing listens on, still with no firewall: `ip netns exec guest timeout 2 bash -c 'exec 3<>/dev/tcp/10.20.30.70/23'; echo $?` (with your `ws` address from `zones.txt`). Record the error and the exit status; the matrix would call this result CLOSED. Explain why a deny test against a port with no listener would PASS whatever the router does, and why CLOSED isn't evidence that a firewall is working. Expected: every `allow` line PASSes and all 12 `deny` lines FAIL, each saying OPEN; the single command prints `Connection refused` and exit status 1. If a line says CLOSED or FILTERED before you've loaded any rules, a listener hadn't started yet: wait a few seconds and run the matrix again, and if it persists, type `exit` and rebuild the lab.
+1. **Measure the starting point.** Run `bash test-matrix.sh` before changing anything. Count the FAIL lines. Then try a port nothing listens on, still with no firewall: `ip netns exec guest timeout 2 bash -c 'exec 3<>/dev/tcp/10.20.30.70/23'; echo $?` (with your `ws` address from `zones.txt`). Record the error and the exit status; the matrix would call this result CLOSED. Explain why a deny test against a port with no listener would PASS whatever the router does, and why CLOSED isn't evidence that a firewall is working. Expected: every `allow` line PASSes and all 15 `deny` lines FAIL, each saying OPEN; the single command prints `Connection refused` and exit status 1. If a line says CLOSED or FILTERED before you've loaded any rules, a listener hadn't started yet: wait a few seconds and run the matrix again, and if it persists, type `exit` and rebuild the lab.
 2. **Map the router.** Run `ip netns exec rtr ip -br addr` and `ip netns exec rtr ip -br link`. Match every router interface to its zone, and note which interfaces are bridge ports (look for `master br30` or `master br40` in `ip netns exec rtr ip link`). Draw the five zones, the router, every interface name and every address. If you also see `gre0`, `gretap0` or `erspan0` in state DOWN, ignore them: the kernel adds those placeholders to every new namespace once its GRE module is loaded, which [VPNs and tunnels](lesson:vpns)'s lab does. They aren't part of Northstar's network.
 3. **Translate the policy before you touch the router.** Make a table with one row per allow rule: source (zone, interface or address), destination address, protocol and port, and the policy line it implements. Every row must point to a numbered policy line. Then write down what your chain's default policy will be and why.
 4. **Write the ruleset.** Create a file `northstar-zones.nft` containing one `table inet northstar` with a `forward` chain (`type filter hook forward priority filter; policy drop;`). It needs:
