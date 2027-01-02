@@ -218,7 +218,7 @@ Nesting has a cost: membership becomes indirect. A user's effective rights come 
 
 The picture shows the AGDLP chain the worked example below builds, and why a distribution group can't take part in it.
 
-![AGDLP in four steps: the account jlee goes into the global group GG-Analysts, GG-Analysts goes into the domain local group DL-FS01-Research-Modify, and only that domain local group appears in the research share's ACL with Modify. A distribution group such as All-Staff-Mail has no SID, so it never reaches the token or the ACL.](assets/11-01-agdlp.svg)
+![AGDLP in four steps: the account jlee goes into the global group GG-Analysts, GG-Analysts goes into the domain local group DL-FS01-Research-Modify, and only that domain local group appears in the research share's ACL with Modify. A distribution group such as All-Staff-Mail isn't security-enabled, so its SID never reaches the token and an ACL entry for it grants nothing.](assets/11-01-agdlp.svg)
 
 ### Worked example: whose token, and who is really an admin?
 
@@ -510,7 +510,7 @@ If it differs: compare your answer row by row with the table in "Group types and
 2. **They share the domain SID `S-1-5-21-1000000001-2000000002-3000000003`, so the same domain issued both.** The RID `512` is the well-known RID of Domain Admins, so the first SID is that domain's Domain Admins group.
 3. **Because a writable one holds the whole directory, including every account's password-derived secrets, and answers every logon.** Whoever controls a domain controller can read or change any account, so it is as sensitive as the domain itself; a file server only holds its own data.
 4. **Both, used for different jobs, but the restriction itself comes from the OU.** Put staff accounts in `OU=Staff` and admin accounts elsewhere (for example `OU=Admin`), then delegate the password-reset right on `OU=Staff` only, to the Helpdesk group. Delegation is set on OUs; the group says who receives it.
-5. **A distribution group has no SID, so it never appears in anyone's token.** The ACL entry can never match a logged-on user. The fix is a security group (following AGDLP), not a broader grant.
+5. **A distribution group isn't security-enabled, so Windows leaves its SID out of everyone's token.** The ACL entry can never match a logged-on user. The fix is a security group (following AGDLP), not a broader grant.
 6. **Add the analyst to the global role group `GG-Analysts` only.** That group is already nested in `DL-FS01-Research-Modify`, which holds the permission. Granting the user directly on the ACL bypasses the pattern, scatters access across many ACLs and makes it impossible to review or remove cleanly.
 
 **Try it answers.**

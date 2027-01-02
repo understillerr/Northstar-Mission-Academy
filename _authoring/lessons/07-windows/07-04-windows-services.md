@@ -58,7 +58,7 @@ Most commands in this lesson use `Get-CimInstance`. It asks Windows Management I
 
 The rest comes from [PowerShell fundamentals](lesson:powershell). `Select-Object` keeps the properties you name, `Group-Object` counts objects that share a property value, and `Format-List` prints one property per line. In the parent walk below, `$PID` is a built-in variable that holds the PID of the current PowerShell window. Inside double quotes, `$( )` runs an expression and inserts its result, which is how the parent's PID gets into the next filter. `-f` is the format operator: `{0,-28}` means "the first value, padded to 28 characters". `-ErrorAction SilentlyContinue` tells a command not to print an error when it finds nothing, which happens when a parent has exited.
 
-Older guides use `Get-WmiObject` or the `wmic` command for the same queries. `Get-WmiObject` still works in Windows PowerShell 5.1 but was removed from PowerShell 7. Microsoft has removed WMIC from Windows 11 versions 24H2 and 25H2, starting with the August 2026 preview update, and points to `Get-CimInstance` instead, so use the CIM commands.
+Older guides use `Get-WmiObject` or the `wmic` command for the same queries. `Get-WmiObject` still works in Windows PowerShell 5.1 but was removed from PowerShell 7. Since August 2026, Microsoft has removed WMIC from Windows 11 version 24H2 and later, and points to `Get-CimInstance` instead, so use the CIM commands.
 
 ### Worked example: reading the captured process tree
 
@@ -727,7 +727,7 @@ Sources and facts checked as of November 14, 2026. Versions, defaults, dates and
 - [Microsoft Learn: Get-CimInstance](https://learn.microsoft.com/en-us/powershell/module/cimcmdlets/get-ciminstance).
 - [Microsoft Learn: LIKE Operator (WQL)](https://learn.microsoft.com/en-us/windows/win32/wmisdk/like-operator).
 - [Microsoft Learn: Differences between Windows PowerShell 5.1 and PowerShell 7.x](https://learn.microsoft.com/en-us/powershell/scripting/whats-new/differences-from-windows-powershell).
-- [Microsoft Support: Windows Management Instrumentation Command-line (WMIC) removal from Windows](https://support.microsoft.com/en-us/kb/5067470).
+- [Microsoft Learn: Removed features in Windows client](https://learn.microsoft.com/en-us/windows/whats-new/removed-features) (WMIC, version 24H2 and above, August 2026), and [Microsoft Support: Windows Management Instrumentation Command-line (WMIC) removal from Windows](https://support.microsoft.com/en-us/kb/5067470).
 - [Microsoft Learn: Run and RunOnce Registry Keys](https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys).
 - [Microsoft Learn: Registry Redirector](https://learn.microsoft.com/en-us/windows/win32/winprog64/registry-redirector).
 - [MITRE ATT&CK T1543.003, Create or Modify System Process: Windows Service](https://attack.mitre.org/techniques/T1543/003/).

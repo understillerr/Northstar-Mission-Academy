@@ -106,7 +106,7 @@ print(a); print(a.exploded); print(ia.ip_address('2001:db8:0:0:1:0:0:1'))
 
 ### Address scope
 
-**Address scope** describes how far an address is meant to be valid or reachable: only inside one host, only on one local link, inside one organization, or across the whole internet. The Internet Assigned Numbers Authority (IANA) keeps two registries of special-purpose ranges, one for IPv4 and one for IPv6, and each entry says whether the range is "globally reachable." The table below lists the ones you'll meet constantly (as of the registries' October 9, 2025 update), plus multicast:
+**Address scope** describes how far an address is meant to be valid or reachable: only inside one host, only on one local link, inside one organization, or across the whole internet. The Internet Assigned Numbers Authority (IANA) keeps two registries of special-purpose ranges, one for IPv4 and one for IPv6, and each entry says whether the range is "globally reachable." The table below lists the ones you'll meet constantly (as of the registries' last updates: December 8, 2026 for IPv4 and October 9, 2025 for IPv6), plus multicast:
 
 | Range | Name | Defined in | What it means for you |
 | --- | --- | --- | --- |
@@ -636,7 +636,7 @@ If it differs: if Linux says it can't find `ws-lab.sh`, run `cd ~/m4lab/ip-addre
 
 Sources and facts checked as of October 30, 2026. Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it.
 
-- IANA, [IPv4 Special-Purpose Address Registry](https://www.iana.org/assignments/iana-ipv4-special-registry/iana-ipv4-special-registry.xhtml) and [IPv6 Special-Purpose Address Registry](https://www.iana.org/assignments/iana-ipv6-special-registry/iana-ipv6-special-registry.xhtml), last updated October 9, 2025, accessed October 30, 2026.
+- IANA, [IPv4 Special-Purpose Address Registry](https://www.iana.org/assignments/iana-ipv4-special-registry/iana-ipv4-special-registry.xhtml) and [IPv6 Special-Purpose Address Registry](https://www.iana.org/assignments/iana-ipv6-special-registry/iana-ipv6-special-registry.xhtml), last updated December 8, 2026 (IPv4, accessed January 1, 2027) and October 9, 2025 (IPv6).
 - [RFC 1918: Address Allocation for Private Internets](https://www.rfc-editor.org/rfc/rfc1918) (1996).
 - [RFC 4291: IP Version 6 Addressing Architecture](https://www.rfc-editor.org/rfc/rfc4291) (2006): sections 2.2 (text form), 2.5.6 (link-local) and 2.7 (multicast scope).
 - [RFC 5952: A Recommendation for IPv6 Address Text Representation](https://www.rfc-editor.org/rfc/rfc5952) (2010), section 4.

@@ -468,7 +468,7 @@
         "type": "choice",
         "prompt": "Why is it dropped?",
         "options": [
-          "legacy.example is quarantined by default",
+          "External trusts drop every SID that arrives",
           "The forged SID's RID is 1000 or more, so it is filtered",
           "External trusts are transitive",
           "External trusts drop our forest's ForestSpecific SIDs"

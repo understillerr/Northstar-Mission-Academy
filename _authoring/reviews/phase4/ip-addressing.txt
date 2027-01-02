@@ -33,4 +33,5 @@ HOW: see packet-capture.txt
 RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 TIMES AND MARKS 2027-01-01 (audit R-16): lesson time 80 to 120 minutes, exercise time raised to fit. Times come from the model in tools/build/minutes.py; nobody was timed. Second reader, two rounds. Owner's yes for all modules on a card, 2027-01-01. Not in a release yet.
+AUDIT LEFTOVERS, January 1, 2027 (second list): SC-A4: new date of the IPv4 registry, December 8, 2026; every IPv4 row of the table still matches. Sources opened today (some as stored copies of the page): IANA IPv4 special-purpose registry. The IPv6 date is from the audit list. The owner has not seen these changes yet.
 OWNER: yes 2027-01-01

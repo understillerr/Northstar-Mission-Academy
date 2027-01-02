@@ -246,7 +246,7 @@ Every 4624 and 4625 has a **logon type**, a number that says *how* the logon hap
 
 | Type | Name | Meaning |
 | --- | --- | --- |
-| 2 | Interactive | Someone logged on at this computer's keyboard |
+| 2 | Interactive | A logon at this computer's own keyboard and screen |
 | 3 | Network | A user or computer logged on from the network, such as a file share |
 | 4 | Batch | A scheduled task ran as the account |
 | 5 | Service | The Service Control Manager started a service |
@@ -255,6 +255,8 @@ Every 4624 and 4625 has a **logon type**, a number that says *how* the logon hap
 | 9 | NewCredentials | A program kept its local identity but used different credentials for outgoing network connections |
 | 10 | RemoteInteractive | A Remote Desktop logon |
 | 11 | CachedInteractive | A logon with network credentials stored on this computer, without contacting the domain controller (Module 11 covers domains) |
+
+**A type 2 row isn't always a person.** Windows also logs type 2 for accounts of its own, such as `DWM-1` in the domain `Window Manager`, and a program can ask for a type 2 logon. Read the account name before you say that somebody sat at the keyboard.
 
 Here is one of the failures, from the event's message text (trimmed):
 
@@ -503,7 +505,7 @@ That surprise is the lesson. The whole script was recorded, split into three eve
 
 ### Sysmon
 
-**Sysmon** (System Monitor) is a free Microsoft Sysinternals tool that installs a service and a driver and writes detailed events to the `Microsoft-Windows-Sysmon/Operational` log. The test machine used version 15.22. Its **Event ID 1** records process creation with more detail than 4688.
+**Sysmon** (System Monitor) is a free Microsoft Sysinternals tool that installs a service and a driver and writes detailed events to the `Microsoft-Windows-Sysmon/Operational` log. The test machine used version 15.22. Microsoft published 15.31 on December 15, 2026, and the download always brings the newest version, so expect higher version numbers in your output. Its **Event ID 1** records process creation with more detail than 4688.
 
 Windows 11 also carries Sysmon as an optional Windows feature, so it can be turned on without a download. Microsoft added it to versions 24H2 and 25H2 in the February 24, 2026 optional preview update, KB5077241, and the course's 26H2 test VM had it too. It's off by default: on an updated Windows 11 Pro 26H2 test VM (build 26300.9711, November 9, 2026), `Get-WindowsOptionalFeature -Online -FeatureName Sysmon` reported `State : Disabled`.
 
@@ -785,7 +787,7 @@ Name Count
 
 The part in braces, `{ $_.Properties[8].Value }`, is a script block that runs once for each event. `$_` is the event being handled, and the ninth data field of a 4624 is its logon type, so `Group-Object` piles the events up by logon type. `Name` is the logon type number and `Count` is how many of the 50 had it.
 
-Expected: `Process Creation` shows `No Auditing` unless someone changed it. The Security log shows its size and `Circular`, as on the test machine, unless someone changed it. The logon-type table shows one or more rows whose numbers you can name from the logon-type table in this lesson. On the clean test VM, 42 of the 50 were type 5 (Service) and 8 were type 2 (Interactive). On a PC that has been running for a while, all 50 can be type 5: the course's own PC showed a single row, `5 50`, on November 20, 2026.
+Expected: `Process Creation` shows `No Auditing` unless someone changed it. The Security log shows its size and `Circular`, as on the test machine, unless someone changed it. The logon-type table shows one or more rows whose numbers you can name from the logon-type table in this lesson. On the clean test VM, 42 of the 50 were type 5 (Service) and 8 were type 2 (Interactive). Type 2 alone doesn't prove that a person sat there: Windows' own accounts, such as `DWM-1`, get it too, so check the account name. On a PC that has been running for a while, all 50 can be type 5: the course's own PC showed a single row, `5 50`, on November 20, 2026.
 
 If it differs: if `auditpol` prints an error instead of a table, or the Security log query finds no events, your window isn't elevated. On a managed work PC, the employer may already audit process creation and use a bigger log, which is normal, and you may not be allowed an Administrator window at all: answer from the lesson's outputs instead. If Windows is set to a language other than English, the category names are translated, so `auditpol /get /category:*` (all categories) is the way to find the Detailed Tracking lines. Windows 11 Home has `auditpol` and `Get-WinEvent` too, but no Local Group Policy Editor, which is one reason this lesson uses `auditpol` and the registry.
 
@@ -947,7 +949,8 @@ Sources and facts checked as of October 30, 2026, except where a line gives a la
 - Microsoft Support, [PowerShell 5.1: Invoke-WebRequest: Preventing script execution from web content](https://support.microsoft.com/help/5074596): the confirmation prompt added with the December 9, 2025 updates, which cancels on Enter, and -UseBasicParsing, accessed November 12, 2026.
 - Microsoft Learn, [about_Logging](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging?view=powershell-5.1) (Windows PowerShell 5.1): script block logging, event 4104 in Microsoft-Windows-PowerShell/Operational, the EnableScriptBlockLogging policy key and Protected Event Logging, accessed November 12, 2026. The about_Logging_Windows page covers PowerShell 7, which uses a different log and key.
 - Microsoft PowerShell Team blog, [PowerShell (heart symbol) the Blue Team](https://devblogs.microsoft.com/powershell/powershell-the-blue-team/), June 9, 2015: automatic logging of suspicious script blocks, accessed November 12, 2026.
-- Microsoft Sysinternals, [Sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon) (v15.22, published September 10, 2026, still the current version on November 12, 2026): event IDs, ProcessGuid, configuration and schema version, command-line options, supported versions (client: Windows 11 and higher), accessed November 12, 2026.
+- Microsoft Sysinternals, [Sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon) (read at v15.22 on November 12, 2026; v15.31 followed on December 15, 2026, so your output shows a newer number): event IDs, ProcessGuid, configuration and schema version, command-line options, supported versions (client: Windows 11 and higher).
+- Microsoft Learn, [4634(S): An account was logged off](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4634): the sample event shows the account `DWM-1`, domain `Window Manager`, with logon type 2.
 - Microsoft Learn, [Enable and configure Sysmon in Windows](https://learn.microsoft.com/en-us/windows/security/operating-system-security/sysmon/how-to-enable-sysmon): built-in Sysmon is disabled by default, the enable and install commands, no coexistence with standalone Sysmon (page updated February 24, 2026), accessed November 9, 2026.
 - Microsoft Support, [February 24, 2026-KB5077241 (OS Builds 26200.7922 and 26100.7922) Preview](https://support.microsoft.com/en-us/servicing/os/windows-11/2026/02/february-24-2026-kb5077241-os-builds-26200-7922-and-26100-7922-preview): built-in Sysmon for Windows 11 24H2 and 25H2, off by default, the Settings and DISM routes, accessed November 12, 2026.
 - Microsoft Learn, [Windows 11 release information](https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information): version 26H2 is OS build 26300, available September 29, 2026, accessed November 12, 2026.
