@@ -323,7 +323,7 @@
           "ET ATTACK_RESPONSE Output of id command from HTTP server"
         ],
         "answer": 2,
-        "explanation": "It fired on the admin workstation's ordinary request with a short user agent: the false positive. The four medium alerts were the attack. The severity label isn't the verdict."
+        "explanation": "It fired on a request from the admin workstation that carried the short user agent: undetermined until the tool is known, and a benign true positive if the tool is approved. The four medium alerts were the attack. The severity label isn't the verdict."
       },
       {
         "type": "fill",

@@ -31,12 +31,13 @@ Numbering: Module 18 holds Lessons 18.1, 18.2 and so on, and ends with the Modul
 THE APP
 Roadmap: the home page. Every part folds, with its goal, hours and progress; the part you are in is open. Each module says what you have done: lessons read, Mission handed in, and your test score or that the test is not taken yet. Your answers to the check questions stay after you close the page, so you can do a lesson over several days.
 Role tracks: shorter routes through the same lessons, one for each kind of entry-level job. Follow a track and Continue, the next buttons and your lesson count stay on it.
-Menu: Learn (Roadmap, Role tracks, Exam maps), Practice (Flashcards, PC & lab setup), My work (Portfolio, Progress & backup) and Reference (Library, Glossary, Stuck?).
+Menu: Learn (Roadmap, Role tracks, Exam maps), Practice (Cases, Flashcards, PC & lab setup), My work (Portfolio, Progress & backup) and Reference (Library, Glossary, Stuck?).
 Display (top right): dark, light or sepia theme and four text sizes, kept with your progress. On a phone the page links sit behind the Menu button.
 Lesson pages: each section is its own card. Key terms are highlighted where the lesson first uses them (hover for the definition). Common mistakes and Try it are marked. Check your answers stays hidden until you open it. Mark a lesson as read at the bottom.
 Mission pages: the Mission brief, with the hand-in section marked.
-Portfolio: the capstone projects and every module's Mission hand-in.
+Portfolio: the capstones (new work), the portfolio packages (finished work) and every module's Mission hand-in.
 Library: the lab toolkit and the reference library.
+Cases: short problems without steps. You decide what happened, write your answer, and then a key opens beside it.
 Glossary and Flashcards: every key term from every lesson, with the lesson that teaches it. Flashcards open on the module you are studying.
 Search: the box at the top searches lessons, module overviews, Missions, capstones and the glossary.
 Progress & backup: lessons read per module; save to the course folder, export and import a backup file, download the old app's records.
@@ -49,7 +50,7 @@ WHEN YOU ARE STUCK
 Reference_Library/10_When_you_are_stuck.md (Library in the app) says what to try first, how to ask other people without giving away answers or private data, where public groups meet, and how to find someone to read your work. Nobody can promise you an answer.
 
 FOLDERS
-Capstones: portfolio projects
+Capstones: capstones and portfolio packages
 Lab_Toolkit: lab files and kits the lessons and Missions use
 Reference_Library: lab setup guides, sources and reference pages
 My_Work: your saved work, one hand-in folder per module, progress.json, and templates

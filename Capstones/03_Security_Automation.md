@@ -1,14 +1,14 @@
-# Capstone 3: Python security automation
+# Portfolio package 3: Python security automation
 
 Prerequisites: [Mission 8: Turn repetitive log review into a tested tool](../Lessons/08_Scripting_automation_and_version_control/99_Mission.md) and [Mission 15: Investigate a burst of failures followed by success, then write the detection](../Lessons/15_Detection_engineering/99_Mission.md). Each lists the lessons it builds on under "Before you start".
 
-Portfolio routes: choose two projects for the recommended route, or all six for the extended route. Any selected portfolio route adds one shared 12-hour polish/review block to its selected local build estimates. Use the build estimate below. Keep data synthetic and follow the [safe lab setup guide](../Reference_Library/Orientation/01_Safe_Lab_Setup.md).
+A portfolio package collects work you have already finished and shows it to a reader as one project. It asks for nothing new; the capstones do. The [portfolio playbook](00_Portfolio_Playbook.md) helps you choose. Keep data synthetic and follow the [safe lab setup guide](../Reference_Library/Orientation/01_Safe_Lab_Setup.md).
 
 ## Build brief
 
-This capstone is not new work. It is Mission 8's log triage tool and Mission 15's sign-in detection, packaged as one automation project: turn a manual log chore into a tested, versioned tool, then turn a burst of failed sign-ins into a detection rule that is measured on data it was not written against. If both Missions are finished, the build is finished and only the evidence list below is left. If either is unfinished, finish it there, not here.
+This package is not new work. It is Mission 8's log triage tool and Mission 15's sign-in detection, packaged as one automation project: turn a manual log chore into a tested, versioned tool, then turn a burst of failed sign-ins into a detection rule that is measured on data it was not written against. If both Missions are finished, the build is finished and only the evidence list below is left. If either is unfinished, finish it there, not here.
 
-Build estimate: Mission 8 says to plan three to four hours. Mission 15 says two to three hours. Packaging is extra and comes out of the shared polish block.
+Build estimate: Mission 8 says to plan three to four hours. Mission 15 says two to three hours. Packaging is extra and comes out of the time for writing up that the playbook plans.
 
 Part A, the tool ([Mission 8](../Lessons/08_Scripting_automation_and_version_control/99_Mission.md), tasks 1 to 10):
 
@@ -35,7 +35,7 @@ From Part A: the items Mission 8 lists under "What to hand in": your seed, comma
 
 From Part B: the items Mission 15 lists under "What to hand in": `answer.json`, `rule.json` and the `PASS` output of the check; your notes from tasks 2 and 4; `detection.md`; your emulation plan; and the paragraph on the trap that nearly caught you.
 
-Both Missions already have you build a `module-08` and a `module-15` portfolio folder. Do not make a second copy. In `module-15`'s README, add one line under "What it is" that names `module-08` as the first half of this capstone.
+Both Missions already have you build a `module-08` and a `module-15` portfolio folder. Do not make a second copy. In `module-15`'s README, add one line under "What it is" that names `module-08` as the first half of this package.
 
 ## Portfolio rubric (100 points)
 

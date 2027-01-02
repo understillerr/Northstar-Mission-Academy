@@ -117,7 +117,7 @@
       "project": {
         "capstone": "4",
         "lessons": [],
-        "note": "Build a small detection lab and test it on data the rule was not written for."
+        "note": "Show your detection lab and your incident report as one project. This is a portfolio package: it collects work you have done on this track. For new work, add Capstone 2, a capture that nobody has explained. Its lessons are in this track too."
       },
       "extras": [
         {
@@ -445,7 +445,7 @@
         "lessons": [
           "ids-ips"
         ],
-        "note": "Record and explain traffic on your own small network."
+        "note": "Work out from a capture what happened on a small network, and say what you would do first."
       },
       "extras": [
         {
@@ -724,11 +724,9 @@
       "job": "GRC jobs often ask for work experience, and some for a degree. A realistic first aim is junior audit or vendor risk work beside a profession you already have.",
       "lacks": "Building or running the systems you review. Firewall rules and directories are in the IT administrator track. Web flaws are in Module 21, which no track holds.",
       "project": {
-        "missions": [
-          "13",
-          "27"
-        ],
-        "note": "No capstone fits this track yet. Its largest pieces of work for a portfolio are Missions 13 and 27."
+        "capstone": "8",
+        "lessons": [],
+        "note": "Decide whether to buy a service from a new vendor, write the control plan, and defend it to a manager. It uses the methods of Missions 13 and 27."
       },
       "extras": [
         {

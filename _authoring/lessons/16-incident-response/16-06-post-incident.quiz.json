@@ -135,6 +135,12 @@
         "prompt": "Answer inject 3's two questions for Northstar in two or three sentences.",
         "expected": "A short statement acknowledging an incident affecting some systems, saying the team is working to restore them and will share an update at a stated time, with no claims about cause or data. It's approved by whoever the plan names, for example the incident commander together with communications.",
         "explanation": "Say only what is confirmed, and name what is still being checked, as the lesson \"Incident communication\" teaches."
+      },
+      {
+        "type": "self",
+        "prompt": "Answer inject 2 (who may take the file servers offline) and inject 4 (who accepts 26 hours of data loss) in two sentences each.",
+        "expected": "Inject 2: the incident commander orders it, and the plan lets the on-call IT admin act alone while encryption spreads; disconnect the network and leave the power on. Inject 4: the data owner decides, after IT says which other copies exist; leadership decides if the loss goes beyond the plan.",
+        "explanation": "If the plan doesn't name these people, that's the exercise's finding."
       }
     ],
     "Part 3: Fix the action list": [
@@ -222,6 +228,38 @@
         "prompt": "Write your inject: a time, an event and two questions.",
         "expected": "16:00: Finance asks whether the team can buy outside incident response help today. Who can approve the spending? Who briefs the new team?",
         "explanation": "If nobody can answer, that's a finding for the after-action report."
+      }
+    ],
+    "Part 6: Write a short review from raw notes": [
+      {
+        "type": "choice",
+        "prompt": "How long after detection was containment really complete?",
+        "options": [
+          "45 minutes, when exports were switched off",
+          "1 hour 50 minutes, when it was declared",
+          "21 hours 10 minutes, when Theo's sessions were ended",
+          "About 43 hours, when the portal reopened"
+        ],
+        "answer": 2,
+        "explanation": "November 4, 12:10 to November 5, 09:20. Until then an old session still worked."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which finding is blameless and supported by the notes?",
+        "options": [
+          "Jordan overlooked the address in the morning case",
+          "Exports stayed on for 45 minutes after detection",
+          "Nobody dared to switch exports off without permission",
+          "The team was tired and worked too slowly"
+        ],
+        "answer": 1,
+        "explanation": "The notes show the delay, not the reason. Ask for the reason in the meeting."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your two findings and the action for each.",
+        "expected": "Finding: a new case's addresses aren't looked up in the other recent cases. Action: add a step to the case form to search every address in the last 30 days of cases, Jordan Lee, December 11. Finding: exports stayed on for 45 minutes after detection. Action: let the on-call responder switch portal exports off alone and test it each quarter, Joe Doe, December 18.",
+        "explanation": "Each action changes a form, a right or a tool, and has one owner and a date."
       }
     ]
   }

@@ -17,6 +17,7 @@ This lesson builds on these:
 - Windows artifacts on portal01: the `PortalUpdater` service and the `PortalSync` task, from [Windows and application artifacts](17-04_windows-artifacts.md) (Lesson 17.4).
 - Hash verification and working copies, from [Handling evidence you can defend](17-01_evidence-handling.md) (Lesson 17.1).
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and GNU `strings`; nothing in this lesson needs root or the network, except installing `strings` where it's missing and the optional Volatility 3 install, each marked where it appears. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3.
+- For Part 5 only: the [Windows 11 lab VM](../../Reference_Library/Lab_Setup/70_windows11.md) in VirtualBox. Building it takes about three hours, most of it waiting. To check that you have it, run `VBoxManage list vms` on Windows, in VirtualBox's folder. Without the VM, read Part 5 and the third worked example, which shows the same plugins' real output.
 
 `strings` comes in the binutils package. WSL2's Ubuntu 24.04 has it, but the course's Ubuntu Desktop and Server lab guests don't: check with `strings --version`. If it's missing, install it. This changes the system, needs sudo and the network, and is for WSL2 or the lab guest only:
 

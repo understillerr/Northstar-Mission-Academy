@@ -106,8 +106,8 @@ The command exists but nothing calls it: the prebuilt server has no `<active-res
 ```bash
 # Work in the lab folder
 cd ~/m14resp
-# Back up the server's configuration once, keeping its permissions (-p)
-ssh wazuh-user@192.168.56.106 "sudo cp -p /var/ossec/etc/ossec.conf /var/ossec/etc/ossec.conf.m14resp"
+# Back up the server's configuration, unless the backup is already there, keeping its permissions (-p)
+ssh wazuh-user@192.168.56.106 "sudo test -e /var/ossec/etc/ossec.conf.m14resp || sudo cp -p /var/ossec/etc/ossec.conf /var/ossec/etc/ossec.conf.m14resp"
 # Append one block: when rule 100303 fires, run firewall-drop on the agent that reported it, and undo it after 180 seconds
 ssh wazuh-user@192.168.56.106 "sudo tee -a /var/ossec/etc/ossec.conf > /dev/null" <<'XML'
 
@@ -912,8 +912,8 @@ sudo tee /etc/osquery/osquery.conf > /dev/null <<'JSON'
   }
 }
 JSON
-# Back up the agent's configuration once, keeping its permissions
-sudo cp -p /var/ossec/etc/ossec.conf /var/ossec/etc/ossec.conf.m14resp
+# Back up the agent's configuration, unless the backup is already there, keeping its permissions
+sudo test -e /var/ossec/etc/ossec.conf.m14resp || sudo cp -p /var/ossec/etc/ossec.conf /var/ossec/etc/ossec.conf.m14resp
 # Turn on the agent's osquery module by changing its <disabled> line from yes to no
 sudo sed -i '/<wodle name="osquery">/,/<\/wodle>/ s#<disabled>yes</disabled>#<disabled>no</disabled>#' /var/ossec/etc/ossec.conf
 # Append one command for the agent to run every 60 seconds: the addresses and ports with a listening TCP socket
@@ -1078,7 +1078,7 @@ Scheduled queries are detection. The same tables serve hunting, the subject of [
 
 ## Try it
 
-This exercise takes about 35 minutes, after the worked examples. Each part says whether it needs the lab or a file from the data pack. If you work with the files, write in your notes that you read a server's responses and didn't configure one. Part 1 adds one white list entry to the server's configuration and leaves it there: in this lab it only keeps 198.51.100.77, an address nobody has, from being blocked. Your copy from before this lesson is `/var/ossec/etc/ossec.conf.m14resp`. Part 2 needs `sudo` once; part 4 is written. Keep a notes file open.
+This exercise takes about 45 minutes, after the worked examples. Each part says whether it needs the lab or a file from the data pack. If you work with the files, write in your notes that you read a server's responses and didn't configure one. Part 1 changes the server's configuration and puts it back. Part 2 needs `sudo` once; part 4 is written; part 5 takes this lesson's responses, rules, scripts and API key out again. Keep a notes file open.
 
 **Part 1: A protected address.**
 
@@ -1086,13 +1086,15 @@ This exercise takes about 35 minutes, after the worked examples. Each part says 
 
 Purpose: prove that the white list stops a response, before you rely on it.
 
-Do: add 198.51.100.77 to the white list, then replay the guessing run from that address and from a new one, 203.0.113.99.
+Do: add 198.51.100.77 to the white list, then replay the guessing run from that address and from a new one, 203.0.113.99. If you break off before the end of this part, run its put back block anyway: until then a second copy of the configuration, with your VirusTotal key in it, stays on the server.
 
 **Linux**
 
 ```bash
 # Work in the lab folder
 cd ~/m14resp
+# Keep a copy of the configuration as it is now, unless an earlier run already made one
+ssh wazuh-user@192.168.56.106 "sudo test -e /var/ossec/etc/ossec.conf.part1 || sudo cp -p /var/ossec/etc/ossec.conf /var/ossec/etc/ossec.conf.part1"
 # Append a white list entry for 198.51.100.77 to the server's configuration
 ssh wazuh-user@192.168.56.106 "sudo tee -a /var/ossec/etc/ossec.conf > /dev/null" <<'XML'
 
@@ -1125,6 +1127,21 @@ jq -r --arg t "$(cat T5)" 'select(.timestamp >= $t and (.rule.id | IN("100303", 
 Expected: two alerts of rule 100303, one per address, and one of rule 651. Note which address was blocked, and what the detection did for the protected one.
 
 If it differs: if both addresses were blocked, the manager didn't restart; its log should say "3 IPs in the white list" where it said 2 before.
+
+Now take the entry out again. An address that stays on the list is one no response will ever act on, and nobody remembers why. The copy goes too, because it holds your VirusTotal key:
+
+**Linux**
+
+```bash
+# Put the configuration back and remove the copy
+ssh wazuh-user@192.168.56.106 "sudo cp -p /var/ossec/etc/ossec.conf.part1 /var/ossec/etc/ossec.conf && sudo rm /var/ossec/etc/ossec.conf.part1"
+# Count the lines that still name the address (grep -c prints 0 and exits 1 when there are none; || true carries on)
+ssh wazuh-user@192.168.56.106 "sudo grep -c 198.51.100.77 /var/ossec/etc/ossec.conf || true"
+# Restart the manager so it reads the old list
+ssh wazuh-user@192.168.56.106 "sudo systemctl restart wazuh-manager"
+```
+
+Expected: `0`.
 
 With the files: say first how many alerts you expect for each address, then look:
 
@@ -1220,6 +1237,59 @@ Do: for each of this lesson's three automatic responses (the address block, the 
 
 Expected: three rows that don't all get the same setting.
 
+**Part 5: Put the lab back.**
+
+**Lab:** the Wazuh server, your WSL2 agent and the Windows agent. **File to use:** none; if you worked with the files, there's nothing to put back.
+
+Purpose: leave no response running that can delete a file, no key in a configuration and no service you've forgotten.
+
+Do: run the three blocks, also when you broke the lab off halfway. They take out what this lesson added. They leave what earlier lessons built and later ones use: the agents, `/opt/nslab/replay.log`, and the detection rules of [Wazuh in depth: detection](lesson:wazuh-depth).
+
+**Linux** (the server, from WSL2)
+
+```bash
+# Stop the webhook receiver on the server (|| true: it's fine if it isn't running)
+ssh wazuh-user@192.168.56.106 "pkill -f '[h]ookrecv.py' || true"
+# Put back the configuration from before this lesson and remove the copy: the responses, the integrations and the key go with it
+ssh wazuh-user@192.168.56.106 "sudo cp -p /var/ossec/etc/ossec.conf.m14resp /var/ossec/etc/ossec.conf && sudo rm /var/ossec/etc/ossec.conf.m14resp"
+# Remove Part 1's copy if it is still there (it holds the key), the three rule files, the integration and the two files in the home folder
+ssh wazuh-user@192.168.56.106 "sudo rm -f /var/ossec/etc/ossec.conf.part1 /var/ossec/etc/rules/nsisolate_rules.xml /var/ossec/etc/rules/nsvt_rules.xml /var/ossec/etc/rules/nshunt_rules.xml /var/ossec/integrations/custom-nscase /var/ossec/integrations/custom-nscase.py; rm -f hookrecv.py custom-nscase.py"
+# Check that the ruleset loads, then restart the manager
+ssh wazuh-user@192.168.56.106 "sudo /var/ossec/bin/wazuh-analysisd -t && sudo systemctl restart wazuh-manager && echo restarted"
+# Count what is left of the responses, the integrations and the key in the configuration
+ssh wazuh-user@192.168.56.106 "sudo grep -c 'remove-threat\|isolate-host\|custom-nscase\|<api_key>' /var/ossec/etc/ossec.conf || true"
+```
+
+**Linux** (the WSL2 agent)
+
+```bash
+# Stop the lab's web server (|| true: it's fine if it isn't running)
+/usr/sbin/apache2 -f /opt/nslab/web/httpd.conf -k stop || true
+# Put back the agent's configuration from before osquery and remove the copy
+sudo cp -p /var/ossec/etc/ossec.conf.m14resp /var/ossec/etc/ossec.conf && sudo rm /var/ossec/etc/ossec.conf.m14resp
+# Remove the script that deletes files, osquery's schedule, and your copy of the key
+sudo rm -f /var/ossec/active-response/bin/remove-threat.sh /etc/osquery/osquery.conf; rm -f ~/m14resp/vt.key
+# Restart the agent
+sudo systemctl restart wazuh-agent
+# Look for the web server and osquery's daemon: no line means both are gone
+pgrep -a 'apache2|osqueryd' || echo "neither is running"
+```
+
+**Windows PowerShell** (as Administrator, on the Windows VM)
+
+```powershell
+# Remove the isolation response from the agent
+Remove-Item 'C:\Program Files (x86)\ossec-agent\active-response\bin\isolate-host.cmd', 'C:\Program Files (x86)\ossec-agent\active-response\bin\isolate-host.ps1'
+# Look for block rules the response may have left behind: no output means none
+netsh advfirewall firewall show rule name=all | Select-String 'NSLAB isolate'
+```
+
+Expected: `restarted`, then `0`, then `neither is running`, then nothing. Parts 2 and 3 need the script and osquery, so run this part last.
+
+Three things need a decision instead of a command. Your VirusTotal key stood in the server's configuration, so any snapshot or backup of that VM taken since still holds it: delete the snapshot, or get a new key on VirusTotal's site. Process creation auditing on Windows stays on, because later lessons use it; `auditpol.exe /set /subcategory:"Process Creation" /success:disable` turns it off if it was off before. And when you've finished Missions 14 and 16, the `.m14depth` copies take both agents back to their state from before *Wazuh in depth: detection*, the same way as above.
+
+If it differs: `cp: cannot stat` for a `.m14resp` file means this lesson's backup was never made or is already put back. A count above 0 means the backup was made after one of the blocks had run: open the file with `sudo nano` and delete those blocks. If `osqueryd` is still listed, its own service started it: `sudo systemctl disable --now osqueryd`. This cleanup was checked on copies of the files, not on a running Wazuh server, so read each result before you go on.
+
 ## Summary
 
 - Active response runs a script on an endpoint when a rule fires: a `<command>` names the script, an `<active-response>` block says where and when, and a timeout makes it stateful, so `add` is followed by `delete`.
@@ -1260,6 +1330,7 @@ Expected: three rows that don't all get the same setting.
 2. Both attempts printed `exit status 1` and the canary was still there. The second path begins with `/opt/nslab/config/`, so a test of the text alone would have accepted it. `realpath -m` resolved the `..` parts first, the `case` test then saw a path outside the folder, and the script refused. Without that line the script, running as root, would have deleted any file an alert could be made to name. With the supplied copy, `guard.log` holds two lines with "Refused".
 3. In the course's run: `root`, `learner` and `postgres` had a shell; port 53 was listening on 10.255.255.254 and port 25 on every address, IPv4 and IPv6; and there were 6 cron jobs. Good next checks: who created an account you don't recognize and when; which program holds a port that listens on every address, and whether anything outside can reach it; what each scheduled job runs and who added it.
 4. A strong answer: the address block has a small blast radius (one outside address loses access), undoes itself at the timeout, and can be automatic once the white list is filled in. The host isolation stops one person's work and everything on that PC, undoes itself at the timeout or by a release, and belongs behind an approval, or automatic only for very high confidence, never on servers. The file removal can't be undone at all, so outside a lab folder it should be an approval or a move to quarantine, with the path guardrail kept either way.
+5. The server prints `restarted` and then `0`: no response, integration or key is left in the configuration. The agent prints `neither is running`, and Windows prints nothing. What stays is a decision: a VM snapshot from the last days still holds the VirusTotal key, so delete it or replace the key.
 
 ## Sources and further reading
 

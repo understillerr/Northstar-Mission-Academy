@@ -46,6 +46,7 @@ EDITORIAL REVIEW WAVE 3 SIGN-OFF 2026-12-21: Owner's yes for Modules 0 to 28, A,
 EDITORIAL REVIEW WAVE 3 FIXES 2026-12-22: facts, steps, clarity and quiz fixes from the editorial review; captured results unchanged.
 EDITORIAL REVIEW WAVE 3 SIGN-OFF 2026-12-22: Owner's yes for Modules 0 to 28, A, B and C (decision card in the editorial review thread); status reviewed until a release ships it.
 CHANGED AFTER SIGN-OFF 2026-12-31 (audit MF-7): names Wazuh 4.14, the version the course's rules were run on, and says that 5.0 does not load custom 4.x rules; link to the 4.14 virtual machine page. Captured results unchanged. Sources opened Dec 31, 2026: Wazuh documentation 4.14, Virtual Machine (4.14.12); Wazuh 5.0.0 release notes; Wazuh v5.0.0 docs, rules 4.x to 5.x. Owner's yes for Modules 0, 1, 11, 14, 16, 25 and B, Capstones 4 and 7, the app and the setup pages (decision card in the small truths thread), 2026-12-31; status reviewed until a release ships it.
+AUDIT LEFTOVERS, January 1, 2027: SC-C6: the text after saclcheck.ps1 says 'covered' means only that some write right is audited, and names the three permissions Microsoft's page clears after Full Control. Source: Microsoft Learn, Configure audit policies for Windows event logs (configure-windows-event-collection), read January 1, 2027. Script and output unchanged: no Windows domain here to rerun them.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 RELEASED in release 1 refresh (Modules 1 to 28, A, B and C, 199 lessons) to Desktop\Northstar-release-1 on November 27, 2026; status published after Owner's OK in the P5-RELEASE chat.
@@ -53,4 +54,4 @@ RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 1
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 START AND GO ON 2027-01-01 (audit MF-169): one sentence in Try it Part 6 points learners without the Wazuh VM to the data pack of wazuh-depth and the last section of Mission 14. No block changed; nothing run again. Second reader, two rounds; repairs made and tested. Owner's yes on a card, 2027-01-01. Not in a release yet.
 START AND GO ON 2027-01-01 (audit MF-169, after the second reader): the plan and answer 6 name the memory (24 GB; 16 GB is tight) and the supplied files. No block changed. The last repairs were tested but not read again. Owner's yes on a card, 2027-01-01. Not in a release yet.
-OWNER: yes 2027-01-01
+OWNER: yes 2027-01-02

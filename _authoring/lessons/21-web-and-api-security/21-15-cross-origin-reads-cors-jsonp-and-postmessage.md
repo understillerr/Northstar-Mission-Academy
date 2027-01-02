@@ -701,7 +701,7 @@ kill $F $X; wait 2>/dev/null
 21153 http://127.0.0.1.attacker.example -> none
 ```
 
-Expected: the found service allows all three and the fixed one only the dashboard. The last origin isn't on `127.0.0.1` at all. Why does the prefix test accept it?
+Expected: the found service allows all three and the fixed one only the dashboard. Why does the prefix test accept `http://127.0.0.1.attacker.example`, which isn't on `127.0.0.1` at all?
 
 **Part 2: An alert on the CORS decisions**
 
@@ -723,7 +723,7 @@ python3 -c "import json; [print(e['path'], e['status'], 'origin', e['origin'], '
 /api/internal 200 origin null allowed null
 ```
 
-Expected: two lines, the wiki and `null`. Which of the two would you treat as urgent, what does each tell you to change, and what has to be replaced?
+Expected: two lines, the wiki and `null`. Which of these two origins, the wiki or `null`, would you treat as urgent, what does each tell you to change, and what has to be replaced?
 
 **Part 3: Which layer stopped what**
 

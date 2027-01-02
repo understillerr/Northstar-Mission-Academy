@@ -54,7 +54,7 @@ Check: Retrieved legacy page.
 
 [Microsoft AD DS overview](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview)
 
-Use: Read directory, domains, and objects before the isolated domain capstone.
+Use: Read directory, domains, and objects before you build the isolated domain in Mission 11.
 
 Check: Retrieved; page also displays an authorization notice.
 

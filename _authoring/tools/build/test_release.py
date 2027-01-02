@@ -69,6 +69,7 @@ import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+FROM_FILE = "eval(require('fs').readFileSync(process.argv.splice(1, 1)[0], 'utf8'))"   # node -e: run a script file with the arguments after it
 sys.path.insert(0, HERE)
 import lessonlib as L  # noqa: E402
 import build  # noqa: E402
@@ -269,8 +270,8 @@ class Release(unittest.TestCase):
         # every app view renders from DEST
         node = shutil.which('node')
         self.assertIsNotNone(node, 'node not found')
-        js = read(os.path.join(HERE, 'app_render_check.js'))
-        r = subprocess.run([node, '-e', js, dest, 'release'], capture_output=True, text=True, timeout=170)
+        js = os.path.join(HERE, 'app_render_check.js')
+        r = subprocess.run([node, '-e', FROM_FILE, js, dest, 'release'], capture_output=True, text=True, timeout=170)
         self.assertEqual(r.returncode, 0, r.stderr[-2000:])
         o = json.loads(r.stdout)
         first_mod = next(m['number'] for m in mods if any(l['slug'] == first['slug'] for l in m['lessons']))
@@ -287,7 +288,7 @@ class Release(unittest.TestCase):
         # module page + every Mission + the one lesson + every doc
         self.assertEqual(cv3['checkpoints'], [], 'a one-lesson release ships no checkpoint')
         # December 11, 2026: + portfolio/export and one writeup/<n> route per Mission (lab write-ups)
-        self.assertEqual(c['routes'], 16 + len(cv3['exammaps']) + len(cv3['tracks']) + len(cv3['checkpoints']) + len(mods) + 2 * len([m for m in mods if m['mission']['doc']]) + 1 + n_docs)
+        self.assertEqual(c['routes'], 17 + len(cv3['cases']) + len(cv3['exammaps']) + len(cv3['tracks']) + len(cv3['checkpoints']) + len(mods) + 2 * len([m for m in mods if m['mission']['doc']]) + 1 + n_docs)
         check_tracks_released(self, dest, cv3)
         probe = ("const fs=require('fs'),vm=require('vm'),path=require('path');const root=process.argv[1];"
                  "const ctx={console:console};vm.createContext(ctx);"
@@ -311,7 +312,7 @@ class Release(unittest.TestCase):
 # A standalone fixture: a copy of only what build.py needs, under a scratch folder in the home folder. build.py run from
 # the copy treats the copy as its course root (lessonlib derives the root from the tool's own path), so every lesson
 # status change happens in the copy only, and the release runs through the real command line.
-FIXTURE_TOOLS = {'build': ['build.py', 'lessonlib.py', 'quizlib.py', 'tracklib.py', 'abilitylib.py', 'pagemarks.py', 'minutes.py'], 'render': ['mdrender.py'],
+FIXTURE_TOOLS = {'build': ['build.py', 'lessonlib.py', 'quizlib.py', 'tracklib.py', 'abilitylib.py', 'pagemarks.py', 'minutes.py', 'caselib.py'], 'render': ['mdrender.py'],
                  'curriculum': ['curriculum_v3.json']}
 STATUS_LINE = re.compile(r'^status: (draft|reviewed|published)(\r?)$', re.M)
 EM_DASH = '\u2014'
@@ -394,6 +395,7 @@ def make_fixture(top):
               'exam_cysa_cs0-004.json', 'exam_sc-200.json', 'release.json', 'abilities.json'):   # Phase G; MF-269
         shutil.copyfile(os.path.join(L.AUTHORING, 'build', n), os.path.join(root, '_authoring', 'build', n))
     shutil.copytree(os.path.join(L.AUTHORING, 'build', 'checkpoints'), os.path.join(root, '_authoring', 'build', 'checkpoints'))   # P5-3
+    shutil.copytree(os.path.join(L.AUTHORING, 'cases'), os.path.join(root, '_authoring', 'cases'))   # R-23
     for sub, names in FIXTURE_TOOLS.items():
         os.makedirs(os.path.join(root, '_authoring', 'tools', sub))
         for n in names:
@@ -626,9 +628,9 @@ class ReleaseFixture(unittest.TestCase):
         # every view renders from DEST (release mode), with the same expectations as test_2 scaled to the first module's lessons
         node = shutil.which('node')
         self.assertIsNotNone(node, 'node not found')
-        js = read(os.path.join(HERE, 'app_render_check.js'))
+        js = os.path.join(HERE, 'app_render_check.js')
         empty_decks = sorted(2 * ['flashcard deck %s empty' % m['number'] for m in mods if m['number'] != n1])
-        r = subprocess.run([node, '-e', js, dest, 'release'], capture_output=True, text=True, timeout=170)
+        r = subprocess.run([node, '-e', FROM_FILE, js, dest, 'release'], capture_output=True, text=True, timeout=170)
         self.assertEqual(r.returncode, 0, r.stderr[-2000:])
         o = json.loads(r.stdout)
         self.assertEqual(sorted(o['errors']), empty_decks, 'only empty decks (front and flipped) may differ')
@@ -639,11 +641,11 @@ class ReleaseFixture(unittest.TestCase):
         n_docs = len([k for k in docs if re.match(r'(Lessons|Capstones|03_Challenges|Lab_Toolkit|Reference_Library)/', k)])
         self.assertEqual(cv3['checkpoints'], [], 'P5-3: checkpoint 1 needs Modules 0 to 7, so a first-module release ships none')
         # December 11, 2026: + portfolio/export and one writeup/<n> route per Mission (lab write-ups)
-        self.assertEqual(c['routes'], 16 + len(cv3['exammaps']) + len(cv3['tracks']) + len(cv3['checkpoints']) + len(mods) + 2 * len([m for m in mods if m['mission']['doc']]) + len(slugs1) + n_docs)
+        self.assertEqual(c['routes'], 17 + len(cv3['cases']) + len(cv3['exammaps']) + len(cv3['tracks']) + len(cv3['checkpoints']) + len(mods) + 2 * len([m for m in mods if m['mission']['doc']]) + len(slugs1) + n_docs)
         check_tracks_released(self, dest, cv3)
         # (c) the same script without "release": pure functions, boot, progress, safe save and S4 quiz/module-test
         # tests run on the release (they need lessons 1 and 2 released, which Module 1 gives)
-        r = subprocess.run([node, '-e', js, dest], capture_output=True, text=True, timeout=170)
+        r = subprocess.run([node, '-e', FROM_FILE, js, dest], capture_output=True, text=True, timeout=170)
         self.assertEqual(r.returncode, 0, r.stderr[-2000:])
         o = json.loads(r.stdout)
         self.assertEqual(o['pure'], [], 'pure-function tests failed on the release: %s' % o['pure'][:10])
@@ -721,6 +723,11 @@ class ReleaseFixture(unittest.TestCase):
         self.assertEqual(tree_hashes(self.root), before, 'a refused release changed the fixture copy')
         self.real_untouched()
 
+    @staticmethod
+    def cases_all():
+        with open(os.path.join(L.AUTHORING, 'cases', 'cases.json'), encoding='utf-8') as f:
+            return json.load(f)['cases']
+
     def test_8_fixture_checkpoint_ships_with_its_modules(self):
         """P5-3: with Modules 0 to 7 reviewed in the copy (Modules 1 to 7 until S6-5 moved Module 0 to the top), the release ships checkpoint 1 (the same questions as its
         file) and no other; its card is on Module 7's page only, the roadmap has one checkpoint row, its page renders
@@ -740,6 +747,11 @@ class ReleaseFixture(unittest.TestCase):
             src = json.load(f)
         self.assertEqual([c['number'] for c in cv3['checkpoints']], [1])
         self.assertEqual(cv3['checkpoints'][0]['questions'], src['questions'])
+        # R-23: a case ships only when every lesson it needs, and the one it follows, is released; never its plain key
+        want = [c['id'] for c in self.cases_all() if set(c['needs']) | set(c['tracks'].values()) <= slugs]
+        self.assertEqual([c['id'] for c in cv3['cases']], want)
+        self.assertEqual(want, ['boatyard', 'loom'])
+        self.assertFalse(os.path.exists(os.path.join(dest, '_authoring')))
         self.assertEqual(cv3['checkpoints'][0]['covers'], [m['number'] for m in mods_map[:8]])
         probe = ("const fs=require('fs'),vm=require('vm'),path=require('path');const root=process.argv[1];"
                  "const ctx={console:console};vm.createContext(ctx);"

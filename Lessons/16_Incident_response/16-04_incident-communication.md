@@ -1,6 +1,6 @@
 # Lesson 16.4: Incident communication
 
-Module 16: Incident response · about 80 minutes · status: reviewed · facts checked 2026-11-05
+Module 16: Incident response · about 90 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -47,7 +47,7 @@ The core document of an incident is the **situation report** (often called a sit
 
 - **It separates observation from inference.** The distinction from [Reasoning from evidence](../01_Security_orientation/01-05_evidence-reasoning.md) (Lesson 1.5) matters more here than anywhere. "Both accounts signed in from the attacker's address" is observed. "Both passwords were captured" is inferred, and says so, with a confidence level.
 - **It says what isn't known.** Unknowns aren't an admission of failure. They're what the team is working on, and they stop readers from filling the gaps with assumptions.
-- **It gives every action an owner and a time.** An action without an owner is an action nobody is doing.
+- **It gives every action an owner, a time and a status.** An action without an owner is an action nobody is doing. The status (open, done or blocked) answers the reader's first question: has it happened yet? An action that's still open after its time is flagged, not quietly kept as a plan.
 - **It promises the next update.** That stops people interrupting responders to ask for news, because they know when it's coming.
 
 ### Out-of-band communication
@@ -86,16 +86,17 @@ cat > incident.json <<'EOF'
   {"kind": "unknown", "text": "How the password of bcole was taken, and whether that account exported anything", "topics": ["bcole"], "for": ["tech", "leadership"]},
   {"kind": "unknown", "text": "How the attacker became administrator on portal01, and how the program got onto ws21", "topics": ["administrator"], "for": ["tech"]}],
  "actions": [
-  {"what": "Coordinated containment (reset three accounts and end their sessions, isolate ws21 and portal01)", "owner": "jlee", "due": "14:00"},
-  {"what": "Search mail logs for the phishing message and other recipients", "owner": "jdoe", "due": "15:00"},
-  {"what": "Confirm what fields lims-samples contains", "owner": "", "due": "15:00"},
-  {"what": "Ask counsel which notification clocks have started, and when each runs out", "owner": "pwalsh", "due": "16:00"}],
+  {"what": "Brief the legal contact on the two exports and ask which notification deadlines may have started", "owner": "pwalsh", "due": "13:45", "status": "open"},
+  {"what": "Coordinated containment (reset three accounts and end their sessions, isolate ws21 and portal01)", "owner": "jlee", "due": "14:00", "status": "open"},
+  {"what": "Search mail logs for the phishing message and other recipients", "owner": "jdoe", "due": "15:00", "status": "open"},
+  {"what": "Confirm what fields lims-samples contains", "owner": "", "due": "15:00", "status": "open"}],
  "asks": ["If you entered your password on an unfamiliar portal page this week, phone the IT service desk",
           "Don't discuss the incident in chat or email; the incident team will contact you by phone"],
  "decisions": ["Isolate the portal server at 14:00; the portal is then unavailable until a clean server is ready, expected tomorrow morning (leadership)"],
+ "release": {"staff": "HOLD until pwalsh confirms containment; then managers by phone, then mail"},
  "next_update": "15:30 UTC"}
 EOF
-# Write sitrep.py: builds a situation report for one audience (tech, leadership or staff) and warns about any action with no owner
+# Write sitrep.py: builds a situation report for one audience (tech, leadership or staff) and warns about actions that are late or have no owner
 cat > sitrep.py <<'EOF'
 #!/usr/bin/env python3
 """Build a situation report for one audience from an incident file (teaching tool).
@@ -105,6 +106,8 @@ import json, sys
 inc, aud = json.load(open(sys.argv[1])), sys.argv[2]
 mine = [f for f in inc['facts'] if aud in f['for']]
 print('SITUATION REPORT %s, as of %s (for: %s)' % (inc['incident'], inc['as_of'], aud))
+if aud in inc.get('release', {}):
+    print('Release: ' + inc['release'][aud])
 print('Severity %s. Incident commander: %s.' % (inc['severity'], inc['commander']))
 for kind, head in (('observed', 'What we know'), ('inferred', 'What we think'), ('unknown', "What we don't know yet")):
     items = [f for f in mine if f['kind'] == kind]
@@ -119,12 +122,14 @@ if aud == 'staff':
 else:
     print('Actions:')
     for a in inc['actions']:
-        print('  - %s: %s, by %s' % (a['owner'] or 'NO OWNER', a['what'], a['due']))
+        print('  - [%s] %s: %s, by %s' % (a['status'], a['owner'] or 'NO OWNER', a['what'], a['due']))
     print('Decisions needed:')
-    for d in inc['decisions']:
+    for d in inc['decisions'] or ['none right now']:
         print('  - ' + d)
 print('Next update: ' + (inc.get('next_update') or 'NOT SET'))
 problems = ['action without an owner: ' + a['what'] for a in inc['actions'] if not a['owner']]
+problems += ['late, still %s after %s: %s' % (a['status'], a['due'], a['what'])
+             for a in inc['actions'] if a['status'] != 'done' and a['due'] < inc['as_of'][:5]]
 if not inc.get('next_update'):
     problems.append('no next update time')
 sys.stdout.flush()   # print the report before any warning, even when output goes to a file
@@ -153,25 +158,25 @@ What we don't know yet:
   - Where the exported data went, and exactly what it contains
   - How the password of bcole was taken, and whether that account exported anything
 Actions:
-  - jlee: Coordinated containment (reset three accounts and end their sessions, isolate ws21 and portal01), by 14:00
-  - jdoe: Search mail logs for the phishing message and other recipients, by 15:00
-  - NO OWNER: Confirm what fields lims-samples contains, by 15:00
-  - pwalsh: Ask counsel which notification clocks have started, and when each runs out, by 16:00
+  - [open] pwalsh: Brief the legal contact on the two exports and ask which notification deadlines may have started, by 13:45
+  - [open] jlee: Coordinated containment (reset three accounts and end their sessions, isolate ws21 and portal01), by 14:00
+  - [open] jdoe: Search mail logs for the phishing message and other recipients, by 15:00
+  - [open] NO OWNER: Confirm what fields lims-samples contains, by 15:00
 Decisions needed:
   - Isolate the portal server at 14:00; the portal is then unavailable until a clean server is ready, expected tomorrow morning (leadership)
 Next update: 15:30 UTC
 WARNING action without an owner: Confirm what fields lims-samples contains
 ```
 
-Read it as the research director would. In under a minute they know four accounts were used from the attacker's address, two datasets were exported (where the data went is still listed as unknown) and the portal server itself was taken over. They know the team thinks two of the passwords were phished and doesn't know how the third was taken, and that whether participant details are involved is a low-confidence possibility, not a fact. They also know which decision is waiting for them, what it costs and by when it's needed. The warning at the end is the tool catching a real problem: nobody owns the task of finding out what's in `lims-samples`, which is exactly the question leadership most needs answered. The action below it depends on the answer too. Some legal duties to notify run from the moment an organization becomes aware of a breach, so "which clocks have started?" is a question for counsel today, not after the investigation. The team brings the facts and their times; counsel says which rules apply. *Privacy and regulations* covers them.
+Read it as the research director would. In under a minute they know four accounts were used from the attacker's address, two datasets were exported (where the data went is still listed as unknown) and the portal server itself was taken over. They know the team thinks two of the passwords were phished and doesn't know how the third was taken, and that whether participant details are involved is a low-confidence possibility, not a fact. They also know which decision is waiting for them, what it costs and by when it's needed. The warning at the end is the tool catching a real problem: nobody owns the task of finding out what's in `lims-samples`, which is exactly the question leadership most needs answered. The first action doesn't wait for that answer. Some legal duties to notify run from the moment an organization becomes aware of a breach, so counsel hears about the two exports now. A plan like the one in [Preparing for incidents](16-01_ir-preparation.md) (Lesson 16.1) often tells legal of a SEV1 within an hour. Northstar found this one at 12:10, so that hour has already passed, and the report shouldn't hide it. The split is simple: the responder collects facts and times, and counsel decides whether there's a duty and by what date. *Privacy and regulations* covers the rules.
 
 Here's how the tool gets there.
 
-`incident.json` is one JSON object ([Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3)). Its `facts` key holds an array of smaller objects, one per fact: `kind` is observed, inferred or unknown, `text` is the sentence, `conf` is the confidence of an inference, and `for` lists the audiences allowed to see it (`topics` is used by a checker later in this lesson). `sitrep.py` reads the file with `json.load`, takes the file name and the audience from the command line (`sys.argv`), keeps only the facts whose `for` list contains that audience, and prints them under three headings in a fixed order. The `if aud == 'staff'` branch prints the requests for staff; every other audience name gets the actions and decisions.
+`incident.json` is one JSON object ([Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3)). Its `facts` key holds an array of smaller objects, one per fact: `kind` is observed, inferred or unknown, `text` is the sentence, `conf` is the confidence of an inference, and `for` lists the audiences allowed to see it (`topics` is used by a checker later in this lesson). `release` says when and how an audience's report may be sent. `sitrep.py` reads the file with `json.load`, takes the file name and the audience from the command line (`sys.argv`), keeps only the facts whose `for` list contains that audience, and prints them under three headings in a fixed order. The `if aud == 'staff'` branch prints the requests for staff; every other audience name gets the actions and decisions.
 
 That's a teaching shortcut with a sharp edge: the tool doesn't check the name, so a typo such as `leadershp` prints no facts but still prints every action and decision, with no warning.
 
-Last, the tool collects problems (an action with an empty `owner`, or no `next_update`) and prints them with `file=sys.stderr`, so they go to standard error, not standard output ([Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3)). So `python3 sitrep.py incident.json leadership > report.txt` would save the report in the file and still show the warning on your screen, because `>` only redirects standard output. In a real incident a person, usually the incident commander or a communications lead, writes each situation report from a template; no script decides what an audience is told.
+Last, the tool collects problems (an action with an empty `owner`, an action that isn't done after its time, or no `next_update`) and prints them with `file=sys.stderr`, so they go to standard error, not standard output ([Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3)). It finds late actions by comparing two times as text: `inc['as_of'][:5]` is the first five characters, `13:30`, and two-digit times sort correctly as text within one day. So `python3 sitrep.py incident.json leadership > report.txt` would save the report in the file and still show the warning on your screen, because `>` only redirects standard output. In a real incident a person, usually the incident commander or a communications lead, writes each situation report from a template; no script decides what an audience is told.
 
 ### Worked example: checking a handoff
 
@@ -241,7 +246,7 @@ Not everyone should get the same report. Staff don't need the attacker's IP addr
 
 Need-to-know isn't secrecy for its own sake. Staff do need to know some things: that a phishing page is circulating, what to do if they entered their password on it, and that they shouldn't discuss the incident in chat. Leaving that out would be a failure too.
 
-When you send it matters as well. The attacker may read the same mailboxes as staff, so a notice about the fake page tells them they've been found. Northstar prepares the staff report at 13:30 and sends it only after 14:00, once the containment actions have been checked and with one line added: the portal is unavailable. If staff have to be warned earlier because more people are being caught, managers phone their teams.
+When you send it matters as well, and waiting has a price on both sides. Each minute without a warning, one more person may type a password into the fake page. But the attacker may read the same mailboxes as staff, so a notice sent before 14:00 tells them they've been found while they still hold the portal server. Northstar prepares the staff report at 13:30 and puts a hold on it, printed at the top: Pat releases it once containment is confirmed, with one line added (the portal is unavailable). Managers phone their teams first, and the mail follows. If people have to be warned before that, managers phone them and nothing goes out by mail or chat.
 
 ### Worked example: the same incident for staff
 
@@ -258,6 +263,7 @@ python3 sitrep.py incident.json staff
 
 ```text
 SITUATION REPORT NS-2026-014, as of 13:30 UTC (for: staff)
+Release: HOLD until pwalsh confirms containment; then managers by phone, then mail
 Severity SEV1. Incident commander: pwalsh.
 What we know:
   - A fake page imitating the research portal's sign-in screen was used to collect staff passwords
@@ -329,7 +335,7 @@ CHECK   We have fully contained the incident.
         absolute wording: fully
 ```
 
-All three flagged sentences are claims the team can't make yet. "No research data was taken" is contradicted by evidence: two datasets were exported. The checker only knows the destination is unknown, but the observed exports make the sentence worse than unsupported: it's false. "Limited to two accounts" is false as well: the incident file already lists four, and the mail search hasn't finished. "Fully contained" was written at 13:30, before the 14:00 containment. Notice that the checker printed no "still unknown" line for the two-accounts sentence: none of the topic keywords (`staff`, `other`, `data`) appear in it, so you made that link, not the tool. A second draft says only what's true:
+All three flagged sentences are claims the team can't make yet. "No research data was taken" is contradicted by evidence: two datasets were exported. The checker only knows the destination is unknown, but the observed exports make the sentence worse than unsupported: it's false. "Limited to two accounts" is false as well: the incident file already lists four, and the mail search hasn't finished. "Fully contained" was written at 13:30, before the 14:00 containment. Notice that the checker printed no "still unknown" line for the two-accounts sentence: none of the topic keywords (`staff`, `other`, `data`) appear in it, so you made that link, not the tool. A second draft claims only what holds at 13:30:
 
 **Linux**
 
@@ -338,7 +344,7 @@ All three flagged sentences are claims the team can't make yet. "No research dat
 cd ~/m16lab/comms
 # Write draft2.txt: the reworded draft
 cat > draft2.txt <<'EOF'
-Northstar Research is investigating a security incident affecting our research portal. We took steps to secure the affected accounts and systems today, and the portal is unavailable while we replace its server. We are working to understand what information was involved, and we will contact anyone affected directly. We will share an update by 17:00 UTC.
+Northstar Research is investigating a security incident affecting our research portal. We are taking steps to secure the affected accounts and systems, and exports from the portal are switched off for now. We are working to understand what information was involved, and we will contact anyone affected directly. We will share an update by 17:00 UTC.
 EOF
 # Check the reworded draft
 python3 stmtcheck.py incident.json draft2.txt
@@ -346,12 +352,12 @@ python3 stmtcheck.py incident.json draft2.txt
 
 ```text
 ok      Northstar Research is investigating a security incident affecting our research portal.
-ok      We took steps to secure the affected accounts and systems today, and the portal is unavailable while we replace its server.
+ok      We are taking steps to secure the affected accounts and systems, and exports from the portal are switched off for now.
 ok      We are working to understand what information was involved, and we will contact anyone affected directly.
 ok      We will share an update by 17:00 UTC.
 ```
 
-Nothing is flagged, and the statement still says something real: there's an incident, action has been taken, the portal is down and why, affected people will be contacted, and an update is coming at a stated time. It also doesn't promise anything the team can't keep. Its second sentence is written for 17:00: it's true only if containment has happened and leadership has approved replacing the server, so someone checks that before it goes out. The checker is a crude aid: it catches risky words, not every risky meaning. A person still reads every sentence against the evidence before anything is published, and the plan from [Preparing for incidents](16-01_ir-preparation.md) (Lesson 16.1) says who approves it.
+Nothing is flagged, and the statement still says something real: there's an incident, action is under way, exports are off, affected people will be contacted, and an update is coming at a stated time. The second sentence says "are taking steps", not "have secured", because containment is half an hour away. "Secured" may replace it only when every containment action has been checked. The statement waits for the same moment as the staff report: published before 14:00, it would warn the attacker too. The checker is a crude aid: it catches risky words, not every risky meaning. A person still reads every sentence against the evidence before anything is published, and the plan from [Preparing for incidents](16-01_ir-preparation.md) (Lesson 16.1) says who approves it.
 
 ### Check your understanding
 
@@ -373,7 +379,7 @@ Nothing is flagged, and the statement still says something real: there's an inci
 
 ## Try it
 
-This exercise takes about 40 minutes. Every part works in `~/m16lab/comms` and uses the files the worked examples made there: `incident.json`, `sitrep.py`, `handoffcheck.py` and `stmtcheck.py`. If `cd` fails or a file is missing, rerun the worked examples' **Linux** blocks in order, then come back. No part changes `incident.json`, and every file a part writes is overwritten with `>`, so you can repeat any part.
+This exercise takes about 55 minutes. Every part works in `~/m16lab/comms` and uses the files the worked examples made there: `incident.json`, `sitrep.py`, `handoffcheck.py` and `stmtcheck.py`. If `cd` fails or a file is missing, rerun the worked examples' **Linux** blocks in order, then come back. No part changes `incident.json`, and every file a part writes is overwritten with `>`, so you can repeat any part.
 
 **Part 1: The technical team's report**
 
@@ -501,7 +507,7 @@ Handoff 13:30 jlee -> amorgan (next shift)
 - @amorgan confirm coordinated containment finished (three accounts reset and signed out, ws21 and portal01 isolated, each checked) by 14:15
 - @jdoe mail search for other recipients running, results by 15:00
 - @someone confirm what fields lims-samples contains by 15:00
-- @pwalsh ask counsel which notification clocks have started by 16:00
+- @pwalsh brief counsel on the two exports by 13:45 (the one-hour limit for a SEV1 has passed); answer on deadlines expected by 16:00
 - @amorgan next update to pwalsh at 15:30 UTC
 EOF
 # Check the rewritten note
@@ -522,30 +528,37 @@ If it differs: if a line is reported, compare it with the block: each line needs
 
 Purpose: practice the responder's decision and writing, not just the tool. It's 15:00. Joe Doe (`jdoe`) phones the bridge: the mail search found the phishing message in three more staff mailboxes.
 
-Do: this small script makes a 15:00 copy of the incident file. It takes out what's no longer planned (the containment itself, and the decision leadership has made), puts in the checks that are still missing, adds the mail search finding and a new, unowned action, then prints the leadership report. It reads `incident.json` and writes `incident-1500.json`, so it's safe to repeat.
+Do: this small script makes a 15:00 copy of the incident file. It marks two actions done (counsel has been briefed, the mail search is finished) and leaves containment open, because not every check has come back. It swaps the answered question for the mail search finding and the questions that follow from it, removes the decision leadership has made, and adds three actions, one without an owner. Then the block prints the leadership report and the staff report. The script reads `incident.json` and writes `incident-1500.json`, so it's safe to repeat.
 
 **Linux**
 
 ```bash
 # Work in the lab folder
 cd ~/m16lab/comms
-# Write update1500.py: makes the 15:00 version (containment done and its decision made, mail search result now observed, one new unowned action) as incident-1500.json
+# Write update1500.py: makes the 15:00 version (two actions done, containment still open, the mail search result and its new questions, one new unowned action) as incident-1500.json
 cat > update1500.py <<'EOF'
 #!/usr/bin/env python3
 import json
 inc = json.load(open('incident.json'))
 inc['as_of'] = '15:00 UTC'
-for f in inc['facts']:
-    if f['text'] == 'Whether other staff received the phishing link':
-        f['kind'] = 'observed'
-        f['text'] = 'The mail search found the phishing message in three more staff mailboxes'
-done = 'Coordinated containment'
-inc['actions'] = [a for a in inc['actions'] if not a['what'].startswith(done)]
+team = ['tech', 'leadership']
+# The mail search answered this question, so it goes, and the finding and its new questions come in
+inc['facts'] = [f for f in inc['facts'] if f['text'] != 'Whether other staff received the phishing link']
+inc['facts'] += [
+    {'kind': 'observed', 'text': 'The mail search found the phishing message in three more staff mailboxes', 'for': team},
+    {'kind': 'observed', 'text': 'At 14:00 three accounts were reset and ws21 and portal01 were isolated; not every check has been reported yet', 'for': team},
+    {'kind': 'observed', 'text': 'The research portal is unavailable while its server is replaced', 'for': ['staff']},
+    {'kind': 'unknown', 'text': 'Whether any of the three new recipients entered a password', 'topics': ['staff', 'password', 'recipient'], 'for': team},
+    {'kind': 'unknown', 'text': 'Which notification deadlines have started (counsel has been asked)', 'topics': ['notif'], 'for': team},
+    {'kind': 'unknown', 'text': 'Whether anyone else entered a password on the fake page', 'topics': [], 'for': ['staff']}]
+for a in inc['actions']:
+    if a['what'].startswith(('Brief the legal contact', 'Search mail logs')):
+        a['status'] = 'done'
+for what, owner, due in (('Report the check of each containment action, old sessions included', 'jlee', '15:30'),
+                         ('Prepare a clean portal server', 'jdoe', 'tomorrow 08:00'),
+                         ('Check sign-ins for the three new recipients', '', '15:30')):
+    inc['actions'].append({'what': what, 'owner': owner, 'due': due, 'status': 'open'})
 inc['decisions'] = []
-inc['facts'].append({'kind': 'observed', 'text': 'At 14:00 three accounts were reset and ws21 and portal01 were isolated; not every check has been reported yet', 'for': ['tech', 'leadership']})
-inc['actions'].append({'what': 'Report the check of each containment action, old sessions included', 'owner': 'jlee', 'due': '15:30'})
-inc['actions'].append({'what': 'Prepare a clean portal server, expected tomorrow morning', 'owner': 'jdoe', 'due': '08:00'})
-inc['actions'].append({'what': 'Check sign-ins for the three new recipients', 'owner': '', 'due': '15:30'})
 with open('incident-1500.json', 'w') as out:
     json.dump(inc, out, indent=1)
 print('wrote incident-1500.json')
@@ -554,6 +567,8 @@ EOF
 python3 update1500.py
 # Build the leadership report from the 15:00 version
 python3 sitrep.py incident-1500.json leadership
+# Build the staff report from it too
+python3 sitrep.py incident-1500.json staff
 ```
 
 Expected:
@@ -577,26 +592,49 @@ What we think:
 What we don't know yet:
   - Where the exported data went, and exactly what it contains
   - How the password of bcole was taken, and whether that account exported anything
+  - Whether any of the three new recipients entered a password
+  - Which notification deadlines have started (counsel has been asked)
 Actions:
-  - jdoe: Search mail logs for the phishing message and other recipients, by 15:00
-  - NO OWNER: Confirm what fields lims-samples contains, by 15:00
-  - pwalsh: Ask counsel which notification clocks have started, and when each runs out, by 16:00
-  - jlee: Report the check of each containment action, old sessions included, by 15:30
-  - jdoe: Prepare a clean portal server, expected tomorrow morning, by 08:00
-  - NO OWNER: Check sign-ins for the three new recipients, by 15:30
+  - [done] pwalsh: Brief the legal contact on the two exports and ask which notification deadlines may have started, by 13:45
+  - [open] jlee: Coordinated containment (reset three accounts and end their sessions, isolate ws21 and portal01), by 14:00
+  - [done] jdoe: Search mail logs for the phishing message and other recipients, by 15:00
+  - [open] NO OWNER: Confirm what fields lims-samples contains, by 15:00
+  - [open] jlee: Report the check of each containment action, old sessions included, by 15:30
+  - [open] jdoe: Prepare a clean portal server, by tomorrow 08:00
+  - [open] NO OWNER: Check sign-ins for the three new recipients, by 15:30
 Decisions needed:
+  - none right now
 Next update: 15:30 UTC
 WARNING action without an owner: Confirm what fields lims-samples contains
 WARNING action without an owner: Check sign-ins for the three new recipients
+WARNING late, still open after 14:00: Coordinated containment (reset three accounts and end their sessions, isolate ws21 and portal01)
+SITUATION REPORT NS-2026-014, as of 15:00 UTC (for: staff)
+Release: HOLD until pwalsh confirms containment; then managers by phone, then mail
+Severity SEV1. Incident commander: pwalsh.
+What we know:
+  - A fake page imitating the research portal's sign-in screen was used to collect staff passwords
+  - Exports from the research portal are switched off for now
+  - The research portal is unavailable while its server is replaced
+What we don't know yet:
+  - Whether anyone else entered a password on the fake page
+What we need from you:
+  - If you entered your password on an unfamiliar portal page this week, phone the IT service desk
+  - Don't discuss the incident in chat or email; the incident team will contact you by phone
+Next update: 15:30 UTC
+WARNING action without an owner: Confirm what fields lims-samples contains
+WARNING action without an owner: Check sign-ins for the three new recipients
+WARNING late, still open after 14:00: Coordinated containment (reset three accounts and end their sessions, isolate ws21 and portal01)
 ```
 
-Now write your answers to three questions, as you would in the incident:
+A time such as `tomorrow 08:00` is never flagged as late, because letters sort after digits. Now write your answers to five questions, as you would in the incident:
 
+- Leadership asks: "Is it contained?" What does the report let you say?
 - Do you tell Pat now or at the 15:30 update, and over which channel?
 - Who should own the new action? Write it as one handoff line with an @name and an HH:MM time.
-- Does the staff report or the 17:00 holding statement need to change? Write one sentence for the statement that will still be true at 17:00.
+- May the staff report go out now? What does it leave out on purpose?
+- Does the public update promised for 17:00 need to change? Write one sentence for it that will still be true at 17:00.
 
-If it differs: if the new fact still appears under "What we don't know yet", the text in `incident.json` doesn't match the script: rerun the worked example's first block, then this block. A `KeyError` or `No such file or directory` means `incident.json` is missing or changed in the same way.
+If it differs: if "Whether other staff received the phishing link" still appears, the text in `incident.json` doesn't match the script: rerun the worked example's first block, then this block. A `KeyError` or `No such file or directory` means `incident.json` is missing or changed in the same way.
 
 ## Summary
 
@@ -621,15 +659,15 @@ If it differs: if the new fact still appears under "What we don't know yet", the
 3. Any two of: **an owner for each item, a time or deadline for each item, a clear status** (done, running, or blocked and on what), **who decides the open question** (legal), and **the next update time.**
 4. A good answer: staff **need** to know a fake portal sign-in page was collecting passwords, because they can act on it by reporting if they used it. They **don't need** the attacker's address or the scheduled task on portal01, because they can't act on it and spreading it widely adds risk without benefit.
 5. **Because the evidence contradicts it.** The portal log shows two datasets were exported. Saying no data was taken isn't just unproven; it's false, and it would have to be corrected publicly.
-6. Any of: **that every statement is still true at the time of publishing** (for example, "secured the affected accounts" depends on containment having happened), **that the update time is one the team can meet**, **that the person the plan names has approved it**, and **that any legal notification duties have been checked** (*Privacy and regulations*).
+6. Any of: **that every statement is still true at the time of publishing** (for example, "we are taking steps" must still fit, and "we have secured the accounts" may follow only after containment is confirmed), **that it doesn't go out before containment** (it would warn the attacker), **that the update time is one the team can meet**, **that the person the plan names has approved it**, and **that any legal notification duties have been checked** (*Privacy and regulations*).
 
 **Try it answers.**
 
 1. Three facts are for the technical team only: the scheduled task `PortalSync`, the added administrator account with the web shell, and the connections from ws21. **They're technical details the responders need to act on**: each has to be copied, cut off and checked. Leadership gets the one sentence that all three add up to, "the attacker has had administrator rights on the portal server", because that's what its decision rests on.
 2. The first run prints `WARNING action without an owner: Confirm what fields lims-samples contains`. After the `sed` copy, `grep` counts one empty owner in `incident.json` and none in `incident-fixed.json`, and the second run prints no warning before `second check finished`. **That task answers leadership's most important open question**, so leaving it unowned delays every decision about notification.
 3. The real run flagged the sentence for `no, only` and printed `still unknown: Whether other staff received the phishing link`. **The first half is already false:** four accounts were used. **The second half the team doesn't know yet.** The checker found only the risky words and the open question; that the number is wrong you get from reading the incident file. A true version: "We are checking whether anyone else received the message, and we will contact anyone affected."
-4. The real run printed `0 of 5 lines need fixing`: every line has an @name and an HH:MM time, and the note mentions the next update. **But "@someone" passes and is still unowned:** `amorgan` would have to call Jordan to find out who that is. The fix is a real owner who has agreed, for example "@amorgan confirm what fields lims-samples contains by 15:00". The checker can't tell a placeholder from a person.
-5. A good answer: **tell Pat now, on the phone bridge, not at 15:30.** The finding widens the scope: three more people may have entered their passwords, and one further account, `bcole`, is already in use without any visit to the page in the logs, so check first whether `bcole` is one of the three. Whatever the answer, any resets must be coordinated with the containment already done ([Containment decisions](16-03_containment.md) (Lesson 16.3)). The next update time is the latest people hear news, not the earliest, and the news doesn't go in normal chat or email. **The incident commander assigns a named owner who agrees, with a time,** for example "- @jdoe check sign-ins for the three new recipients by 15:30"; until then the report shows the new action as NO OWNER. **Staff's request already fits** (phone the service desk if you entered your password), so the staff report needs no new detail, and the three people are contacted directly, not named to everyone. The 17:00 statement shouldn't put a number on the accounts; "We are contacting staff who may have received the message" stays true.
+4. The real run printed `0 of 5 lines need fixing`: every line has an @name and an HH:MM time, and the note mentions the next update. **But "@someone" passes and is still unowned:** `amorgan` would have to call Jordan to find out who that is. The fix is a real owner who has agreed, for example "@amorgan confirm what fields lims-samples contains by 15:00". The checker can't tell a placeholder from a person. The legal line is a repair, not a success: counsel should have heard about a SEV1 in its first hour, and the note says so instead of hiding it.
+5. A good answer: **containment was carried out at 14:00 and isn't confirmed.** That's why the action is still open and flagged as late. Don't say "contained" before every check is back: on November 5 one of them turns out to have failed (*Eradication and recovery* shows it). **Tell Pat now, on the phone bridge, not at 15:30.** The finding widens the scope: three more people may have entered their passwords, and one further account, `bcole`, is already in use without any visit to the page in the logs, so check first whether `bcole` is one of the three. Whatever the answer, any resets must be coordinated with the containment already done ([Containment decisions](16-03_containment.md) (Lesson 16.3)). The next update time is the latest people hear news, not the earliest, and the news doesn't go in normal chat or email. **The incident commander assigns a named owner who agrees, with a time,** for example "- @jdoe check sign-ins for the three new recipients by 15:30"; until then the report shows the new action as NO OWNER. **The staff report stays on hold** until Pat confirms containment. It rightly leaves out the three mailboxes: its request already fits (phone the service desk if you entered your password), and the three people can't wait for it, so they're phoned directly and not named to everyone. The 17:00 statement shouldn't put a number on the accounts; "We are contacting staff who may have received the message" stays true.
 
 ## Sources and further reading
 
