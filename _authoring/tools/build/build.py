@@ -608,6 +608,9 @@ class Build:
                 'exammaps': self.exammaps,   # Phase G
                 'checkpoints': self.checkpoints,                   # Phase 5 step 3
                 'release': release_info()}                          # MF-261: shown in the footer, Progress & backup and exports
+        moves = json.loads(read_bytes('_authoring/build/saved_places.json')).get('moves') or []
+        if moves:   # MF-48: where saved work has to go because a box, table, step, rubric line or lesson moved (app_places.js)
+            data['places'] = {'n': max(x['n'] for x in moves), 'moves': moves}
         return COURSE_JS_PREFIX + json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + ';\r\n'
 
     def generate(self):

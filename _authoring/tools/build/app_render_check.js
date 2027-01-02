@@ -658,9 +658,9 @@ async function folderTests() {
   const p = App.setNotes(App.setRead(App.emptyProgress(), s0, true), s0, 'note');
   const w1 = fakeDir('My_Work', {});
   const sorted = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort((a, b) => a[0] < b[0] ? -1 : 1)) : x);
-  const inFile = w => { const x = JSON.parse(w.files['progress.json']); delete x.saves; return sorted(x); };
+  const inFile = w => { const x = JSON.parse(w.files['progress.json']); delete x.saves; delete x.by; return sorted(x); };
   const r1 = await App.saveProgressToFolder(w1, p, idx, locks);
-  ok('S3 save writes progress.json exactly (apart from the list of save ids)', inFile(w1) === sorted(p) && JSON.parse(w1.files['progress.json']).saves.length === 1 && !r1.unchanged);
+  ok('S3 save writes progress.json exactly (apart from the list of save ids and the release that wrote it)', inFile(w1) === sorted(p) && JSON.parse(w1.files['progress.json']).saves.length === 1 && !r1.unchanged);
   ok('Progress page names the number of hand-in folders the save makes', App.renderRoute({ idx, A, progress: App.emptyProgress(), ui: {}, pc: null, now: 0 }, '#progress').html.indexOf('makes the ' + Object.keys(w1.dirs).length + ' hand-in folders') >= 0);
   ok('S3 save makes the 32 hand-in folders', Object.keys(w1.dirs).length === 32 && idx.modules.every(m => w1.dirs[App.handInFolder(m)]));
   ok('S3 save takes a Web Lock on the file', locks.held.indexOf('northstar-file:My_Work/progress.json') >= 0);
@@ -830,8 +830,8 @@ async function folderTests() {
     ok('P5-3 checkpoint ' + c.number + ': progress page shows the score', h1.indexOf('href="#checkpoint/' + c.number + '"') >= 0 && /best 100%, last 100%/.test(h1));
     ok('P5-3 checkpoint ' + c.number + ': title', App.titleFor(idx, App.parseRoute(idx, '#checkpoint/' + c.number)) === 'Checkpoint ' + c.number + ': Modules ' + c.covers[0] + ' to ' + c.after);
   }
-  ok('P5-3 unknown checkpoints are not found and their scores are dropped', App.parseRoute(idx, '#checkpoint/99').view === 'notfound' &&
-    JSON.stringify(App.cleanProgress({ version: 4, lessons: {}, checkpoints: { 99: { best: 50, last: 50, attempts: 1 } } }, idx)) === JSON.stringify(App.emptyProgress()));
+  ok('P5-3 unknown checkpoints are not found and their scores are shown nowhere, but not lost (MF-38)', App.parseRoute(idx, '#checkpoint/99').view === 'notfound' &&
+    JSON.stringify(App.cleanProgress({ version: 4, lessons: {}, checkpoints: { 99: { best: 50, last: 50, attempts: 1 } } }, idx)) === JSON.stringify(Object.assign(App.emptyProgress(), { more: { checkpoints: { 99: { best: 50, last: 50, attempts: 1 } } } })));
   out.counts.checkpoints = cps.length;
 })();
 // ------------------------------------------------------------------ WU: lab write-ups and portfolio export (December 11, 2026)

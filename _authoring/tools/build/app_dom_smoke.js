@@ -297,7 +297,7 @@ vc.on('error', e => errs.push('console.error: ' + e));
   Object.defineProperty(w.navigator, 'locks', { value: { request: async (n, f) => f() }, configurable: true });
   let asked = ''; w.confirm = q => { asked = q; return true; };
   const click = a => d.querySelector('#content [data-action="' + a + '"]').click();
-  const done = async () => { for (let i = 0; i < 400 && /^(Saving.*|)$/.test(status()); i++) await wait(10); await wait(20); };
+  const done = async () => { for (let i = 0; i < 400 && /^(Saving.*|)$/.test(status()); i++) { const q = d.querySelector('dialog.ask-box [data-ask="back"]'); if (q) { asksAfterClear++; q.click(); } await wait(10); } await wait(20); }; let asksAfterClear = 0; // the question after Clear (MF-1504) is answered with Bring it back
   const saveNow = async () => { await go('#progress'); click('save-folder'); await done(); };
   await go('#progress'); click('save-folder'); await wait(60); T('FOLDER the first save asks for the folder', !!fbox() && !work.files['progress.json'], 'no question'); await pickNow(); await done(); T('FOLDER the first save goes on after the right pick', !fbox() && !!work.files['progress.json'], status());
   LS.removeItem(KEY); delete work.files['progress.json'];
@@ -371,9 +371,9 @@ vc.on('error', e => errs.push('console.error: ' + e));
   // Clear never empties the folder copy
   await go('#lesson/' + S1); note('KEEP AFTER CLEAR'); await saveNow();
   click('reset'); await wait(20);
-  T('CLEAR the question says that the next folder save brings the progress back', /next Save to course folder brings its progress back/.test(asked), asked);
+  T('CLEAR the question says that the next folder save asks about the folder copy', /next Save to course folder asks what to do with it/.test(asked), asked);
   T('CLEAR empties this browser', !noteOf(S1), 'not cleared');
-  await saveNow(); T('CLEAR then a save: the folder copy is not emptied, and it comes back', /KEEP AFTER CLEAR/.test(folder()) && noteOf(S1) === 'KEEP AFTER CLEAR', 'emptied');
+  await saveNow(); T('CLEAR then a save: it asks first, the folder copy is not emptied, and it comes back', asksAfterClear === 1 && /KEEP AFTER CLEAR/.test(folder()) && noteOf(S1) === 'KEEP AFTER CLEAR', 'emptied');
   await startHeld(); click('reset'); await wait(20); await finish();
   T('CLEAR during a save: this browser stays empty, without a common state', !noteOf(S1) && /0 lessons with notes/.test(txt()) && !prog().base && /stays cleared/.test(status()), status());
   await saveNow(); T('CLEAR during a save, then a save: the folder copy is whole', /KEEP AFTER CLEAR/.test(folder()) && noteOf(S1) === 'KEEP AFTER CLEAR', 'emptied');

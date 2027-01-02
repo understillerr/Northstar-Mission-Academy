@@ -631,7 +631,7 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         r = subprocess.run([node, os.path.join(HERE, 'app_save_check.js'), L.COURSE], capture_output=True, text=True, timeout=170)
         self.assertEqual(r.returncode, 0, '\n'.join(x for x in r.stdout.splitlines() if not x.startswith('PASS')) + r.stderr[-2000:])
         self.assertRegex(r.stdout, r'(?m)^(\d+) of \1 pass')
-        self.assertGreaterEqual(r.stdout.count('PASS '), 110, 'a saving test was removed')
+        self.assertGreaterEqual(r.stdout.count('PASS '), 128, 'a saving test was removed')
 
     def test_14d_export_check(self):
         """January 1, 2027 (MF-122 to MF-125): no key, password or claim the learner did not write leaves in a portfolio
@@ -674,7 +674,7 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
             self.assertEqual(m['overview'], 'Lessons/%s/00_Module_overview.html' % f)
             self.assertTrue(os.path.isdir(os.path.join(L.COURSE, 'Lessons', f)), f)
         top = sorted(os.listdir(work))
-        extra = sorted(set(top) - set(folders) - {'README.md', 'templates', 'progress.json', 'progress.previous.json'})
+        extra = sorted(x for x in set(top) - set(folders) - {'README.md', 'templates', 'progress.json', 'progress.previous.json'} if not x.startswith('progress.before-clear-'))
         self.assertEqual(extra, [], 'not a module folder: %s' % extra)
         self.assertEqual(sorted(set(folders) - set(top)), [], 'module without a hand-in folder')
         man = json.loads(self.read_course('App/Verification/SHA256_Manifest.json'))
@@ -684,6 +684,8 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         for f in folders:
             text = self.read_course('My_Work/%s/00_HAND_IN_HERE.txt' % f).decode('utf-8')
             self.assertNotIn('\u2014', text)
+            self.assertNotIn('never deletes or overwrites', text, 'MF-50: the app does write two pages there')
+            self.assertIn('the app keeps your version', text)
         legacy = [r for r, _, fs in os.walk(work) for x in fs if x == 'practice-answers.md' or '02_Study' in r]
         self.assertEqual(legacy, [], 'legacy My_Work layout is back')
 

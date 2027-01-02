@@ -2,7 +2,8 @@
 
 Read this before adding a field to what the app saves. The code is in `App/app.js`. A new field needs one line in each of
 these places: `cleanX` (what is accepted), `copyProgress` (or the next click drops it), `fieldsOf` or the joining part of
-`mergeCopies`, `topOrder`, and `partsText` with `readRecord` when Release 13 and older do not know it.
+`mergeCopies`, `topOrder`, and `LATE_FIELDS` with `lateText`, because older copies do not know it (see "Parts a copy does
+not know").
 
 The record is stored in the browser under `northstar-progress-v4` and in `My_Work\progress.json`. Its version stays 4.
 Fields are only added, and every added field may be missing.
@@ -21,7 +22,9 @@ Fields are only added, and every added field may be missing.
 | `cards.<slug>.<term>` | `box`, `due`, `on`. Reserved for flashcards (MF-94): no page writes it yet | the later answer |
 | `modules.<n>.aside` | module set aside with "I already know this module" (`on`: when, `off`: when it was undone) | the later mark counts |
 | `settings`, `kept` | display (`theme`, `text`), track (`track`) and whether Module 0 is left out of it (`m0`: `out` or `in`), hours a week for the time estimates (`pace`: 1 to 60); texts kept from another copy | by place |
-| `base` | the common state after the last folder save | stays in this browser |
+| `base` | the common state after the last folder save; `m` is the hash of `more` at that time | stays in this browser |
+| `more` | in memory only: what `cleanProgress` left out. Never written under this name | joined; two different texts are both kept |
+| `by`, `places`, `m` | in files and under `nma-progress-v4-late` only: the release that wrote the text (`r` orders releases; a working copy is the release plus 0.5), how far its places were moved, and the hash of what that copy did not know | not merged |
 
 ## Answers
 
@@ -74,8 +77,49 @@ The key also lists the scores and attempts (`old`), as the second copy does: whe
 nothing comes back. Same limit as for answers: when an older copy cleared a record without any score or attempt, a module set
 aside comes back as set aside.
 
+## Parts a copy does not know (MF-38, January 2, 2027)
+
+`cleanProgress` no longer drops anything. What it does not accept (an unknown lesson, field or section, a value that is
+damaged or over a limit) goes to `progress.more`, in the shape of the record itself (`leftOut`). No page reads it. Exports
+and `progress.json` have it back in its place (`natural`). When a place has a value of its own by now, the text under `more`
+goes to `kept` (`settle`). Progress & backup lists these parts and offers them as a file.
+
+The copies up to January 1, 2027 drop what they do not know, and the one between Release 13 and that day also loses `base`
+over it. So the main browser record holds only what those copies know. Everything else, `more` and the fields in
+`LATE_FIELDS`, stands under `nma-progress-v4-late` as `{ by, places, old, r }`. `r` has the shape of the record. `old` tells a
+Clear from a change, as for the second copy. Only when the browser has no room for the key does it all stand in the record.
+
+A record whose `by` or `places` is newer than this copy is shown but not written (`newerThan`, `hold` in boot). The learner
+can export it, or choose to change it here all the same. The folder save leaves a newer `progress.json` alone. Copies from
+before January 2, 2027 do not look at the stamp.
+
+## Records the app cannot read (MF-51)
+
+Text under the main key that is damaged, has another version or is something else is copied to
+`northstar-progress-unreadable-<time>` before anything is written, together with the other three keys. The same text is
+copied once, and a copy is never replaced. If there is no room, nothing is written until the learner has downloaded the
+text. A record with a higher version is not overwritten either, until the learner says so.
+
+## The course folder
+
+- The first save after Clear asks whether the old `progress.json` comes back (MF-1504, key `nma-cleared`). Starting over
+  keeps it as `progress.before-clear-<date>.json`.
+- The pages in the hand-in folders carry a check in their first line (`pageSeal`). A page that the learner changed is never
+  replaced: the app writes its own beside it, with `.from-app` in the name (MF-50). A page without the check counts as the
+  app's own only when it is, letter for letter, what the app would have written for the state before. So the first save
+  after an update can keep a page that nobody changed. Nothing is lost by that.
+- Every folder is tried, and the message names the ones that failed (MF-1508). A file that the app made for a write that
+  then failed is removed again (MF-1507).
+
 ## Places
 
-Hand-in boxes, tables, write-up steps and rubric lines are stored by number. `tools/build/app_places.js` compares them with
-`build/saved_places.json`, and test_app.py fails when one moves. Storing them under fixed names is not done yet (MF-48,
-steps 2 to 5).
+Hand-in boxes, tables, write-up steps and rubric lines are stored by number, and a lesson's work by the lesson's name.
+`tools/build/app_places.js` compares them with `build/saved_places.json`, and test_app.py fails when one moves. Accepting a
+change with `--write` adds the moves to that list, each with a number `n`. The build puts them into `course-v3.js`
+(`places`), and the app takes the learner's work along (`movePlaces`): notes, boxes, tables, answers, cards, kept texts and the
+common state. A text whose place is gone goes to `kept`. Each stored text says with `places` how far it was moved, so nothing
+moves twice. After a move the late key is written last, for the same reason. The numbers stay the storage format: older
+copies read it, and a list of moves is enough to follow a change (the choice made for MF-48, steps 2 to 5).
+
+Known limit: a copy up to January 1, 2027 that opens the record after a move shows the texts under its own old numbers, and
+what is typed there stays under the wrong box. Read_Me_First.txt tells learners to put the old copy away.

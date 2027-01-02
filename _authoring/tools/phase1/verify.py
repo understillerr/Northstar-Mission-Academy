@@ -78,14 +78,14 @@ bad_m = [k for k, v in man.items() if not os.path.exists(k) or hashlib.sha256(op
 check('manifest verifies (%d files)' % len(man), not bad_m, bad_m[:5])
 unlisted = [os.path.relpath(os.path.join(r, f)).replace(os.sep, '/') for r, _, fs in package_walk() for f in fs]
 unlisted = [u for u in unlisted if u not in man and u != 'App/Verification/SHA256_Manifest.json' and not u.startswith('App/Local/') and not u.startswith('_authoring/')]
-# Learner files (Phase 3 S3): only My_Work/progress.json, the copy the last save replaced (progress.previous.json) and files inside one of the module hand-in folders,
+# Learner files (Phase 3 S3): only My_Work/progress.json, the copy the last save replaced (progress.previous.json), the one kept when the learner started over after Clear (progress.before-clear-<date>.json) and files inside one of the module hand-in folders,
 # which are the module folder names of Lessons as listed in course-v3.js. Replaces the legacy name patterns.
 cv3 = open('App/course-v3.js', encoding='utf-8', newline='').read()
 assert cv3.startswith('const COURSE_V3 = ') and cv3.endswith(';\r\n')
 hand_in = sorted(m['overview'].split('/')[1] for p in json.loads(cv3[len('const COURSE_V3 = '):-3])['parts'] for m in p['modules'])
 no_dir = [h for h in hand_in if not os.path.isdir('My_Work/' + h)]
 check('My_Work has one hand-in folder per module (%d)' % len(hand_in), len(hand_in) == 32 and len(set(hand_in)) == 32 and not no_dir, no_dir[:5])
-learner = [u for u in unlisted if u in ('My_Work/progress.json', 'My_Work/progress.previous.json') or (u.count('/') >= 2 and u.split('/')[0] == 'My_Work' and u.split('/')[1] in hand_in)]
+learner = [u for u in unlisted if u in ('My_Work/progress.json', 'My_Work/progress.previous.json') or re.fullmatch(r'My_Work/progress\.before-clear-\d{4}-\d\d-\d\d(-\d+)?\.json', u) or (u.count('/') >= 2 and u.split('/')[0] == 'My_Work' and u.split('/')[1] in hand_in)]
 check('only learner files are outside the manifest', len(unlisted) == len(learner), sorted(set(unlisted) - set(learner))[:5])
 
 # 6 (legacy 525 flashcards CSV) was replaced in Phase 3 S2b by the glossary check in section 7.

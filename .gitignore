@@ -4,6 +4,7 @@ Thumbs.db
 # Personal progress (folder templates stay tracked)
 My_Work/progress.json
 My_Work/progress.previous.json
+My_Work/progress.before-clear-*.json
 
 # Scratch, backups and generated lab output (stay on disk, not in git)
 _authoring/_to_delete/

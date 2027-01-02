@@ -13,6 +13,12 @@
   // would come back at their next folder save. Exports and the folder file hold them in the record. Not named northstar-...: older copies offer such keys under "Download old progress".
   const ASIDE_KEY = 'nma-progress-v4-aside';
   const PARTS_KEY = 'northstar-progress-v4-parts'; // copy of the parts that Release 13 and older do not know, see readRecord
+  // Everything else that Release 13 and the copies up to January 1, 2027 do not know stands under a third key, see lateText.
+  const LATE_KEY = 'nma-progress-v4-late';
+  // A record this copy cannot read is copied to this name plus the time before anything is written (MF-51). It starts with
+  // northstar-, so "Download old progress" of every copy offers it too.
+  const UNREAD_KEY = 'northstar-progress-unreadable-';
+  const CLEARED_KEY = 'nma-cleared'; // when Clear was pressed; gone after the next save to the course folder
   const MAX_ANSWER = 2000;            // characters of a written answer (a self-check box)
   const MAX_SHORT = 300;              // characters of any other typed answer
   const MAX_NOTE = 3000;              // characters per lesson note (worst case for 191 lessons stays under the cap)
@@ -225,6 +231,27 @@
     const hi = cleanHandin(v.handin); if (hi) out.handin = hi;
     const wu = cleanWriteup(v.writeup); if (wu) out.writeup = wu;
     const as = cleanAside(v.aside); if (as) out.aside = as;
+    const ex = cleanScore(v.extra); if (ex) out.extra = ex;   // the questions of the module test on optional lessons (MF-144)
+    const wk = cleanWork(v.work); if (wk) out.work = wk;
+    return Object.keys(out).length ? out : null;
+  }
+  // What belongs to one Mission attempt (MF-1503, MF-101): work = { <attempt>: { handin, tables, check } }. <attempt> is the
+  // attempt's start time and seed, or draft while none was started. handin and tables are the boxes and tables of an earlier
+  // attempt: those of the latest one stay in module.handin and module.tables. check: what the learner typed about the checker.
+  const WORK_RE = /^(draft|\d{4}-\d{2}-\d{2}T[0-9:.]+Z_(null|\d+))$/;
+  const MAX_CHECK = 300;
+  function attemptKey(x) { return x ? x.started + '_' + x.seed : 'draft'; }
+  function cleanWork(v) {
+    if (!isObj(v)) return null;
+    const out = {};
+    Object.keys(v).sort().forEach(function (k) {
+      if (!WORK_RE.test(k) || !isObj(v[k])) return;
+      const w = {}, h = cleanHandin(v[k].handin), tb = cleanTables(v[k].tables), c = v[k].check;
+      if (h) w.handin = h;
+      if (tb) w.tables = tb;
+      if (typeof c === 'string' && c.trim() && c.length <= MAX_CHECK) w.check = c;
+      if (Object.keys(w).length) out[k] = w;
+    });
     return Object.keys(out).length ? out : null;
   }
   // "I already know this module" (January 1, 2027, MF-67): aside = { on: when it was set aside, off: when that was undone }.
@@ -323,8 +350,10 @@
     if (st) out.settings = st;
     return topOrder(out);
   }
-  // Other versions give an empty record; unknown slugs or module numbers, wrong types and out-of-range values are dropped.
+  // Other versions give an empty record (boot keeps such a text, see notReadable). Unknown slugs or module numbers, wrong types
+  // and out-of-range values are left out of every view and kept under more, see leftOut (MF-38).
   function cleanProgress(raw, idx) {
+    if (isObj(raw) && isObj(raw.more)) { raw = fill(raw, raw.more); delete raw.more; } // a record in memory, written out as it is
     const out = emptyProgress();
     if (!isObj(raw) || raw.version !== 4 || !isObj(raw.lessons)) return out;
     for (const slug of Object.keys(raw.lessons)) {
@@ -357,7 +386,180 @@
     if (st && Object.keys(st).length) out.settings = st;
     // The common state counts only when the record was read whole: a part dropped above (a lesson this copy does not
     // have, a damaged field) would look like a deletion at the next folder save.
-    const bs = cleanBase(raw.base); if (bs && readWhole(raw, out)) out.base = bs;
+    const more = leftOut(raw, out), bs = cleanBase(raw.base);
+    if (bs && (more ? bs.m === hashOf(more) : readWhole(raw, out))) out.base = bs;
+    if (more) out.more = more;
+    return out;
+  }
+  // ---- Parts of a record that this copy does not know (MF-38). progress.more holds what cleanProgress left out, in the shape
+  // of the record itself: lessons, fields and sections of a newer copy, and values that are damaged or over a limit here. No
+  // view reads it. Every text that leaves the app (store, export, folder file) has it back in its place (natural).
+  const ABOUT = ['version', 'base', 'saves', 'parts', 'by', 'm', 'course', 'places']; // about the record, not in it
+  const ATTEMPTS_AT = /^modules\|[^|]*\|mission\|attempts$/;   // the one list: here as { <attempt>: what was left out of it }
+  function keysOf(o) { return Object.keys(o).filter(function (k) { return k !== '__proto__'; }); }
+  function byAttempt(list) { const o = {}; (Array.isArray(list) ? list : []).forEach(function (x) { if (isObj(x) && typeof x.started === 'string') o[attemptKey(x)] = x; }); return o; }
+  function leftOut(raw, clean) { const r = Object.assign({}, raw); ABOUT.forEach(function (k) { delete r[k]; }); return restOf(r, clean, '') || null; }
+  function restOf(r, c, path) {
+    if (ATTEMPTS_AT.test(path)) { r = Array.isArray(r) ? byAttempt(r) : r; c = byAttempt(c); }
+    else if (c === undefined && /^modules\|[^|]*(\|mission)?$/.test(path) && isObj(r) && isObj(path.indexOf('|mission') < 0 ? r.mission : r)) c = {};
+    if (c === undefined) return r;
+    if (!isObj(r) || !isObj(c)) return canon(r) === canon(c) ? undefined : r;
+    const out = {};
+    keysOf(r).forEach(function (k) {
+      if (path === 'kept' && isObj(r[k]) && own(c, hashOf([r[k].place, r[k].text]))) return; // there under its right key
+      const x = restOf(r[k], own(c, k) ? c[k] : undefined, path ? path + '|' + k : k);
+      if (x !== undefined) out[k] = x;
+    });
+    return Object.keys(out).length ? out : undefined;
+  }
+  // p with everything of m that p has no value for. p is never changed in place.
+  function fill(p, m, path) {
+    const at = path || '', out = Object.assign({}, p);
+    keysOf(m).forEach(function (k) {
+      const here = at ? at + '|' + k : k, x = own(p, k) ? p[k] : undefined;
+      if (ATTEMPTS_AT.test(here) && isObj(m[k])) {
+        const have = byAttempt(x), list = (Array.isArray(x) ? x : []).map(function (a) { const y = isObj(a) ? m[k][attemptKey(a)] : null; return isObj(y) ? Object.assign({}, y, a) : a; });
+        keysOf(m[k]).forEach(function (n) { if (!own(have, n) && isObj(m[k][n]) && typeof m[k][n].started === 'string') list.push(m[k][n]); });
+        if (list.length) out[k] = list;
+      } else if (x === undefined) out[k] = isObj(m[k]) && /^modules(\||$)/.test(here) ? fill({}, m[k], here) : m[k];
+      else if (isObj(x) && isObj(m[k])) out[k] = fill(x, m[k], here);
+    });
+    return out;
+  }
+  // The record as it goes into a text: what this copy does not know is back in its place, and the common state is not in it.
+  function natural(p) {
+    const out = Object.assign({}, p);
+    delete out.base; delete out.more;
+    return p.more ? fill(out, p.more) : out;
+  }
+  // The place (see fieldsOf) of a path in the record: lessons|x|notes is lesson|x|notes, and writeup|f|title is writeup|title.
+  function pathPlace(path) { return path.replace(/^(lesson|module|capstone|answer)s\|/, '$1|').replace('|writeup|f|', '|writeup|'); }
+  // A value that gives way to another one in its place: its text goes to kept, so nothing the learner wrote is dropped.
+  function keepAway(p, path, v, all) {
+    const place = pathPlace(path), yes = all || isTextPlace(place) || isAnswerPlace(place);
+    const s = typeof v === 'string' ? (yes && !isIso(v) && !DATE_RE.test(v) ? v : '') : !isObj(v) && !Array.isArray(v) ? '' : typeof v.t === 'string' ? v.t
+      : Array.isArray(v.h) && Array.isArray(v.r) && v.r.every(Array.isArray) ? tableText(v.h, v.r) : yes ? JSON.stringify(v, null, 1) : '';
+    if (!s.trim()) return;
+    const at = place.slice(0, 200);
+    p.kept = Object.assign({}, p.kept);
+    p.kept[hashOf([at, s])] = { place: at, text: s, date: new Date().toISOString().slice(0, 10) };
+  }
+  // After a change or a merge: what stands under more at a place that has a value of its own by now leaves more.
+  function settle(p) {
+    if (!p.more) return p;
+    const out = copyProgress(p);
+    const walk = function (m, have, path) {
+      const o = {};
+      keysOf(m).forEach(function (k) {
+        const here = path ? path + '|' + k : k, x = own(have, k) ? have[k] : undefined;
+        if (x === undefined || ATTEMPTS_AT.test(here)) { o[k] = m[k]; return; }
+        if (isObj(x) && isObj(m[k]) && !/\|tables\|[^|]*$/.test(here) && !/^answers\|[^|]*\|/.test(here)) { const y = walk(m[k], x, here); if (y) o[k] = y; return; }
+        if (canon(x) !== canon(m[k])) keepAway(out, here, m[k], false);
+      });
+      return Object.keys(o).length ? o : null;
+    };
+    out.more = walk(p.more, p, '');
+    if (!out.more) delete out.more;
+    return topOrder(out);
+  }
+  // The unknown parts of two copies. Of two different values this browser's stays; a text of the other one goes to kept.
+  function joinMore(out, a, b) {
+    if (!a || !b) return a || b;
+    const walk = function (x, y, path) {
+      const o = Object.assign({}, x);
+      keysOf(y).forEach(function (k) {
+        const here = path ? path + '|' + k : k;
+        if (!own(x, k)) o[k] = y[k];
+        else if (isObj(x[k]) && isObj(y[k])) o[k] = walk(x[k], y[k], here);
+        else if (canon(x[k]) !== canon(y[k])) keepAway(out, here, y[k], true);
+      });
+      return o;
+    };
+    return walk(a, b, '');
+  }
+  // What a learner can be told about them, one line for each lesson, module or section.
+  function moreList(idx, p) {
+    const out = [], m = p.more || {}, word = { lessons: 'lesson', modules: 'module', checkpoints: 'checkpoint', capstones: 'capstone', answers: 'answers for', cards: 'flashcards for' };
+    keysOf(m).forEach(function (g) {
+      if (!own(word, g) || !isObj(m[g])) { out.push('section ' + g); return; }
+      keysOf(m[g]).forEach(function (k) {
+        out.push((own(idx.bySlug, k) ? 'Lesson ' + idx.bySlug[k].number : word[g] + ' ' + k) + (isObj(m[g][k]) && /^(lessons|modules)$/.test(g) ? ': ' + keysOf(m[g][k]).slice(0, 4).join(', ') : ''));
+      });
+    });
+    return out;
+  }
+  // Which release wrote a record (MF-38, step 2). r orders them: Release 13 is 13, the working copy after it 13.5.
+  function stampOf(C) {
+    const r = (C && C.release) || {}, n = /(\d+)/.exec(r.name || '');
+    return n ? { r: Number(n[1]) + (r.working_copy ? 0.5 : 0), name: (r.working_copy ? 'a working copy after ' : '') + r.name } : null;
+  }
+  // '' when this copy may write the record, otherwise the name of the newer copy that wrote it.
+  function newerThan(idx, by, places) {
+    const mine = stampOf(idx.C);
+    if (isObj(by) && typeof by.r === 'number' && mine && by.r > mine.r) return typeof by.name === 'string' && by.name.trim() ? by.name.slice(0, 60) : 'a newer release';
+    return Number.isInteger(places) && places > placesNow(idx.C) ? 'a newer copy' : '';
+  }
+  // Why a stored text or a file is no record this copy can read: '' (it is one), 'damaged', 'newer', 'older' or 'other' (MF-51, MF-1506).
+  function notReadable(text) {
+    let v;
+    try { v = JSON.parse(text); } catch (e) { return /^\s*\{/.test(String(text)) ? 'damaged' : 'other'; }
+    if (!isObj(v)) return 'other';
+    if (typeof v.version === 'number' && v.version > 4) return 'newer';
+    if (v.version === 4) return isObj(v.lessons) ? '' : 'damaged';
+    return typeof v.version === 'number' || /^northstar/.test(String(v.format)) ? 'older' : 'other';
+  }
+  // ---- Places that moved (MF-48). Hand-in boxes, tables, write-up steps and rubric lines are stored by number, and a lesson's
+  // work by the lesson's name. When the course moves or renames one, build/saved_places.json gets a move with the next number n,
+  // and the build puts the list into C.places = { n, moves: [{ n, from, to }] }. A text says with places how far it was moved
+  // already. to null: the place is gone, and its text goes to kept.
+  function placesNow(C) { return (C && C.places && C.places.n) || 0; }
+  function placeKey(name) { // 'mission 0, hand-in box 2' is module|0|handin|1; 'lesson x' is lesson|x
+    const m = /^(lesson|mission|capstone) ([^,]+)(?:, (?:(hand-in box|table) (\d+)|write-up ((?:step|rubric)\d+)))?$/.exec(String(name));
+    if (!m) return null;
+    const at = (m[1] === 'mission' ? 'module' : m[1]) + '|' + m[2];
+    return m[3] ? at + '|' + (m[3] === 'table' ? 'tables' : 'handin') + '|' + (Number(m[4]) - 1) : m[5] ? at + '|writeup|' + m[5] : m[1] === 'lesson' ? at : null;
+  }
+  function movePlaces(v, idx, done) { // v: a parsed record, or a part of one. Returns v itself when nothing has to move
+    const at = Number.isInteger(v.places) ? v.places : done || 0, now = placesNow(idx.C);
+    for (let n = at + 1; n <= now; n++) v = moveOnce(v, idx.C.places.moves.filter(function (x) { return x.n === n; }));
+    return v;
+  }
+  function moveOnce(v, moves) {
+    const P = {}, L = {}, out = Object.assign({}, v), away = { kept: isObj(v.kept) ? v.kept : {} };
+    moves.forEach(function (x) { const a = placeKey(x.from), b = x.to === null ? null : placeKey(x.to); if (!a) return; if (/^lesson\|[^|]*$/.test(a)) { if (b) L[a.slice(7)] = b.slice(7); } else P[a] = b; });
+    const name = function (s) { return own(L, s) ? L[s] : s; };
+    const sub = function (o, at) { // one numbered group: every key to its new number at once
+      if (!isObj(o)) return o;
+      const r = {};
+      keysOf(o).forEach(function (k) {
+        const p = at + '|' + k, to = own(P, p) ? P[p] : p, k2 = to === null ? null : to.split('|').pop();
+        if (to === null || own(r, k2)) keepAway(away, p, o[k], true); else r[k2] = o[k];
+      });
+      return r;
+    };
+    const change = function (o, names, f) { if (!isObj(o)) return o; const r = {}; keysOf(o).forEach(function (k) { const k2 = names ? name(k) : k; r[k2] = f && isObj(o[k]) ? f(Object.assign({}, o[k]), k2) : o[k]; }); return r; };
+    const writeup = function (x, at) { if (isObj(x.writeup) && isObj(x.writeup.f)) x.writeup = Object.assign({}, x.writeup, { f: sub(x.writeup.f, at + '|writeup') }); return x; };
+    // a lesson's tables are named by its new name, when one move renames the lesson too
+    if (v.lessons) out.lessons = change(v.lessons, true, function (x, s) { if (x.tables) x.tables = sub(x.tables, 'lesson|' + s + '|tables'); return x; });
+    if (v.modules) out.modules = change(v.modules, false, function (x, n) {
+      const at = 'module|' + n;
+      if (x.handin) x.handin = sub(x.handin, at + '|handin');
+      if (x.tables) x.tables = sub(x.tables, at + '|tables');
+      if (x.work) x.work = change(x.work, false, function (w) { if (w.handin) w.handin = sub(w.handin, at + '|handin'); if (w.tables) w.tables = sub(w.tables, at + '|tables'); return w; });
+      return writeup(x, at);
+    });
+    if (v.capstones) out.capstones = change(v.capstones, false, function (x, n) { return writeup(x, 'capstone|' + n); });
+    ['answers', 'cards'].forEach(function (g) { if (v[g]) out[g] = change(v[g], true, null); });
+    const place = function (p) { // a place as the common state and kept texts name it
+      const a = p.split('|'), w = a[2] === 'work' ? a[3] : null;
+      if (a[0] === 'lesson' || a[0] === 'answer') a[1] = name(a[1]);
+      const q = (w !== null ? a.slice(0, 2).concat(a.slice(4)) : a).join('|'), to = own(P, q) ? P[q] : q;
+      return to === null ? null : w === null ? to : to.split('|').slice(0, 2).concat(['work', w], to.split('|').slice(2)).join('|');
+    };
+    if (isObj(v.base) && isObj(v.base.f)) { const f = {}; Object.keys(v.base.f).forEach(function (k) { const p = place(k); if (p !== null) f[p] = v.base.f[k]; }); out.base = Object.assign({}, v.base, { f: f }); }
+    if (Array.isArray(v.gone)) out.gone = v.gone.map(function (k) { return place(String(k)); }).filter(Boolean);
+    if (Array.isArray(v.old)) out.old = v.old.map(function (k) { const a = String(k).split('|'); return a.length === 2 ? 'score|' + name(a[1]) : k; });
+    if (Object.keys(away.kept).length) { out.kept = {}; Object.keys(away.kept).forEach(function (k) { const x = away.kept[k], p = isObj(x) && typeof x.place === 'string' && own(v.kept || {}, k) ? place(x.place) : null; out.kept[k] = p ? Object.assign({}, x, { place: p }) : x; }); }
     return out;
   }
   function mergeScore(a, b) {
@@ -423,6 +625,7 @@
     const f = {};
     for (const k of Object.keys(v.f)) { if (typeof v.f[k] !== 'string') return null; f[k] = v.f[k]; }
     const out = { id: v.id, f: f };
+    if (typeof v.m === 'string') out.m = v.m; // the hash of more at that save: the same parts left out again are no deletion
     if (typeof v.t === 'string') out.t = v.t; // see saveProgressToFolder
     return out;
   }
@@ -439,11 +642,12 @@
   function withoutBase(p) { const out = Object.assign({}, p); delete out.base; return out; }
   function readWhole(raw, clean) { // did cleaning keep everything? base and saves are about the record, not in it
     const r = Object.assign({}, raw), c = Object.assign({}, clean);
-    delete r.base; delete r.saves; delete r.parts; delete c.base;
+    ABOUT.slice(1).forEach(function (k) { delete r[k]; }); delete c.base; delete c.more;
     return canon(r) === canon(c);
   }
   function inOrder(o, keys) { const out = {}; keys.concat(Object.keys(o).sort()).forEach(function (k) { if (own(o, k)) out[k] = o[k]; }); return out; }
-  function topOrder(p) { return inOrder(p, ['version', 'lessons', 'modules', 'checkpoints', 'capstones', 'portfolio', 'answers', 'cards', 'kept', 'settings', 'base']); }
+  const MODULE_ORDER = ['test', 'mission', 'tables', 'handin', 'writeup', 'aside', 'extra', 'work'];
+  function topOrder(p) { return inOrder(p, ['version', 'lessons', 'modules', 'checkpoints', 'capstones', 'portfolio', 'answers', 'cards', 'kept', 'settings', 'base', 'more']); }
   // Every part that is merged by its place, as { place: value }. Scores, Mission attempts, dates and cards are always joined, so they are not here.
   function fieldsOf(p) {
     const f = {};
@@ -455,7 +659,8 @@
       if (l.notes) f[at + '|notes'] = l.notes;
       each(at + '|tables', l.tables);
     });
-    Object.keys(p.modules || {}).forEach(function (n) { const m = p.modules[n], at = 'module|' + n; each(at + '|tables', m.tables); each(at + '|handin', m.handin); writeup(at, m.writeup); });
+    Object.keys(p.modules || {}).forEach(function (n) { const m = p.modules[n], at = 'module|' + n; each(at + '|tables', m.tables); each(at + '|handin', m.handin); writeup(at, m.writeup);
+      Object.keys(m.work || {}).forEach(function (k) { const w = m.work[k], to = at + '|work|' + k; each(to + '|handin', w.handin); each(to + '|tables', w.tables); if (w.check) f[to + '|check'] = w.check; }); });
     Object.keys(p.capstones || {}).forEach(function (n) { writeup('capstone|' + n, p.capstones[n].writeup); });
     each('portfolio', p.portfolio); each('settings', p.settings);
     Object.keys(p.answers || {}).forEach(function (sc) { each('answer|' + sc, p.answers[sc]); });
@@ -470,12 +675,13 @@
     if (a.length === 2) { group[a[1]] = v; return; }
     const it = sub(group, a[1]);
     if (a[0] === 'answer') { it[a[2]] = v; return; }
+    if (a[2] === 'work') { const w = sub(sub(it, 'work'), a[3]); if (a.length === 5) w[a[4]] = v; else sub(w, a[4])[a[5]] = v; return; }
     if (a[2] === 'ready') sub(it, 'writeup').ready = v;
     else if (a[2] === 'writeup') sub(sub(it, 'writeup'), 'f')[a[3]] = v;
     else if (a.length === 3) it[a[2]] = v;
     else sub(it, a[2])[a[3]] = v;
   }
-  function isTextPlace(place) { return /^(lesson|module|capstone)\|[^|]*\|(notes|tables|handin|writeup)(\||$)|^portfolio\|/.test(place); }
+  function isTextPlace(place) { return /^(lesson|module|capstone)\|[^|]*\|(notes|tables|handin|writeup|work)(\||$)|^portfolio\|/.test(place); }
   function isAnswerPlace(place) { return place.indexOf('answer|') === 0; }
   function written(v) { return !!v && typeof v.t === 'string' && v.t.trim() !== ''; }
   function plainText(v) { return typeof v === 'string' ? v : typeof v.t === 'string' ? v.t : typeof v.v === 'string' ? v.v : tableText(v.h, v.r); }
@@ -507,6 +713,13 @@
       news[list || 'differ'].push(place);
       if (text && value['kept|' + k] === undefined) extra[k] = { place: place, text: text, date: today };
     };
+    const heldByAttempt = function (k, y) {
+      const p = k.split('|');
+      return p[0] === 'module' && p.length === 4 && /^(handin|tables)$/.test(p[2]) && [a, b].some(function (c) {
+        const w = ((c.modules || {})[p[1]] || {}).work || {};
+        return Object.keys(w).some(function (n) { const x = (w[n][p[2]] || {})[p[3]]; return x !== undefined && canon(x) === canon(y); });
+      });
+    };
     const later = []; // kept only after the loop, so a copy that is already listed is not listed twice
     Object.keys(Object.assign({}, fa, fb)).sort().forEach(function (k) {
       const x = fa[k], y = fb[k], hx = x === undefined ? '' : hashOf(x), hy = y === undefined ? '' : hashOf(y), answer = isAnswerPlace(k), text = answer ? written(x) || written(y) : isTextPlace(k);
@@ -525,6 +738,7 @@
         return;
       }
       if (y === undefined) { value[k] = x; return; }
+      if (x === undefined && heldByAttempt(k, y)) return; // it stands with the earlier attempt it was handed in with (MF-1503)
       if (x === undefined) { take(text ? 'filled' : null); if (/^lesson\|[^|]*\|read$/.test(k)) news.reads++; return; }
       if (answer && sameAnswer(x, y, stay)) { if (sameAnswer(x, y, stay) === y) take(null); else value[k] = x; return; }
       value[k] = x;
@@ -555,7 +769,7 @@
     both('lessons').forEach(function (s) { put('lessons', s, 'quiz', mergeScore(at(a, 'lessons', s).quiz, at(b, 'lessons', s).quiz)); });
     both('modules').forEach(function (n) {
       const x = at(a, 'modules', n), y = at(b, 'modules', n);
-      put('modules', n, 'test', mergeScore(x.test, y.test)); put('modules', n, 'mission', mergeAttempts(x, y)); put('modules', n, 'aside', mergeAside(x.aside, y.aside));
+      put('modules', n, 'test', mergeScore(x.test, y.test)); put('modules', n, 'mission', mergeAttempts(x, y)); put('modules', n, 'aside', mergeAside(x.aside, y.aside)); put('modules', n, 'extra', mergeScore(x.extra, y.extra));
     });
     both('checkpoints').sort().forEach(function (k) { (out.checkpoints = out.checkpoints || {})[k] = mergeScore((a.checkpoints || {})[k], (b.checkpoints || {})[k]); });
     both('lessons').forEach(function (s) { // the day a lesson was first marked read
@@ -571,11 +785,15 @@
     // the key order cleanProgress gives
     out.lessons = inOrder(out.lessons, []); out.modules = inOrder(out.modules, []);
     Object.keys(out.lessons).forEach(function (s) { out.lessons[s] = inOrder(out.lessons[s], ['read', 'readOn', 'quiz', 'notes', 'tables']); });
-    Object.keys(out.modules).forEach(function (n) { out.modules[n] = inOrder(out.modules[n], ['test', 'mission', 'tables', 'handin', 'writeup', 'aside']); });
+    Object.keys(out.modules).forEach(function (n) { out.modules[n] = inOrder(out.modules[n], MODULE_ORDER); });
     if (out.portfolio) out.portfolio = inOrder(out.portfolio, ['name', 'about']);
     if (out.kept) out.kept = inOrder(out.kept, []);
     if (out.settings) out.settings = inOrder(out.settings, ['theme', 'text', 'track', 'm0', 'pace']);
-    return Object.assign({ progress: topOrder(idx ? fillScores(idx, out) : out) }, news);
+    const more = joinMore(out, a.more, b.more); if (more) out.more = more;
+    const end = settle(idx ? fillScores(idx, out) : out);
+    // The unknown parts are all here, so the common state still holds: it says so of the parts as they are now.
+    if (end.base) { end.base = Object.assign({}, end.base); if (end.more) end.base.m = hashOf(end.more); else delete end.base.m; }
+    return Object.assign({ progress: topOrder(end) }, news);
   }
   function mergeProgress(a, b, idx) { return mergeCopies(a, b, null, false, idx).progress; }
   // Two copies answered the same block and both changed it (or nobody knows): the choices and short answers come from one of
@@ -621,6 +839,7 @@
     const cap = p[0] === 'capstone' && own(idx.byWriteup || {}, 'c' + p[1]), nr = Number(p[3]) + 1;
     const at = l ? 'Lesson ' + l.number : m ? m.mission.title : p[0] === 'capstone' ? 'Capstone ' + p[1] : p[0] === 'portfolio' ? 'Portfolio' : p.slice(0, 2).join(' ');
     const what = p[2] === 'notes' ? 'notes' : p[2] === 'tables' ? 'table ' + nr : p[2] === 'handin' ? 'hand-in box ' + nr : p[2] === 'writeup' ? 'write-up, ' + p[3] : p[0] === 'portfolio' ? p[1] : '';
+    if (m && p[2] === 'work') return { text: at + ', ' + (p[3] === 'draft' ? 'before the first attempt' : 'attempt started ' + dayOf(p[3].split('_')[0])) + ', ' + (p[4] === 'check' ? 'checker result' : (p[4] === 'tables' ? 'table ' : 'hand-in box ') + (Number(p[5]) + 1)), route: 'mission/' + p[1] };
     const route = l ? 'lesson/' + p[1] : m ? (p[2] === 'writeup' ? 'writeup/' : 'mission/') + p[1] : cap ? 'writeup/c' + p[1] : p[0] === 'portfolio' ? 'portfolio' : null;
     return { text: at + (what ? ', ' + what : ''), route: route };
   }
@@ -666,6 +885,7 @@
     if (p.cards) out.cards = Object.assign({}, p.cards);
     if (p.kept) out.kept = Object.assign({}, p.kept);
     if (p.settings) out.settings = Object.assign({}, p.settings);
+    if (p.more) out.more = p.more; // never changed in place either
     if (p.base) out.base = p.base; // never changed in place; losing it here would bring deleted text back at the next save
     return out;
   }
@@ -894,8 +1114,8 @@
       'table{border-collapse:collapse;margin:.4em 0 1.4em}th,td{border:1px solid #9aa7b4;padding:.35em .6em;text-align:left;vertical-align:top}' +
       'th{background:#e8eef4}h3{margin:1.6em 0 .2em}.mw-sub{margin:.6em 0 0;font-weight:600}.notes{white-space:pre-wrap;background:#f4f7fa;border-left:3px solid #5ea9dd;padding:.6em .9em}' +
       '.t{margin:.8em 0 0;color:#55626f;font-size:.9em}.small{color:#55626f;font-size:.9em}</style></head><body>\n<h1>' + title + '</h1>\n' +
-      '<p class="small">Written by Save to course folder in the course app. This page is rewritten on every save, so change your entries in the app; ' +
-      'the app\'s own record is My_Work\\progress.json.</p>\n' + body + '\n</body></html>\n';
+      '<p class="small">Written by Save to course folder in the course app. Change your entries in the app and save again. If you change this file itself, the app keeps your version and writes its own beside it. ' +
+      'The app\'s own record is My_Work\\progress.json.</p>\n' + body + '\n</body></html>\n';
   }
   function attemptsOf(progress, n) { const m = (progress.modules || {})[n]; return (m && m.mission && m.mission.attempts) || []; }
   function startAttempt(progress, n, seed, startedIso) {
@@ -933,16 +1153,29 @@
   function handInFolder(m) { return m.overview.split('/')[1]; }
   // The common state (base) belongs to this browser's record only: no export and no file carries it.
   // The file Export makes: the progress plus the release it came from (MF-261). Import and older copies ignore the extra field.
-  function exportFile(p, C) { return JSON.stringify(Object.assign({}, withoutBase(p), C && C.release ? { course: C.release.label } : {}), null, 2) + '\n'; }
-  function exportProgress(p) { return JSON.stringify(withoutBase(p), null, 2) + '\n'; }
+  function exportFile(p, C) { return JSON.stringify(Object.assign({}, natural(p), aboutText(p, C), C && C.release ? { course: C.release.label } : {}), null, 2) + '\n'; }
+  function exportProgress(p, C) { return JSON.stringify(Object.assign({}, natural(p), C ? aboutText(p, C) : {}), null, 2) + '\n'; } // with C for a file
+  // by: the release that wrote the text. places: how far its box and table numbers were moved (movePlaces). m: the hash of
+  // what that copy did not know itself, so that the next one sees that nothing was cut.
+  function aboutText(p, C) {
+    const by = stampOf(C), n = placesNow(C);
+    return Object.assign(by ? { by: by } : {}, n ? { places: n } : {}, p.more ? { m: hashOf(p.more) } : {});
+  }
+  const FILE_ERROR = { // each says what the file is and what to do next (MF-1506)
+    empty: 'That file is empty.',
+    damaged: 'That file is a progress file, but it is damaged: a part of it is missing. Try an older backup, or progress.previous.json in My_Work.',
+    newer: 'That file comes from a newer copy of the course than this one. Import it there.',
+    older: 'That file holds records of the old app (before version 4), which this app cannot read. Keep it: nothing in it was changed.',
+    other: 'That file is not a progress file of this course. Pick the file that Export progress file made, or progress.json in My_Work.'
+  };
   function importProgress(text, idx) {
     if (typeof text !== 'string' || utf8Length(text) > MAX_PROGRESS_BYTES) return { error: 'That file is too large to be a progress backup.' };
-    let raw;
-    try { raw = JSON.parse(text); } catch (e) { return { error: 'That file is not valid JSON.' }; }
-    if (!isObj(raw) || raw.version !== 4 || !isObj(raw.lessons)) return { error: 'That file is not a version 4 progress backup (old app backups are not read here; they stay in the file you downloaded).' };
-    const p = withoutBase(cleanProgress(raw, idx));
-    // whole: nothing in the file was dropped. saves: the folder saves this file grew from (only progress.json has them).
-    return { progress: p, whole: readWhole(raw, p), saves: Array.isArray(raw.saves) ? raw.saves.filter(isSaveId).slice(-MAX_SAVES) : [] };
+    const why = text.trim() ? notReadable(text) : 'empty';
+    if (why) return { error: FILE_ERROR[why], kind: why };
+    const raw = movePlaces(JSON.parse(text), idx, 0), p = withoutBase(cleanProgress(raw, idx));
+    // whole: nothing in the file was left out, or only what the copy that wrote it had left out too. newer: see newerThan.
+    // saves: the folder saves this file grew from (only progress.json has them).
+    return { progress: p, whole: p.more ? raw.m === hashOf(p.more) : readWhole(raw, p), newer: newerThan(idx, raw.by, raw.places), saves: Array.isArray(raw.saves) ? raw.saves.filter(isSaveId).slice(-MAX_SAVES) : [] };
   }
   // Release 13 and older read the same browser record (every copy opened as a file does), drop what they do not know and
   // store the rest at the next click. So the newer parts are kept a second time under PARTS_KEY, and the record this app
@@ -954,13 +1187,31 @@
     return !!p.answers || !!p.cards || Object.keys(p.lessons).some(function (k) { return s(p.lessons[k].quiz) || p.lessons[k].readOn; }) || Object.keys(p.checkpoints || {}).some(function (k) { return s(p.checkpoints[k]); }) ||
       Object.keys(p.modules || {}).some(function (n) { return s(p.modules[n].test) || attemptsOf(p, n).some(lastMark); });
   }
-  function recordText(p, whole) { // whole: with the modules set aside in it, when there is no room for their own key
+  // whole: with the modules set aside in it, when there is no room for their own key. late: the same for LATE_KEY. places: see movePlaces.
+  function recordText(p, whole, late, places) {
     let out = p;
-    if (!whole && asideText(p)) {
-      out = Object.assign({}, p, { modules: {} });
-      Object.keys(p.modules).forEach(function (n) { const m = Object.assign({}, p.modules[n]); delete m.aside; if (Object.keys(m).length) out.modules[n] = m; });
+    if (!late && p.more) { out = Object.assign({}, p); delete out.more; }
+    const drop = (whole ? [] : ['aside']).concat(late ? [] : LATE_FIELDS);
+    if (Object.keys(p.modules || {}).some(function (n) { return drop.some(function (k) { return own(p.modules[n], k); }); })) {
+      out = Object.assign({}, out, { modules: {} });
+      Object.keys(p.modules).forEach(function (n) { const m = Object.assign({}, p.modules[n]); drop.forEach(function (k) { delete m[k]; }); if (Object.keys(m).length) out.modules[n] = m; });
     }
-    return JSON.stringify(hasParts(p) ? Object.assign({}, out, { parts: 1 }) : out);
+    if (late) { out = natural(out); if (p.base) out.base = p.base; }
+    return JSON.stringify(Object.assign({}, out, hasParts(p) ? { parts: 1 } : {}, places ? { places: places } : {}));
+  }
+  // What only copies from January 1, 2027 on know, in the shape of the record (r), with the release that wrote it (by) and the
+  // scores and attempts (old), as in the second copy. A new field of a module goes into LATE_FIELDS.
+  const LATE_FIELDS = ['extra', 'work'];
+  // keep: the stamp of a newer copy, when the learner chose to change its record here. It stays, so that the next page asks again.
+  function lateText(p, C, keep) {
+    const known = {}, about = aboutText(p, C), mods = {};
+    if (keep && keep.by) about.by = keep.by;
+    if (keep && keep.places) about.places = keep.places;
+    Object.keys(p.modules || {}).forEach(function (n) { LATE_FIELDS.forEach(function (k) { if (p.modules[n][k]) (mods[n] = mods[n] || {})[k] = p.modules[n][k]; }); });
+    if (Object.keys(mods).length) known.modules = mods;
+    const both = function (x, y) { const o = Object.assign({}, x); keysOf(y).forEach(function (k) { if (!own(x, k)) o[k] = y[k]; else if (isObj(x[k]) && isObj(y[k])) o[k] = both(x[k], y[k]); }); return o; };
+    delete about.m;
+    return JSON.stringify(Object.assign(about, { old: scorePlaces(p), r: p.more ? both(known, p.more) : known }));
   }
   function scorePlaces(p) {
     const out = [];
@@ -968,7 +1219,7 @@
     Object.keys(p.modules || {}).forEach(function (n) { if (p.modules[n].test) out.push('score|' + n); if (attemptsOf(p, n).length) out.push('score|mission|' + n); });
     return out.concat(Object.keys(p.checkpoints || {}).map(function (k) { return 'score|checkpoint|' + k; }));
   }
-  function partsText(p) { // '' when there is nothing to keep
+  function partsText(p, places) { // '' when there is nothing to keep
     if (!hasParts(p)) return '';
     const out = emptyProgress();
     const score = function (group, k, name, s) { if (s && (s.on || s.firstOn)) (out[group][k] = out[group][k] || {})[name] = s; };
@@ -983,6 +1234,7 @@
     if (p.answers) out.answers = p.answers;
     if (p.cards) out.cards = p.cards;
     out.old = scorePlaces(p);
+    if (places) out.places = places;
     if (p.base) { const f = fieldsOf(p); out.base = p.base; out.gone = Object.keys(p.base.f).filter(function (k) { return !own(f, k); }); }
     return JSON.stringify(out);
   }
@@ -992,7 +1244,33 @@
     return Object.keys(m).length ? JSON.stringify({ old: scorePlaces(p), modules: m }) : '';
   }
   // The stored record, with what older copies do not know. For a module set aside the later mark counts, so an undo stays an undo.
-  function readRecord(raw, parts, idx, aside) { // throws when raw is not JSON
+  function readRecord(raw, parts, idx, aside, late) { // throws when raw is not JSON
+    let l = null, v = JSON.parse(raw || 'null'), two = parts;
+    try { l = JSON.parse(late || 'null'); } catch (e) { /* not ours */ }
+    if (!isObj(l)) l = null;
+    if (isObj(v) && placesNow(idx.C)) { // each of the texts says how far its numbers were moved (MF-48)
+      const at = (l && l.places) || 0;
+      v = movePlaces(v, idx, at);
+      try { const x = JSON.parse(parts || 'null'); if (isObj(x)) two = JSON.stringify(movePlaces(x, idx, at)); } catch (e) { /* not ours */ }
+      if (l && isObj(l.r)) l = Object.assign({}, l, { r: movePlaces(l.r, idx, at), old: movePlaces({ old: l.old }, idx, at).old });
+    }
+    const back = isObj(v) && !!l && isObj(l.r) && !clearedSince(v, l.old, idx);
+    if (back) v = fill(v, l.r);
+    const p = readAsided(JSON.stringify(v), two, idx, aside);
+    // Without that key its texts are not here, and that must not look like a deletion.
+    if (!back && p.base && Object.keys(p.base.f).some(function (k) { return LATE_PLACE.test(k); })) {
+      const f = {};
+      Object.keys(p.base.f).forEach(function (k) { if (!LATE_PLACE.test(k)) f[k] = p.base.f[k]; });
+      p.base = Object.assign({}, p.base, { f: f });
+    }
+    return p;
+  }
+  const LATE_PLACE = /^module\|[^|]*\|work\|/;
+  function clearedSince(v, old, idx) { // none of the scores and attempts listed beside the record is in it any more
+    const now = scorePlaces(cleanProgress(v, idx)), was = Array.isArray(old) ? old.map(String) : [];
+    return was.length > 0 && !was.some(function (k) { return now.indexOf(k) >= 0; });
+  }
+  function readAsided(raw, parts, idx, aside) {
     const p = readParted(raw, parts, idx);
     let a = null;
     try { a = JSON.parse(aside || 'null'); } catch (e) { /* not ours */ }
@@ -1041,6 +1319,18 @@
     return topOrder(p);
   }
   // Every northstar-* key the OLD app left in this browser, values untouched, so nothing is lost when legacy goes.
+  function unreadList(storage) { // the records kept under UNREAD_KEY, oldest first
+    const out = [];
+    for (let i = 0; i < storage.length; i++) {
+      const k = storage.key(i);
+      if (!k || k.indexOf(UNREAD_KEY) !== 0) continue;
+      const text = storage.getItem(k);
+      let v = null;
+      try { v = JSON.parse(text); } catch (e) { /* listed all the same */ }
+      out.push({ key: k, kept: v && isIso(v.kept) ? v.kept : '', why: v ? v.why : 'other', size: text.length, data: v && v.data, text: text });
+    }
+    return out.sort(function (a, b) { return a.key < b.key ? -1 : 1; });
+  }
   function oldProgressDump(storage, nowIso) {
     const names = [];
     for (let i = 0; i < storage.length; i++) { const k = storage.key(i); if (k && k.indexOf('northstar-') === 0 && k !== PROGRESS_KEY && k !== PARTS_KEY) names.push(k); }
@@ -1057,17 +1347,23 @@
       return { handle: h, text: await f.text() };
     } catch (e) { if (e && e.name === 'NotFoundError') return null; throw e; }
   }
+  // A file made for a write that then failed: the empty rest is removed, or it would pass for a file that is there (MF-1507).
+  async function dropEmpty(dir, name, handle) {
+    try { if ((await handle.getFile()).size === 0) await dir.removeEntry(name); } catch (e) { /* it stays, and an empty file counts as none */ }
+  }
   async function safeWrite(dir, name, text, baseline, locks) {
     if (!locks || !locks.request) throw Error('Safe saving needs a current Edge or Chrome (Web Locks). Your progress is still in this browser.');
     return locks.request('northstar-file:My_Work/' + name, async function () {
       const cur = await readText(dir, name);
       if ((cur ? cur.text : null) !== baseline) throw Error(name + ' changed while saving. Nothing was written; save again.');
       const handle = cur ? cur.handle : await dir.getFileHandle(name, { create: true });
-      const w = await handle.createWritable({ mode: 'exclusive' });
+      const made = !cur;
+      let w;
+      try { w = await handle.createWritable({ mode: 'exclusive' }); } catch (e) { if (made) await dropEmpty(dir, name, handle); throw e; }
       try {
         if ((await (await handle.getFile()).text()) !== (baseline === null ? '' : baseline)) throw Error(name + ' changed while saving. Nothing was written; save again.');
         await w.write(text); await w.close();
-      } catch (e) { try { await w.abort(); } catch (ignore) { /* already closed */ } throw e; }
+      } catch (e) { try { await w.abort(); } catch (ignore) { /* already closed */ } if (made) await dropEmpty(dir, name, handle); throw e; }
       if ((await (await handle.getFile()).text()) !== text) throw Error(name + ' could not be verified after saving. Export a backup file as well.');
       return text;
     });
@@ -1080,14 +1376,24 @@
   // work = the My_Work directory handle. Merges an existing progress.json first (mergeCopies says how), writes it, then the
   // readable pages in the hand-in folders. The file that is replaced stays beside it as progress.previous.json.
   // Returns the record as written, with its new base. A failure after progress.json was written is not thrown but
-  // returned as problem: the folder has the record by then, so the browser must remember that common state.
-  async function saveProgressToFolder(work, progress, idx, locks) {
-    const cur = await readText(work, 'progress.json'), had = !!cur && cur.text.trim() !== ''; // an interrupted first save leaves an empty file
+  // returned as problem: the folder has the record by then, so the browser must remember that common state. Each hand-in
+  // folder is tried, and failed names the files that could not be written (MF-1508).
+  // opt.replace: the learner cleared the progress and wants to start over (MF-1504): nothing of the file comes back, and the
+  // file is kept under a dated name first.
+  async function saveProgressToFolder(work, progress, idx, locks, opt) {
+    const cur = await readText(work, 'progress.json'), full = !!cur && cur.text.trim() !== ''; // an interrupted first save leaves an empty file
+    const had = full && !(opt && opt.replace);
+    let aside = '';
+    if (full && !had) {
+      if (notReadable(cur.text) === 'newer' || importProgress(cur.text, idx).newer) throw Error(newerFile(importProgress(cur.text, idx).newer || 'a newer copy'));
+      for (let i = 1; !aside; i++) { const n = CLEARED_FILE + new Date().toISOString().slice(0, 10) + (i > 1 ? '-' + i : '') + '.json', x = await readText(work, n); if (!x || x.text === cur.text) { aside = n; if (!x) await safeWrite(work, n, cur.text, null, locks); } }
+    }
     let r = { progress: withoutBase(progress), differ: [], full: [], longer: [], filled: [], back: [], reads: 0 }, before = null;
     let saves = progress.base ? [progress.base.id] : [], same = false, seen, prev = null;
     if (had) {
       const f = importProgress(cur.text, idx);
-      if (f.error) throw Error('My_Work\\progress.json is not a progress file from this app (' + f.error + ') Move or rename it, then save again.');
+      if (f.error) throw Error('My_Work\\progress.json is not a progress file that this app can read, so it was left alone. ' + f.error + ' Move or rename it, then save again.');
+      if (f.newer) throw Error(newerFile(f.newer));
       before = f.progress;
       // A file with parts this copy cannot read counts too when it is, letter for letter, the file the base was taken from.
       seen = f.whole ? undefined : hashOf(cur.text);
@@ -1105,35 +1411,66 @@
     if (!same) {
       seen = undefined;
       saves = saves.concat([newSaveId(r.progress)]).slice(-MAX_SAVES);
-      const text = exportProgress(Object.assign({}, r.progress, { saves: saves })), size = utf8Length(text);
+      const text = exportProgress(Object.assign({}, r.progress, { saves: saves }), idx.C), size = utf8Length(text);
       if (size > MAX_PROGRESS_BYTES) throw Error('your progress' + (had ? ' and the copy in the folder together are ' : ' is ') + size + ' bytes, over the limit of ' + MAX_PROGRESS_BYTES + '. Nothing was written. Export a backup file, then shorten long texts or remove texts listed on this page.');
       if (had) {
         if (!prev || prev.text !== cur.text) await safeWrite(work, PREVIOUS_FILE, cur.text, prev ? prev.text : null, locks);
       }
       await safeWrite(work, 'progress.json', text, cur ? cur.text : null, locks);
     }
-    const saved = topOrder(Object.assign({}, r.progress, { base: Object.assign({ id: saves[saves.length - 1], f: hashesOf(r.progress) }, seen ? { t: seen } : {}) }));
-    let pages = 0, handins = 0, problem = '';
+    const saved = topOrder(Object.assign({}, r.progress, { base: Object.assign({ id: saves[saves.length - 1], f: hashesOf(r.progress) }, seen ? { t: seen } : {}, r.progress.more ? { m: hashOf(r.progress.more) } : {}) }));
+    let pages = 0, handins = 0;
+    const failed = [], edited = [];
     // What the pages in the folders may still show: the state before this save, and the one before that when its pages failed.
     const olds = before ? [before] : [];
     const older = prev && importProgress(prev.text, idx);
     if (older && !older.error) olds.push(older.progress);
-    const writePage = async function (dir, name, text, was, empty) {
+    // Only a page that is still as the app wrote it is replaced. One the learner changed stays, and the app's text goes into a
+    // second file beside it (MF-50).
+    const writePage = async function (dir, name, text, was, empty, at) {
       if (!text && !was.some(Boolean)) return 0;
-      const old = await readText(dir, name);
-      if (text) { if (!old || old.text !== text) await safeWrite(dir, name, text, old ? old.text : null, locks); return 1; }
-      // Everything in it was emptied: the page must not go on showing the old text. Only a file exactly as the app wrote it is replaced.
-      if (old && was.indexOf(old.text) >= 0) await safeWrite(dir, name, empty(), old.text, locks);
-      return 0;
-    };
-    try {
-      for (const m of idx.modules) {
-        const dir = await work.getDirectoryHandle(handInFolder(m), { create: true });
-        pages += await writePage(dir, WORK_PAGE, moduleWorkPage(idx, saved, m), olds.map(function (p) { return moduleWorkPage(idx, p, m); }), function () { return moduleWorkPage(idx, saved, m, true); });
-        handins += await writePage(dir, handinFile(m), handinMarkdown(idx, saved, m), olds.map(function (p) { return handinMarkdown(idx, p, m); }), function () { return handinMarkdown(idx, saved, m, true); });
+      let old = await readText(dir, name);
+      const mine = function (x) { return !x || !x.text.trim() || pageIsOurs(x.text) || x.text === text || was.indexOf(x.text) >= 0; };
+      // Everything in it was emptied: the page must not go on showing the old text.
+      if (!text) { if (old && old.text.trim() && mine(old)) { const e = pageSeal(empty()); if (old.text !== e) await safeWrite(dir, name, e, old.text, locks); } return 0; }
+      const seal = pageSeal(text);
+      if (!mine(old)) {
+        name = fromApp(name); old = await readText(dir, name);
+        if (!mine(old)) throw Error('you changed both this file and the one the app wrote beside it, so neither was touched');
+        edited.push(at + '/' + name);
       }
-    } catch (e) { problem = String((e && e.message) || e); }
-    return Object.assign({}, r, { progress: saved, folders: idx.modules.length, unchanged: same, pages: pages, handins: handins, problem: problem });
+      if (!old || old.text !== seal) await safeWrite(dir, name, seal, old ? old.text : null, locks);
+      return 1;
+    };
+    for (const m of idx.modules) {
+      const at = handInFolder(m), tryIt = async function (name, f) { try { return await f(); } catch (e) { failed.push(at + (name ? '/' + name : '') + ' (' + String((e && e.message) || e).replace(/[.\s]+$/, '') + ')'); return 0; } };
+      await tryIt('', async function () {
+        const dir = await work.getDirectoryHandle(at, { create: true });
+        pages += await tryIt(WORK_PAGE, function () { return writePage(dir, WORK_PAGE, moduleWorkPage(idx, saved, m), olds.map(function (p) { return moduleWorkPage(idx, p, m); }), function () { return moduleWorkPage(idx, saved, m, true); }, at); });
+        handins += await tryIt(handinFile(m), function () { return writePage(dir, handinFile(m), handinMarkdown(idx, saved, m), olds.map(function (p) { return handinMarkdown(idx, p, m); }), function () { return handinMarkdown(idx, saved, m, true); }, at); });
+      });
+    }
+    const problem = failed.slice(0, 5).join('; ') + (failed.length > 5 ? '; and ' + (failed.length - 5) + ' more' : '');
+    return Object.assign({}, r, { progress: saved, folders: idx.modules.length - failed.filter(function (x) { return x.indexOf('/') < 0; }).length, unchanged: same, pages: pages, handins: handins, problem: problem, failed: failed, edited: edited, aside: aside });
+  }
+  function newerFile(name) { return 'My_Work\\progress.json was written by ' + name + ', which is newer than this copy of the course. Nothing was written, so nothing in it gets lost. Save from the newer copy, or use Export progress file here and import it there.'; }
+  const CLEARED_FILE = 'progress.before-clear-'; // plus the date: the progress.json that was replaced after Clear
+  // The first line of a page the app writes holds a short name for the rest of it. When the two no longer fit, the learner has
+  // changed the page, and it is theirs. Git on Windows turns every line end into CR LF: no change.
+  const PAGE_MARK = /<!-- Written by Save to course folder in the course app\.[^\n]*?\[check ([0-9a-f]{16})\] -->\n/;
+  function pageSeal(text) {
+    const line = '<!-- Written by Save to course folder in the course app. Change this file if you like: the app then keeps your version and writes its own beside it. [check ' + textId(text) + '] -->\n', top = /^<!DOCTYPE html>\n/.exec(text);
+    return top ? top[0] + line + text.slice(top[0].length) : line + text;
+  }
+  function pageIsOurs(old) { const t = String(old).replace(/^\ufeff/, '').replace(/\r\n/g, '\n'), m = PAGE_MARK.exec(t); return !!m && textId(t.replace(PAGE_MARK, '')) === m[1]; }
+  function fromApp(name) { return name.replace(/(\.[a-z]+)$/, '.from-app$1'); }
+  // What the folder holds, before the first save after Clear: null, or how many lessons are read in it (MF-1504).
+  async function folderLook(work, idx) {
+    const cur = await readText(work, 'progress.json');
+    if (!cur || !cur.text.trim()) return null;
+    const f = importProgress(cur.text, idx);
+    if (f.error || canon(Object.assign({}, f.progress, { settings: undefined })) === canon(emptyProgress())) return null;
+    return { lessons: Object.keys(f.progress.lessons).filter(function (s) { return f.progress.lessons[s].read; }).length };
   }
   async function myWorkDir(root) {
     if (root.name === 'My_Work') return root;
@@ -1417,7 +1754,7 @@
   function setTestScore(progress, n, value, nowIso) {
     const out = copyProgress(progress), cur = Object.assign({}, out.modules[n] || {});
     cur.test = nextScore(cur.test, value, nowIso);
-    out.modules[n] = inOrder(cur, ['test', 'mission', 'tables', 'handin', 'writeup', 'aside']);
+    out.modules[n] = inOrder(cur, MODULE_ORDER);
     return out;
   }
   // The questions of a lesson, a module test or a checkpoint with the keys their answers are stored under.
@@ -2360,6 +2697,7 @@
   };
 
   // ------------------------------------------------------------------ progress and backup
+  const UNREAD_WHY = { damaged: 'It is damaged: a part of it is missing.', newer: 'A newer copy of the course wrote it.', older: 'It comes from the old app, before version 4.', other: 'It is not a progress record of this course.' };
   views.progress = function (ctx) {
     const idx = ctx.idx, p = ctx.progress;
     const totalRead = idx.lessons.filter(function (l) { return isRead(p, l.slug); }).length;
@@ -2385,6 +2723,16 @@
             '<pre class="kept-text">' + esc(e.x.text) + '</pre><p class="actions"><button type="button" class="btn" data-action="kept-drop" data-target="' + esc(e.key) + '" aria-label="Remove this copy: ' + esc(e.at.text) + '">Remove this copy</button></p>';
         }).join('') + '</section>';
     }
+    const lost = ctx.ui.unread || [];
+    if (lost.length) h += '<section class="card" id="unread-records" data-open><h2>Progress this copy could not read</h2><p class="small">This browser held a record that the course could not read. Each one was kept as it was. Download it before you remove it: a newer copy of the course may read it, or someone may be able to repair it.</p>' +
+      lost.map(function (x) {
+        const on = dayOf(x.kept);
+        return '<h3>Kept on ' + esc(on) + '</h3><p>' + esc(UNREAD_WHY[x.why] || UNREAD_WHY.other) + ' ' + esc(String(Math.ceil(x.size / 1024))) + ' KB.</p><p class="actions"><button type="button" class="btn" data-action="unread-download" data-target="' + esc(x.key) + '" aria-label="Download the record kept on ' + esc(on) + '">Download</button>' +
+          '<button type="button" class="btn danger" data-action="unread-drop" data-target="' + esc(x.key) + '" aria-label="Remove the record kept on ' + esc(on) + '">Remove</button></p>';
+      }).join('') + '</section>';
+    const more = moreList(idx, p);
+    if (more.length) h += '<section class="card" id="more-parts"><h2>Saved work this copy cannot show</h2><p>A newer copy of the course wrote these parts, or this copy found them damaged or too long. They stay in your progress. Every save and export carries them along unchanged.</p><ul>' +
+      more.slice(0, 40).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + (more.length > 40 ? '<li>and ' + (more.length - 40) + ' more</li>' : '') + '</ul><p class="actions"><button type="button" class="btn" data-action="more-download">Download these parts</button></p></section>';
     h += '<section class="card" id="left" data-open><h2>What is left</h2><div data-pace-out="left">' + paceLeft(idx, p) + '</div>' +
       paceField(p) + PACE_NOTE + '</section>';
     for (const part of idx.C.parts) {
@@ -3599,8 +3947,8 @@
       if (s !== 'ours' && !may(old)) return 'edited';
       out = 'replaced';
     } else fh = await dir.getFileHandle(name, { create: true });
-    const w = await fh.createWritable();
-    try { await w.write(sealFile(text)); await w.close(); } catch (e) { try { await w.abort(); } catch (ignore) { /* closed */ } throw e; }
+    let w = null;
+    try { w = await fh.createWritable(); await w.write(sealFile(text)); await w.close(); } catch (e) { try { await w.abort(); } catch (ignore) { /* closed */ } if (out === 'written') await dropEmpty(dir, name, fh); throw e; }
     return out;
   }
   // Checks every ready write-up and every file already in the export folder, then writes the folder. Writes nothing when
@@ -3827,11 +4175,17 @@
     if (!src.A || !src.C) { doc.getElementById('content').innerHTML = '<p>The course data did not load. Check that App/academy-data.js and App/course-v3.js are present.</p>'; return; }
     const idx = buildIndex(src.C, src.A);
     const ui = { fc: { deck: 'all', i: 0, flipped: false, order: null, auto: true }, road: {}, here: null }; // road: roadmap parts and modules opened or closed; here: the module last opened
+    // hold: why nothing is written to the record now (store). 'newer': a newer copy of the course wrote it (MF-38). 'unread': this
+    // copy cannot read it and could not keep a copy of it either, and the learner has not downloaded it yet (MF-51).
+    let hold = '', unsafe = null, newerBy = null;
     let progress = emptyProgress(), seenRaw = null; // seenRaw: the stored text that progress was last read from or written to
     let saving = null;                              // while a folder save runs: { start: the record it began with, cleared }
     function rawStored() { try { return win.localStorage.getItem(PROGRESS_KEY); } catch (e) { return seenRaw; } }
     let partsRaw = null;                            // the text stored under PARTS_KEY
     let asideRaw = null;                            // the text stored under ASIDE_KEY
+    let lateRaw = null;                             // the text stored under LATE_KEY
+    function stored(k) { try { return win.localStorage.getItem(k); } catch (e) { return null; } }
+    function readLate(raw) { lateRaw = raw === null ? null : stored(LATE_KEY); return lateRaw; }
     // Without a record the key counts for nothing, but it is not deleted here: another window may have written it just now, as the
     // first part of its first save. Clear deletes it, and so does the next save here.
     function readAside(raw) { try { asideRaw = raw === null ? null : win.localStorage.getItem(ASIDE_KEY); } catch (e) { asideRaw = null; } return asideRaw; }
@@ -3839,9 +4193,67 @@
       try { if (raw === null) win.localStorage.removeItem(PARTS_KEY); partsRaw = win.localStorage.getItem(PARTS_KEY); } catch (e) { partsRaw = null; }
       return partsRaw;
     }
-    seenRaw = rawStored();
-    try { progress = fillScores(idx, readRecord(seenRaw, readParts(seenRaw), idx, readAside(seenRaw))); } catch (e) { progress = emptyProgress(); }
     const content = doc.getElementById('content'), status = doc.getElementById('status');
+    // Messages that stay until the learner closes them or what they say is over, above the page (MF-51, MF-53, MF-38).
+    // notes: { key: { text, buttons: [[label, action, data-target]], close } }
+    const notes = {};
+    let noteBar = null, noteHtml = '';
+    function notice(key, x) {
+      if (x) notes[key] = x; else delete notes[key];
+      const html = Object.keys(notes).map(function (k) {
+        const n = notes[k];
+        return '<div class="notice" data-notice="' + esc(k) + '"><p>' + esc(n.text) + '</p><p class="actions">' + n.buttons.map(function (b, i) { return '<button type="button" class="btn' + (i ? '' : ' primary') + '" data-action="' + b[1] + '"' + (b[2] ? ' data-target="' + esc(b[2]) + '"' : '') + '>' + esc(b[0]) + '</button>'; }).join('') +
+          (n.close ? '<button type="button" class="btn" data-action="notice-close" data-target="' + esc(k) + '">Close this message</button>' : '') + '</p></div>';
+      }).join('');
+      if (html === noteHtml || !content.parentNode || !content.parentNode.insertBefore) return;
+      if (!noteBar) {
+        noteBar = doc.createElement('div'); noteBar.id = 'notices'; noteBar.setAttribute('role', 'alert');
+        content.parentNode.insertBefore(noteBar, content);
+      }
+      const had = noteBar.contains(doc.activeElement);
+      noteBar.innerHTML = noteHtml = html;
+      if (had) { const b = noteBar.querySelector('button'); if (b) b.focus({ preventScroll: true }); else focusPage(); }
+    }
+    Object.defineProperty(ui, 'unread', { get: function () { try { return unreadList(win.localStorage); } catch (e) { return []; } } });
+    // A record this copy cannot read is kept under a name of its own before anything is written. An earlier one is never replaced.
+    function keepUnread(raw, why) {
+      const data = {}, now = new Date().toISOString();
+      [PARTS_KEY, ASIDE_KEY, LATE_KEY].forEach(function (k) { const v = stored(k); if (v !== null) data[k] = v; });
+      data[PROGRESS_KEY] = raw;
+      const same = ui.unread.filter(function (x) { return canon(x.data) === canon(data); })[0];
+      const text = JSON.stringify({ format: 'northstar-unreadable-progress', kept: now, why: why, data: data });
+      let key = same ? same.key : '';
+      if (!key) {
+        key = UNREAD_KEY + now;
+        while (stored(key) !== null) key += 'x';
+        try { win.localStorage.setItem(key, text); if (win.localStorage.getItem(key) !== text) key = ''; } catch (e) { key = ''; }
+      }
+      unsafe = key ? null : text;
+      if (!key) hold = 'unread';
+      if (why === 'newer') { hold = hold || 'newer'; newerBy = null; }
+      const what = 'This browser holds a progress record that this copy of the course cannot read. ' + UNREAD_WHY[why] + ' ';
+      if (!key) notice('unread', { text: what + 'There was no room to keep a second copy of it, so nothing you do here is saved until you download it.', buttons: [['Download the old record', 'unread-download']] });
+      else if (why === 'newer') notice('unread', { text: what + 'It is unchanged and was copied as well. Open the newer copy of the course to go on with it. Nothing you do here is saved.', buttons: [['Download the record', 'unread-download', key], ['Start a new record here anyway', 'change-anyway']] });
+      else notice('unread', { text: what + 'It was kept, and the course starts empty. You can download it now, or later on Progress & backup.', buttons: [['Download the old record', 'unread-download', key]], close: true });
+    }
+    // A record from a newer copy of the course is shown, but not written: this copy may not know everything in it (MF-38).
+    function checkNewer(raw) {
+      let v = null, l = null;
+      try { v = JSON.parse(raw); l = JSON.parse(lateRaw); } catch (e) { /* no such record */ }
+      const by = l && l.by, at = Math.max((l && l.places) || 0, (v && v.places) || 0), name = raw === null ? '' : newerThan(idx, by, at);
+      if (!name) { if (hold === 'newer') { hold = ''; notice('newer', null); } newerBy = null; return; }
+      if (newerBy && newerBy.go) return; // the learner chose to change it here
+      hold = 'newer'; newerBy = { by: by, places: at };
+      notice('newer', { text: 'Your progress was last saved by ' + name + ', which is newer than this copy of the course. You can read everything here, but nothing you change is saved, so nothing gets lost. Go on in the newer copy.', buttons: [['Export progress file', 'export'], ['Change it here anyway', 'change-anyway']] });
+    }
+    seenRaw = rawStored();
+    try { win.localStorage.getItem(PROGRESS_KEY); } catch (e) { notice('storage', { text: 'This browser does not let the course read or write its storage, so nothing you do here is kept. Allow site data for this page, or open the course in another browser.', buttons: [['Export progress file', 'export']], close: true }); }
+    { const why = seenRaw === null ? '' : notReadable(seenRaw);
+      if (why) keepUnread(seenRaw, why);
+      else {
+        try { progress = fillScores(idx, readRecord(seenRaw, readParts(seenRaw), idx, readAside(seenRaw), readLate(seenRaw))); } catch (e) { progress = emptyProgress(); keepUnread(seenRaw, 'damaged'); }
+        checkNewer(seenRaw);
+      } }
     const foot = doc.querySelector && doc.querySelector('footer');   // which copy of the course this is, on every page (MF-261)
     if (foot && src.C.release) { const v = doc.createElement('span'); v.className = 'which-copy'; v.textContent = ' This copy: ' + src.C.release.label + '.'; foot.appendChild(v); }
     let lastHash = null;
@@ -3957,11 +4369,15 @@
     // Accessibility pass (December 11, 2026): the message shows at the bottom of the screen (app.css .status) and
     // clears itself after a while, so it never stays over the page. role="status" still reads it to screen readers.
     let sayTimer = null;
-    function say(msg) {
+    function say(msg, kind) { // kind 'error': it says so in words, has its own color and stays until it is closed (MF-53)
+      const bad = kind === 'error' && !!msg;
+      if (bad && status.textContent === 'Error: ' + msg) return; // not read out again at every key
       // ui.full (store): the second copy of the answers did not fit. The warning stays beside every message until it does.
-      status.textContent = ui.full ? (msg ? msg + ' ' : '') + 'This browser\'s storage is almost full. Your work is stored, but save it to the course folder now, and do not open an older copy of the course in this browser.' : msg;
+      status.textContent = ui.full ? (msg ? msg + ' ' : '') + 'This browser\'s storage is almost full. Your work is stored, but save it to the course folder now, and do not open an older copy of the course in this browser.' : (bad ? 'Error: ' : '') + msg;
+      if (status.classList) status.classList.toggle('bad', bad);
+      if (bad && status.appendChild) { const x = doc.createElement('button'); x.type = 'button'; x.className = 'say-close'; x.setAttribute('aria-label', 'Close this message'); x.setAttribute('data-action', 'say-close'); status.appendChild(x); }
       if (sayTimer) clearTimeout(sayTimer);
-      sayTimer = msg && !ui.full ? setTimeout(function () { status.textContent = ''; sayTimer = null; }, 7000) : null;
+      sayTimer = msg && !ui.full && !bad ? setTimeout(function () { status.textContent = ''; sayTimer = null; }, 7000) : null;
       if (sayTimer && sayTimer.unref) sayTimer.unref(); // node (test_app) only: never holds the test run open
     }
     function reducedMotion() { return !!(win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches); }
@@ -4018,7 +4434,10 @@
     }
     function readStored(raw) { // the record another window stored; null: it was cleared there
       let next = null;
-      try { next = readRecord(raw, readParts(raw), idx, readAside(raw)); } catch (e) { return false; }
+      const why = raw === null ? '' : notReadable(raw);
+      if (why) { keepUnread(raw, why); seenRaw = raw; return false; } // what is on this page stays
+      try { next = readRecord(raw, readParts(raw), idx, readAside(raw), readLate(raw)); } catch (e) { keepUnread(raw, 'damaged'); seenRaw = raw; return false; }
+      checkNewer(raw);
       // An older copy of the app clears by storing an empty record without the common state.
       const none = canon(emptyProgress());
       if (saving && (raw === null || (!next.base && canon(next) === none && canon(withoutBase(saving.start)) !== none))) saving.cleared = true;
@@ -4026,10 +4445,25 @@
       return true;
     }
     function store() {
+      if (hold) { say(hold === 'newer' ? 'Not saved: a newer copy of the course wrote this progress. See the message at the top of the page.' : 'Not saved: download the old record first. See the message at the top of the page.', 'error'); return false; }
+      const ok = storeNow();
+      notice('refused', ok ? null : { text: 'This browser refuses to save your progress. What you changed since the last save is only on this page, and it is gone when you close it. Export a progress file now.', buttons: [['Export progress file', 'export']] });
+      return ok;
+    }
+    function storeNow() {
+      const places = placesNow(idx.C), wasLate = lateRaw;
+      const late = newerBy ? lateText(progress, idx.C, newerBy) : lateText(progress, idx.C);
+      let lateApart = true;
+      const putLate = function () { try { if (late !== lateRaw) win.localStorage.setItem(LATE_KEY, late); lateRaw = late; } catch (e) { lateApart = false; } };
+      // After places moved (movePlaces) this key comes last: until then it says how far the other two were moved.
+      const moving = places > 0 && !(wasLate && wasLate.indexOf('"places":' + places) >= 0);
+      if (!moving) putLate();
       const aside = asideText(progress) || null;
       let apart = true; // this key first: the other windows read both when the record changes
       try { if (aside === null) win.localStorage.removeItem(ASIDE_KEY); else if (aside !== asideRaw) win.localStorage.setItem(ASIDE_KEY, aside); asideRaw = aside; } catch (e) { apart = false; asideRaw = null; }
-      const raw = recordText(progress, !apart), put = function () { win.localStorage.setItem(PROGRESS_KEY, raw); seenRaw = raw; };
+      const at = newerBy ? Math.max(places, newerBy.places) : places;
+      let raw = recordText(progress, !apart, !lateApart, at);
+      const put = function () { win.localStorage.setItem(PROGRESS_KEY, raw); seenRaw = raw; };
       try {
         // The second copy of the answers never takes the room the record itself needs.
         try { put(); } catch (e) {
@@ -4037,11 +4471,13 @@
           try { put(); } catch (e2) { if (partsRaw !== null) win.localStorage.setItem(PARTS_KEY, partsRaw); throw e2; }
           partsRaw = null;
         }
-        const parts = partsText(progress) || null;
+        if (moving) { putLate(); if (!lateApart) { raw = recordText(progress, !apart, true, at); put(); } }
+        if (!lateApart) { win.localStorage.removeItem(LATE_KEY); lateRaw = null; } // it stands in the record itself now
+        const parts = partsText(progress, at) || null;
         try { if (parts === null) win.localStorage.removeItem(PARTS_KEY); else if (parts !== partsRaw) win.localStorage.setItem(PARTS_KEY, parts); partsRaw = parts; } catch (e) { partsRaw = null; if (!ui.full) { ui.full = true; say(''); } return true; }
         ui.full = false;
         return true;
-      } catch (e) { say('This browser refused to save progress. Export a backup file instead.'); return false; }
+      } catch (e) { say('This browser refused to save your progress. Use Export progress file instead.', 'error'); return false; }
     }
     // Fill-in tables: read a table back from the page, save it, and the four buttons.
     function cellText(c) { return String(c.innerText !== undefined ? c.innerText : c.textContent).replace(/\r/g, '').replace(/\n+$/, ''); }
@@ -4059,7 +4495,7 @@
     }
     function saveTbl(t) {
       const next = setTable(progress, t.scope, t.k, t.h, t.rows);
-      if (!next) { say('This page\'s tables are full (' + MAX_TABLE_TEXT + ' characters, ' + MAX_TABLE_ROWS + ' rows a table). Shorten an entry or use your notes.'); return false; }
+      if (!next) { say('This page\'s tables are full (' + MAX_TABLE_TEXT + ' characters, ' + MAX_TABLE_ROWS + ' rows a table). Shorten an entry or use your notes.', 'error'); return false; }
       progress = next;
       return store();
     }
@@ -4074,7 +4510,9 @@
       ui.tbl = ui.tbl || {};
       if (a === 'tbl-reset') {
         if (win.confirm && !win.confirm('Clear your entries in this table and show the lesson\'s version again?')) return;
-        progress = setTable(progress, t.scope, t.k, null, null); store(); delete ui.tbl[t.id]; say('Table cleared.'); render(true); return;
+        progress = setTable(progress, t.scope, t.k, null, null); delete ui.tbl[t.id];
+        if (store()) say('Table cleared.');
+        render(true); return;
       }
       if (a === 'tbl-add') t.rows.push(t.h.map(function () { return ''; }));
       if (a === 'tbl-del') { if (t.rows.length < 2) { say('A table keeps at least one row.'); return; } t.rows.pop(); }
@@ -4331,6 +4769,29 @@
       folderBox.querySelector('[data-pick]').focus({ preventScroll: true }); folderBox.scrollTop = 0; // the reason stays in view
     }
     function cancelFolder() { if (saving) saving.canceled = true; closeFolderBox(); say('Save canceled. Your progress is unchanged.'); }
+    // A question with more than two answers. Resolves with the value of the pressed button, '' for Cancel and Escape.
+    function askBox(title, html, buttons) {
+      return new Promise(function (res) {
+        const d = doc.createElement('dialog'), back = doc.activeElement;
+        d.className = 'ask-box'; d.setAttribute('aria-labelledby', 'ask-title');
+        d.innerHTML = '<h2 id="ask-title">' + esc(title) + '</h2>' + html + '<p class="actions">' + buttons.map(function (b, i) { return '<button type="button" class="btn' + (i ? '' : ' primary') + '" data-ask="' + esc(b[1]) + '">' + esc(b[0]) + '</button>'; }).join('') + '</p>';
+        const end = function (v) { if (d.close && d.open) d.close(); d.remove(); if (back && back.isConnected && back.focus) back.focus({ preventScroll: true }); res(v); };
+        d.addEventListener('click', function (e) { const b = e.target.closest('[data-ask]'); if (b) { e.stopPropagation(); end(b.getAttribute('data-ask')); } });
+        d.addEventListener('cancel', function (e) { e.preventDefault(); end(''); });
+        doc.body.appendChild(d);
+        if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+        d.querySelector('[data-ask]').focus({ preventScroll: true });
+      });
+    }
+    // The first save after Clear: the folder still has the old progress (MF-1504).
+    async function askAfterClear(work) {
+      const there = stored(CLEARED_KEY) === null ? null : await folderLook(work, idx);
+      if (!there) return { work: work, replace: false };
+      const way = await askBox('The course folder still has your old progress', '<p>You cleared the progress in this browser. <code>My_Work\\progress.json</code> still holds ' + plural(there.lessons, 'lesson') + ' marked read, and your texts from before.</p><p><b>Bring it back</b> joins it with what is here. <b>Start over</b> keeps the old file under another name in My_Work and saves only what is here.</p>',
+        [['Bring it back', 'back'], ['Start over', 'replace'], ['Cancel', '']]);
+      if (!way) { const e = Error('canceled'); e.name = 'AbortError'; throw e; }
+      return { work: work, replace: way === 'replace' };
+    }
     function closeFolderBox() { if (folderBox && folderBox.open) { if (folderBox.close) folderBox.close(); else folderBox.removeAttribute('open'); } }
 
     // The learner's own words to look for (MF-125). They lie under a key of their own that no export, save or "Download old
@@ -4353,29 +4814,35 @@
     // Checks the files and copies those with nothing that must go; each file's row says what happened. Returns the message.
     async function addFiles(res, files, dir) {
       const m = wuSubject(idx, res.n), sub = await dir.getDirectoryHandle(writeupFolder(m), { create: true }), added = [], kept = [];
+      let unsaved = '';
       for (const x of files) {
         const into = IMAGE_EXT.test(x.name) ? 'screenshots' : 'files';
         x.path = writeupFolder(m) + '/' + into + '/' + x.name; x.copied = false; x.no = x.why = '';
         let f = null;
         try { f = await x.handle.getFile(); } catch (e) { x.no = 'it could not be opened: close it in other programs'; kept.push(x.name + ' (could not be opened)'); continue; }
         if (f.size > 25000000) { x.no = 'it is over 25 MB'; kept.push(x.name + ' (over 25 MB)'); continue; }
-        const d = await sub.getDirectoryHandle(into, { create: true });
-        if (await hasEntry(d, x.name, 'file')) { x.no = 'a file of that name is there already'; kept.push(x.name + ' (already there)'); continue; }
+        const d = await sub.getDirectoryHandle(into, { create: true }), there = await hasEntry(d, x.name, 'file');
+        if (there && (f.size === 0 || (await (await d.getFileHandle(x.name)).getFile()).size > 0)) { /* an empty one is the rest of a copy that failed */ x.no = 'a file of that name is there already'; kept.push(x.name + ' (already there)'); continue; }
         const c = await checkFile(x.handle, x.path, ui.ownWords), bad = applyPassed(c.findings, ui.passed).filter(function (y) { return y.level === 'block'; })[0]; // the folder may be published without another export
         x.findings = c.findings; x.why = c.why;
         if (bad) { kept.push(x.name + ' (must fix: ' + bad.kind.toLowerCase() + ')'); continue; }
-        const out = await d.getFileHandle(x.name, { create: true }), w = await out.createWritable();
-        await w.write(f); await w.close();
+        let out = null, w = null;
+        try { out = await d.getFileHandle(x.name, { create: true }); w = await out.createWritable(); await w.write(f); await w.close(); } catch (e) {
+          try { await w.abort(); } catch (ignore) { /* closed, or never open */ }
+          if (out) await dropEmpty(d, x.name, out);
+          x.no = 'the browser could not write it: ' + String((e && e.message) || e); kept.push(x.name + ' (could not be written)'); continue;
+        }
         x.copied = true; added.push(into + '/' + x.name);
       }
       if (added.length) {
         const cur = writeupValue(idx, progress, m, 'files').replace(/\s+$/, '');
         const next = setWriteupField(progress, res.n, 'files', (cur ? cur + '\n' : '') + added.map(function (p) { return p + ' | '; }).join('\n'));
-        if (next) { progress = next; store(); }
+        if (next) { progress = next; if (!store()) unsaved = ' The list in Evidence files was not saved: this browser refused it.'; }
+        else unsaved = ' They are not in the Evidence files list: this write-up is full. Shorten a part, then type the file names there.';
       }
       render(true);
       return (added.length ? 'Copied ' + plural(added.length, 'file') + ' into ' + writeupFolder(m) + ': say what each shows after its | in Evidence files.' : 'Nothing copied.') +
-        (kept.length ? ' Not copied: ' + kept.join(', ') + '. See the list under Add files.' : '');
+        (kept.length ? ' Not copied: ' + kept.join(', ') + '. See the list under Add files.' : '') + unsaved;
     }
     async function portfolioDir(pick) { // the portfolio folder (outside the course); remembered for Add files
       let d = pick ? null : await idb('readonly', function (st) { return st.get('portfolio'); });
@@ -4512,6 +4979,32 @@
           for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = o[i]; o[i] = o[j]; o[j] = t; }
           ui.fc.order = o; ui.fc.i = 0; ui.fc.flipped = false; render(true); return;
         }
+        if (a === 'say-close') { say(''); focusPage(); return; }
+        if (a === 'notice-close') { notice(act.getAttribute('data-target'), null); return; }
+        if (a === 'unread-download') {
+          const k = act.getAttribute('data-target'), x = k ? ui.unread.filter(function (y) { return y.key === k; })[0] : null, text = x ? x.text : unsafe;
+          if (!text) { say('That record is not there any more.', 'error'); return; }
+          download('Northstar-Unreadable-Progress.json', text);
+          if (!k) { // downloaded, so writing may go on, unless a newer copy wrote it
+            let why = ''; try { why = JSON.parse(text).why; } catch (err) { /* written above */ }
+            unsafe = null; hold = why === 'newer' ? 'newer' : '';
+            notice('unread', why === 'newer' ? { text: 'A newer copy of the course wrote the progress in this browser. Nothing you do here is saved.', buttons: [['Start a new record here anyway', 'change-anyway']] } : null);
+          }
+          say('Downloaded. Keep the file.'); return;
+        }
+        if (a === 'unread-drop') {
+          if (win.confirm && !win.confirm('Remove this record from the browser? Download it first if you may still need it. It cannot be brought back.')) return;
+          try { win.localStorage.removeItem(act.getAttribute('data-target')); } catch (err) { say('This browser refused to remove it.', 'error'); return; }
+          notice('unread', null); say('Removed.'); render(true); focusPage(); return;
+        }
+        if (a === 'change-anyway') {
+          if (win.confirm && !win.confirm('Save changes from this older copy of the course? Parts it does not know are kept, but work from both copies can get mixed up. Export a progress file first.')) return;
+          hold = ''; if (newerBy) newerBy.go = true;
+          notice('newer', null); notice('unread', null);
+          if (store()) say('This copy saves your changes again, until you close the page.');
+          return;
+        }
+        if (a === 'more-download') { download('Northstar-Parts-Not-Shown.json', JSON.stringify(Object.assign({ format: 'northstar-parts-not-shown' }, progress.more), null, 2) + '\n'); say('Downloaded.'); return; }
         if (a === 'export') { download('Northstar-Progress-v4.json', exportFile(progress, idx.C)); say('Progress file downloaded.'); return; }
         if (a === 'import-pick') { const inp = content.querySelector('input[data-action="import"]'); if (inp) inp.click(); return; }
         if (a === 'kept-drop') {
@@ -4525,7 +5018,7 @@
         }
         if (a === 'old-download') {
           let dump;
-          try { dump = oldProgressDump(win.localStorage, new Date().toISOString()); } catch (err) { say('This browser would not let the app read its old records.'); return; }
+          try { dump = oldProgressDump(win.localStorage, new Date().toISOString()); } catch (err) { say('This browser would not let the app read its old records.', 'error'); return; }
           if (!dump.count) { say('No old app records found in this browser.'); return; }
           download('Northstar-Old-Browser-Progress.json', JSON.stringify(dump.file, null, 2) + '\n'); say('Downloaded ' + plural(dump.count, 'old record') + '.'); return;
         }
@@ -4567,13 +5060,15 @@
         if (a === 'save-folder') {
           if (saving) { say('A save is still running.'); return; }
           if (home && act.hasAttribute('data-pick')) copyText(home.path, function () { /* the path can also be read in the window */ });
+          if (hold) { store(); return; } // says why
           act.disabled = true; say('Saving to the course folder...');
           if (folderBox) folderBox.querySelector('.folder-why').textContent = '';
           const job = saving = { start: progress, cleared: false };
           // A disabled button loses the focus. Give it back, unless the learner went on to something else.
           const release = function () { act.disabled = false; if (act.isConnected && (!doc.activeElement || doc.activeElement === doc.body)) act.focus({ preventScroll: true }); };
           let folder = '';
-          courseWork(act.hasAttribute('data-pick'), job).then(function (x) { closeFolderBox(); folder = x.name; job.start = progress; job.cleared = false; return saveProgressToFolder(x.work, progress, idx, win.navigator && win.navigator.locks); })
+          courseWork(act.hasAttribute('data-pick'), job).then(function (x) { closeFolderBox(); folder = x.name; return askAfterClear(x.work); })
+            .then(function (x) { job.start = progress; job.cleared = false; return saveProgressToFolder(x.work, progress, idx, win.navigator && win.navigator.locks, { replace: x.replace }); })
             .then(function (r) {
               const raw = rawStored();
               if (raw !== seenRaw) readStored(raw); // another window stored something and its message has not arrived yet
@@ -4581,23 +5076,26 @@
               const end = afterSave(job.start, progress, r, job.cleared, idx);
               saving = null; release();
               adopt(end.progress);
-              const stored = job.cleared && !end.later ? true : store();
+              const kept = job.cleared && !end.later ? true : store();
+              if (!job.cleared) try { win.localStorage.removeItem(CLEARED_KEY); } catch (e) { /* asked again next time */ }
               say((r.unchanged ? 'Course folder was already up to date' : 'Saved My_Work\\progress.json and checked it') +
-                (r.problem ? ', but not every page in the hand-in folders: ' + r.problem + ' Save again.' : '; ' + r.folders + ' hand-in folders ready in "' + folder + '".') +
-                (stored ? '' : ' This browser refused to keep the result: the folder has your work, this browser does not have all of it.') +
+                (r.problem ? ', but ' + plural(r.failed.length, 'page or folder', 'pages or folders') + ' could not be written: ' + r.problem + '. Close them in other programs, then save again.' : '; ' + r.folders + ' hand-in folders ready in "' + folder + '".') +
+                (r.edited.length ? ' You changed ' + plural(r.edited.length, 'page') + ' yourself. Yours stays, and the app wrote its own beside it: ' + r.edited.slice(0, 3).join(', ') + (r.edited.length > 3 ? ' and ' + (r.edited.length - 3) + ' more' : '') + '.' : '') +
+                (r.aside ? ' The progress from before is kept in My_Work\\' + r.aside + '.' : '') +
+                (kept ? '' : ' This browser refused to keep the result: the folder has your work, this browser does not have all of it.') +
                 (job.cleared ? ' You cleared the progress in this browser meanwhile, so it stays cleared here; the folder copy still has it.' : '') +
                 (end.later ? ' What you changed while it was saving is not in the folder yet: save again.' : '') +
                 mergeNews(idx, Object.assign({}, r, { differ: r.differ.concat(not(end.differ, r.differ)), full: r.full.concat(not(end.full, r.full)),
                   longer: not(r.longer, end.full), filled: not(r.filled, end.full), back: not(r.back, end.full) })) +
                 (r.pages ? ' Your tables and notes: ' + WORK_PAGE + ' in ' + plural(r.pages, 'module folder') + '.' : '') +
-                (r.handins ? ' Mission hand-ins written: ' + r.handins + '.' : ''));
+                (r.handins ? ' Mission hand-ins written: ' + r.handins + '.' : ''), r.problem || !kept ? 'error' : '');
             })
             .catch(function (err) {
               saving = null; release();
               if (job.canceled) return; // said when it was pressed
               if (err && err.needFolder) { say(''); askFolder(err.message); return; }
               if (folderBox && folderBox.open) { say(''); askFolder(err && err.name === 'AbortError' ? 'No folder was picked. Your progress is unchanged.' : 'Not saved: ' + (err && err.message)); return; }
-              say(err && err.name === 'AbortError' ? 'Save canceled. Your progress is unchanged.' : 'Not saved: ' + (err && err.message)); });
+              if (err && err.name === 'AbortError') say('Save canceled. Your progress is unchanged.'); else say('Not saved: ' + (err && err.message), 'error'); });
           return;
         }
         if (a === 'wu-ready') {
@@ -4657,7 +5155,7 @@
           const n = act.getAttribute('data-module'), m = wuSubject(idx, n);
           if (!m) return;
           const cur = writeupValue(idx, progress, m, 'skills').replace(/\s+$/, ''), next = typeWriteupField(idx, progress, m, 'skills', (cur ? cur + '\n' : '') + '- ' + act.getAttribute('data-skill'));
-          if (!next) { say('This write-up is full (' + MAX_WRITEUP_TEXT + ' characters). Shorten a part first.'); return; }
+          if (!next) { say('This write-up is full (' + MAX_WRITEUP_TEXT + ' characters). Shorten a part first.', 'error'); return; }
           progress = next; ui.skillsOpen = n;
           if (store()) say('Added to your skills. Put it in your own words, and name the evidence.');
           render(true);
@@ -4689,7 +5187,7 @@
               if (sec) { sec.setAttribute('tabindex', '-1'); sec.scrollIntoView({ block: 'start' }); sec.focus({ preventScroll: true }); }
               say(r.blocked ? 'Not exported: something must be fixed first. See the list.' : 'Exported: ' + plural(r.written.length, 'file') + ' written.' + (r.edited.length ? ' ' + plural(r.edited.length, 'file') + ' you edited kept.' : ''));
             })
-            .catch(function (err) { act.disabled = false; say(err && err.name === 'AbortError' ? 'Export canceled.' : 'Not exported: ' + (err && err.message)); });
+            .catch(function (err) { act.disabled = false; if (err && err.name === 'AbortError') say('Export canceled.'); else say('Not exported: ' + (err && err.message), 'error'); });
           return;
         }
         if (a === 'wu-addfiles') {
@@ -4704,14 +5202,15 @@
               return addFiles(ui.addResult, ui.addResult.files, dir);
             })
             .then(function (t) { say(t); const box = doc.getElementById('add-result'); if (box) { box.scrollIntoView({ block: 'nearest' }); box.focus({ preventScroll: true }); } })
-            .catch(function (err) { say(err && err.name === 'AbortError' ? 'Canceled.' : 'Not copied: ' + (err && err.message)); });
+            .catch(function (err) { if (err && err.name === 'AbortError') say('Canceled.'); else say('Not copied: ' + (err && err.message), 'error'); });
           return;
         }
         if (a === 'reset') {
-          if (win.confirm('Clear lessons read, answers, notes and Mission attempts in this browser? Export a backup first if you want to keep them. The course-folder copy is not touched, and the next Save to course folder brings its progress back.')) {
+          if (win.confirm('Clear lessons read, answers, notes and Mission attempts in this browser? Export a backup first if you want to keep them. The course-folder copy is not touched: the next Save to course folder asks what to do with it.')) {
             // The stored record is removed, not replaced by an empty one, so another window can tell Clear from deleted texts.
-            try { win.localStorage.removeItem(PROGRESS_KEY); seenRaw = null; readParts(null); win.localStorage.removeItem(ASIDE_KEY); asideRaw = null; } catch (err) { say('This browser refused to clear the progress.'); return; }
-            progress = emptyProgress();
+            try { win.localStorage.removeItem(PROGRESS_KEY); seenRaw = null; readParts(null); win.localStorage.removeItem(ASIDE_KEY); asideRaw = null; win.localStorage.removeItem(LATE_KEY); lateRaw = null; } catch (err) { say('This browser refused to clear the progress.', 'error'); return; }
+            try { win.localStorage.setItem(CLEARED_KEY, new Date().toISOString()); } catch (err) { /* then the next folder save merges, as before */ }
+            progress = emptyProgress(); hold = ''; newerBy = null; unsafe = null; notice('newer', null); notice('unread', null); notice('refused', null);
             if (saving) saving.cleared = true;
             say('Progress cleared.'); render(true);
           }
@@ -4764,17 +5263,19 @@
         const f = e.target.files && e.target.files[0];
         const back = function () { const b = content.querySelector('[data-action="import-pick"]'); if (b) b.focus({ preventScroll: true }); };
         if (!f) return;
-        if (f.size > MAX_PROGRESS_BYTES) { say('That file is too large to be a progress backup.'); back(); return; }
+        if (f.size > MAX_PROGRESS_BYTES) { say('That file is too large to be a progress backup.', 'error'); back(); return; }
         const reader = new win.FileReader();
-        reader.onerror = function () { say('Not imported: that file could not be read. Nothing was changed.'); back(); };
+        reader.onerror = function () { say('Not imported: that file could not be read. Nothing was changed.', 'error'); back(); };
         reader.onload = function () {
           const r = importProgress(reader.result, idx);
-          if (r.error) { say(r.error); back(); return; }
+          if (r.error) { say('Not imported: ' + r.error + ' Nothing was changed.', 'error'); back(); return; }
+          if (canon(r.progress) === canon(emptyProgress())) { say('Nothing in that file fits this course, so nothing was changed.', 'error'); back(); return; }
           const before = progress, m = mergeCopies(progress, r.progress, null, false, idx), size = utf8Length(exportProgress(m.progress));
-          if (size > MAX_PROGRESS_BYTES) { say('Not imported: your progress and the file together are ' + size + ' bytes, over the limit of ' + MAX_PROGRESS_BYTES + '. Nothing was changed.'); back(); return; }
+          if (size > MAX_PROGRESS_BYTES) { say('Not imported: your progress and the file together are ' + size + ' bytes, over the limit of ' + MAX_PROGRESS_BYTES + '. Nothing was changed.', 'error'); back(); return; }
           progress = m.progress;
-          if (!store()) { progress = before; say('Not imported: this browser refused to store it. Nothing was changed.'); back(); return; }
-          say('Imported and merged: ' + plural(Object.keys(r.progress.lessons).length, 'lesson') + ' and ' + plural(Object.keys(r.progress.modules).length, 'module') + ' with saved progress in the file.' + mergeNews(idx, m));
+          if (!store()) { progress = before; say('Not imported: this browser refused to store it. Nothing was changed.', 'error'); back(); return; }
+          say('Imported and merged: ' + plural(Object.keys(r.progress.lessons).length, 'lesson') + ' and ' + plural(Object.keys(r.progress.modules).length, 'module') + ' with saved progress in the file.' + mergeNews(idx, m) +
+            (r.progress.more ? ' This copy of the course does not know ' + plural(moreList(idx, r.progress).length, 'part') + ' of the file. They are kept and listed on this page.' : '') + (r.newer ? ' The file comes from ' + r.newer + ', which is newer than this copy.' : ''));
           render(true); back();
         };
         reader.readAsText(f);
@@ -4790,7 +5291,7 @@
       const hi = e.target.getAttribute && e.target.getAttribute('data-handin');
       if (hi) {
         const bar = hi.lastIndexOf('|'), next = setHandin(progress, hi.slice(0, bar), hi.slice(bar + 1), e.target.value);
-        if (!next) { say('This hand-in is full (' + MAX_HANDIN_TEXT + ' characters). Shorten a box; long outputs can stay in your lab folder.'); return; }
+        if (!next) { say('This hand-in is full (' + MAX_HANDIN_TEXT + ' characters). Shorten a box; long outputs can stay in your lab folder.', 'error'); return; }
         progress = next; store(); showState(hi.slice(0, bar)); return;
       }
       const wu = e.target.getAttribute && e.target.getAttribute('data-writeup');
@@ -4798,13 +5299,13 @@
         const bar = wu.lastIndexOf('|'), n = wu.slice(0, bar), m = wuSubject(idx, n);
         if (!m) return;
         const next = typeWriteupField(idx, progress, m, wu.slice(bar + 1), e.target.value);
-        if (!next) { say('This write-up is full (' + MAX_WRITEUP_TEXT + ' characters). Shorten a part; long outputs can go in files.'); return; }
+        if (!next) { say('This write-up is full (' + MAX_WRITEUP_TEXT + ' characters). Shorten a part; long outputs can go in files.', 'error'); return; }
         progress = next; store();
         const pv = content.querySelector('#wu-preview');
         if (pv) pv.innerHTML = mdPreview(writeupMarkdown(idx, progress, m));
         return;
       }
-      if (e.target.hasAttribute && e.target.hasAttribute('data-ownwords')) { if (!setOwnWords(e.target.value)) say('This browser refused to keep the list: it is used until you close this page.'); win.clearTimeout(wordsTimer); wordsTimer = win.setTimeout(redrawExport, 250); return; }
+      if (e.target.hasAttribute && e.target.hasAttribute('data-ownwords')) { if (!setOwnWords(e.target.value)) say('This browser refused to keep the list: it is used until you close this page.', 'error'); win.clearTimeout(wordsTimer); wordsTimer = win.setTimeout(redrawExport, 250); return; }
       const pfk = e.target.getAttribute && e.target.getAttribute('data-pf');
       if (pfk) { progress = setPortfolio(progress, pfk, e.target.value); store(); return; }
       if (draftQuiz(e.target)) return;
@@ -4860,6 +5361,7 @@
     // storage). Take its copy, so the next change here does not overwrite that window's work with an older record.
     win.addEventListener('storage', function (e) {
       if (e.key === ASIDE_KEY && e.newValue !== asideRaw && seenRaw !== null && rawStored() === seenRaw && readStored(seenRaw)) say('Progress updated from another window of the course.'); // only a module set aside changed
+      if (e.key === LATE_KEY && e.newValue !== lateRaw && seenRaw !== null && rawStored() === seenRaw) readStored(seenRaw); // the record itself is the same: only parts older copies do not know
       if (e.key !== PROGRESS_KEY) return;
       // What is stored now counts, not the message: when this window stored something newer meanwhile, the message is old.
       const raw = rawStored();
@@ -4871,6 +5373,8 @@
   }
 
   const api = {
+    LATE_KEY: LATE_KEY, UNREAD_KEY: UNREAD_KEY, lateText: lateText, notReadable: notReadable, newerThan: newerThan, moreList: moreList, movePlaces: movePlaces, cleanWork: cleanWork,
+    natural: natural, pageSeal: pageSeal, pageIsOurs: pageIsOurs, fromApp: fromApp, folderLook: folderLook, unreadList: unreadList, FILE_ERROR: FILE_ERROR,
     PROGRESS_KEY: PROGRESS_KEY, NAV: NAV, esc: esc, buildIndex: buildIndex, parseRoute: parseRoute, routeOfDoc: routeOfDoc,
     emptyProgress: emptyProgress, cleanProgress: cleanProgress, mergeProgress: mergeProgress, mergeCopies: mergeCopies, mergeNews: mergeNews, afterSave: afterSave, dropKept: dropKept, setRead: setRead, isRead: isRead,
     THEMES: THEMES, TEXT_SIZES: TEXT_SIZES, cleanSettings: cleanSettings, settingsOf: settingsOf, setSetting: setSetting, displayPanel: displayPanel,
