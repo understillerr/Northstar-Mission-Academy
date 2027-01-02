@@ -28,6 +28,8 @@ Nothing about that flaw needed a clever attacker. The server answered "which doc
 
 The record API, users, lab groups, records and session cookies are made up; cookies are labeled `FAKE`. Dana's sharing rule is the policy the lab tests. Each app listens on `127.0.0.1` only and stops at the end of its block. Work in `~/m21lab/access`. Try it Part 6 uses OWASP Juice Shop, a deliberately insecure training shop whose shoppers and baskets are made up too.
 
+Did you do the optional [Building a web app with Django](lesson:django-app)? There you wrote the owner filter yourself. Here you meet a different small app, where that filter is missing.
+
 You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
 
 ## What you'll be able to do

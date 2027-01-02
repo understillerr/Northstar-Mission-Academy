@@ -17,7 +17,7 @@ Look up your computer's memory first. On Windows: **Settings**, **System**, **Ab
 - **Windows version:** WSL2 needs Windows 11, or Windows 10 version 2004 or later. The Windows lessons are written for Windows 11.
 - **Virtualization** must be on in your computer. Lesson 1.7 shows how to check it.
 
-**The sizes are worked out, not tried.** All labs but one, the SEED lab, ran on one Windows PC with an Intel processor and 32 GB of memory, and on no other. A size fits when your own computer keeps as much memory as the lab machines take, and at least 8 GB. "Tight" means it keeps half, the least Lesson 1.7 asks for. The app's PC check uses the same figures.
+**The sizes are worked out, not tried.** All labs but one, the SEED lab, ran on one Windows PC with an Intel processor and 32 GB of memory, and on no other. A size fits when your own computer keeps about as much memory as the lab machines take, and about 8 GB or more. "Tight" means it keeps less: half of its memory, the least Lesson 1.7 asks for. In the Wazuh row, WSL2's 4 GB comes out of that half. The app's PC check uses the same figures.
 
 **Free disk** is for the largest lab of each row whose size we know, one lab at a time. Done with a lab machine? Save your results, then delete it in VirtualBox (**Remove**, then **Delete all files**).
 

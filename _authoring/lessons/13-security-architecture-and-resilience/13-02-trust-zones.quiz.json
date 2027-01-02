@@ -295,7 +295,7 @@
         "prompt": "Where should the management controller go?",
         "options": [
           "The server zone, beside the portal it manages",
-          "Its own small zone, or better a separate out-of-band network",
+          "Its own small zone, or a separate out-of-band network",
           "The staff zone, so admins can reach it from desks",
           "The outside zone, so the vendor can reach it in outages"
         ],

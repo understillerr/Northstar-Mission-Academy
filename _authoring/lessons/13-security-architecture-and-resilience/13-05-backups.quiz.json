@@ -332,7 +332,7 @@
         "prompt": "What does that show?",
         "options": [
           "Incrementals hold every file that exists",
-          "An incremental alone is incomplete, not worthless",
+          "An incremental alone is incomplete",
           "tar can't read incremental archives",
           "The full backup was corrupted"
         ],

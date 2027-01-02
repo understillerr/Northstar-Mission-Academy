@@ -1,6 +1,6 @@
 # Windows 11 lab VM
 
-**Where it runs:** a VirtualBox guest on your PC, called `Win11-Eval` in this course. The Windows work of Modules 7, 14, 15, 17, 22, 26 and 27 and of Missions 7 and 11 can run in it. For Module 7 your own Windows PC also works. For detonating a sample (Lessons 26.8 and 26.9) and for attack tests (Lesson 15.5) only an isolated VM will do.
+**Where it runs:** a VirtualBox guest on your PC, called `Win11-Eval` in this course. The Windows work of Modules 0, 7, 14, 15, 17, 22, 26 and 27, of Elective C and of Missions 7 and 11 can run in it. For Module 7 your own Windows PC also works. For detonating a sample (Lessons 26.8 and 26.9) and for attack tests (Lesson 15.5 and Elective C) only an isolated VM will do.
 
 **Access and cost:** free for 90 days, with no product key. Microsoft's evaluation is for testing. When the 90 days are over, the desktop background turns black, Windows says that the license has expired, and the PC shuts down every hour. Don't look for a way around that: build a new VM with this page, and keep your results outside the VM. The list of what goes back into it is under "When the 90 days are over" below.
 

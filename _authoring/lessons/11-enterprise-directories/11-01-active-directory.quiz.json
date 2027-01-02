@@ -66,7 +66,7 @@
         "prompt": "A share's ACL grants Modify to the distribution group Research-Team, and members get access denied. Why?",
         "options": [
           "Distribution groups can grant Read, but never Modify",
-          "A distribution group isn't security-enabled, so its SID never enters a token",
+          "It isn't security-enabled, so its SID is in no token",
           "The ACL needs a global group, never a domain local one",
           "Members must log off twice before a group change applies"
         ],

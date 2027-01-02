@@ -18,7 +18,7 @@
       "type": "choice",
       "prompt": "A share's ACL grants Modify to a distribution group, and its members get access denied. Why?",
       "options": [
-        "Distribution groups aren't security-enabled, so their SIDs never reach a token",
+        "Distribution groups have no SID, so they never reach a token",
         "Distribution groups grant Read but never Modify rights",
         "The share needs a universal group, not a domain local one",
         "The members must be added to Domain Admins as well"

@@ -12,7 +12,7 @@ Publisher pages and requirements can change. Review the current instructions bef
 
 ## What to pick when you sign up
 
-Create a free account with your own email, or sign in with an old picoCTF login. You don't need a classroom or an event: the Challenge Library is enough.
+You must be 13 or older; if you are 13 to 17, sign-up asks for the email address of a parent or guardian, who must agree. Create a free account with your own email, or sign in with an old picoCTF login. You don't need a classroom or an event: the Challenge Library is enough.
 
 ## Set it up
 
