@@ -1501,7 +1501,7 @@ class PortfolioRecord(unittest.TestCase):
                 "The app writes it for you: on the Portfolio page, open this Mission's write-up and fill in what is missing. The app copies your hand-in boxes "
                 'into Evidence' + ('. In this Mission, delete that text and write your own.' if number == '28' else ': read that text before you export.') +
                 ' Click **Mark ready**, then open **Check and export** and follow '
-                '[Publish your portfolio with GitHub Desktop](../../Reference_Library/09_Publish_your_portfolio_on_GitHub.md). The export needs Edge or Chrome. '
+                '[Publish your portfolio with GitHub Desktop](../../Reference_Library/09_Publish_your_portfolio_on_GitHub.md). In Edge or Chrome the export writes into a folder you pick; in other browsers, download each file on that page. '
                 'It makes the folder `module-' + code + '` with a `README.md` and the folders `files` and `screenshots`, and a `NOTES.md` if you filled in its '
                 'lines. **Add files** on the write-up copies ' + cls.FILES.get(number, 'your scripts, notes and screenshots') + ' into them.\n\n' +
                 ('**The other way, with Git, comes later.** You learn Git in *Git fundamentals* and commit Modules 1 to 8 together when you finish Module 8. '

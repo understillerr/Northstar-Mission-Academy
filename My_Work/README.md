@@ -11,6 +11,8 @@ Your own work lives here, one folder per module, named like its folder in `Lesso
 - `progress.previous.json` : the `progress.json` that the last save replaced.
 - `progress.before-clear-<date>.json` : the `progress.json` you left behind when you cleared your progress and chose to
   start over. Delete it when you are sure. To go back to it, import it on Progress & backup.
+- `progress.from-newer-copy-<date>.json` : the `progress.json` of a newer copy of the course, kept when you chose to save
+  over it from an older copy.
 - `templates\` : evidence, incident, architecture decision, custody log and risk register templates. Copy one into
   a module folder before you fill it in.
 
@@ -19,5 +21,6 @@ Your own work lives here, one folder per module, named like its folder in `Lesso
 Save and export in the old copy first. Extract the new copy into a folder of its own, copy what is in the old `My_Work`
 into the new one, and skip files that are there already. `Read_Me_First.txt` has every step under "Coming from an older copy".
 
-The course checks treat any file inside a module folder, `progress.json`, `progress.previous.json` and `progress.before-clear-<date>.json`, as yours. Files anywhere else in the
+The course checks treat any file inside a module folder, `progress.json`, `progress.previous.json`, `progress.before-clear-<date>.json`
+and `progress.from-newer-copy-<date>.json`, as yours. Files anywhere else in the
 course that are not part of the course fail the package check.

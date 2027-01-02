@@ -132,28 +132,30 @@
   }
 
   function resolveDoc(A, key) {
-    if (A.docs[key]) return key;
-    const alias = A.documentAliases && A.documentAliases[key];
-    return alias && A.docs[alias] ? alias : null;
+    if (own(A.docs, key)) return key;
+    const alias = own(A.documentAliases || {}, key) && A.documentAliases[key];
+    return alias && own(A.docs, alias) ? alias : null;
   }
 
   function parseRoute(idx, hash) {
     const h = String(hash || '').replace(/^#/, '');
     const parts = h.split('/');
     const kind = parts[0] || 'home';
-    let rest = decodeURIComponent(parts.slice(1).join('/'));
+    let rest = parts.slice(1).join('/');
+    try { rest = decodeURIComponent(rest); } catch (e) { /* a broken % sign: as written */ }
+    const module = own(idx.byModule, rest) ? idx.byModule[rest] : null;
     if (kind === 'home') return { view: 'home' };
-    if (kind === 'module' && idx.byModule[rest]) return { view: 'module', arg: rest };
+    if (kind === 'module' && module) return { view: 'module', arg: rest };
     // module/7/test opens that page at its test (MF-74). sectionRoute(): a lesson, Mission or document opened at a heading.
     // at: what the page opens and scrolls to (boot: showAt). When it is not there, the page opens at its top.
-    if (kind === 'module' && /\/test$/.test(rest) && idx.byModule[rest.slice(0, -5)]) return { view: 'module', arg: rest.slice(0, -5), at: { id: 'module-test' } };
+    if (kind === 'module' && /\/test$/.test(rest) && own(idx.byModule, rest.slice(0, -5))) return { view: 'module', arg: rest.slice(0, -5), at: { id: 'module-test' } };
     const cut = ['lesson', 'mission', 'doc'].indexOf(kind) >= 0 ? rest.indexOf('/~') : -1;
     if (cut > 0) {
       const r = parseRoute(idx, kind + '/' + encodeURIComponent(rest.slice(0, cut)));
       return r.view === 'notfound' ? r : Object.assign({}, r, { at: { heading: rest.slice(cut + 2) } });
     }
-    if (kind === 'mission' && idx.byModule[rest] && idx.byModule[rest].mission.doc) return { view: 'mission', arg: rest };
-    if (kind === 'lesson' && idx.bySlug[rest] && idx.bySlug[rest].doc) return { view: 'lesson', arg: rest };
+    if (kind === 'mission' && module && module.mission.doc) return { view: 'mission', arg: rest };
+    if (kind === 'lesson' && own(idx.bySlug, rest) && idx.bySlug[rest].doc) return { view: 'lesson', arg: rest };
     if (kind === 'checkpoint' && own(idx.byCheckpoint || {}, rest)) return { view: 'checkpoint', arg: rest };
     if (kind === 'case' && own(idx.byCase || {}, rest)) return { view: 'case', arg: rest };
     if (kind === 'writeup' && own(idx.byWriteup || {}, rest)) return { view: 'writeup', arg: rest };   // a Mission's number, or c<N> for capstone N
@@ -857,9 +859,9 @@
     return { text: at + (what ? ', ' + what : ''), route: route };
   }
   function answerPlace(idx, p) {
-    const q = questionsOf(idx, p[1]).byKey[p[2]], l = own(idx.bySlug, p[1]) ? idx.bySlug[p[1]] : null, sc = p[1].split(':');
+    const keys = questionsOf(idx, p[1]).byKey, q = own(keys, p[2]) ? keys[p[2]] : null, l = own(idx.bySlug, p[1]) ? idx.bySlug[p[1]] : null, sc = p[1].split(':');
     const short = q ? (q.item.prompt.length > 60 ? q.item.prompt.slice(0, 57).replace(/\s+\S*$/, '') + '...' : q.item.prompt) : '';
-    return { text: (l ? 'Lesson ' + l.number : sc[0] === 'module' ? 'Module ' + sc[1] + ' test' : sc[0] === 'case' ? 'Case: ' + ((idx.byCase || {})[sc[1]] || { title: sc[1] }).title : 'Checkpoint ' + sc[1]) + (short ? ', answer to "' + short + '"' : ', written answer'),
+    return { text: (l ? 'Lesson ' + l.number : sc[0] === 'module' ? 'Module ' + sc[1] + ' test' : sc[0] === 'case' ? 'Case: ' + (own(idx.byCase || {}, sc[1]) ? idx.byCase[sc[1]].title : sc[1]) : 'Checkpoint ' + sc[1]) + (short ? ', answer to "' + short + '"' : ', written answer'),
       route: l ? 'lesson/' + p[1] : sc[0] + '/' + sc[1] };
   }
   function mergeNews(idx, r) { // the sentences a save or an import adds to its message; '' when there is nothing to say
@@ -1158,7 +1160,9 @@
   // The same line up to January 2, 2027. Those pages have no check in the first line, so they are compared as a whole (MF-50).
   const WORK_LINE_OLD = '<p class="small">Written by Save to course folder in the course app. This page is rewritten on every save, so change your entries in the app; ' +
     'the app\'s own record is My_Work\\progress.json.</p>\n';
-  function sameAsNow(text) { return String(text).replace(/\r\n/g, '\n').replace(WORK_LINE_OLD, function () { return WORK_LINE; }); }
+  const HAND_IN_OLD = ['submission/report.md for seed 115...', 'submission/report.md for seed 458...']; // the hand-in list of Mission B in Release 13 and since
+  function sameAsNow(text) { return String(text).replace(/\r\n/g, '\n').replace(WORK_LINE_OLD, function () { return WORK_LINE; }).split(HAND_IN_OLD[0]).join(HAND_IN_OLD[1])
+    .replace(/^## \d+\. [^\n]*\n\n\(not written yet\)\n*/gm, '').replace(/\n+$/, ''); } // a box without text does not count: an update can add one
   function moduleWorkPage(idx, progress, m, evenEmpty) {
     const body = moduleWork(idx, progress, m, false) || (evenEmpty ? '<p>Nothing saved for this module now.</p>' : '');
     if (!body) return '';
@@ -1269,7 +1273,7 @@
   // The common state (base) belongs to this browser's record only: no export and no file carries it.
   // The file Export makes: the progress plus the release it came from (MF-261). Import and older copies ignore the extra field.
   function exportFile(p, C) { return JSON.stringify(Object.assign({}, natural(p), aboutText(p, C), C && C.release ? { course: C.release.label } : {}), null, 2) + '\n'; }
-  function exportProgress(p, C, places) { return JSON.stringify(Object.assign({}, natural(p), C ? aboutText(p, C) : {}, places ? { places: places } : {}), null, 2) + '\n'; } // with C for a file
+  function exportProgress(p, C) { return JSON.stringify(Object.assign({}, natural(p), C ? aboutText(p, C) : {}), null, 2) + '\n'; } // with C for a file
   // by: the release that wrote the text. places: how far its box and table numbers were moved (movePlaces). m: the hash of
   // what that copy did not know itself, so that the next one sees that nothing was cut.
   function aboutText(p, C) {
@@ -1283,10 +1287,12 @@
     older: 'That file holds records of the old app (before version 4), which this app cannot read. Keep it: nothing in it was changed.',
     other: 'That file is not a progress file of this course. Pick the file that Export progress file made, or progress.json in My_Work.'
   };
+  function tooDeep(v, left) { return !!v && typeof v === 'object' && (left < 1 || Object.keys(v).some(function (k) { return tooDeep(v[k], left - 1); })); }
   function importProgress(text, idx) {
     if (typeof text !== 'string' || utf8Length(text) > MAX_PROGRESS_BYTES) return { error: 'That file is too large to be a progress backup.' };
     const why = text.trim() ? notReadable(text) : 'empty';
     if (why) return { error: FILE_ERROR[why], kind: why };
+    if (tooDeep(JSON.parse(text), 100)) return { error: FILE_ERROR.other, kind: 'other' }; // no copy writes that, and working on it would stop the page
     const raw = movePlaces(JSON.parse(text), idx, 0), p = withoutBase(cleanProgress(raw, idx));
     // whole: nothing in the file was left out, or only what the copy that wrote it had left out too. newer: see newerThan.
     // saves: the folder saves this file grew from (only progress.json has them).
@@ -1498,10 +1504,10 @@
   async function saveProgressToFolder(work, progress, idx, locks, opt) {
     const cur = await readText(work, 'progress.json'), full = !!cur && cur.text.trim() !== ''; // an interrupted first save leaves an empty file
     const had = full && !(opt && opt.replace);
-    let aside = '', places = 0, newerText = false;
+    let aside = '', newerText = false;
     if (full && !had) {
       const f = importProgress(cur.text, idx);
-      if (f.kind === 'newer' || (f.newer && !opt.anyway)) throw newerFile(f);
+      if (f.kind === 'newer' || (f.newer && (f.places || !opt.anyway))) throw newerFile(f);
       aside = await keepFile(work, CLEARED_FILE, cur.text, locks);
     }
     let r = { progress: withoutBase(progress), differ: [], full: [], longer: [], filled: [], back: [], reads: 0 }, before = null;
@@ -1509,8 +1515,8 @@
     if (had) {
       const f = importProgress(cur.text, idx);
       if (f.error) throw Error('My_Work\\progress.json is not a progress file that this app can read, so it was left alone. ' + f.error + ' Move or rename it, then save again.');
-      if (f.newer && !(opt && opt.anyway)) throw newerFile(f);
-      newerText = !!f.newer; places = f.places; // the learner chose to save over it from this older copy
+      if (f.newer && (f.places || !(opt && opt.anyway))) throw newerFile(f);
+      newerText = !!f.newer; // the learner chose to save over it from this older copy
       before = f.progress;
       // A file with parts this copy cannot read counts too when it is, letter for letter, the file the base was taken from.
       seen = f.whole ? undefined : hashOf(cur.text);
@@ -1528,7 +1534,7 @@
     if (!same) {
       seen = undefined;
       saves = saves.concat([newSaveId(r.progress)]).slice(-MAX_SAVES);
-      const text = exportProgress(Object.assign({}, r.progress, { saves: saves }), idx.C, places), size = utf8Length(text);
+      const text = exportProgress(Object.assign({}, r.progress, { saves: saves }), idx.C), size = utf8Length(text);
       if (size > MAX_PROGRESS_BYTES) throw Error('your progress' + (had ? ' and the copy in the folder together are ' : ' is ') + size + ' bytes, over the limit of ' + MAX_PROGRESS_BYTES + '. Nothing was written. Export a backup file, then shorten long texts or remove texts listed on this page.');
       if (had) {
         if (newerText) aside = await keepFile(work, NEWER_FILE, cur.text, locks); // as the newer copy wrote it
@@ -1548,7 +1554,7 @@
     const writePage = async function (dir, name, text, was, empty, at) {
       if (!text && !was.some(Boolean)) return 0;
       let old = await readText(dir, name);
-      const mine = function (x) { return !x || !x.text.trim() || pageIsOurs(x.text) || x.text === text || was.indexOf(x.text) >= 0 || was.indexOf(sameAsNow(x.text)) >= 0; };
+      const mine = function (x) { return !x || !x.text.trim() || pageIsOurs(x.text) || x.text === text || was.some(function (y) { return y && (y === x.text || sameAsNow(y) === sameAsNow(x.text)); }); };
       // Everything in it was emptied: the page must not go on showing the old text.
       if (!text) { if (old && old.text.trim() && mine(old)) { const e = pageSeal(empty()); if (old.text !== e) await safeWrite(dir, name, e, old.text, locks); } return 0; }
       const seal = pageSeal(text);
@@ -1569,11 +1575,11 @@
       });
     }
     const problem = failed.slice(0, 5).join('; ') + (failed.length > 5 ? '; and ' + (failed.length - 5) + ' more' : '');
-    return Object.assign({}, r, { progress: saved, folders: idx.modules.length - failed.filter(function (x) { return x.indexOf('/') < 0; }).length, unchanged: same, pages: pages, handins: handins, problem: problem, failed: failed, edited: edited, aside: aside, places: places });
+    return Object.assign({}, r, { progress: saved, folders: idx.modules.length - failed.filter(function (x) { return x.indexOf('/') < 0; }).length, unchanged: same, pages: pages, handins: handins, problem: problem, failed: failed, edited: edited, aside: aside });
   }
   function newerFile(f) { // newer: the page can ask whether to save all the same. Not for a file this copy cannot read at all
     const e = Error('My_Work\\progress.json was written by ' + (f.newer || 'a newer copy') + ', which is newer than this copy of the course. Nothing was written, so nothing in it gets lost. Save from the newer copy, or use Export progress file here and import it there.');
-    if (f.newer && !f.error) e.newer = f.newer;
+    if (f.newer && !f.error && !f.places) e.newer = f.newer; // with moved places there is no way on here: this copy's texts would get numbers of the newer one
     return e;
   }
   const NEWER_FILE = 'progress.from-newer-copy-'; // plus the date: a progress.json of a newer copy that this one then saved over
@@ -1869,7 +1875,7 @@
   function percent(c, t) { return t ? Math.round(100 * c / t) : null; }
   // A lesson's blocks in page order: one check per concept section, then the Try it boxes by part.
   function lessonBlocks(idx, slug) {
-    const q = (idx.C.quizzes || {})[slug], l = idx.bySlug[slug], out = [];
+    const has = own(idx.C.quizzes || {}, slug) && own(idx.bySlug, slug), q = has && idx.C.quizzes[slug], l = has && idx.bySlug[slug], out = [];
     if (!q || !l) return out;
     (l.concepts || []).forEach(function (c, i) { if (q.sections && q.sections[c]) out.push({ id: 'q|' + slug + '|s|' + i, kind: 'section', key: c, items: q.sections[c] }); });
     Object.keys(q.tryit || {}).forEach(function (k, i) { out.push({ id: 'q|' + slug + '|t|' + i, kind: 'tryit', key: k, items: q.tryit[k] }); });
@@ -5816,7 +5822,6 @@
               const raw = rawStored();
               if (raw !== seenRaw) readStored(raw); // another window stored something and its message has not arrived yet
               const not = function (list, those) { return list.filter(function (k) { return those.indexOf(k) < 0; }); };
-              if (r.places && !newerBy) newerBy = { by: null, places: r.places, go: true }; // its boxes have the newer numbers: say so in this browser too
               const end = afterSave(job.start, progress, r, job.cleared, idx);
               saving = null; release();
               adopt(end.progress);

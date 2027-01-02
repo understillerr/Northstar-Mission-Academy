@@ -94,9 +94,9 @@ Clear from a change, as for the second copy. Only when the browser has no room f
 
 A record whose `by` or `places` is newer than this copy is shown but not written (`newerThan`, `hold` in boot). The learner
 can export it, or choose to change it here all the same. The folder save asks before it writes over a newer `progress.json`.
-Cancel leaves it alone. Save here anyway joins both: unknown parts stay (`more`), `places` keeps the newer number, and the
-file as the newer copy wrote it stays as `progress.from-newer-copy-<date>.json`. A file of another version is always
-refused. While `hold` is set, closing the page asks once something was changed. Copies from before January 2, 2027 do not look at the stamp.
+Cancel leaves it alone. Save here anyway joins both: unknown parts stay (`more`), and the
+file as the newer copy wrote it stays as `progress.from-newer-copy-<date>.json`. A file of another version, or
+with a higher `places`, is always refused: export here and import in the newer copy, which moves the texts. While `hold` is set, closing the page asks once something was changed. Copies from before January 2, 2027 do not look at the stamp.
 
 ## Records the app cannot read (MF-51)
 
@@ -113,7 +113,8 @@ browser holds the names of the closed ones; no export has it). A record with a h
 - The pages in the hand-in folders carry a check in their first line (`pageSeal`). A page that the learner changed is never
   replaced: the app writes its own beside it, with `.from-app` in the name (MF-50). A page without the check counts as the
   app's own only when it is, letter for letter, what the app would have written for the state before, with the line of
-  January 1, 2027 and earlier taken for the present one (`WORK_LINE_OLD`). When an update changes the layout of these pages in
+  January 1, 2027 and earlier taken for the present one (`WORK_LINE_OLD`), Mission B's old
+  hand-in line too (`HAND_IN_OLD`), and boxes without text left out, since an update can add one. When an update changes the layout of these pages in
   another way, the first save after it keeps pages that nobody changed. So keep the old wording beside the new one.
 - Starting over after Clear leaves the pages of earlier work in the folders until the learner writes there again. The
   message says so.
