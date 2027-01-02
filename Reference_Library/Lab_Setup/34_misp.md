@@ -28,7 +28,7 @@ There is no installer. The misp-docker project publishes ready-made images on Gi
 
 Do this if you set the lab up before January 2, 2027. MISP 3.0.1 and 3.0.2 fix security bugs, and 3.0.2 fixes one that 3.0.0 has too: a page that runs an attacker's script in your browser. Your events and your key stay. The course ran this block from 3.0.0 to 3.0.2 in under three minutes, and the events were still there.
 
-If you can't lose the events, copy the database first: stop MISP with `down` (see Save and stop), then run `podman volume export misp-docker_mysql_data -o ~/misplab/mysql-before.tar` (about 2.4 GB). To go back, stop MISP, then remove the volume with `podman volume rm`, make it again with `podman volume create`, and fill it with `podman volume import misp-docker_mysql_data ~/misplab/mysql-before.tar`. The course tested the copy and the way back with MISP 3.0.2. A volume you made by hand stays after `down -v`: remove it with `podman volume rm`.
+If you can't lose the events, copy the database first: stop MISP with `down` (see Save and stop), then run `podman volume export misp-docker_mysql_data -o ~/mysql-before.tar` (about 2.4 GB). Keep it outside `~/misplab`, because that folder is deleted when you start over. To go back, stop MISP, then remove the volume with `podman volume rm`, make it again with `podman volume create`, and fill it with `podman volume import misp-docker_mysql_data ~/mysql-before.tar`. The course tested the copy and the way back with MISP 3.0.2. A volume you made by hand stays after `down -v`: remove it with `podman volume rm`.
 
 ```bash
 # Go to MISP's container setup and stop the old version (the database stays)
