@@ -11,3 +11,4 @@ Module 14, January 2, 2027. 25 questions on 3 excerpts, 4 from earlier modules. 
 Module 16, January 2, 2027. 22 questions on 2 excerpts, 4 from earlier modules. Guess 34 and 12 percent (before: 67 and 6). Blind: 26 of 26.
 Module 18, January 2, 2027. 20 questions on 2 excerpts, 4 from earlier modules. Guess 12 and 32 percent (before: 69 and 0). Blind: 24 of 24. One prompt made clearer after that.
 Module 19, January 2, 2027. 18 questions on 2 excerpts, 4 from earlier modules. Guess 34 and 25 percent (before: 68 and 4). Blind: 22 of 22. One wrong option replaced after that, as it could be defended.
+OWNER: yes 2027-01-02 for the tests of Modules 3, 4, 5, 14, 16, 18, 19 and 28, the test page of the app and Lesson 24.4. Not in a release yet.
