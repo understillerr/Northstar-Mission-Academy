@@ -4486,6 +4486,7 @@
       btn.querySelector('.fold-state').textContent = open ? 'Hide' : 'Show';
       if (open) body.removeAttribute('hidden'); else if (untilFound) body.setAttribute('hidden', 'until-found'); else body.hidden = true;
       card.classList.toggle('folded', !open);
+      if (open && save) boxesSoon();
       if (save) { const h = win.location.hash || '#home'; (foldOpen[h] = foldOpen[h] || {})[btn.getAttribute('data-fold')] = open; }
     }
     // the module test and the checkpoint on a module page are steps of their own, not part of the card above them
@@ -4844,6 +4845,21 @@
         wrap.appendChild(b);
       });
     }
+    // A code box that is wider than its place takes the focus, so that the arrow keys scroll it in every browser (SC-BR-11).
+    function scrollBoxes() {
+      if (!content.querySelectorAll) return;
+      content.querySelectorAll('pre').forEach(function (pre) {
+        if (!pre.clientWidth) return; // in a closed section: looked at when it opens
+        const wide = pre.scrollWidth > pre.clientWidth + 1;
+        if (wide === pre.hasAttribute('tabindex')) return;
+        if (wide) { pre.setAttribute('tabindex', '0'); pre.setAttribute('role', 'region'); pre.setAttribute('aria-label', 'Code or output, wider than the page: the arrow keys scroll it'); }
+        else ['tabindex', 'role', 'aria-label'].forEach(function (x) { pre.removeAttribute(x); });
+      });
+    }
+    let boxTimer = 0;
+    function boxesSoon() { clearTimeout(boxTimer); boxTimer = setTimeout(scrollBoxes, 60); }
+    win.addEventListener('resize', boxesSoon);
+    doc.addEventListener('toggle', boxesSoon, true); // a details element opened
     function render(keepScroll) {
       const hash = win.location.hash || '#home';
       const traversal = hash !== lastHash ? histUpdate() : false;
@@ -4861,6 +4877,7 @@
       readyMarks();
       readyCopy();
       showOver();
+      boxesSoon();
       doc.title = titleFor(idx, out.route) + ' · Northstar Mission Academy';
       const nav = navKey(out.route);
       doc.querySelectorAll('[data-nav]').forEach(function (a) { a.setAttribute('aria-current', a.getAttribute('data-nav') === nav ? 'page' : 'false'); });
@@ -5130,7 +5147,11 @@
     function applyDisplay() {
       const st = settingsOf(progress), root = doc.documentElement;
       if (root && root.setAttribute) { root.setAttribute('data-theme', st.theme); root.setAttribute('data-text', st.text); }
-      if (dispPanel && !dispPanel.hidden) dispPanel.innerHTML = displayPanel(st);
+      if (!dispPanel || dispPanel.hidden) return;
+      const had = dispPanel.contains(doc.activeElement) ? doc.activeElement.getAttribute('data-display-set') : '';
+      dispPanel.innerHTML = displayPanel(st);
+      const same = had && dispPanel.querySelector('[data-display-set="' + had + '"]:checked'); // the chosen option keeps the focus (SC-BR-4)
+      if (same) same.focus();
     }
     function setPanel(open) {
       if (!dispBtn || !dispPanel) return;

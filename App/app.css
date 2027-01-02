@@ -701,3 +701,41 @@ input[data-check] { width: 100%; box-sizing: border-box; font: inherit; padding:
 .fc-due { margin: .6em 0 .2em; }
 .flashcard .fc-answer { margin-bottom: 0; }
 .practice { margin: 1em 0; padding: .8em 1em; border: 1px dashed var(--line); border-radius: var(--radius); }
+/* The browser check of January 1, 2027 (SC-BR-3 to SC-BR-15) */
+:root { --field-line: #6f8499; }
+html[data-theme="light"] { --field-line: #74818e; }
+html[data-theme="sepia"] { --field-line: #86765a; }
+input[type=text], input[type=search], input[data-check], textarea, select, td[data-cell], .filter input, .filter select, .searchbox input, .quiz input[type=text], .quiz textarea, .handin-box textarea, .mynotes textarea, .wu-item input[type=text], .wu-item textarea { border-color: var(--field-line); }
+.topbar input[type=search], .topbar .dispbtn { border-color: #7f94a9; }
+.topbar a, .topbar form, .topbar .dispbtn { --focus: #8cc4ea; } /* the top bar is dark in every theme */
+::placeholder { color: var(--muted); opacity: 1; }
+.topbar ::placeholder { color: #b9c6d3; }
+/* what gets the focus is never under the menu bar that stays at the top */
+html { scroll-padding-top: 4.5em; }
+h1, h2, h3, .card, .qscore, form.quiz, details.part { scroll-margin-top: 0; }
+@media (max-width: 600px) { html { scroll-padding-top: 1em; } } /* there the menu bar scrolls away */
+/* narrow windows: text wraps, and nothing is wider than the page */
+.quiz .qitem, .wu-group { min-width: 0; overflow-x: auto; } /* only a single very long word can still be wider: it scrolls in its own box */
+.qitem .badge { white-space: normal; }
+@media (max-width: 760px) { .topbar form label { flex: 1 1 0; min-width: 0; } .topbar form input { width: 100%; box-sizing: border-box; } }
+details.module { min-width: 0; }
+.wu-form, .gl-tools select, .filter select, .filter input { min-width: 0; }
+/* links inside a sentence are underlined, so that color is not the only sign */
+ol.lessons .meta a, ol.lessons .small a, ol.lessons p a, .doclist li > a ~ a, .doclist li > a:has(+ a), .doclist .meta a, .doclist p a, .results p a { text-decoration: underline; }
+/* phones and tablets: Safari on an iPhone zooms into a field whose letters are smaller than 16 px */
+@media (pointer: coarse) { html body :is(input, textarea, select):not(#_) { font-size: max(16px, 1em); } }
+@media (forced-colors: active) {
+  .home-logo img { background: #121a23; forced-color-adjust: none; border-radius: 14px; padding: .6em 1em; box-sizing: content-box; }
+  .navgroup:not(.current) .navgroup-btn { border-bottom-color: Canvas; }
+}
+/* paper is white: the light theme's colors, whatever the theme on the screen */
+@media print {
+  html:root, html:root[data-theme], .wu-preview {
+    color-scheme: light;
+    --ink: #1c2733; --muted: #4f5b67; --line: #cfd7df; --paper: #ffffff; --card: #ffffff; --card-alt: #f5f7fa; --field: #ffffff; --field-line: #74818e;
+    --accent: #0b5c9e; --accent-strong: #0b5c9e; --accent-soft: #e1edf8; --ok: #17703a; --ok-soft: #e5f3ea;
+    --warn: #8f4f00; --warn-soft: #fdf1df; --try: #5b34a8; --try-soft: #f2edfb; --mark: #fbeeb0; --bad: #b0281c; --chip: #e8edf2;
+    --strong: #123a5c; --focus: #0b5c9e; --warn-line: #e6c48f; --try-line: #cdbdf0; --ok-line: #a9d6b8; --mark-line: #b08a16; --mark-hot: #f5dc7a; --bad-soft: #fbe3e0; --toast: #ffffff;
+  }
+  .wu-preview { background: #ffffff; color: var(--ink); max-height: none; overflow: visible; }
+}

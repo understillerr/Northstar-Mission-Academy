@@ -362,6 +362,38 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         # MF-90: closed answers are left out on purpose, and the paper says so beside each of them
         self.assertRegex(css, r'@media print \{ #content details:not\(\[open\]\) > summary::after \{ content: "[^"]*not printed')
 
+    def test_10e5_styles_from_the_browser_check(self):
+        """SC-BR-3, 6, 7, 8, 10, 13, 14, 15: what the run in Firefox, WebKit and Chromium of January 1, 2027 found in app.css."""
+        css = self.read_course('App/app.css').decode('utf-8')
+        for name, need in (('SC-BR-3 menu bar hides the focus', 'html { scroll-padding-top: 4.5em; }'),
+                           ('SC-BR-6 questions wider than their box', '.quiz .qitem, .wu-group { min-width: 0;'),
+                           ('SC-BR-6 long badge', '.qitem .badge { white-space: normal; }'),
+                           ('SC-BR-7 search box', '.topbar form label { flex: 1 1 0; min-width: 0; }'),
+                           ('SC-BR-8 logo', '.home-logo img { background: #121a23; forced-color-adjust: none;'),
+                           ('SC-BR-8 current group', '.navgroup:not(.current) .navgroup-btn { border-bottom-color: Canvas; }'),
+                           ('SC-BR-14 placeholder', '::placeholder { color: var(--muted); opacity: 1; }'),
+                           ('SC-BR-15 zoom on an iPhone', 'font-size: max(16px, 1em);')):
+            self.assertIn(need, css, name)
+        self.assertRegex(css, r'@media print \{\s*html:root, html:root\[data-theme\][^{]*\{[^}]*--ink: #1c2733', 'SC-BR-10: dark ink on paper in every theme')
+        self.assertRegex(css, r'ol\.lessons \.meta a[^{]*\.doclist li > a ~ a[^{]*\{ text-decoration: underline', 'SC-BR-13')
+
+        def lum(h):
+            c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+            c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+            return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+        def ratio(a, b):
+            la, lb = sorted((lum(a), lum(b)), reverse=True)
+            return (la + 0.05) / (lb + 0.05)
+        for sel in (':root', 'html[data-theme="light"]', 'html[data-theme="sepia"]'):
+            t = {}
+            for m in re.finditer(r'^' + re.escape(sel) + r' \{([^}]*)\}', css, re.M):
+                t.update(re.findall(r'--([a-z-]+):\s*(#[0-9a-fA-F]{6})', m.group(1)))
+            for bg in ('field', 'card', 'card-alt', 'paper'):
+                self.assertGreaterEqual(ratio(t['field-line'], t[bg]), 3, 'SC-BR-14: %s field border on --%s' % (sel, bg))
+            self.assertGreaterEqual(ratio(t['muted'], t['field']), 4.5, 'SC-BR-14: %s placeholder' % sel)
+        self.assertGreaterEqual(ratio('#8cc4ea', '#0b1219'), 3, 'SC-BR-14: focus ring in the top bar')
+
     def test_10e4_read_me_names_the_browsers(self):
         """MF-1505: both start texts say which browsers can save into the course folder."""
         for name in ('README.md', 'Read_Me_First.txt'):
