@@ -194,7 +194,7 @@
       {
         "type": "self",
         "prompt": "Does each row of your table have a fix in the code, a safety net and the evidence a defender saw?",
-        "expected": "Six rows: page list (LFI, upload, RFI), no shell plus validation, a parser that allows arithmetic only, and resolve the name once, unwrap mapped addresses, allow only public addresses and connect to the checked address; safety nets such as open_basedir, allow_url_include off, low privilege and segmentation; evidence in the PHP log, the app logs (the import service's log for the SSRF), the listener and the WAF audit log.",
+        "expected": "Six rows: page list (LFI, upload, RFI), no shell plus validation, a parser that allows arithmetic only, and resolve the name once, unwrap mapped addresses, allow only public addresses and connect to the checked address; safety nets such as open_basedir, allow_url_include off, low privilege and segmentation; evidence in the PHP log, the app logs (the import service's log for the SSRF), the listener and the WAF audit log. The fourth column, what must be replaced: the export token and the database password for LFI, the internal service's token for the SSRF, and every secret the service account can read for the four attacks that run code.",
         "explanation": "Compare with the model table in the answers."
       }
     ]

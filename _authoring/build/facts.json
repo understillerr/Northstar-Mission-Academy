@@ -134,12 +134,10 @@
    "name": "Current CompTIA Security+ exam code",
    "value": "SY0-801",
    "source": "https://www.comptia.org/en-us/certifications/security/v8/",
-   "read": "2026-11-20",
-   "successor_looked": "2026-12-23",
-   "successor": "none; SY0-701 is the older exam and still offered",
-   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states, read on the day under \"read\"",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none; SY0-701 is the older exam, English retirement date June 11, 2027",
    "every_days": 90,
-   "next_look": "2027-01-02",
    "why": "A new code means a new objective list: the map in _authoring/build/secplus_sy0-801.json is then for the old exam.",
    "find": [
     "(?P<value>SY0-[0-9]{3})"
@@ -160,8 +158,8 @@
    "records": [
     {
      "file": "_authoring/lessons/01-security-orientation/01-02-careers.md",
-     "text": "SY0-701 (V7) is still offered",
-     "reason": "names the older exam as the older one"
+     "text": "SY0-701 (V7) has the English retirement date",
+     "reason": "last day of the older exam"
     },
     {
      "file": "_authoring/lessons/01-security-orientation/01-03-security-controls.md",
@@ -170,7 +168,7 @@
     },
     {
      "file": "_authoring/lessons/01-security-orientation/01-03-security-controls.md",
-     "text": "SY0-701 can be taken",
+     "text": "SY0-701 has the English retirement date",
      "reason": "last day of the older exam"
     },
     {
@@ -200,13 +198,18 @@
     },
     {
      "file": "Reference_Library/Lab_Setup/45_messer.md",
-     "text": "SY0-701 retires June 11, 2027",
+     "text": "SY0-701 has the English retirement date",
      "reason": "last day of the older exam"
     },
     {
      "file": "_authoring/build/secplus_sy0-801.json",
      "text": "SY0-701 (Security+ V7) is a different exam",
      "reason": "says which exam the map is not for"
+    },
+    {
+     "file": "_authoring/build/secplus_sy0-801.json",
+     "text": "SY0-701 has the English retirement date",
+     "reason": "last day of the older exam"
     }
    ]
   },
@@ -215,12 +218,10 @@
    "name": "Current CompTIA CySA+ exam code",
    "value": "CS0-004",
    "source": "https://www.comptia.org/en-us/certifications/cybersecurity-analyst/v4/",
-   "read": "2026-12-23",
-   "successor_looked": "2026-12-23",
-   "successor": "none; CS0-003 was the older exam",
-   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states, read on the day under \"read\"",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none; CS0-003 was the older exam, English retirement date December 22, 2026",
    "every_days": 90,
-   "next_look": "2027-01-02",
    "why": "A new code means a new objective list: the map in _authoring/build/exam_cysa_cs0-004.json is then for the old exam.",
    "find": [
     "(?P<value>CS0-[0-9]{3})"
@@ -235,6 +236,16 @@
      "file": "_authoring/build/exam_cysa_cs0-004.json",
      "text": "CS0-003 (CySA+ V3) is a different exam",
      "reason": "says which exam the map is not for"
+    },
+    {
+     "file": "_authoring/build/exam_cysa_cs0-004.json",
+     "text": "CS0-003 retired on December 22, 2026 in English",
+     "reason": "last day of the older exam"
+    },
+    {
+     "file": "_authoring/lessons/01-security-orientation/01-02-careers.md",
+     "text": "CS0-003 (V3) retired on December 22, 2026 in English",
+     "reason": "last day of the older exam"
     }
    ]
   },
@@ -311,21 +322,20 @@
     "CS0-003": "December 22, 2026"
    },
    "source": "https://www.comptia.org/en-us/certifications/security/v7/",
-   "read": "2026-12-23",
-   "successor_looked": "2026-12-23",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
    "successor": "SY0-801 replaces SY0-701, CS0-004 replaced CS0-003",
-   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states, read on the day under \"read\"",
    "every_days": 31,
-   "next_look": "2027-01-02",
-   "why": "Keys are exam codes: the first day of an exam still on sale, the last day in English of SY0-701 and CS0-003. Once a last day has passed, write \"retired\", not \"retires\".",
+   "why": "Keys are exam codes: the first day of an exam still on sale, the last day in English of SY0-701 and CS0-003. Write the last day as \"English retirement date\", which stays true once it has passed. Other languages end later, by the same pages: SY0-701 on August 13, 2027 (Japanese, Portuguese, Spanish, Thai), CS0-003 on March 23, 2027 (Japanese, Portuguese, Spanish).",
    "find": [
     "(?P<key>SY0-801|CS0-004|N10-009|220-120[12])(?:(?!SY0-|CS0-|N10-|220-)[^|]){0,40}?(?:launch date(?: of)?|launched|released)(?: on)? (?P<value>{DATE})",
-    "(?P<key>SY0-701|CS0-003)(?:(?!SY0-|CS0-|N10-|220-)[^|]){0,160}?(?:until|retired?s?(?: on)?|retiring(?: on)?|ends?(?: on)?) (?P<value>{DATE})"
+    "(?P<key>SY0-701|CS0-003)(?:(?!SY0-|CS0-|N10-|220-)[^|]){0,160}?(?:until|English retirement date(?: is|:)?|retired?s?(?: on)?|retiring(?: on)?|ends?(?: on)?) (?P<value>{DATE})"
    ],
    "line_has": "0-[0-9]{3}",
    "pages": [
     "Reference_Library/Lab_Setup/45_messer.md",
     "_authoring/build/exam_cysa_cs0-004.json",
+    "_authoring/build/secplus_sy0-801.json",
     "_authoring/lessons/00-it-support-fundamentals/00-01-help-desk-tickets.md",
     "_authoring/lessons/01-security-orientation/01-02-careers.md",
     "_authoring/lessons/01-security-orientation/01-03-security-controls.md"
@@ -334,14 +344,12 @@
   {
    "id": "exam-sc-200-list",
    "name": "Date of the SC-200 skills list the course maps",
-   "value": "October 21, 2026",
+   "value": "January 19, 2027",
    "source": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-200",
-   "read": "2026-12-19",
-   "successor_looked": "2026-12-19",
-   "successor": "a new list is said to take effect on January 19, 2027 (not confirmed on the page yet)",
-   "unverified": "the page could not be opened on January 1, 2027; the value is what the course states, read on the day under \"read\"",
+   "read": "2027-01-01",
+   "successor_looked": "2027-01-01",
+   "successor": "none; the study guide shows only this list, and the list of October 21, 2026 is for an English exam before January 19, 2027",
    "every_days": 31,
-   "next_look": "2027-01-02",
    "why": "A new list means the map in _authoring/build/exam_sc-200.json is behind: compare skill by skill, then change the date.",
    "find": [
     "skills measured as of (?P<value>{DATE})"
@@ -775,6 +783,7 @@
    "pages": [
     "Capstones/04_SIEM_Detection_Lab.md",
     "Reference_Library/Lab_Setup/13_wazuh.md",
+    "_authoring/build/computer_needs.json",
     "_authoring/build/lab_tools.json",
     "_authoring/lessons/14-logging-siem-and-security-operations/14-03-siem-and-edr.md",
     "_authoring/lessons/14-logging-siem-and-security-operations/14-07-wazuh-depth.md",

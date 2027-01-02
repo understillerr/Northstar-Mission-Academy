@@ -7,12 +7,13 @@ Python standard library only. Everything happens in files under the --out direct
   probe STATE HOSTDIR               local version check for the advisory's vulnerability
   rollback HOSTDIR                  restore the host's backup
   check STATE ANSWER                grade answer.json, the fleet state and fleet/actions.log
+make also writes the rollout host's web log, so that you can check whether the flaw was used.
 apply, health and rollback append one numbered line each to STATE/fleet/actions.log.
 """
 import argparse
 import hashlib
 import json
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 import random
 import sys
@@ -45,6 +46,37 @@ def write_json(path, value):
 
 def load(path):
     return json.loads(Path(path).read_text())
+
+
+def stamp(when):
+    return when.strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def web_log(seed, host):
+    """The rollout host's made-up web log and exposure record. It has its own random generator, so the
+    rest of a seed's case is the same as before this log was added."""
+    rng = random.Random('use-%d' % seed)
+    wanted = ['no trace found', 'not knowable', 'used'][seed // 4 % 3]
+    since = datetime(2026, 10, 26, 9) + timedelta(hours=rng.randrange(72))     # the vulnerable version goes live
+    end = datetime(2026, 11, 20)
+    start = since + timedelta(days=rng.randrange(8, 13)) if wanted == 'not knowable' else since - timedelta(hours=20)
+    rows, when = [], start
+    while when < end:
+        path = rng.choice(['/', '/help', '/static/app.css', '/render?page=home', '/render?page=news'])
+        rows.append((when, '10.20.30.%d' % rng.randrange(11, 60), 'GET ' + path, 200))
+        when += timedelta(minutes=rng.randrange(150, 420), seconds=rng.randrange(60))
+    window = int((end - max(start, since)).total_seconds()) - 90000
+    first = max(start, since) + timedelta(seconds=rng.randrange(7200, window // 2))
+    attack = 'GET /render?page=%24%7Brun%3A' + rng.choice(['id', 'whoami', 'hostname']) + '%7D'
+    rows.append((first, '203.0.113.%d' % rng.randrange(150, 170), attack, 403))     # refused by a filter
+    if wanted == 'used':
+        for hours in (rng.randrange(5, 20), rng.randrange(20, 24)):
+            rows.append((first + timedelta(hours=hours, seconds=rng.randrange(60)), '198.51.100.%d' % rng.randrange(150, 170),
+                         attack.replace('run', 'RUN'), 200))
+    text = ''.join('%s %s "%s" %d\n' % (stamp(w), ip, req, code) for w, ip, req, code in sorted(rows))
+    return text, dict(asset=host, vulnerable_since=stamp(since), exposed_until=stamp(end), log='logs/%s-web.log' % host,
+                      sign='a request for /render whose page value, once decoded, starts with ${run: in upper or lower case',
+                      success='the flaw was used if such a request was answered 200; a 403 means the filter refused it')
 
 
 def make(seed, out):
@@ -111,8 +143,12 @@ def make(seed, out):
     write_json(out / 'edges.json', edges)
     write_json(out / 'controls.json', controls)
     write_json(out / 'policy.json', POLICY)
+    text, exposed = web_log(seed, front)
+    (out / 'logs').mkdir()
+    (out / exposed['log']).write_text(text)
+    write_json(out / 'exposure.json', exposed)
     fixed = ['advisory.json', 'assets.json', 'controls.json', 'edges.json', 'findings.json',
-             'policy.json', 'updates/' + name]
+             'policy.json', 'updates/' + name, 'exposure.json', exposed['log']]
     fleet = sorted(p.relative_to(out).as_posix() for p in out.glob('fleet/*/*/component.json'))
     write_json(out / 'manifest.json', dict(files={f: sha((out / f).read_bytes()) for f in fixed},
                                            fleet_baseline={f: sha((out / f).read_bytes()) for f in fleet}))
@@ -183,6 +219,15 @@ def rollback(hostdir):
     print('Restored backup on %s' % Path(hostdir).name)
 
 
+def use_expected(state):
+    """What the web log says about use of the flaw: used, no trace found, or not knowable."""
+    record = load(Path(state) / 'exposure.json')
+    rows = [line.split() for line in (Path(state) / record['log']).read_text().splitlines()]
+    hits = [r[0] for r in rows if r[-1] == '200' and '?page=%24%7brun%3a' in r[3].lower() and r[0] >= record['vulnerable_since']]
+    result = 'used' if hits else 'no trace found' if rows[0][0] <= record['vulnerable_since'] else 'not knowable'
+    return dict(result=result, first_use=hits[0] if hits else None, log_from=rows[0][0])
+
+
 def expected(state):
     state = Path(state)
     findings, assets = load(state / 'findings.json'), load(state / 'assets.json')
@@ -251,6 +296,8 @@ def check(state, answer_path):
     for key in ('priorities', 'exposure', 'order', 'controls_counted', 'bundle', 'rollout', 'closure'):
         if got.get(key) != want[key]:
             problems.append(key)
+    if 'exposure.json' in manifest['files'] and got.get('use_check') != use_expected(state):     # a case made before the log existed has none
+        problems.append('use_check')
     for rel, base in manifest['fleet_baseline'].items():
         path = state / rel
         ring = rel.split('/')[1]
@@ -287,7 +334,8 @@ def check(state, answer_path):
     if problems:
         print('FAIL: ' + '; '.join(problems))
         sys.exit(1)
-    print('PASS: priorities, exposure, order, controls, bundle digest, rollout, fleet state and closure')
+    print('PASS: priorities, exposure, order, controls, bundle digest, rollout, fleet state and closure'
+          + (', use check' if 'exposure.json' in manifest['files'] else ''))
     print('Manual review still required: report reasoning, exception or escalation note, and limits')
 
 

@@ -197,30 +197,79 @@ The catch is that a value in a query may itself be a document. A **Query operato
 
 ### Worked example: signing in without the code
 
-The block writes `access_app.py`. It keeps two accounts in a mongomock collection and signs a client in when `find_one({'user': user, 'code': code})` finds an account, with `user` and `code` taken from the JSON body. The `found` mode passes them straight in. The `fixed` mode first requires both to be strings. Every request is logged to `MODE-access.log`. A small `login` function posts a JSON body and prints the answer.
+The block writes `access_app.py`. It keeps two accounts in a mongomock collection and signs a client in when `find_one({'user': user, 'code': code})` finds an account, with `user` and `code` taken from the JSON body. The `found` mode passes them straight in. The `fixed` mode first requires both to be strings. It also holds no readable code: it finds the account by user name only and compares a salted slow hash, as [Hashes, signatures and key exchange](../09_Cryptography_and_PKI/09-03_signatures.md) (Lesson 9.3) teaches. `set_code.py` writes those hashes to `codes.json`. Every request is logged to `MODE-access.log`. A small `login` function posts a JSON body and prints the answer.
 
 **Linux**
 
 ```bash
-# Work in the lab folder and load the helpers
-cd ~/m21lab/sqli && . ./lab.sh
+# Work in the lab folder, load the helpers and start fresh sign-in logs
+cd ~/m21lab/sqli && . ./lab.sh && rm -f found-access.log fixed-access.log
+# Write set_code.py: give one account a new access code and keep only its salted hash, in codes.json
+cat > set_code.py <<'PY'
+"""Set one account's access code for access_app.py's fixed mode (teaching tool).
+Usage: python3 set_code.py USER ROLE [CODE]     Without CODE it makes a random one and prints it once."""
+import hashlib, json, os, secrets, sys
+
+
+def slow_hash(code, salt):
+    return hashlib.scrypt(code.encode(), salt=salt, n=2**17, r=8, p=1, maxmem=256 * 1024 * 1024, dklen=32)
+
+
+if __name__ == '__main__':
+    user, role = sys.argv[1:3]
+    code = sys.argv[3] if len(sys.argv) > 3 else 'FAKE-' + secrets.token_urlsafe(16)
+    codes = json.load(open('codes.json')) if os.path.exists('codes.json') else {}
+    salt = secrets.token_bytes(16)
+    codes[user] = {'role': role, 'salt': salt.hex(), 'hash': slow_hash(code, salt).hex()}
+    with open('codes.json', 'w') as f:
+        os.chmod('codes.json', 0o600)
+        json.dump(codes, f, indent=1)
+    if len(sys.argv) == 3:
+        print(code)
+PY
 # Write access_app.py: the made-up field-station sign-in, as found or fixed
 cat > access_app.py <<'PY'
 """Made-up Northstar field-station sign-in for Lesson 21.13 (teaching only; listens on 127.0.0.1).
 Usage: python3 access_app.py found|fixed PORT
 POST /api/login  JSON {"user": U, "code": C}  signs in when an account has that user name and access code.
-The accounts live in a mongomock collection, which answers MongoDB queries in memory with no server."""
-import json, sys
+The accounts live in a mongomock collection, which answers MongoDB queries in memory with no server.
+found keeps the codes as plain text and logs them; fixed reads salted hashes from codes.json (see set_code.py)."""
+import hmac, json, sys
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import mongomock
+from set_code import slow_hash
 
 MODE, PORT = sys.argv[1], int(sys.argv[2])
 LOG = open(MODE + '-access.log', 'a', buffering=1)
 accounts = mongomock.MongoClient().northstar.accounts
-accounts.insert_many([
-    {'user': 'jlee', 'role': 'analyst', 'code': 'FAKE-code-jlee-3b7'},
-    {'user': 'admin', 'role': 'admin', 'code': 'FAKE-code-admin-e52'},
-])
+if MODE == 'found':
+    accounts.insert_many([
+        {'user': 'jlee', 'role': 'analyst', 'code': 'FAKE-code-jlee-3b7'},
+        {'user': 'admin', 'role': 'admin', 'code': 'FAKE-code-admin-e52'},
+    ])
+else:
+    accounts.insert_many([dict(record, user=user) for user, record in json.load(open('codes.json')).items()])
+NOBODY = {'salt': '00' * 16, 'hash': '00' * 32}             # compared for an unknown user, so the time is the same
+
+
+def matches(account, code):
+    """True if the account exists and the code's slow hash equals the stored one."""
+    record = account or NOBODY
+    same = hmac.compare_digest(slow_hash(code, bytes.fromhex(record['salt'])), bytes.fromhex(record['hash']))
+    return same and account is not None
+
+
+def for_log(body):
+    """What the fixed mode logs: the user, and the code's type with any operator names, never the code."""
+    if not isinstance(body, dict):
+        return {'type': type(body).__name__}
+    shown = {}
+    for field in ('user', 'code'):
+        value = body.get(field)
+        operators = sorted(value) if isinstance(value, dict) else None
+        shown[field] = value if field == 'user' and isinstance(value, str) else {'type': type(value).__name__, 'keys': operators}
+    return shown
 
 
 class Access(BaseHTTPRequestHandler):
@@ -236,7 +285,9 @@ class Access(BaseHTTPRequestHandler):
         self.send_header('Content-Length', str(len(data)))
         self.end_headers()
         self.wfile.write(data)
-        LOG.write(json.dumps({'mode': MODE, 'body': self.body, 'status': status, 'answer': body}) + '\n')
+        LOG.write(json.dumps({'mode': MODE, 'body': self.body if MODE == 'found' else for_log(self.body),
+                              'status': status, 'answer': body, 'client': self.client_address[0],
+                              'time': datetime.now(timezone.utc).isoformat(timespec='seconds')}) + '\n')
 
     def do_POST(self):
         self.body = None
@@ -248,7 +299,12 @@ class Access(BaseHTTPRequestHandler):
         if MODE == 'fixed' and not (isinstance(user, str) and isinstance(code, str)):
             return self.reply(400, {'error': 'refused: user and code must be text'})
         try:
-            account = accounts.find_one({'user': user, 'code': code})
+            if MODE == 'found':
+                account = accounts.find_one({'user': user, 'code': code})
+            else:
+                account = accounts.find_one({'user': user})
+                if not matches(account, code):
+                    account = None
         except Exception as e:
             return self.reply(500, {'error': '%s: %s' % (type(e).__name__, e)})
         if account:
@@ -260,6 +316,8 @@ ThreadingHTTPServer(('127.0.0.1', PORT), Access).serve_forever()
 PY
 # Define login PORT JSON: post the JSON to the sign-in and print the answer with its status
 login() { call -H 'Content-Type: application/json' -d "$2" -w ' [%{http_code}]\n' http://127.0.0.1:$1/api/login; }
+# Start codes.json again with the two made-up codes, as hashes (a real code never goes on a command line)
+rm -f codes.json; python3 set_code.py jlee analyst FAKE-code-jlee-3b7; python3 set_code.py admin admin FAKE-code-admin-e52
 # Start the found sign-in on 21031 in the background
 ~/m21-venv/bin/python access_app.py found 21031 & FOUND=$!
 # Start the fixed sign-in on 21032 in the background
@@ -276,8 +334,8 @@ login 21031 '{"user": {"$gt": ""}, "code": {"$gt": ""}}'
 login 21032 '{"user": "jlee", "code": "FAKE-code-jlee-3b7"}'; login 21032 '{"user": "admin", "code": {"$ne": ""}}'
 # Stop both and wait for them to exit
 kill $FOUND $FIXED; wait 2>/dev/null
-# Show the bodies and statuses the found sign-in logged
-cut -c1-100 found-access.log
+# Show the bodies and statuses the found sign-in logged, then the last two lines of the fixed one
+cut -c1-100 found-access.log; tail -n 2 fixed-access.log | cut -c1-118
 ```
 
 ```text
@@ -291,13 +349,19 @@ cut -c1-100 found-access.log
 {"mode": "found", "body": {"user": "admin", "code": "guess"}, "status": 401, "answer": {"error": "wr
 {"mode": "found", "body": {"user": "admin", "code": {"$ne": ""}}, "status": 200, "answer": {"signed_
 {"mode": "found", "body": {"user": {"$gt": ""}, "code": {"$gt": ""}}, "status": 200, "answer": {"sig
+{"mode": "fixed", "body": {"user": "jlee", "code": {"type": "str", "keys": null}}, "status": 200, "answer": {"signed_i
+{"mode": "fixed", "body": {"user": "admin", "code": {"type": "dict", "keys": ["$ne"]}}, "status": 400, "answer": {"err
 ```
 
 A wrong guess was refused, as it should be. Then `{"$ne": ""}` in place of the code signed in as admin: the query asked for an account named admin whose code is not empty, and there is one. With `$gt` in both fields nobody needed to be named at all, and the service signed in as the first account it found. No quote, no comment marker, no SQL. The query's logic changed because a value arrived as an object.
 
 The fixed mode answered the same body with `refused: user and code must be text`. That check is the fix: decide the type each field must have, and refuse anything else before the query is built. The cheat sheet's advice is the same, "Validate the expected scalar type before constructing the filter".
 
+The fixed mode has a second layer. It stores a salted slow hash of each code, so a question such as "does the code start with F?" has nothing readable to ask about, and a stolen copy of the collection doesn't hand over the codes. It looks the account up by user name and compares hashes, and it does the same slow work for a name that doesn't exist, so the answer time doesn't tell which names do. The hash doesn't replace the type check: an object in the `user` field would still choose an account.
+
 The log shows what to look for. A sign-in body normally holds two strings. An object in a field that should be a string, with a key starting with `$`, is never a typo.
+
+Look at what else the found log holds: its first line is Jordan's (`jlee`) working code, in plain text. That's a fault of its own, because anyone who can read the log can sign in. The fixed log keeps the user, the type of the code field and any operator names, and never the code.
 
 ### Check your understanding
 
@@ -529,7 +593,89 @@ Start with the sign-in. All four JSON requests passed with status 200 and matche
 
 The scanner met the opposite. The first scan got 403 for every test request: rule 913100 looks for scanner names in the `User-Agent`, and sqlmap's is on its list. With `--random-agent` that rule went quiet, and the payload rules, led by 942100, blocked the tests anyway; this time sqlmap itself reported that the target is protected by a WAF. Both scans ended with the same line as the fixed catalog's: not injectable. The catalog behind the firewall is the found one, with every flaw in place.
 
-That ends the two SQL injection lessons. For the defender, the firewall turned each scan into about ninety blocked requests in a second or two, which is an alert that writes itself. The last lines count what reached the catalog: nothing from the first scan, and a handful of harmless requests from the second. For the tester, a scan through a firewall measures the firewall. Test the application directly as well, and count a clean result only when you know what stood between the tool and the code.
+Now the two scans. For the defender, the firewall turned each scan into about ninety blocked requests in a second or two, which is an alert that writes itself. The last lines count what reached the catalog: nothing from the first scan, and a handful of harmless requests from the second. For the tester, a scan through a firewall measures the firewall. Test the application directly as well, and count a clean result only when you know what stood between the tool and the code.
+
+### After the fix: replace what was read
+
+The type check stops the next `$regex` question. The admin's code is already out, and the found log holds working codes too. A code that was read is a leaked code: it works like the real one until someone replaces it. Do the work in this order: save the evidence, take the found sign-in offline, replace the codes, end the sessions, close the other ways in, and search for past use.
+
+### Worked example: the old code after the fix
+
+The block plays both sides. The attacker reads the admin's code from the found sign-in, then signs in with it like anyone else. You save the log, put the fixed service live, and try the stolen code there. Then `set_code.py` makes a new random code for each of the two accounts, and the old and new codes are tried again. Last, two searches of the saved log.
+
+**Linux**
+
+```bash
+# Work in the lab folder, load the helpers and start fresh logs and codes
+cd ~/m21lab/sqli && . ./lab.sh && rm -f found-access.log fixed-access.log codes.json
+# Store the two known codes for the fixed sign-in, as hashes
+python3 set_code.py jlee analyst FAKE-code-jlee-3b7; python3 set_code.py admin admin FAKE-code-admin-e52
+# Define login PORT JSON: post the JSON to the sign-in and print the answer with its status
+login() { call -H 'Content-Type: application/json' -d "$2" -w ' [%{http_code}]\n' http://127.0.0.1:$1/api/login; }
+# Start the found sign-in on 21031 in the background
+~/m21-venv/bin/python access_app.py found 21031 & FOUND=$!
+# Wait until it answers
+wait_port 21031
+# The attack: read the admin's code, then sign in with it like anyone else
+python3 nosql_blind.py 21031; login 21031 '{"user": "admin", "code": "FAKE-code-admin-e52"}'
+# Stop the found sign-in and wait for it to exit
+kill $FOUND; wait 2>/dev/null
+# Step 1: save the log; the copy and the original both hold working codes, so only you may read them
+(umask 077; cp found-access.log evidence-access.log); chmod 600 found-access.log evidence-access.log
+# The repair goes live: start the fixed sign-in on 21032 in the background
+~/m21-venv/bin/python access_app.py fixed 21032 & FIXED=$!
+# Wait until it answers
+wait_port 21032
+# The type check holds, but the stolen code still works
+echo '--- fixed, old codes'; login 21032 '{"user": "admin", "code": {"$regex": "^F"}}'; login 21032 '{"user": "admin", "code": "FAKE-code-admin-e52"}'
+# Stop the fixed sign-in and wait for it to exit
+kill $FIXED; wait 2>/dev/null
+# Step 2: give both accounts a new random code, kept in two variables and never printed
+ADMIN=$(python3 set_code.py admin admin); JLEE=$(python3 set_code.py jlee analyst)
+# Start the fixed sign-in again, so that it reads the new hashes
+~/m21-venv/bin/python access_app.py fixed 21032 & FIXED=$!
+# Wait until it answers
+wait_port 21032
+# Prove it: first both old codes
+echo '--- fixed, new codes'; login 21032 '{"user": "admin", "code": "FAKE-code-admin-e52"}'; login 21032 '{"user": "jlee", "code": "FAKE-code-jlee-3b7"}'
+# Then admin's new one
+login 21032 '{"user": "admin", "code": "'"$ADMIN"'"}'
+# And jlee's new one
+login 21032 '{"user": "jlee", "code": "'"$JLEE"'"}'
+# Stop the fixed sign-in and wait for it to exit
+kill $FIXED; wait 2>/dev/null
+# Step 5: in the saved log, count admin's sign-ins that used an operator, then show those that used a plain code
+echo '--- past use'; grep '"user": "admin", "code": {' evidence-access.log | grep -c '"status": 200'; grep '"user": "admin", "code": "' evidence-access.log | grep '"status": 200' | sed 's/"time": "[^"]*"/"time": "(cut)"/'
+# Count the codes the fixed sign-in's own log holds
+grep -c 'FAKE-' fixed-access.log
+```
+
+```text
+port 21031: read 19 characters with 523 requests: FAKE-code-admin-e52
+{"signed_in": "admin", "role": "admin"} [200]
+--- fixed, old codes
+{"error": "refused: user and code must be text"} [400]
+{"signed_in": "admin", "role": "admin"} [200]
+--- fixed, new codes
+{"error": "wrong user or code"} [401]
+{"error": "wrong user or code"} [401]
+{"signed_in": "admin", "role": "admin"} [200]
+{"signed_in": "jlee", "role": "analyst"} [200]
+--- past use
+21
+{"mode": "found", "body": {"user": "admin", "code": "FAKE-code-admin-e52"}, "status": 200, "answer": {"signed_in": "admin", "role": "admin"}, "client": "127.0.0.1", "time": "(cut)"}
+0
+```
+
+Read the third group of lines twice. With the fix live, the operator was refused and the stolen code still signed in as admin. Only the new codes changed that: both old ones now get `401`.
+
+The steps the block can't show:
+
+- **End the sessions after the codes are replaced.** This sign-in hands out no session. A real one does, and a session opened with the stolen code goes on until you end it. End them in the other order and the intruder signs in again with the old code.
+- **Close the other ways in.** Ask whether the admin uses the same code anywhere else, and look for accounts, keys or settings that the admin account changed since the first `$regex` line.
+- **Search further than the operators.** The first search counts 21 sign-ins that used an operator. The second finds the one that matters most: an ordinary-looking sign-in with the plain code. Searching only for `$` misses it. Ask the admin about every plain sign-in since the first `$regex` question, by time and client address.
+
+The saved log holds working codes, so keep it where only the responders can read it. The last line, `0`, says the fixed sign-in's own log holds none.
 
 ### Check your understanding
 
@@ -543,9 +689,9 @@ That ends the two SQL injection lessons. For the defender, the firewall turned e
 
 **Running a scanner without thinking about scope and load.** The sqlmap tool sends hundreds of requests, and higher risk levels can change data. Run it only where you have permission, and start with the gentle settings.
 
-**Believing a database without SQL can't be injected.** A query built from objects is injectable when a value can arrive as an object. Check the type of every field before building the query.
+**Believing a database without SQL can't be injected.** A query built from objects is injectable when a value can arrive as an object. Check the type of every field before building the query. Stripping `$` or quotes only guesses at the attack; requiring a string removes the whole class.
 
-**Filtering characters instead of checking types.** Stripping `$` or quotes guesses at the attack. Requiring a string where a string belongs removes the whole class.
+**Stopping when the operator is refused.** The code that was read still signs in. Save the log, replace the code, end its sessions and search for sign-ins with it. Then store only a salted slow hash and keep codes out of the log, so the next flaw has less to give away.
 
 **Using the `User-Agent` to decide whether you were scanned.** One option changes it. The volume, the payloads and the error rate are still there.
 
@@ -705,7 +851,8 @@ If it differs: if every row says sqlmap found it, reread the two worked examples
 - A clean scan covers only the tests that ran. The defaults missed a time-only flaw that level 3 and risk 2 found, and sqlmap can't see flaws that aren't SQL.
 - A default sqlmap run is loud: dozens to hundreds of requests, its own `User-Agent`, bursts of errors. The `User-Agent` is the one sign an attacker removes with a single option.
 - A query built from objects is injectable when a value can arrive as an object. Query operators such as `$ne`, `$gt` and `$regex` bypassed a sign-in and spelled out a secret.
-- The fix for operator injection is a type check before the query is built. Where MongoDB's server-side JavaScript isn't needed, turn it off.
+- The fix for operator injection is a type check before the query is built. Store access codes as salted slow hashes, never log them, and turn server-side JavaScript off where it isn't needed.
+- The fix doesn't take back a code that was read. Save the log, replace the code and prove the old one is refused, end its sessions, close other ways in, then search for sign-ins with it.
 - The firewall blocked the scanner and passed every JSON operator attack. A scan through a firewall tests the firewall, so test the application directly too.
 
 ### Key terms
@@ -723,8 +870,8 @@ If it differs: if every row says sqlmap found it, reread the two worked examples
 3. **Volume and the `User-Agent`.** The log shows dozens or hundreds of requests to one route in seconds, with SQL in the parameter and many errors, and each names `sqlmap/` as its client. The `User-Agent` is the easy one to remove, with `--random-agent`.
 4. **Because a value in the query could be an object.** The code built the query as a dictionary, which stops text tricks, but it put whatever the JSON body held into that dictionary. An object with a `$` key is read by the database as an operator, not as a value to match.
 5. **"Find an account whose user is admin and whose code is not equal to the empty string."** The admin's code isn't empty, so the account matched and the service signed the client in.
-6. **Because the type is the rule, and characters are a guess.** A code is a string. Requiring a string refuses every operator, known or new, without touching legitimate values. Removing `$` would break codes that contain it and still wouldn't say what the field is supposed to be.
-7. **By asking yes-or-no questions with `$regex`.** A pattern that starts with the characters known so far plus one candidate signs in only if the real code starts that way. Each success adds a character, until a pattern anchored at both ends matches.
+6. **Because the type is the rule, and characters are a guess.** A code is a string. Requiring a string refuses every operator, known or new, without touching legitimate values. Removing `$` would break codes that contain it and still wouldn't say what the field is supposed to be. Storing the code as a salted slow hash is the second layer: then there's no readable code to ask about.
+7. **By asking yes-or-no questions with `$regex`.** A pattern that starts with the characters known so far plus one candidate signs in only if the real code starts that way. Each success adds a character, until a pattern anchored at both ends matches. It worked because the code was stored as plain text. The type check doesn't make the code it read secret again: a stolen code is a plain string, so the fixed sign-in accepts it. Save the log, replace the code, end the sessions opened with it, check what else the account touched or unlocks, then search the log for sign-ins with the plain code, not only for operators.
 8. **It tells you sqlmap's SQL tests found no SQL injection there, which is true.** It doesn't tell you the service is safe: the flaw is operator injection in a database that has no SQL, a class sqlmap doesn't test.
 9. **Good news: the firewall stopped the scanner's tests and logged about ninety blocks in a second, a clear alert. The trap: the tool's clean result described the firewall, not the catalog.** The catalog behind it was the found one. A tester who stopped there would report a flawed application as clean.
 
@@ -733,7 +880,7 @@ If it differs: if every row says sqlmap found it, reread the two worked examples
 1. The real run reported an injection point in `(custom) POST` parameter `JSON team`, type `UNION query`. **Without `--second-url` it would have seen `{"saved": true}` for every payload and concluded nothing was injectable.** The profile route's own answer never changes. The effect appears only in the report, so the tool has to be told where to look, which means a person has to understand the application first.
 2. The real run printed 200 for `jlee` and 403 for both other owners, then 200 for all four JSON sign-ins and 403 for the form field. The audit log listed eight rules for the `json_extract` request and, for O'Brien, rule 950100, `The Application Returned a 500-Level Status Code`. **Level 2 gained the error-based attack that level 1 passed. It cost a false positive: a request for a real name with an apostrophe was blocked.** Here that block also hid a real bug, since the found catalog fails on any apostrophe. The JSON operator attacks passed unchanged. A higher level means more rule exclusions to maintain, and it doesn't replace the type check.
 3. The real run listed five files: `users.csv` and `users.csv.1` under `dump/SQLite_masterdb`, `log`, `session.sqlite` and `target.txt`. Both CSV files held the FAKE tokens, one as a single column and one with the whole table. **After a real test that file would hold the client's real data.** It belongs to them. Handle it as the rules of engagement say: keep only what the report needs as evidence, store it encrypted, and delete the rest when the engagement ends.
-4. **A model table.** UNION on `/api/datasets`: by hand yes; sqlmap yes, with defaults; log shows SQL keywords in `owner`; fix, bind the value. Boolean blind on `/api/exists`: by hand yes, with `blind.py`; sqlmap yes, `--technique=B`; log shows hundreds of near-identical requests; fix, bind. Time-only on `/api/track`: by hand yes; sqlmap only with `--dbms=SQLite --technique=T --level=3 --risk=2`; log shows slow answers from a fast route; fix, bind. Second-order through `/api/profile`: by hand yes; sqlmap only when told `--second-url`; the trigger request looks ordinary in the log; fix, bind where the stored value is used. Operator injection on the sign-in: by hand yes; sqlmap no; log shows an object where a string belongs; fix, a type check. `$regex` extraction: by hand yes, with `nosql_blind.py`; sqlmap no; log shows hundreds of refused sign-ins; fix, the same type check.
+4. **A model table.** UNION on `/api/datasets`: by hand yes; sqlmap yes, with defaults; log shows SQL keywords in `owner`; fix, bind the value. Boolean blind on `/api/exists`: by hand yes, with `blind.py`; sqlmap yes, `--technique=B`; log shows hundreds of near-identical requests; fix, bind. Time-only on `/api/track`: by hand yes; sqlmap only with `--dbms=SQLite --technique=T --level=3 --risk=2`; log shows slow answers from a fast route; fix, bind. Second-order through `/api/profile`: by hand yes; sqlmap only when told `--second-url`; the trigger request looks ordinary in the log; fix, bind where the stored value is used. Operator injection on the sign-in: by hand yes; sqlmap no; log shows an object where a string belongs; fix, a type check first, then a comparison with a salted slow hash. `$regex` extraction: by hand yes, with `nosql_blind.py`; sqlmap no; log shows hundreds of refused sign-ins; fix, the same type check, no readable code in the database, and a new code for the admin because the old one was read.
 
 ## Sources and further reading
 

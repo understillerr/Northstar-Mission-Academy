@@ -46,4 +46,5 @@ RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 THREE TRACKS 2027-01-01 (audit R-15, MF-4): every lesson this page needs is named and, for a role track, in the track; lessons that are only recalled or helpful are marked so, with a short reminder where one is needed. Second reader, two rounds. Owner's yes for the changed lessons on a card, 2027-01-01. Not in a release yet.
 TIMES AND MARKS 2027-01-01 (audit R-16): lesson time 95 to 140 minutes, exercise time raised to fit. Times come from the model in tools/build/minutes.py; nobody was timed. Second reader, two rounds. Owner's yes for all modules on a card, 2027-01-01. Not in a release yet.
+SC-I5, January 2, 2027: a clock more than 5 minutes off gives a skew error; Windows clients correct for it and sign in, other software fails (Lesson 11.3 has the source). Answers 5 and 8, page question and quiz question 5 reworded.
 OWNER: yes 2027-01-01

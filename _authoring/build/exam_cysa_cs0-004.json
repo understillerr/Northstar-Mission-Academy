@@ -11,10 +11,11 @@
  "read": "2026-12-19",
  "notices": [
   "This map is not CompTIA material. Northstar Mission Academy is not affiliated with or endorsed by CompTIA, and passing the course is not a CySA+ certification.",
-  "It maps CS0-004 (CySA+ V4, launched June 23, 2026). CS0-003 (CySA+ V3) is a different exam with different objectives; its English version retired on December 22, 2026, the date CompTIA's page gave when the course read it on December 19, 2026. Do not use this map to study for it.",
-  "Objective numbers and wording are CompTIA's, read from the objectives document named above. The letters after each objective (1.1.a and so on) are this course's, in CompTIA's order, one per top-level heading CompTIA lists under the objective. CompTIA's examples under each heading are not copied here; read them in the document itself."
+  "It maps CS0-004 (CySA+ V4, launched June 23, 2026). CS0-003 (CySA+ V3) is a different exam with different objectives; do not use this map to study for it. CS0-003 retired on December 22, 2026 in English; in Japanese, Portuguese and Spanish it retires on March 23, 2027. Both dates are from CompTIA's pages, read January 1, 2027.",
+  "Objective numbers and wording are CompTIA's, read from the objectives document named in the Source line below. The letters after each objective (1.1.a and so on) are this course's, in CompTIA's order, one per top-level heading CompTIA lists under the objective. CompTIA's examples under each heading are not copied here; read them in the document itself. The notes were last changed on January 1, 2027.",
+  "This course is not exam practice. It has no timed practice exam for CS0-004 and no simulated performance-based questions. Before you book the exam, practice with timed mixed tests and performance-based questions from CompTIA or another lawful source, never with leaked exam questions."
  ],
- "coverageRule": "full: a section read on the date above teaches the heading and every example CompTIA lists under it. partial: the heading is taught but some listed examples are not (the note names them). none: no lesson section teaches it. Found by searching every lesson section for the heading and its examples, then reading the matching passages.",
+ "coverageRule": "full: a lesson section teaches the heading and every example CompTIA lists under it. partial: the heading is taught but some listed examples are not (the note names them). none: no lesson section teaches it. Found by searching every lesson section for the heading and its examples, then reading the matching passages.",
  "domains": [
   {
    "number": "1.0",
@@ -248,7 +249,7 @@
     {
      "number": "1.1.i",
      "title": "Critical infrastructure concepts",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "ot-ics",
@@ -263,7 +264,7 @@
        "section": "Securing a fab"
       }
      ],
-     "note": "OT and ICS are taught; SCADA is only named, not taught as its own architecture."
+     "note": "OT, ICS and SCADA are defined and worked with in B.1."
     }
    ]
   },
@@ -274,7 +275,7 @@
     {
      "number": "1.2.a",
      "title": "Network-related indicators",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "capture-security",
@@ -291,9 +292,25 @@
       {
        "lesson": "recon",
        "section": "Reconnaissance and enumeration"
+      },
+      {
+       "lesson": "dhcp-icmp-ntp",
+       "section": "DHCP leases"
+      },
+      {
+       "lesson": "asset-inventory",
+       "section": "Inventory and ownership"
+      },
+      {
+       "lesson": "firewalls",
+       "section": "Stateful and stateless filtering"
+      },
+      {
+       "lesson": "wireshark-depth",
+       "section": "Shaping the view: time, names, decoding and profiles"
       }
      ],
-     "note": "Enumeration, beaconing and scans in a capture, and rogue access points are taught; rogue wired devices and activity on unexpected ports as a named indicator are not."
+     "note": "Scans, enumeration and beaconing in a capture, rogue access points (6.4), rogue DHCP servers (5.2), unapproved devices (18.1) and activity on unexpected ports (6.1: a server calling out to port 4444; 4.7: web traffic on port 53) are taught."
     },
     {
      "number": "1.2.b",
@@ -392,7 +409,7 @@
     {
      "number": "1.2.g",
      "title": "Identity-based indicators",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "microsoft-365-mailbox-takeover-from-the-logs",
@@ -405,9 +422,17 @@
       {
        "lesson": "session-replay-past-mfa",
        "section": "Detecting a session used from two addresses and ending it"
+      },
+      {
+       "lesson": "privileged-access",
+       "section": "PAM, JIT and conditional access"
+      },
+      {
+       "lesson": "zero-trust",
+       "section": "Zero trust and explicit decisions"
       }
      ],
-     "note": "Account takeover and unauthorized access in sign-in logs are taught; impossible travel is defined in passing (10.7), not practised."
+     "note": "Account takeover and unauthorized access are taught in sign-in logs; impossible travel is defined in 10.7 and worked as a case in 6.5 (the same account from another country three minutes later)."
     },
     {
      "number": "1.2.h",
@@ -480,7 +505,7 @@
        "section": "MDM and device compliance"
       }
      ],
-     "note": "CyberChef, Wireshark, tcpdump, Suricata, Zeek, a SIEM, EDR, MISP, WHOIS, AbuseIPDB, VirusTotal, strings, YARA and regular expressions are taught; Snort, OTX, OpenCTI, GeoIP lookups, Joe Sandbox and Cuckoo, MXToolbox and UEBA tools (OpenUBA) are not."
+     "note": "CyberChef, Wireshark, tcpdump, Suricata, Zeek, a SIEM, EDR, MISP, WHOIS, AbuseIPDB, VirusTotal, strings, YARA and regular expressions are taught, and behavior analytics is described; Snort, OTX, OpenCTI, GeoIP lookups, Joe Sandbox, Cuckoo, MXToolbox and OpenUBA are not taught."
     },
     {
      "number": "1.3.b",
@@ -498,6 +523,10 @@
       {
        "lesson": "template-and-xml-injection",
        "section": "XML external entities and XInclude"
+      },
+      {
+       "lesson": "sigma-and-yara",
+       "section": "Sigma and YARA"
       }
      ]
     },
@@ -611,7 +640,7 @@
     {
      "number": "1.4.e",
      "title": "Indicator of compromise (IoC)",
-     "coverage": "full",
+     "coverage": "partial",
      "sections": [
       {
        "lesson": "iocs-and-osint",
@@ -625,7 +654,8 @@
        "lesson": "hunt-to-detection",
        "section": "From hunt to detection"
       }
-     ]
+     ],
+     "note": "Collecting, analyzing and using indicators is taught, and the Pyramid of Pain separates single values from behavior; \"atomic\" and \"behavioral\" as names of indicator types are not."
     },
     {
      "number": "1.4.f",
@@ -660,9 +690,14 @@
     {
      "number": "1.4.h",
      "title": "Cyber deception",
-     "coverage": "none",
-     "sections": [],
-     "note": "Honeypots, honeytokens and other deception are not taught as a defensive technique."
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "precision-and-recall",
+       "section": "Precision and recall"
+      }
+     ],
+     "note": "Honeypots, honeynets, honeyfiles, honeytokens and canary accounts are taught in 15.3."
     }
    ]
   },
@@ -709,14 +744,18 @@
       {
        "lesson": "siem-and-edr",
        "section": "Running a SIEM in the lab"
+      },
+      {
+       "lesson": "detection-as-code",
+       "section": "Running the SIEM workspace: roles, workbooks and optimization"
       }
      ],
-     "note": "SOAR, infrastructure as code, enrichment and rule tuning are taught; building dashboards is not (dashboards appear in the SIEM lab only)."
+     "note": "SOAR, infrastructure as code, enrichment and rule tuning are taught. 15.6 shows what a workbook (dashboard) holds and reads one tile; creating a dashboard is not practiced."
     },
     {
      "number": "1.5.c",
      "title": "Technology and tool integration",
-     "coverage": "full",
+     "coverage": "partial",
      "sections": [
       {
        "lesson": "wazuh-response",
@@ -730,7 +769,8 @@
        "lesson": "apis",
        "section": "APIs and clients"
       }
-     ]
+     ],
+     "note": "APIs and webhooks are taught; plug-ins as a way to connect tools are not."
     }
    ]
   },
@@ -830,9 +870,13 @@
       {
        "lesson": "asset-inventory",
        "section": "Internal and external exposure"
+      },
+      {
+       "lesson": "ot-ics",
+       "section": "OT and ICS"
       }
      ],
-     "note": "Scope, timing and the effect of scans on systems are taught; sensitivity levels, segmentation and regulatory scan requirements as planning steps are not."
+     "note": "Scope, time and scanner position (18.2) and scanning fragile equipment only in an agreed window (B.1) are taught; sensitivity levels, segmentation and regulatory requirements as planning steps are not."
     },
     {
      "number": "2.1.c",
@@ -871,9 +915,14 @@
     {
      "number": "2.2.a",
      "title": "Network scanning and mapping",
-     "coverage": "none",
-     "sections": [],
-     "note": "Angry IP Scanner and Masscan are not taught (Masscan is only named); Nmap covers the same job under multipurpose tools."
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "recon",
+       "section": "Passive recon at scale"
+      }
+     ],
+     "note": "Masscan is described in 22.2 but not run; Angry IP Scanner is not taught. Nmap covers the same job under multipurpose tools."
     },
     {
      "number": "2.2.b",
@@ -891,9 +940,13 @@
       {
        "lesson": "exploitation",
        "section": "Metasploit in an isolated lab"
+      },
+      {
+       "lesson": "recon",
+       "section": "Passive recon at scale"
       }
      ],
-     "note": "Nmap and Metasploit are taught hands-on; Maltego and Recon-ng are not."
+     "note": "Nmap and Metasploit are taught hands-on and Maltego is described in 22.2; Recon-ng is not."
     },
     {
      "number": "2.2.c",
@@ -969,6 +1022,10 @@
       {
        "lesson": "asset-inventory",
        "section": "Internal and external exposure"
+      },
+      {
+       "lesson": "precision-and-recall",
+       "section": "Precision and recall"
       }
      ]
     },
@@ -990,7 +1047,7 @@
     {
      "number": "2.3.c",
      "title": "Context awareness",
-     "coverage": "full",
+     "coverage": "partial",
      "sections": [
       {
        "lesson": "asset-inventory",
@@ -1000,7 +1057,8 @@
        "lesson": "patching",
        "section": "Prioritization and attack paths"
       }
-     ]
+     ],
+     "note": "Internal and external exposure are taught in 18.1 and 18.4; an isolated system as a reason to change a priority is not."
     },
     {
      "number": "2.3.d",
@@ -1299,7 +1357,7 @@
        "section": "Stakeholder communication"
       }
      ],
-     "note": "Roles, authority and who is told what are taught; writing an incident response plan or a communication plan as a document is not."
+     "note": "What an incident response plan must contain, roles, authority and who is told what are taught; writing the plan or a communication plan as a document is not."
     },
     {
      "number": "3.3.b",
@@ -1330,14 +1388,22 @@
     {
      "number": "3.3.d",
      "title": "Performing training",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "post-incident",
        "section": "Running a tabletop exercise"
+      },
+      {
+       "lesson": "adversary-emulation",
+       "section": "Atomic Red Team in an isolated lab"
+      },
+      {
+       "lesson": "backups",
+       "section": "Dependency order and continuity"
       }
      ],
-     "note": "Tabletop exercises are taught; simulation (functional) exercises are not."
+     "note": "Tabletop exercises are run in 16.6. Simulations are taught in 15.5 (a scenario-based purple team exercise) and 13.5 (parallel and full-interruption tests)."
     },
     {
      "number": "3.3.e",
@@ -1523,7 +1589,7 @@
     {
      "number": "3.3.q",
      "title": "Release from isolation",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "eradication",
@@ -1532,9 +1598,17 @@
       {
        "lesson": "eradication",
        "section": "Recovery acceptance"
+      },
+      {
+       "lesson": "soar",
+       "section": "SOAR playbooks and when automation is safe"
+      },
+      {
+       "lesson": "wazuh-response",
+       "section": "Active response: commands the server sends"
       }
      ],
-     "note": "Restoring trusted systems and accepting recovery are taught; the decision to release a host from isolation is not a named step."
+     "note": "Releasing a host is taught in 14.6 (every isolation has an undo step) and 14.8 (isolation and its release as commands); 16.5 teaches restoring trusted systems and accepting recovery."
     },
     {
      "number": "3.3.r",
@@ -1634,7 +1708,7 @@
        "section": "STIGs, POA&Ms and SSPs"
       }
      ],
-     "note": "Deadlines, owners and POA&Ms are taught; escalation and dependencies inside a remediation action plan are not named."
+     "note": "Deadlines, owners, escalation of overdue items (18.5) and POA&Ms are taught; dependencies inside an action plan are not."
     },
     {
      "number": "4.1.e",
@@ -1730,7 +1804,7 @@
     {
      "number": "4.2.c",
      "title": "Communication plan",
-     "coverage": "full",
+     "coverage": "partial",
      "sections": [
       {
        "lesson": "incident-communication",
@@ -1743,8 +1817,17 @@
       {
        "lesson": "regulations",
        "section": "Privacy and data responsibilities"
+      },
+      {
+       "lesson": "ir-preparation",
+       "section": "Roles and authority"
+      },
+      {
+       "lesson": "containment",
+       "section": "Containment tradeoffs"
       }
-     ]
+     ],
+     "note": "Stakeholders, legal counsel, regulators, customers and law enforcement (16.1 and 16.3) are taught; public relations and a written communication plan are not."
     },
     {
      "number": "4.2.d",
@@ -1819,9 +1902,17 @@
       {
        "lesson": "security-awareness-programs",
        "section": "Behavioral testing and effectiveness reporting"
+      },
+      {
+       "lesson": "detection-as-code",
+       "section": "Running the SIEM workspace: roles, workbooks and optimization"
+      },
+      {
+       "lesson": "remediation-closure",
+       "section": "Retesting and closure"
       }
      ],
-     "note": "False- and true-positive rates, mean time to acknowledge and phishing click rates are taught; mean time to close, detect, respond and remediate as SOC KPIs are not."
+     "note": "False- and true-positive rates, alerts per day (15.6), mean time to acknowledge, to detect and to respond or resolve (14.4) and phishing click rates are taught, and time to remediate is taught for vulnerabilities (18.5). Mean time to close is not taught."
     }
    ]
   }

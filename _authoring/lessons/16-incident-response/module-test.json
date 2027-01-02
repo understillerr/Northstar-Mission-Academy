@@ -83,7 +83,7 @@
       "type": "choice",
       "prompt": "Why aren't an IP block and three password resets enough to contain Northstar's incident?",
       "options": [
-        "The resets take a full day to reach every system",
+        "The block and the resets take a full day to reach every system and account",
         "They don't touch the sessions, the program on ws21 or the portal server",
         "The block also cuts off Northstar's own staff",
         "Passwords can't be reset during an incident"
@@ -177,7 +177,7 @@
         "It's the oldest backup and loses the most data",
         "It was never tested, so it may fail",
         "It was taken after the attack began and holds the attacker's items",
-        "It's encrypted with a key the attacker has"
+        "It's encrypted with a key the attacker took from the portal server"
       ],
       "answer": 2,
       "explanation": "Including the web shell and the backup account.",

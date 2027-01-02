@@ -31,7 +31,7 @@ You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fu
 ## What you'll be able to do
 
 - Explain why social engineering works, using the levers attackers pull: authority, urgency, familiarity, fear and helpfulness.
-- Identify phishing, spear phishing, pretexting, vishing, smishing, quishing and business email compromise from a description.
+- Identify phishing, spear phishing, whaling, pretexting, vishing, smishing, quishing and business email compromise from a description.
 - Spot lookalike and punycode domains, and decode one with a short script.
 - Choose controls that stop a convincing message from becoming a loss: out-of-band verification, phishing-resistant MFA and easy reporting.
 - Explain how deepfake video and cloned voices are used in fraud, why spotting them by eye or ear is unreliable, and which checks still work: call-backs, code words and payment-change rules.
@@ -61,6 +61,7 @@ None of these levers relies on stupidity. The most effective attacks target exac
 **Phishing** is social engineering through a message, classically email, that tries to get the recipient to click a link, open an attachment, enter credentials or take an action. The name comes from "fishing": a wide net and bait. The variants differ by channel and by how targeted they are:
 
 - **Spear phishing** is phishing aimed at a specific person or small group, written with details about them so it feels genuine. An email to Northstar's research lead that mentions her current grant and her collaborator by name is spear phishing.
+- **Whaling** is phishing aimed at high-ranking people, such as a chief executive or a finance director. They can approve payments and see sensitive files, so attackers put more work into each message.
 - **Pretexting** is building a believable invented situation (a pretext) to justify the request: "I'm from the auditors and need the vendor list before Friday's review." Most targeted attacks use a pretext.
 - **Vishing** (voice phishing) uses phone calls or voicemail. Attackers often call the help desk while pretending to be an employee. Voice cloning makes this easier, as the section on deepfakes below shows.
 - **Smishing** uses text messages: a delivery problem, a bank alert, a "your MFA is expiring" link.
@@ -593,6 +594,7 @@ If it differs: `No such file or directory` means `callcheck.py` or `requests.csv
 - **Social engineering:** Manipulating people into revealing information, granting access or taking actions that help an attacker.
 - **Phishing:** Social engineering through a message that tries to get the recipient to click, open, enter credentials or act.
 - **Spear phishing:** Phishing aimed at a specific person or small group and written with details about them.
+- **Whaling:** Phishing aimed at high-ranking people in an organization.
 - **Pretexting:** Inventing a believable situation to justify a request.
 - **Vishing:** Voice phishing, through phone calls or voicemail.
 - **Smishing:** Phishing through text messages.
@@ -629,7 +631,7 @@ Sources and facts checked as of November 5, 2026. The sources of the deepfake se
 
 - FBI Internet Crime Complaint Center, [2025 Internet Crime Report](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf) (released April 2026): 1,008,597 complaints, about $20.9 billion in losses, phishing/spoofing as the most-reported type, business email compromise losses of about $3.05 billion. Figures, including 191,561 phishing/spoofing complaints and BEC losses of $3,046,598,558, checked against the PDF on November 5, 2026.
 - The Guardian, [report on the Arup deepfake scam](https://www.theguardian.com/technology/article/2024/may/17/uk-engineering-arup-deepfake-scam-hong-kong-ai-video) (May 17, 2024), a report on the video-call deepfake (the page couldn't be opened for checking on November 19, 2026). South China Morning Post, [report confirming Arup as the victim](https://www.scmp.com/news/hong-kong/law-and-crime/article/3263151/uk-multinational-arup-confirmed-victim-hk200-million-deepfake-scam-used-digital-version-cfo-dupe) (May 17, 2024): "HK$200 million (US$25.6 million)", 15 transfers to five bank accounts, a digitally recreated chief financial officer on the call, and Arup's statement that "none of our internal systems were compromised", checked November 19, 2026. CNN's May 16, 2024 report couldn't be loaded for checking.
-- NIST Computer Security Resource Center Glossary, [social engineering](https://csrc.nist.gov/glossary/term/social_engineering) and [phishing](https://csrc.nist.gov/glossary/term/phishing).
+- NIST Computer Security Resource Center Glossary, [social engineering](https://csrc.nist.gov/glossary/term/social_engineering), [phishing](https://csrc.nist.gov/glossary/term/phishing) and [whaling](https://csrc.nist.gov/glossary/term/whaling) (read January 1, 2027).
 - CISA, NSA, FBI and MS-ISAC, [Phishing Guidance: Stopping the Attack Cycle at Phase One](https://www.cisa.gov/resources-tools/resources/phishing-guidance-stopping-attack-cycle-phase-one) (October 18, 2023, per NSA's [announcement](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/3560788/how-to-protect-against-evolving-phishing-attacks/), which lists recommended practices "including phishing-resistant multi-factor authentication (MFA)"): phishing for credentials and for malware, and the recommended mix of training, phishing-resistant MFA and reporting. The guide's PDF couldn't be loaded for checking.
 - IETF, [RFC 2181, Clarifications to the DNS Specification](https://www.rfc-editor.org/rfc/rfc2181), section 11: DNS labels themselves can hold any octets; the ASCII limit on host names comes from naming rules and applications. Checked November 8, 2026.
 - W3C, [Web Authentication Level 3](https://www.w3.org/TR/webauthn-3/#rp-id) (Recommendation, August 25, 2026): "The RP ID must be equal to the origin's effective domain, or a registrable domain suffix of the origin's effective domain", which is why a browser won't use a passkey on a lookalike domain. Checked November 8, 2026.
