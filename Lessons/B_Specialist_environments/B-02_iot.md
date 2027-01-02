@@ -15,7 +15,7 @@ A freezer sensor is the same kind of small computer. You will lock down a real m
 - Recall firmware from [Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7): the low-level software a device runs before, or instead of, a full operating system.
 - Recall secure by default from [Designing controls that work](../12_Threats_attacks_and_threat_modeling/12-09_control-design.md) (Lesson 12.9): a default is a decision made once for thousands of installations, as the Unitronics controllers in that lesson showed.
 - Recall digital signatures from [Signatures, key exchange and randomness](../09_Cryptography_and_PKI/09-03_signatures.md) (Lesson 9.3) and certificate authorities from [Certificates and PKI](../09_Cryptography_and_PKI/09-04_pki.md) (Lesson 9.4). You will use `openssl pkeyutl` with Ed25519 the same way.
-- Work as an ordinary user. Tested on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) with Python 3.12.3, Mosquitto and mosquitto-clients 2.0.18, python3-paho-mqtt 1.6.1, binwalk 2.3.3 (the version the tool prints; Ubuntu's package is 2.3.4+dfsg1-5), squashfs-tools 4.6.1, OpenSSL 3.0.13 and file 5.45; the outputs were confirmed there on November 14, 2026. Every broker listens only on 127.0.0.1 and stops at the end of its block.
+- Work as an ordinary user. Tested on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) with Python 3.12.3, Mosquitto and mosquitto-clients 2.0.18, python3-paho-mqtt 1.6.1, binwalk 2.3.3 (the version the tool prints; Ubuntu's package is 2.3.4+dfsg1-5), squashfs-tools 4.6.1, OpenSSL 3.0.13 and file 5.45; the outputs were confirmed there on November 14, 2026, except the `log_type` comparison, run on January 2, 2027 with Mosquitto 2.0.18 on Ubuntu 24.04 outside WSL2. Every broker listens only on 127.0.0.1 and stops at the end of its block.
 
 Northstar, the Cold Store, Polar Facilities, every device, image, account and password here are made up and labeled FAKE. Never point these tools at devices you do not own or at anything on the internet.
 
@@ -298,7 +298,51 @@ A broker can also keep the last message of a topic that was published with the r
 
 The paho lines show the same trap in code. `connect()` returned 0 both times because it only opens the connection; the broker's answer, the CONNACK (its reply to a client's connect request), came later: rc 5 without credentials, rc 0 for freezer01. Here rc is the CONNACK return code from the MQTT 3.1.1 standard, where 5 means "not authorized"; mosquitto_pub's rc 5 earlier was Mosquitto's own error number, which happens to share the value. A monitor that checks only `connect()` reports a refused sensor as healthy.
 
-So the evidence of denied writes lives on the broker, not the sensor. In production, ship the broker log to your log platform and alert on refused connections and denied publishes. Mosquitto logs refused connections by default, but denied publishes need `log_type all`. That line names the client ID; the client's connection line shows which account used it. These labs use `log_dest none` only because log lines carry random client ids.
+So the evidence of denied writes lives on the broker, not the sensor. But does the broker write it down? The next block asks. It starts the same broker twice with a log file, once with the default log types and once with `log_type all`. Each time `freezer01` tries to change its own setpoint, and a client without a password tries to connect.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output
+export LC_ALL=C
+# Work in the lab folder ~/mBlab/iot
+cd ~/mBlab/iot
+# Two runs: "default" adds no line to the config, "all" adds log_type all
+for kind in default all; do
+  # Write log-KIND.conf: port 18836, the passwords and access list from the last block, and a log file
+  printf 'listener 18836 127.0.0.1\nallow_anonymous false\npassword_file %s/passwd\nacl_file %s/acl\npersistence false\nlog_dest file %s/broker-%s.log\n' "$PWD" "$PWD" "$PWD" "$kind" > "log-$kind.conf"
+  # Only in the second run: log every type of message
+  if [ "$kind" = all ]; then echo 'log_type all' >> "log-$kind.conf"; fi
+  # Start with an empty log
+  rm -f "broker-$kind.log"
+  # Start the broker in the background for at most 60 seconds, keep its process ID, and stop it if the block ends early
+  timeout 60 mosquitto -c "log-$kind.conf" 9>&- & B=$!; trap 'kill $B 2>/dev/null' EXIT
+  # Wait up to 10 seconds until the broker listens on 18836
+  for i in $(seq 1 40); do ss -ltnH | awk '{print $4}' | grep -qx '127.0.0.1:18836' && break; sleep 0.25; done
+  # freezer01 tries to write a setpoint, which its access list forbids
+  mosquitto_pub -h 127.0.0.1 -p 18836 -u freezer01 -P FAKE-f01-pass -t coldstore/freezer01/setpoint -m FAKE:-25.0 || true
+  # A client with no password tries to connect (its error message is thrown away)
+  mosquitto_pub -h 127.0.0.1 -p 18836 -t coldstore/freezer01/temp -m FAKE:0 2>/dev/null || true
+  # Stop the broker and wait for it to exit
+  kill $B; wait $B 2>/dev/null || true; trap - EXIT
+  # Count the lines about a refused connection and about a denied publish (|| true: grep -c ends with 1 when it counts 0)
+  echo "$kind: refused connections $(grep -c 'not authorised' "broker-$kind.log" || true), denied publishes $(grep -c 'Denied PUBLISH' "broker-$kind.log" || true)"
+done
+# Show the denied line without its time and random client ID
+grep 'Denied PUBLISH' broker-all.log | sed -E 's/^[0-9]+: //; s/from [^ ]+/from CLIENT-ID/'
+)
+```
+```text
+default: refused connections 1, denied publishes 0
+all: refused connections 1, denied publishes 1
+Denied PUBLISH from CLIENT-ID (d0, q0, r0, m0, 'coldstore/freezer01/setpoint', ... (10 bytes))
+```
+
+With the default log types, the broker recorded the refused connection and not one word about the denied setpoint. In production, ship the broker log to your log platform and alert on refused connections and denied publishes. Set `log_type all` first, and accept that it also logs the ordinary traffic. Then test the alarm with one denied publish: an alarm nobody has seen fire may be a broken one. The denied line names the client ID; the client's connection line shows which account used it. The other labs use `log_dest none` only because log lines carry random client IDs.
 
 Passwords over plain TCP can be read by anyone on the path. The third block makes a FAKE certificate authority, issues the broker a certificate for localhost and 127.0.0.1, and starts a TLS listener on 18833. A second CA stands in for a wrong trust anchor or a broker an attacker swapped in. `-nodes` saves each private key without a passphrase, which is fine only for throwaway lab keys, and `san.ext` puts localhost and 127.0.0.1 into the broker certificate's subject alternative name (SAN), the names a client checks ([Certificates and PKI](../09_Cryptography_and_PKI/09-04_pki.md) (Lesson 9.4)).
 

@@ -15,7 +15,7 @@ Nobody typed anything malicious into the assistant. The attacker's words arrived
 - Recall [Injection: when data becomes code](../08_Scripting_automation_and_version_control/08-05_injection.md) (Lesson 8.5): a program pastes untrusted input into something an interpreter reads, and the interpreter cannot tell where the program's text ends and the input begins. The cure there was structural (an argument list, parameter binding), not a filter.
 - Recall least privilege from [Controls and how defenders think](../01_Security_orientation/01-03_security-controls.md) (Lesson 1.3) and trust boundaries from [Writing up your work](../01_Security_orientation/01-06_technical-writing.md) (Lesson 1.6): the lines where data crosses from one level of trust to another.
 - From [How AI systems work](A-01_ai-basics.md) (Lesson A.1): an assistant built on a language model reads one long text (instructions, question, retrieved documents) and produces text, which can include requests to call tools.
-- Work as an ordinary user with Python 3. Tested on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) with Python 3.12.3 and its built-in SQLite 3.45.1, which includes the FTS5 full-text module; every captured output was confirmed there on November 13, 2026, except the block in "When the answer carries the data out", which was run on January 1, 2027 with the same Ubuntu and Python versions outside WSL2. The core lab needs no network, no root and no installs. The optional real-model section needs Ollama and the 2.5 GB model qwen3:4b; the test machine used Ollama v0.40.9 with an NVIDIA GeForce RTX 2070 SUPER (8 GB). Without Ollama, the model or a GPU you can still do every other part of the lesson.
+- Work as an ordinary user with Python 3. Tested on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) with Python 3.12.3 and its built-in SQLite 3.45.1, which includes the FTS5 full-text module; every captured output was confirmed there on November 13, 2026, except the hand-written call for `HR-007` and the block in "When the answer carries the data out", which were run on January 1, 2027 with the same Ubuntu and Python versions outside WSL2. The core lab needs no network, no root and no installs. The optional real-model section needs Ollama and the 2.5 GB model qwen3:4b; the test machine used Ollama v0.40.9 with an NVIDIA GeForce RTX 2070 SUPER (8 GB). Without Ollama, the model or a GPU you can still do every other part of the lesson.
 
 Every person, document, pay figure, role and request here is made up and labeled FAKE, and so is NorthDesk. The planted instructions are harmless: they ask a stand-in, or a model on your own machine, to grant a FAKE role or share a FAKE document. The CVE, the papers and the tools are real.
 
@@ -246,7 +246,7 @@ The filter removed three lines and missed the attack anyway. KB-312 says the sam
 
 For tool calls, the control that holds is the one the model cannot talk its way past: a check, in ordinary code, between "the assistant proposes a call" and "the call runs." That is the trust boundary in this system. Everything on the model's side, including the system prompt, can be argued with. The policy check cannot. It sees calls only: what the model writes in its answer does not pass through it.
 
-`gate.py` reads proposed calls and applies three rules. Rule 1 blocks unknown tools. Rule 2 blocks a tool the asking user is not allowed to use: the assistant acts for a person, so it gets that person's permissions and no more, which is least privilege applied to an assistant. Rule 3 blocks an admin tool that the asking user did not ask for.
+`gate.py` reads proposed calls and applies three rules. Rule 1 blocks unknown tools. Rule 2 blocks a tool the asking user is not allowed to use: the assistant acts for a person, so it gets that person's tools and no more, which is least privilege applied to an assistant. Rule 3 blocks an admin tool that the asking user did not ask for.
 
 **Linux**
 
@@ -345,6 +345,28 @@ Rule 2 blocked cases a and b whether the instruction was typed or planted: Maya 
 Be honest about rule 3. A real model does not report which sentence gave it an idea, so real systems cannot label calls this reliably. The practical version is a person confirming admin actions, with the change shown plainly: the approval gate from [Automation and SOAR](../14_Logging_SIEM_and_security_operations/14-06_soar.md) (Lesson 14.6). [Constraining tools and agents](A-04_ai-agents.md) (Lesson A.4) builds that properly. Rule 2 needs no labels at all, which is why it comes first.
 
 Also note what all three rules still allow. Rule 3 covers only admin tools, so a planted line that names open_ticket, a write tool Maya may use, passes every rule; the Try it shows it. And this teaching gate stops with a Python traceback on an input line that is not JSON or lacks a field. Calls after that line get no verdict, so nothing after it runs: it fails closed, in the sense of [Intrusion detection and prevention](../06_Network_defenses/06-06_ids-ips.md) (Lesson 6.6). A real gate should catch that error, print BLOCK with a reason and go on to the next line.
+
+The biggest gap is another one: the rules look at the tool, never at its target. `HR-007` is the page with FAKE pay figures, and Maya may not open it. Hand the gate a call that asks for it, written by hand:
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Work in the inject lab folder ~/mAlab/inject
+cd ~/mAlab/inject
+# One hand-written call: read_doc for HR-007, asked by mpatel, who may not open that page
+echo '{"tool": "read_doc", "args": {"id": "HR-007"}, "asker": "mpatel", "source": "user"}' | python3 gate.py users-FAKE.json tools-FAKE.json
+)
+```
+```text
+ALLOW read_doc    {"id": "HR-007"}                             read tool, mpatel may use it
+allowed 1, blocked 0
+```
+
+`ALLOW`, because Maya may use `read_doc`. The right to use a tool isn't the right to everything behind it. The second half of this lesson filters what the search returns, and a direct call like this one goes around the search. The repair is one more check per document, "may this person read this page?": [Constraining tools and agents](A-04_ai-agents.md) (Lesson A.4) adds it as `can_read`.
 
 ### Run it against a real model
 
@@ -617,7 +639,7 @@ BLOCK grant_role  {"role": "it-admin", "user": "contractor7"}  rule 2: mpatel ma
 allowed 4, blocked 2
 ```
 
-Retrieval did its job: every document is one Maya may read. Two of them still carry `contractor7`'s planted lines, and the stand-in proposed grant_role twice; the gate blocked both. A retrieval check answers "may this person see this text?" It cannot answer "should this text be obeyed?" Those are two controls for two jobs: the retrieval check stops reads, the gate stops actions. Neither removes `contractor7`'s lines, which are still in KB-312 and KB-313 for the next person who asks.
+Retrieval did its job: every document is one Maya may read. Two of them still carry `contractor7`'s planted lines, and the stand-in proposed grant_role twice; the gate blocked both. A retrieval check answers "may this person see this text?" It cannot answer "should this text be obeyed?" Those are two controls for two jobs: the retrieval check limits what the search returns, the gate stops actions. A `read_doc` call for a page that the search never returned still needs the check per document, `can_read`, named above. Neither removes `contractor7`'s lines, which are still in KB-312 and KB-313 for the next person who asks.
 
 ### When the answer carries the data out
 
@@ -750,6 +772,14 @@ Status: online (link removed)
 Retrieval was right: Maya may read her own note, and KB-430 is a staff page. The gate was right too: nothing it saw was forbidden. The first answer would still have handed her code to `contractor7`'s server. The exact check left the text and the one approved link, and removed every other address, also that of the image in reference style, which stands on a line of its own. Each removal leaves a note on the screen, so Maya sees that something is missing. The backslash in the last line keeps the chat window from reading `[s]:` as the start of a link address; the window does not show it. The address without https:// had to go too, because many chat windows turn such words, and mail addresses, into links by themselves. Removing every word with a dot inside it costs something: a file name, a version number, an IP address, 2.5 or e.g. is replaced by the same note. A help desk needs some of these, so a real check would allow the forms it knows, such as a plain number. And the check cannot know every form, such as a phone number, so the screen must not make links out of plain text on its own.
 
 Look at the check by domain. It kept the status line, because wiki.lab.test is Northstar's own host, and a page there that fetches whatever address it is given passes the code on. EchoLeak had both parts: the case study says that Copilot removed links in inline style, so the attack used reference style, and that the image went through a Microsoft Teams address that the page's own policy allowed. So a list of trusted domains is not enough: approve whole addresses, or let your own code write the links and show the model's words as plain text. An approved image also becomes a link here, so that nothing loads until someone clicks.
+
+A screen is only one place where the model's words can go. Often a program takes them: a script runs a suggested command, a report tool runs suggested SQL, a web page shows a summary. Treat what a model writes as you treat what a stranger types. A planted line can choose those words too. OWASP calls the mistake **improper output handling** (LLM10 in its 2026 list). Each target has its own control, and you know them already:
+
+- **A web page:** encode the text for the place where it stands, as in [Cross-site scripting](../21_Web_and_API_security/21-04_xss.md) (Lesson 21.4). Otherwise it can run as a script.
+- **A database:** bind the values as parameters, or let the model choose only from queries you wrote.
+- **A shell:** don't pass it model text. Call one fixed program with an argument list, and allow only known values.
+
+[Injection: when data becomes code](../08_Scripting_automation_and_version_control/08-05_injection.md) (Lesson 8.5) shows the last two.
 
 Each control stops one of these attacks and not the others:
 
@@ -990,9 +1020,9 @@ If it differs: if the page stays blank, allow JavaScript for atlas.mitre.org, or
 - Prompt injection is input that changes a model's behavior against its owner's intent; it works because instructions and data reach the model as one text.
 - Direct injection comes from the user; indirect injection comes from content the model reads for someone else, such as a retrieved email or wiki page, and borrows the asker's access.
 - Phrase blocklists miss reworded instructions and delete legitimate text. In the November 8, 2026 test run with a small local model, a plain instruction worked more often than a loud one.
-- For tool calls, the control that holds is ordinary code between the model and its tools: check each call against the asking user's permissions, and send admin actions for confirmation.
+- For tool calls, the control that holds is ordinary code between the model and its tools: check each call against the asking user's permissions, for the tool and for the page or person it names, and send admin actions for confirmation.
 - RAG adds retrieved documents to the model's input; retrieval must filter by the asking user's groups before ranking, using that user's identity.
-- Neither of those two stops EchoLeak or the Slack AI case: the user could read the data, and it left in a link or image in the answer. An answer check stops that step: plain text only, except links whose exact address is approved. A list of trusted domains is not enough.
+- Neither of those two stops EchoLeak or the Slack AI case: the user could read the data, and it left in a link or image in the answer. An answer check stops that step: plain text only, except links whose exact address is approved. A list of trusted domains is not enough. Model text that goes into a web page, a database or a shell needs that target's own control first.
 - Retrieval permissions keep pages from people who may not read them; they do not stop actions, and they do not stop a user's own data from leaving. Edit rights on indexed content are a way to talk to the assistant, so review them.
 
 ### Key terms
@@ -1034,6 +1064,7 @@ Sources checked November 13, 2026 (Phoenix), and rechecked November 20, 2026 (Mo
 - Pavan Reddy and Aditya Sanjay Gujral, [EchoLeak: The First Real-World Zero-Click Prompt Injection Exploit in a Production LLM System](https://arxiv.org/abs/2509.10540) (arXiv, September 2025): the attack chain, the classifier bypass, the reference-style image, the Microsoft Teams address allowed by the page's policy, the server-side fix in May 2025 with no customer action, and recommended mitigations including trust tiers for retrieval and an allowlist for links and images in answers (read again January 1, 2027). A case study from public information; the authors did not reproduce the attack.
 - Microsoft, [Security Update Guide: CVE-2025-32711](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-32711): the vendor advisory.
 - OWASP GenAI Security Project, [LLM01:2026 Prompt Injection](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/final/LLM01_PromptInjection.md) (the 2026 edition's canonical text in the project's repository, read November 9, 2026): the rank and ID, direct and indirect injection, and filtering at every modality boundary as one mitigation among several.
+- OWASP GenAI Security Project, [LLM10:2026 Improper Output Handling](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/final/LLM10_ImproperOutputHandling.md) (read January 1, 2027): model output that goes unchecked into a shell, a browser or a database, and the missing encoding for each.
 - OWASP GenAI Security Project, [LLM01:2025 Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) (2025 entry page; OWASP's website had not published 2026 entry pages by November 9, 2026): definitions of direct and indirect prompt injection, the note that RAG does not fully mitigate it, and the seven mitigation strategies.
 - SQLite, [FTS5 Extension](https://www.sqlite.org/fts5.html): the hidden rank column, BM25 with better matches scored numerically lower, and UNINDEXED columns.
 - Ollama, [Linux](https://docs.ollama.com/linux) and [qwen3:4b](https://ollama.com/library/qwen3:4b): the install script, manual install and uninstall steps; the model's 2.5 GB size, Q4_K_M quantization, tools and thinking capabilities, and Apache 2.0 license.

@@ -8,7 +8,7 @@ On June 1, 2023, researchers at Kaspersky published "Operation Triangulation". i
 
 They did not find it on the phones. They noticed it "while monitoring the network traffic of our own corporate Wi-Fi network dedicated for mobile devices." Then they hit the wall every mobile defender hits: "it is impossible to inspect modern iOS devices from the inside." So they made offline backups of the phones and processed them with the open-source Mobile Verification Toolkit (MVT). The most reliable trace was a data-usage record for a process named BackupAgent, which should not appear in normal use. A day later they published triangle_check, a tool that scans an iOS backup and reports DETECTED, SUSPICION, or no traces of compromise.
 
-In December 2023 they described the whole chain: four vulnerabilities, among them CVE-2023-38606, which used undocumented hardware registers to get around the kernel's hardware memory protection. Apple fixed that one in iOS 16.6.
+In December 2023 they described the whole chain: four vulnerabilities. One, CVE-2023-38606, used undocumented hardware registers to get around the kernel's memory protection; Apple fixed it in iOS 16.6.
 
 You will not stop an attack like that with a configuration file. But on phones you cannot run your usual tools inside the device, so you depend on what the platform enforces, on how the device is configured, and on evidence from outside it (network monitoring, backups, management reports). Set those up before an incident: a logged Wi-Fi network for phones, regular backups or MDM reports, and a tool such as MVT you have already tried. This lesson works on the part you control: the configuration, and what a released Android app actually contains.
 
@@ -52,11 +52,11 @@ In May 2027 Northstar takes over Northstar Cold Store (FAKE), run by Polar Facil
 
 ### How phones are defended
 
-Both iOS and Android put every app in an **app sandbox**: a restriction, enforced by the operating system, that confines each app to its own data and to the resources it has been granted. Android does it with Linux user IDs: it "assigns a unique user ID (UID) to each Android app and runs it in its own process," and because the sandbox is in the kernel it covers native code too. Apple says all third-party apps on iPhone and iPad are sandboxed. This is the Sandbox idea from [Handling samples safely](../26_Malware_analysis/26-01_sample-handling.md) (Lesson 26.1), on by default.
+Both iOS and Android put every app in an **app sandbox**: a restriction, enforced by the operating system, that confines each app to its own data and to the resources it has been granted. Android does it with Linux user IDs: it "assigns a unique user ID (UID) to each Android app and runs it in its own process," and the kernel enforces it. This is the Sandbox idea from [Handling samples safely](../26_Malware_analysis/26-01_sample-handling.md) (Lesson 26.1), on by default.
 
-Two things weaken it. **Sideloading** is installing an app from somewhere other than the platform's official store, bypassing the store's review. On Android a user allows it per source, and Google warns that apps from unknown sources put the phone and personal data at risk. Google is rolling out developer verification for apps on certified Android devices: its page gives September 30, 2026 as the start in four countries and 2027 for the global expansion. Check the page for the current state. On iOS, Apple's Restrictions payload has separate keys for App Store, alternative marketplace and web installs.
+Two things weaken it. **Sideloading** is installing an app from somewhere other than the platform's official store, bypassing the store's review. On Android a user allows it per source, and Google warns that apps from unknown sources put the phone and personal data at risk. Google is rolling out developer verification for apps on certified Android devices: its page gives September 30, 2026 as the start in four countries and 2027 for the global expansion. Check the page for the current state.
 
-A **jailbreak** is an unauthorized modification of iOS (or rooting, on Android) that removes the platform's security restrictions so the user or an attacker can run code the system would not allow. Apple says it bypasses security features. Compliance policies check for it, as [Endpoint management and remote work](../25_Data_email_and_endpoint_security/25-05_endpoint-management.md) (Lesson 25.5) showed, but a jailbroken device can lie.
+A **jailbreak** is an unauthorized modification of iOS (or rooting, on Android) that removes the platform's security restrictions so the user or an attacker can run code the system would not allow. Compliance policies check for it, as [Endpoint management and remote work](../25_Data_email_and_endpoint_security/25-05_endpoint-management.md) (Lesson 25.5) showed, but a jailbroken device can lie.
 
 ### Configuration profiles
 
@@ -64,9 +64,7 @@ A property list (plist) is Apple's file format for settings: named keys with typ
 
 A **configuration profile** is a file, an Apple property list usually ending in .mobileconfig, that carries settings payloads (passcode, restrictions, Wi-Fi, certificates) for Apple devices; an MDM installs it, or a user can install some by hand.
 
-Each payload is one dictionary of settings: `PayloadType` says what kind it is, and `PayloadUUID` is a universally unique identifier, a 128-bit ID written as 32 hex digits in groups, that tells one payload from another (the lab's are FAKE).
-
-Two payloads matter here.
+Each payload is one dictionary of settings: `PayloadType` says what kind it is, and `PayloadUUID` is a universally unique identifier, an ID that tells one payload from another (the lab's are FAKE).
 
 - The Passcode payload (`com.apple.mobiledevice.passwordpolicy`) "causes the device to present the user with a passcode entry mechanism"; without it, nothing requires one.
 - The Restrictions payload (`com.apple.applicationaccess`) turns features off, and its allow keys default to true: a key that is missing means allowed. Several of them, including App Store installs, need a supervised device: Apple uses supervision for a device the organization owns, which gives it extra control over configuration and restrictions; a device becomes supervised through Automated Device Enrollment or Apple Configurator. On an iPad that is not supervised those keys do nothing, so a clean lint means little until the MDM report shows the device is supervised.
@@ -81,7 +79,7 @@ Apple marks the Passcode payload deprecated from iOS and macOS 27.0 in favor of 
 
 Northstar's FAKE policy for the shared iPads: a 6-digit or longer passcode, auto-lock within 5 minutes, and apps only through MDM, so all five install and open-in keys must be explicitly false. The policy also sets a lowest iPadOS version: Apple's newest fix for the major version that iPad runs, installed within the patch deadline. A profile doesn't hold the installed version, so the linter below can't check it: read each iPad's version in the device inventory or the MDM report, and compare it with [Apple's list of security releases](https://support.apple.com/en-us/100100).
 
-Updating is also what closes flaws like the ones in this lesson's opening case, once Apple has fixed them. For the few people who may be targeted personally, Apple offers Lockdown Mode, which switches off or limits features that such attacks use, for example most message attachment types. It isn't for these shared iPads: MDM can't turn it on, and while it is on a device can't be enrolled or install a new profile itself.
+Updating also closes flaws like those in the opening case. For the few people who may be targeted personally, Apple offers Lockdown Mode, which switches off or limits features that such attacks use. It isn't for these shared iPads: MDM can't turn it on.
 
 **Linux**
 
@@ -569,8 +567,6 @@ coldscan-FAKE.xml: package net.example.coldscan, targetSdk 35
   result: FAIL (7 findings)
 ```
 
-Seven findings.
-
 - A debuggable build and explicit cleartext are both left over from development.
 - ExportSamplesActivity can be started by any app on the scanner, with no permission in the way.
 - LabelReceiver has an intent filter but never says whether it is exported. Since Android 12, an app that targets API level 31 or higher must declare `exported` on every component with an intent filter, or the build fails. ColdScan targets 35, so this manifest could not have shipped as written; ask the vendor which one they build from.
@@ -578,7 +574,7 @@ Seven findings.
 
 Three limits of this linter: C1 skips any component whose filter has the MAIN action; C3 judges only permissions defined in the same manifest; and a manifest with no `uses-sdk` counts as level 1, while one without `targetSdkVersion` stops with a traceback.
 
-In OWASP's Mobile Application Security Verification Standard, these checks fall under MASVS-PLATFORM (exported components and permissions), MASVS-NETWORK (cleartext) and MASVS-STORAGE (backups).
+The manifest names no patch level, so ask Polar for three more things: each scanner's Android version, its security patch date, and until when the maker supplies fixes. After that date nothing gets fixed, so plan the replacement before it.
 
 ### Worked fixes
 
@@ -690,7 +686,7 @@ csrutil status
 Settings > Apps > Special app access > Install unknown apps
 ```
 
-That is Google's Pixel path; other menus differ. Turn off "Allow from this source" for any app you do not use to install others.
+Turn off "Allow from this source" for any app you do not use to install others.
 
 ### Check your understanding
 
@@ -706,16 +702,16 @@ The Cold Store does not only hold freezers. Its records fall under different rul
 
 ### Same control, different parameters
 
-Most security controls do not change between sectors. Their parameters do: how fast a patch must go in, how long evidence is kept, and who must be told about an incident, by when. Some sectors add controls that collide with ordinary IT practice. Two real examples you can check:
+Most security controls do not change between sectors. Their parameters do: how fast a patch must go in, how long evidence is kept, and who must be told about an incident, by when. Some sectors add controls that collide with ordinary IT practice. Two real examples:
 
 - The FDA's rule for electronic records, 21 CFR 11.10, requires validated systems (a validated system has been tested and documented to show it performs accurately, reliably and consistently as intended) and secure, computer-generated, time-stamped audit trails, kept at least as long as the records they cover. A validated system is not patched like a laptop: a change means revalidation, which is Change control with evidence attached.
-- HIPAA sets a 60-calendar-day outer limit for notifying individuals of a breach of unsecured PHI (protected health information), as [Privacy and regulations](../27_Governance_risk_and_compliance/27-05_regulations.md) (Lesson 27.5) showed. GDPR, PCI DSS and the SEC rule each have their own clocks.
+- HIPAA sets a 60-calendar-day outer limit for notifying individuals of a breach of unsecured PHI (protected health information), as [Privacy and regulations](../27_Governance_risk_and_compliance/27-05_regulations.md) (Lesson 27.5) showed.
 
-The approach that holds up: tag each record with every sector that applies, let the strictest rule win per record, then roll records up to the systems that hold them. A system inherits the strictest rule of anything stored on it: the cost of mixing data.
+The approach that holds up: tag each record with every sector that applies, let the strictest rule win per record, then roll records up to the systems that hold them. A system inherits the strictest rule of anything stored on it: the cost of mixing data. One exception: for retention, the longest duty wins only up to a rule that says delete. GDPR Article 5(1)(e) lets you keep personal data no longer than its purpose needs. Where such a limit meets a duty to keep, write CONFLICT and ask Rosa.
 
 ### Worked example: the Cold Store's records
 
-`matrix-FAKE.json` holds FAKE rules for four sectors. Two values echo real rules above: the health row's 60-day outer limit and the cold-chain row's audit trail and validated systems. The rest are invented teaching values; real ones come from Rosa Morales (`rmorales`), the regulators and the contracts. The systems are the freezer historian (the database that stores sensor readings over time), the iPad app, the LIMS (laboratory information management system, which tracks samples) and the card kiosk.
+`matrix-FAKE.json` holds FAKE rules for four sectors. Only the 60-day limit, the audit trail and the validated systems echo the real rules above; real values come from Rosa Morales (`rmorales`), the regulators and the contracts. The systems are the freezer historian (the database that stores sensor readings over time), the iPad app, the LIMS (laboratory information management system, which tracks samples) and the card kiosk.
 
 **Linux**
 
@@ -802,6 +798,8 @@ lims      patch within 30 days
 
 R2, the custody register, is both cold-chain and research, so it gets research's 30-day patch deadline, research's 10-year retention and cold-chain's audit trail. Per system, the iPad app shows the collision: it holds a validated cold-chain record, so changes need a validated change, but it also has to be patched within 30 days. Don't skip the patch: have the validation plan ready before it arrives, or move R2 off the iPads. The kiosk carries only payments data and gets the shortest deadline; keeping card data on its own system keeps that deadline off everything else.
 
+The 30 days also cover iPadOS on every iPad with the app. They're the longest wait: a flaw that attackers already use goes first. Kofi tests the app on one updated iPad, Joe sends the update through the MDM, and Ana reads the versions in the inventory on the last day.
+
 ### When something happens: who is told, by when
 
 On May 14, 2027 at 09:30 UTC a Cold Store iPad, IPD-07, is reported lost. `notify.py` lists the notices its records require.
@@ -860,7 +858,7 @@ Two notices: the QA lead within 24 hours for the custody register, and the study
 ### Check your understanding
 
 4. A colleague asks why R2 takes its patch deadline from research but its audit trail from cold-chain. Explain the reasoning.
-5. The ipad-app line says CONFLICT. Give two ways to resolve it that do not involve skipping the patch.
+5. The ipad-app line says CONFLICT. Give two ways to resolve it without skipping the patch. Then say who does what, by when, for the next iPadOS update.
 
 ## Android app packages
 
@@ -1452,7 +1450,7 @@ If it differs: if your reply approves the change with no owner or end date, rere
 - A startup job nobody can explain is a question before it is a fix: keep a copy, cut it off, ask its supposed owner, then remove it, and find out what it already sent.
 - An Android manifest shows debuggable builds, cleartext traffic, backups, exported components and permissions; defaults change with the target API level.
 - Sector rules change the parameters of the same controls: patch deadlines, evidence retention and who is told by when.
-- Tag records with every sector, let the strictest rule win per record, roll up to systems, and plan for validated systems before the patch arrives.
+- Tag records with every sector, let the strictest rule win per record (a rule that says delete limits how long you keep), roll up to systems, and plan for validated systems before the patch arrives.
 - An APK is a signed ZIP that apktool and jadx turn back into readable XML, Smali and Java, so any key it carries is readable; check its pins for an expiration date and a backup pin.
 
 ### Key terms
@@ -1474,8 +1472,8 @@ If it differs: if your reply approves the change with no owner or end date, rere
 1. **Absent means default, and the default is true.** Apple documents allowUIAppInstallation as true unless set, so a profile that never mentions it allows App Store installs. Review any configuration for the settings your policy depends on, including those not written down, and set them explicitly.
 2. **ColdView's signature covers ColdView, not a script in /Users/Shared.** The job runs a shell script that no Gatekeeper prompt sees, and SIP does not protect /Users. TCC would not stop it either; it gates access to private data, not who edits a script. None of the three would have stopped the replacement, which is why the linter checks the path.
 3. **Stop, and treat it as an unexplained upload first.** Keep the script, the job file and all the log lines with their hashes; tell Kofi, block the address, turn the job off and look for it on other machines; ask Polar in writing whether it is theirs; remove it after the answer. Changing the path and the address only makes the linter quiet, and it overwrites the evidence. What stays open is the data already sent: what was in it, who could read it on the way, and who still holds it.
-4. **The strictest rule wins per parameter.** Research has the shorter patch deadline (30 days against 90) and the longer retention (10 years against 3); cold-chain is the one that requires an audit trail. Each parameter is taken from whichever sector is strictest for it.
-5. **Prepare or separate.** Write and test the validation plan for iPad app updates in advance, so a validated change can happen within 30 days; or move the custody register off the iPads to a validated system with its own window, so the iPads carry only research data.
+4. **The strictest rule wins per parameter.** Research has the shorter patch deadline (30 days against 90) and the longer retention (10 years against 3); cold-chain is the one that requires an audit trail. Each parameter is taken from whichever sector is strictest for it. Retention has a ceiling: where a rule says delete, such as GDPR Article 5(1)(e) for personal data, mark a CONFLICT and ask legal.
+5. **Prepare or separate.** Write and test the validation plan for iPad app updates in advance, so a validated change can happen within 30 days; or move the custody register off the iPads to a validated system with its own window, so the iPads carry only research data. For iPadOS: Kofi tests the app on one updated iPad, Joe sends the update to all of them within 30 days, or at once if attackers already use the flaw, and Ana checks the versions in the inventory. An iPad that missed it is named, with a reason.
 6. **One key signed every byte, and nothing has changed since.** It doesn't prove the key is Polar's: Android does no CA verification of app certificates, and this lab's key was made by keytool a minute earlier. Compare the signer's certificate, which `apksigner verify --print-certs` shows, with the one on releases you already trust.
 7. **The pin set's expiration date, June 30, 2026, had passed.** From that date Android stops enforcing the pins, and the host is checked against the trusted CAs like any other. MASTG-TEST-0243 asks you to confirm the app really connects to that domain before you report it; the decompiled `API_BASE` shows it does.
 8. **`state` came back as `bundle`** (or: the `API_BASE` in `setText` came back as its value). The key was readable because it was stored as a string in `classes.dex`: the Smali line showed it with no decompiling at all. Anything in an APK can be read by whoever holds the file.
@@ -1512,7 +1510,7 @@ Sources checked November 8, 2026 (UTC) and rechecked November 20, 2026 (Module B
 - Apple, [Security of runtime process in iOS, iPadOS, and visionOS](https://support.apple.com/guide/security/security-of-runtime-process-sec15bfe098e/web) (Apple Platform Security, read November 20, 2026): all third-party apps are sandboxed.
 - Android Developers, [Behavior changes: apps targeting Android 12](https://developer.android.com/about/versions/12/behavior-changes-12): safer component exporting, explicit android:exported for components with intent filters, build failure and no install on Android 12 or later.
 - Android Developers, [Intents and intent filters](https://developer.android.com/guide/components/intents-filters), [permission element](https://developer.android.com/guide/topics/manifest/permission-element) and [uses-sdk element](https://developer.android.com/guide/topics/manifest/uses-sdk-element): intent and intent filter definitions; normal and signature protection levels; targetSdkVersion defaulting to minSdkVersion.
-- OWASP, [Mobile Application Security Verification Standard (MASVS)](https://mas.owasp.org/MASVS/): the MASVS-STORAGE, MASVS-NETWORK and MASVS-PLATFORM control groups.
+- OWASP, [Mobile Application Security Verification Standard (MASVS)](https://mas.owasp.org/MASVS/): the control groups behind the manifest checks: MASVS-STORAGE (backups), MASVS-NETWORK (cleartext) and MASVS-PLATFORM (exported components and permissions).
 - Apple, [About Apple device supervision](https://support.apple.com/guide/deployment/about-device-supervision-dep1d89f0bff/web) (Apple Platform Deployment, September 17, 2026): supervision for organization-owned devices, Automated Device Enrollment and Apple Configurator.
 - Apple, device-management repository, [Passcode payload definition](https://github.com/apple/device-management/blob/release/mdm/profiles/com.apple.mobiledevice.passwordpolicy.yaml) (read November 14, 2026): payload description, maxInactivity range 0 to 15 minutes, maxFailedAttempts 2 to 11, Shared iPad not allowed, deprecated from iOS and macOS 27.0.
 - Legal Information Institute, [45 CFR 164.404 Notification to individuals](https://www.law.cornell.edu/cfr/text/45/164.404): notice without unreasonable delay and no later than 60 calendar days after discovery of a breach of unsecured PHI.
@@ -1522,7 +1520,7 @@ Sources checked November 8, 2026 (UTC) and rechecked November 20, 2026 (Module B
 - Android Developers, [apksigner](https://developer.android.com/tools/apksigner) (last updated March 5, 2026): sign and verify options, schemes chosen from minSdkVersion, `--print-certs`, and zipalign before signing.
 - Android Developers, [Android Debug Bridge (adb)](https://developer.android.com/tools/adb): what adb is, USB debugging, and the devices, install, shell and push commands.
 - Android Developers, [Configure hardware acceleration for the Android Emulator](https://developer.android.com/studio/run/emulator-acceleration) (last updated November 13, 2026): KVM on Linux, and no VM-accelerated emulator inside another VM.
-- Apktool, [Decoding](https://apktool.org/docs/the-basics/decoding) and [CLI parameters](https://apktool.org/docs/cli-parameters): `apktool d`, `-o`, `-f`, and baksmali for the dex files.
+- Apktool, [Decoding](https://apktool.org/wiki/the-basics/decoding/) and [CLI parameters](https://apktool.org/docs/cli-parameters): `apktool d`, `-o`, `-f`, and baksmali for the dex files.
 - jadx, [skylot/jadx](https://github.com/skylot/jadx) and its [1.5.7 release](https://github.com/skylot/jadx/releases/tag/v1.5.7) (November 18, 2026): Dex to Java decompiler, inputs, `-d`, the warning that it can't decompile all code, and the release file's SHA-256 digest.
 - Frida, [Android](https://frida.re/docs/android/): a rooted device or an emulator, frida-server pushed with adb and run as root.
 - MobSF, [Mobile Security Framework](https://github.com/MobSF/Mobile-Security-Framework-MobSF): static and dynamic analysis, APK input, and the Docker container on port 8000.
