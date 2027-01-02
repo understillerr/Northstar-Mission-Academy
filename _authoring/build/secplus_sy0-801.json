@@ -8,10 +8,11 @@
  "read": "2026-11-20",
  "notices": [
   "This map is not CompTIA material. Northstar Mission Academy is not affiliated with or endorsed by CompTIA, and passing the course is not a Security+ certification.",
-  "It maps SY0-801 (Security+ V8). SY0-701 (Security+ V7) is a different exam with different objectives; do not use this map to study for it.",
-  "Objective numbers and wording are CompTIA's, read from the objectives document named above. The letters after each objective (1.1.a and so on) are this course's, in CompTIA's order. CompTIA's examples under each item are not copied here; read them in the document itself."
+  "It maps SY0-801 (Security+ V8, launched November 17, 2026). SY0-701 (Security+ V7) is a different exam with different objectives; do not use this map to study for it. SY0-701 has the English retirement date June 11, 2027; for Japanese, Portuguese, Spanish and Thai it is August 13, 2027. Both dates are from CompTIA's pages, read January 1, 2027.",
+  "Objective numbers and wording are CompTIA's, read from the objectives document named in the Source line below. The letters after each objective (1.1.a and so on) are this course's, in CompTIA's order. CompTIA's examples under each item are not copied here; read them in the document itself. The notes were last changed on January 1, 2027.",
+  "This course is not exam practice. It has no timed practice exam for SY0-801 and no simulated performance-based questions. Before you book the exam, practice with timed mixed tests and performance-based questions from CompTIA or another lawful source, never with leaked exam questions."
  ],
- "coverageRule": "full: a section read on the date above teaches the item and every example CompTIA lists under it. partial: the item is taught but some listed examples are not (the note names them). none: no lesson section teaches it. Found by searching every lesson section for the item and its examples, then reading the matching passages.",
+ "coverageRule": "full: a lesson section teaches the item and every example CompTIA lists under it. partial: the item is taught but some listed examples are not (the note names them). none: no lesson section teaches it. Found by searching every lesson section for the item and its examples, then reading the matching passages.",
  "domains": [
   {
    "number": "1.0",
@@ -118,7 +119,7 @@
        "section": "Policies, standards and procedures"
       }
      ],
-     "note": "Change approval, maintenance windows, rollback (backout) plans and SOPs are taught; fail forward and a formal impact analysis step are not."
+     "note": "Change approval (with a change advisory board), impact analysis, maintenance windows, rollback (backout) plans and SOPs are taught; fail forward and informing the stakeholders of a change are not."
     },
     {
      "number": "1.2.b",
@@ -132,9 +133,17 @@
       {
        "lesson": "proxies",
        "section": "Forward proxies"
+      },
+      {
+       "lesson": "change-control",
+       "section": "Observability and change control"
+      },
+      {
+       "lesson": "remediation-closure",
+       "section": "End of life and drift"
       }
      ],
-     "note": "Allow and deny lists are taught; downtime, service and application restarts, restricted activities and legacy applications as change impacts are not."
+     "note": "Allow and deny lists, planned downtime (maintenance windows in 13.6) and legacy systems (18.5) are taught; restricted activities, service and application restarts and dependencies are not taught as things to check before a change."
     },
     {
      "number": "1.2.c",
@@ -237,9 +246,13 @@
       {
        "lesson": "data-encryption",
        "section": "Linux disk encryption with LUKS"
+      },
+      {
+       "lesson": "signatures",
+       "section": "Signatures and key exchange"
       }
      ],
-     "note": "Symmetric, asymmetric, transport, key exchange and full-disk and partition encryption are taught; database- and record-level encryption and key length as a choice are not."
+     "note": "Symmetric, asymmetric, transport and key exchange encryption, full-disk, partition, file and volume encryption, algorithms and key length (9.2 compares AES and RSA key sizes, 9.3 shows what a 512-bit group costs) are taught; database encryption is only a storage setting in 23.4, and record-level encryption is not taught."
     },
     {
      "number": "1.3.d",
@@ -281,19 +294,23 @@
        "section": "Secret managers and vaults"
       }
      ],
-     "note": "P6-S54 (2026-12-09, Version 2.0 rechecked): CompTIA lists no examples; read as cryptographic tools. TPMs, secret managers and hardware security modules are taught (9.6 \"Keys and secret stores\" defines an HSM; that text predates Phase 6 and was missed on 2026-11-20)."
+     "note": "CompTIA lists no examples; read as cryptographic tools. TPMs, secret managers and hardware security modules are taught (9.6 \"Keys and secret stores\" defines an HSM)."
     },
     {
      "number": "1.3.g",
      "title": "Obfuscation",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "reverse-engineering-tools",
        "section": "Packing and anti-analysis"
+      },
+      {
+       "lesson": "data-lifecycle",
+       "section": "Minimization and retention"
       }
      ],
-     "note": "Obfuscation is taught for malware; steganography, tokenization and data masking as protections are not."
+     "note": "CompTIA lists no examples. 25.1 teaches masking, tokenization and obfuscation as protection for data; 26.6 teaches obfuscation in malware."
     },
     {
      "number": "1.3.h",
@@ -378,7 +395,7 @@
        "section": "Threat actors, motivations and attributes"
       }
      ],
-     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Crime syndicate, terrorist, unskilled attacker, hacktivist and state-sponsored actors are taught in 12.10; insiders, accidental insiders and competitors in 12.4."
+     "note": "Crime syndicate, terrorist, unskilled attacker, hacktivist and state-sponsored actors are taught in 12.10; insiders, accidental insiders and competitors in 12.4."
     },
     {
      "number": "2.2.b",
@@ -390,7 +407,7 @@
        "section": "Threat actors, motivations and attributes"
       }
      ],
-     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): All twelve motivations are named and explained in 12.10."
+     "note": "All twelve motivations are named and explained in 12.10."
     },
     {
      "number": "2.2.c",
@@ -402,7 +419,7 @@
        "section": "Threat actors, motivations and attributes"
       }
      ],
-     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Internal or external, resources or funding and sophistication are taught in 12.10."
+     "note": "Internal or external, resources or funding and sophistication are taught in 12.10."
     }
    ]
   },
@@ -420,7 +437,7 @@
        "section": "Threat vectors and sources"
       }
      ],
-     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Taught in 12.10 (NIST SP 800-39 definition); 23.5 names it."
+     "note": "Taught in 12.10 (NIST SP 800-39 definition); 23.5 names it."
     },
     {
      "number": "2.3.b",
@@ -440,7 +457,7 @@
        "section": "Threat vectors and sources"
       }
      ],
-     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): RCS, instant messaging and collaboration tools are added in 12.10."
+     "note": "RCS, instant messaging and collaboration tools are taught in 12.10."
     },
     {
      "number": "2.3.c",
@@ -456,7 +473,7 @@
        "section": "Threat vectors and sources"
       }
      ],
-     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Embedded content (SVG) and fake CAPTCHA lures are added in 12.10."
+     "note": "Embedded content (SVG) and fake CAPTCHA lures are taught in 12.10."
     },
     {
      "number": "2.3.d",
@@ -472,7 +489,7 @@
        "section": "Threat vectors and sources"
       }
      ],
-     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): RTF documents are added in 12.10."
+     "note": "RTF documents are taught in 12.10."
     },
     {
      "number": "2.3.e",
@@ -496,7 +513,7 @@
        "section": "Threat vectors and sources"
       }
      ],
-     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Browser extensions are added in 12.10."
+     "note": "Browser extensions are taught in 12.10."
     },
     {
      "number": "2.3.f",
@@ -512,7 +529,7 @@
        "section": "Threat vectors and sources"
       }
      ],
-     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Infrastructure devices, virtualized devices and session keys are added in 12.10."
+     "note": "Infrastructure devices, virtualized devices and session keys are taught in 12.10."
     },
     {
      "number": "2.3.g",
@@ -532,7 +549,7 @@
        "section": "Threat vectors and sources"
       }
      ],
-     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): VNC is added in 12.10."
+     "note": "VNC is taught in 12.10."
     },
     {
      "number": "2.3.h",
@@ -552,7 +569,7 @@
        "section": "Threat vectors and sources"
       }
      ],
-     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Trusted devices are added in 12.10."
+     "note": "Trusted devices are taught in 12.10."
     },
     {
      "number": "2.3.i",
@@ -576,7 +593,7 @@
        "section": "Threat vectors and sources"
       }
      ],
-     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Logistics providers are added in 12.10."
+     "note": "Logistics providers are taught in 12.10."
     },
     {
      "number": "2.3.j",
@@ -592,7 +609,7 @@
        "section": "Threat vectors and sources"
       }
      ],
-     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Malicious USB devices are taught as a vector in 12.10."
+     "note": "Malicious USB devices are taught as a vector in 12.10."
     },
     {
      "number": "2.3.k",
@@ -612,7 +629,7 @@
        "section": "Threat vectors and sources"
       }
      ],
-     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Watering holes and biometrics are added in 12.10."
+     "note": "Watering holes and biometrics are taught in 12.10."
     },
     {
      "number": "2.3.l",
@@ -665,7 +682,7 @@
        "section": "Threat vectors and sources"
       }
      ],
-     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Bluetooth and NFC are added in 12.10."
+     "note": "Bluetooth and NFC are taught in 12.10."
     }
    ]
   },
@@ -751,7 +768,7 @@
     {
      "number": "2.4.f",
      "title": "Applications",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "business-logic",
@@ -760,9 +777,13 @@
       {
        "lesson": "linux-packages",
        "section": "Repository trust"
+      },
+      {
+       "lesson": "attack-frameworks",
+       "section": "Injection, authorization and supply-chain attacks"
       }
      ],
-     "note": "Race conditions (time of check, time of use) are taught; malicious updates only in passing."
+     "note": "Race conditions (time of check, time of use) are taught in 21.7; malicious updates in 3.3 (a signed release that carries a backdoor) and 12.7 (the 3CX case)."
     },
     {
      "number": "2.4.g",
@@ -820,7 +841,7 @@
        "section": "Known exploitation and uncertainty"
       }
      ],
-     "note": "Zero-days are mentioned (21.6) but not taught as a topic."
+     "note": "A zero-day is defined in one sentence in 21.6, but not taught as a topic."
     },
     {
      "number": "2.4.k",
@@ -852,7 +873,7 @@
        "section": "Signatures and key exchange"
       }
      ],
-     "note": "P6-S64 (2026-12-11, against the P6-S54 note of missing examples): Downgrade is now taught: 9.3 (P6-S60) explains Logjam, an attacker in the middle pushing TLS down to 512-bit export-grade Diffie-Hellman and breaking it, with the fix (no export suites; 2048-bit groups or elliptic curves). Weak algorithms (22.13, 21.17), weak password hashing, nonce misuse and Wi-Fi crypto attacks as before."
+     "note": "Downgrade is taught: 9.3 explains Logjam, an attacker in the middle pushing TLS down to 512-bit export-grade Diffie-Hellman and breaking it, with the fix (no export suites; 2048-bit groups or elliptic curves). Weak algorithms (22.13, 21.17), weak password hashing, nonce misuse and Wi-Fi crypto attacks are taught too."
     },
     {
      "number": "2.4.l",
@@ -872,14 +893,30 @@
     {
      "number": "2.4.m",
      "title": "Rogue devices",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "wireless-security",
        "section": "Enterprise Wi-Fi and 802.1X"
+      },
+      {
+       "lesson": "dhcp-icmp-ntp",
+       "section": "DHCP leases"
+      },
+      {
+       "lesson": "session-theft",
+       "section": "Adversary-in-the-middle and local-network abuse"
+      },
+      {
+       "lesson": "asset-inventory",
+       "section": "Inventory and ownership"
+      },
+      {
+       "lesson": "wireless-security",
+       "section": "Wireless networks and radio context"
       }
      ],
-     "note": "Rogue access points are taught; rogue wired devices only through inventory."
+     "note": "CompTIA lists no examples. Rogue access points (6.4), rogue DHCP servers (5.2 and 12.3), devices nobody approved (18.1) and 802.1X against them (6.4) are taught."
     },
     {
      "number": "2.4.n",
@@ -891,7 +928,7 @@
        "section": "Threat vectors and sources"
       }
      ],
-     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Shadow IT is taught in 12.10 (NCSC definition and a proxy-log lab)."
+     "note": "Shadow IT is taught in 12.10 (NCSC definition and a proxy-log lab)."
     },
     {
      "number": "2.4.o",
@@ -901,9 +938,13 @@
       {
        "lesson": "wireless-security",
        "section": "Wireless networks and radio context"
+      },
+      {
+       "lesson": "threat-actors-and-vectors",
+       "section": "Threat vectors and sources"
       }
      ],
-     "note": "Wi-Fi is taught; low-power protocols (Bluetooth LE, Zigbee and similar) are not."
+     "note": "Wi-Fi is taught, and Bluetooth and NFC are named as vectors in 12.10; low-power protocols such as Bluetooth LE and Zigbee are not taught."
     },
     {
      "number": "2.4.p",
@@ -1011,7 +1052,7 @@
        "section": "Spyware, keyloggers, logic bombs and fileless malware"
       }
      ],
-     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Spyware, keyloggers, logic bombs and fileless malware are added in 12.10."
+     "note": "Spyware, keyloggers, logic bombs and fileless malware are taught in 12.10."
     },
     {
      "number": "2.5.b",
@@ -1023,7 +1064,7 @@
        "section": "Physical access and environment"
       }
      ],
-     "note": "Tailgating and shoulder surfing are taught; skimming and forced entry are not."
+     "note": "Tailgating and forced entry (B.4 reads forced and held doors from a door log) are taught; shoulder surfing and skimming are not."
     },
     {
      "number": "2.5.c",
@@ -1059,7 +1100,7 @@
        "section": "Signatures and key exchange"
       }
      ],
-     "note": "P6-S64 (2026-12-11, against the P6-S54 note of missing examples): Protocol downgrade is now taught as an attack: 9.3 (P6-S60) shows Logjam's on-path downgrade of TLS to export-grade Diffie-Hellman and its fix, besides 6.4's WPA3 transition-mode downgrade. Sniffing (17.8, 22.19), DDoS, on-path, spoofing, DNS cache poisoning and rogue access points as before."
+     "note": "Protocol downgrade is taught as an attack: 9.3 shows Logjam's on-path downgrade of TLS to export-grade Diffie-Hellman and its fix, besides 6.4's WPA3 transition-mode downgrade. Sniffing (17.8, 22.19), DDoS, on-path, spoofing, DNS cache poisoning and rogue access points are taught too."
     },
     {
      "number": "2.5.d",
@@ -1108,9 +1149,17 @@
       {
        "lesson": "windows-logging",
        "section": "Key security event IDs"
+      },
+      {
+       "lesson": "account-support",
+       "section": "Lockouts and password resets: check the person, then the account"
+      },
+      {
+       "lesson": "pe-and-elf",
+       "section": "Strings, imports and sections"
       }
      ],
-     "note": "P6-S54 (2026-12-09, Version 2.0 rechecked): Log manipulation is now taught: a vacuumed journal and a blinded audit system in 3.5, cleared Windows logs (1102 and 104) in 7.5. Concurrent sessions in C.8; hashes, IPs, domains, processes, file artifacts, timestamps and impossible travel as before; excessive resource consumption and plaintext strings as indicators are not."
+     "note": "Hashes, IP addresses, domains, processes, file artifacts, timestamps, log manipulation (3.5 and 7.5), account lockout (event 4740 in 0.4), impossible travel, concurrent sessions (C.8) and plaintext strings in a file (26.2) are taught; excessive resource consumption as an indicator is not."
     },
     {
      "number": "2.5.f",
@@ -1142,7 +1191,7 @@
        "section": "Replaying a copied session cookie and the trail in the identity provider"
       }
      ],
-     "note": "S6-7 (2026-11-28, Version 2.0 rechecked): Replay is taught in C.8 (a copied session cookie replayed past MFA); injection, buffer overflow, traversal, forgery and privilege escalation as before."
+     "note": "Replay is taught in C.8 (a copied session cookie replayed past MFA); injection, buffer overflow, traversal, forgery and privilege escalation are taught too."
     },
     {
      "number": "2.5.g",
@@ -1166,7 +1215,7 @@
        "section": "Name fallback and unsigned SMB, measured without an attack tool"
       }
      ],
-     "note": "P6-S54 (2026-12-09, Version 2.0 rechecked): User enumeration through different login answers is now taught in 21.19, and C.9 explains relaying a victim's NTLM sign-in to a real server; spraying, brute force, replay of leaked pairs (credential stuffing) and MFA bypass as before."
+     "note": "User enumeration through different login answers is taught in 21.19, and C.9 explains relaying a victim's NTLM sign-in to a real server; spraying, brute force, replay of leaked pairs (credential stuffing) and MFA bypass are taught too."
     }
    ]
   },
@@ -1182,9 +1231,13 @@
       {
        "lesson": "ai-data-attacks",
        "section": "Extraction, inversion and privacy"
+      },
+      {
+       "lesson": "ai-data-attacks",
+       "section": "Data poisoning and supply chains"
       }
      ],
-     "note": "Extraction and inversion are taught; model manipulation as a named threat is not."
+     "note": "Poisoned training data, planted backdoors, tampered model files, extraction and inversion are taught in A.3; \"model manipulation\" is not named as a threat of its own."
     },
     {
      "number": "2.6.b",
@@ -1233,7 +1286,7 @@
        "section": "Training and inference"
       }
      ],
-     "note": "S6-7b (2026-11-28, Version 2.0 rechecked): Bias is taught in A.1: the three NIST categories (systemic, computational and statistical, human-cognitive; AI 100-1, SP 1270) and scoring each group separately on held-out data, with a per-queue run."
+     "note": "Bias is taught in A.1: the three NIST categories (systemic, computational and statistical, human-cognitive; AI 100-1, SP 1270) and scoring each group separately on held-out data, with a per-queue run."
     },
     {
      "number": "2.6.f",
@@ -1245,7 +1298,7 @@
        "section": "Training and inference"
       }
      ],
-     "note": "S6-7b (2026-11-28, Version 2.0 rechecked): Explainability is taught in A.1: NIST AI 100-1 explainability, interpretability and transparency; IR 8312 self-interpretable models, post-hoc explanations and explanation accuracy; explain.py shows each word's push in one routing."
+     "note": "Explainability is taught in A.1: NIST AI 100-1 explainability, interpretability and transparency; IR 8312 self-interpretable models, post-hoc explanations and explanation accuracy; explain.py shows each word's push in one routing."
     },
     {
      "number": "2.6.g",
@@ -1272,7 +1325,7 @@
        "section": "Direct and indirect prompt injection"
       }
      ],
-     "note": "Direct prompt injection overlaps; jailbreaking is not named."
+     "note": "Direct prompt injection, which overlaps, is taught; jailbreaking a model is not named."
     },
     {
      "number": "2.6.i",
@@ -1305,9 +1358,13 @@
       {
        "lesson": "ai-in-security-operations",
        "section": "Dual-use safeguards and verified access"
+      },
+      {
+       "lesson": "ai-basics",
+       "section": "Training and inference"
       }
      ],
-     "note": "Dual-use safeguards are taught; wider AI ethics is not."
+     "note": "Bias and explainability (A.1), dual-use safeguards and responsible use in a SOC (A.6) are taught; AI ethics as a subject of its own is not."
     },
     {
      "number": "2.6.l",
@@ -1319,7 +1376,7 @@
        "section": "Session and token theft"
       }
      ],
-     "note": "Session hijacking is taught in general, not for AI systems."
+     "note": "Session and token theft is taught in general; taking over a session with an AI system is not."
     },
     {
      "number": "2.6.m",
@@ -1366,9 +1423,13 @@
       {
        "lesson": "ot-ics",
        "section": "OT and ICS"
+      },
+      {
+       "lesson": "availability",
+       "section": "Availability and fault tolerance"
       }
      ],
-     "note": "Cloud models, serverless, IaC, segmentation and OT are taught; air-gapped networks and microservices are not."
+     "note": "Cloud service models, the public cloud, multicloud (13.4), serverless, IaC, segmentation and OT are taught; community, private and hybrid cloud as deployment models, air-gapped networks and microservices are not."
     },
     {
      "number": "3.1.b",
@@ -1384,7 +1445,7 @@
        "section": "Availability and fault tolerance"
       }
      ],
-     "note": "Availability and resilience are taught; proprietary versus open source, power and compute requirements are not."
+     "note": "Availability, resilience, responsibility and recovery are taught; proprietary versus open source, usability, compute and power requirements as points of comparison are not."
     },
     {
      "number": "3.1.c",
@@ -1400,7 +1461,7 @@
        "section": "Discovery, ownership and classification"
       }
      ],
-     "note": "Requirements, ownership and classification are taught; data sovereignty and environmental requirements are not."
+     "note": "Requirements, ownership, classification, risk and data location with the laws that apply there (SA-9(5) in 25.1) are taught; data sovereignty under that name and environmental requirements are not."
     }
    ]
   },
@@ -1411,14 +1472,22 @@
     {
      "number": "3.2.a",
      "title": "Infrastructure considerations",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "trust-zones",
        "section": "Trust zones and management paths"
+      },
+      {
+       "lesson": "availability",
+       "section": "Availability and fault tolerance"
+      },
+      {
+       "lesson": "windows-baselines",
+       "section": "Server roles and features"
       }
      ],
-     "note": "Security zones and placement are taught; diversity as a design principle is not."
+     "note": "Zones and device placement are taught in 6.3, attack surface in 3.6 and 7.7, diversity (vendor platform, hardware, virtualization) in 13.4."
     },
     {
      "number": "3.2.b",
@@ -1465,7 +1534,7 @@
        "section": "Signed and encrypted email"
       }
      ],
-     "note": "P6-S54 (2026-12-09, Version 2.0 rechecked): End-to-end encrypted messaging is now taught for email (OpenPGP and S/MIME) in 9.6; VPNs, tunneling, remote access and out-of-band management as before; Security Service Edge is not."
+     "note": "VPNs, tunneling, remote access, out-of-band management and end-to-end encrypted email (OpenPGP and S/MIME in 9.6) are taught; Security Service Edge is not, and secure file transfer is only used in labs."
     },
     {
      "number": "3.2.d",
@@ -1517,7 +1586,7 @@
        "section": "Discovery, ownership and classification"
       }
      ],
-     "note": "S6-7 (2026-11-28, Version 2.0 rechecked): Structured and unstructured data, and why scans miss more in unstructured data, are taught in 25.1."
+     "note": "Structured and unstructured data, and why scans miss more in unstructured data, are taught in 25.1."
     },
     {
      "number": "3.3.b",
@@ -1547,7 +1616,8 @@
        "lesson": "defense-compliance",
        "section": "CUI, DFARS and CMMC"
       }
-     ]
+     ],
+     "note": "25.1 works with Public, Internal, Confidential and Restricted, and explains Top Secret, Secret, Sensitive and Critical as labels of other schemes."
     },
     {
      "number": "3.3.d",
@@ -1567,7 +1637,7 @@
        "section": "Minimization and retention"
       }
      ],
-     "note": "S6-7 (2026-11-28, Version 2.0 rechecked): Masking, filtering, tokenization, data swapping (data transpose), obfuscation and de-identification are added in 25.1 with a lab; encryption in 9.7, hashing and HMAC in 9.1, pseudonymization in 14.1."
+     "note": "Masking, filtering, tokenization, data swapping (data transpose), obfuscation and de-identification are taught in 25.1 with a lab; encryption in 9.7, hashing and HMAC in 9.1, pseudonymization in 14.1."
     },
     {
      "number": "3.3.e",
@@ -1587,7 +1657,7 @@
        "section": "Vendors and contracts"
       }
      ],
-     "note": "S6-7 (2026-11-28, Version 2.0 rechecked): Custodians, stewards and operators are added in 25.1 (operator has no source definition; the lesson says so); owners in 13.1 and 25.1, controllers and processors in 27.5, subprocessors in 27.3."
+     "note": "Custodians, stewards and operators are taught in 25.1 (operator has no source definition; the lesson says so); owners in 13.1 and 25.1, controllers and processors in 27.5, subprocessors in 27.3."
     },
     {
      "number": "3.3.f",
@@ -1603,7 +1673,7 @@
        "section": "Remote work and personal devices"
       }
      ],
-     "note": "S6-7 (2026-11-28, Version 2.0 rechecked): Marking and labeling (MP-3, AC-16), data location and placement (SA-9(5)) and geofencing (SP 800-124) are added in 25.1; endpoints in 25.5."
+     "note": "Marking and labeling (MP-3, AC-16), data location and placement (SA-9(5)) and geofencing (SP 800-124) are taught in 25.1; endpoints in 25.5."
     },
     {
      "number": "3.3.g",
@@ -1638,7 +1708,7 @@
        "section": "CUI, DFARS and CMMC"
       }
      ],
-     "note": "Health and personal data are taught; financial, children's, intellectual property and legal data are not."
+     "note": "Health data, personal data and financial data (PCI DSS and SOX in 27.5) are taught; children's data, intellectual property and legal data as compliance subjects are not."
     }
    ]
   },
@@ -1660,7 +1730,7 @@
        "section": "Dependency order and continuity"
       }
      ],
-     "note": "S6-7 (2026-11-28, Version 2.0 rechecked): Hot, warm and cold sites (with mirrored and mobile sites and CP-7) are taught in 13.5; environmental controls in B.4."
+     "note": "Hot, warm and cold sites (with mirrored and mobile sites and CP-7) are taught in 13.5; environmental controls in B.4."
     },
     {
      "number": "3.4.b",
@@ -1672,7 +1742,7 @@
        "section": "Availability and fault tolerance"
       }
      ],
-     "note": "S6-7 (2026-11-28, Version 2.0 rechecked): Platform diversity (vendor platform, hardware, virtualization) is taught in 13.4 from SP 800-160 Vol. 2 and SC-29."
+     "note": "Platform diversity (vendor platform, hardware, virtualization) is taught in 13.4 from SP 800-160 Vol. 2 and SC-29."
     },
     {
      "number": "3.4.c",
@@ -1692,7 +1762,7 @@
        "section": "Physical access and environment"
       }
      ],
-     "note": "S6-7 (2026-11-28, Version 2.0 rechecked): Clustering, autoscaling, multicloud, redundant power supplies, generators (PE-11(2)) and surge protectors are added in 13.4; load balancing in 6.2; UPS and generators in B.4."
+     "note": "Clustering, autoscaling, multicloud, redundant power supplies, generators (PE-11(2)) and surge protectors are taught in 13.4; load balancing in 6.2; UPS and generators in B.4."
     },
     {
      "number": "3.4.d",
@@ -1704,7 +1774,7 @@
        "section": "Snapshots and backups"
       }
      ],
-     "note": "S6-7 (2026-11-28, Version 2.0 rechecked): RAID levels and replication, and why neither is a backup, are taught in 13.5 with an XOR parity lab."
+     "note": "RAID levels and replication, and why neither is a backup, are taught in 13.5 with an XOR parity lab."
     },
     {
      "number": "3.4.e",
@@ -1743,7 +1813,7 @@
        "section": "Dependency order and continuity"
       }
      ],
-     "note": "S6-7 (2026-11-28, Version 2.0 rechecked): Failover, simulation and parallel processing tests (with full-interruption tests and CP-4) are taught in 13.5; tabletops in 16.6."
+     "note": "Failover, simulation and parallel processing tests (with full-interruption tests and CP-4) are taught in 13.5; tabletops in 16.6."
     },
     {
      "number": "3.4.g",
@@ -1792,7 +1862,7 @@
        "section": "Availability and fault tolerance"
       }
      ],
-     "note": "S6-7 (2026-11-28, Version 2.0 rechecked): MTBF and MTTR (mean time to repair) and inherent availability are taught in 13.4; RTO and RPO in 13.5."
+     "note": "MTBF and MTTR (mean time to repair) and inherent availability are taught in 13.4; RTO and RPO in 13.5."
     }
    ]
   },
@@ -1886,7 +1956,7 @@
        "section": "Precision and recall"
       }
      ],
-     "note": "S6-7b (2026-11-28, Version 2.0 rechecked): Honeypots, honeynets, honeyfiles, honeytokens and canary accounts are taught in 15.3 (SC-26, SP 800-160 Vol. 2, D3FEND, Microsoft Defender for Identity honeytoken accounts) as high-precision, low-recall detections; canary tokens for AI in A.5."
+     "note": "Honeypots, honeynets, honeyfiles, honeytokens and canary accounts are taught in 15.3 (SC-26, SP 800-160 Vol. 2, D3FEND, Microsoft Defender for Identity honeytoken accounts) as high-precision, low-recall detections; canary tokens for AI in A.5."
     },
     {
      "number": "4.1.f",
@@ -1928,14 +1998,18 @@
     {
      "number": "4.1.i",
      "title": "Intrusion detection/prevention systems",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "ids-ips",
        "section": "IDS and IPS"
+      },
+      {
+       "lesson": "wireless-security",
+       "section": "Wireless networks and radio context"
       }
      ],
-     "note": "Network and host IDS and IPS are taught; wireless IPS is only mentioned."
+     "note": "Network and host IDS and IPS are taught in 6.6, wireless intrusion detection and prevention in 6.4."
     },
     {
      "number": "4.1.j",
@@ -1973,9 +2047,13 @@
       {
        "lesson": "database-and-dlp",
        "section": "DLP and movement"
+      },
+      {
+       "lesson": "endpoint-protection",
+       "section": "Microsoft Defender Antivirus"
       }
      ],
-     "note": "Centralized proxies with allowlists and DLP are taught; agent-based content filtering is not."
+     "note": "Centralized proxies with allowlists and DLP are taught. Filtering by an agent on the device is only named: network protection in 7.6 and DLP endpoint agents in 25.2."
     },
     {
      "number": "4.1.l",
@@ -2093,7 +2171,7 @@
        "section": "Ownership and decommissioning"
       }
      ],
-     "note": "Inventory and decommissioning are taught; the asset life cycle as a whole is not."
+     "note": "Inventory with a lifecycle state, ownership, review and decommissioning are taught; the asset life cycle as a whole, from purchase to disposal, is not."
     },
     {
      "number": "4.2.b",
@@ -2105,7 +2183,7 @@
        "section": "Inventory and ownership"
       }
      ],
-     "note": "S6-7b (2026-11-28, Version 2.0 rechecked): Planning and scoping are taught in 18.1: SP 800-37 Rev. 2 tasks P-10 and P-11 (authorization boundary) and SP 800-53 CM-8 scope, granularity, fields, sources and review, with Northstar's written scope."
+     "note": "Planning and scoping are taught in 18.1: SP 800-37 Rev. 2 tasks P-10 and P-11 (authorization boundary) and SP 800-53 CM-8 scope, granularity, fields, sources and review, with Northstar's written scope."
     },
     {
      "number": "4.2.c",
@@ -2133,7 +2211,7 @@
        "section": "Inventory and ownership"
       }
      ],
-     "note": "Asset ownership is taught; assignment and accounting records are not."
+     "note": "Ownership, support team and last verification of an asset are taught; records of who was handed which device are not."
     },
     {
      "number": "4.2.e",
@@ -2350,7 +2428,7 @@
        "section": "Zeek logs, beacons, flows and replay"
       }
      ],
-     "note": "P6-S54 (2026-12-09, Version 2.0 rechecked): NetFlow is now taught in 17.8 (a capture exported as NetFlow version 9, read with nfdump, and what a flow record keeps and loses); syslog, SNMP and SCAP as before."
+     "note": "NetFlow is taught in 17.8 (a capture exported as NetFlow version 9, read with nfdump, and what a flow record keeps and loses); syslog, SNMP and SCAP are taught too."
     },
     {
      "number": "4.4.e",
@@ -2370,26 +2448,34 @@
     {
      "number": "4.4.f",
      "title": "Port mirroring",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "ids-ips",
        "section": "IDS and IPS"
+      },
+      {
+       "lesson": "packet-capture",
+       "section": "Capturing packets with tcpdump and Wireshark"
       }
      ],
-     "note": "Mirror ports and taps are mentioned as IDS feeds, not taught."
+     "note": "Mirror ports are explained in 4.6, and with taps as the feed of a sensor in 6.6."
     },
     {
      "number": "4.4.g",
      "title": "Dashboards",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "siem-and-edr",
        "section": "Running a SIEM in the lab"
+      },
+      {
+       "lesson": "detection-as-code",
+       "section": "Running the SIEM workspace: roles, workbooks and optimization"
       }
      ],
-     "note": "Dashboards appear in the SIEM lab; designing them is not taught."
+     "note": "CompTIA lists no examples. The Wazuh dashboard is used in 14.3; 15.6 teaches what a workbook (a dashboard of queries and charts) holds and reads one tile."
     },
     {
      "number": "4.4.h",
@@ -2507,8 +2593,13 @@
       {
        "lesson": "authentication",
        "section": "Passwords, MFA and passkeys"
+      },
+      {
+       "lesson": "aaa",
+       "section": "Enrollment and recovery"
       }
-     ]
+     ],
+     "note": "Backup codes are taught in 10.1 under the name recovery codes."
     },
     {
      "number": "4.5.h",
@@ -2532,7 +2623,7 @@
        "section": "PAM, JIT and conditional access"
       }
      ],
-     "note": "Role-based, mandatory, discretionary and just-in-time are taught; rule-based and time-based models are not named."
+     "note": "Role-based, mandatory, discretionary and just-in-time access are taught. 10.4 has an attribute rule with business hours, but rule-based and time-based access are not named as models."
     },
     {
      "number": "4.5.i",
@@ -2572,9 +2663,21 @@
       {
        "lesson": "credential-attacks",
        "section": "Guessing, spraying and credential stuffing"
+      },
+      {
+       "lesson": "account-support",
+       "section": "Lockouts and password resets: check the person, then the account"
+      },
+      {
+       "lesson": "identity-lifecycle",
+       "section": "Access reviews and recovery"
+      },
+      {
+       "lesson": "password-strength-on-your-own-hashes",
+       "section": "What a wordlist and rules decide"
       }
      ],
-     "note": "Passkeys, password managers, passwordless, length and reuse are taught; expiration, age and account auditing are not."
+     "note": "Passkeys, password managers, passwordless, length, complexity, reuse, expiration and age (the domain policy in 0.4, NIST's advice in 10.2), breached-password checks (12.2) and account reviews (10.8) are taught; a password policy report is not."
     }
    ]
   },
@@ -2619,7 +2722,7 @@
        "section": "SOAR playbooks and when automation is safe"
       }
      ],
-     "note": "Guardrails and when automation is safe are taught; cost, complexity and process engineering are not."
+     "note": "Guardrails, automation logic and process risks are taught; cost, complexity and process engineering are not."
     },
     {
      "number": "4.6.c",
@@ -2697,8 +2800,17 @@
       {
        "lesson": "alert-triage",
        "section": "SOC tiers, queues, playbooks and shift handoff"
+      },
+      {
+       "lesson": "adversary-emulation",
+       "section": "Atomic Red Team in an isolated lab"
+      },
+      {
+       "lesson": "backups",
+       "section": "Dependency order and continuity"
       }
-     ]
+     ],
+     "note": "Tabletop exercises are run in 16.6; simulations are taught in 15.5 and 13.5."
     },
     {
      "number": "4.7.b",
@@ -2714,12 +2826,12 @@
        "section": "Hypothesis-driven hunting"
       }
      ],
-     "note": "Detection and hunting are taught; internal and external advisories as identification sources are not."
+     "note": "Detection and hunting are taught; internal and external advisories as the start of an incident are not."
     },
     {
      "number": "4.7.c",
      "title": "Investigation",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "evidence-handling",
@@ -2728,9 +2840,13 @@
       {
        "lesson": "evidence-handling",
        "section": "Evidence preservation"
+      },
+      {
+       "lesson": "mailbox-risks",
+       "section": "Finding every copy with a content search"
       }
      ],
-     "note": "Forensics, chain of custody and preservation are taught; e-discovery is not."
+     "note": "Forensics, chain of custody and preservation are taught in Module 17; e-discovery in 25.4 (a content search in a case, worked on a model)."
     },
     {
      "number": "4.7.d",
@@ -2753,7 +2869,7 @@
        "section": "Containment tradeoffs"
       }
      ],
-     "note": "S6-7b (2026-11-28, Version 2.0 rechecked): Ransom negotiation is taught in 16.3: who decides (Colonial Pipeline's Senate testimony), the FBI and #StopRansomware positions, OFAC's 2021 advisory (strict liability, facilitators, mitigating factors) and what responders keep doing."
+     "note": "Ransom negotiation is taught in 16.3: who decides (Colonial Pipeline's Senate testimony), the FBI and #StopRansomware positions, OFAC's 2021 advisory (strict liability, facilitators, mitigating factors) and what responders keep doing."
     },
     {
      "number": "4.7.f",
@@ -2857,9 +2973,13 @@
       {
        "lesson": "capture-security",
        "section": "Zeek logs, beacons, flows and replay"
+      },
+      {
+       "lesson": "physical-security",
+       "section": "Physical access and environment"
       }
      ],
-     "note": "P6-S54 (2026-12-09, Version 2.0 rechecked): NetFlow and IPFIX are now taught in 17.8; vulnerability scans, security tools and packet captures as before; surveillance footage as a data source is not."
+     "note": "Vulnerability scans, security tools, dashboards, packet captures, NetFlow and IPFIX (17.8) are taught. B.4 says when to check camera video against a door log; working with surveillance footage is not taught. Automated reports are not taught as a data source of their own."
     },
     {
      "number": "4.8.c",
@@ -2903,9 +3023,17 @@
       {
        "lesson": "incident-communication",
        "section": "Stakeholder communication"
+      },
+      {
+       "lesson": "ir-preparation",
+       "section": "Roles and authority"
+      },
+      {
+       "lesson": "insider-threats",
+       "section": "Insiders and third-party access"
       }
      ],
-     "note": "Stakeholder communication is taught; HR, accounts and legal as investigation stakeholders are not named."
+     "note": "HR and legal are named as contacts in 16.1 and as part of an insider case in 12.4; \"accounts\" as a stakeholder is not."
     },
     {
      "number": "4.8.f",
@@ -2951,13 +3079,22 @@
     {
      "number": "5.1.b",
      "title": "Standards",
-     "coverage": "full",
+     "coverage": "partial",
      "sections": [
       {
        "lesson": "policies",
        "section": "Policies, standards and procedures"
+      },
+      {
+       "lesson": "authentication",
+       "section": "Passwords, MFA and passkeys"
+      },
+      {
+       "lesson": "physical-security",
+       "section": "Physical access and environment"
       }
-     ]
+     ],
+     "note": "What a standard is, and baselines, are taught in 27.2. Password rules (NIST SP 800-63B in 10.2) and physical controls (B.4) are taught, but not as written password and physical security standards of an organization. What an RFC is and a written encryption standard are not taught."
     },
     {
      "number": "5.1.c",
@@ -3048,7 +3185,7 @@
     {
      "number": "5.2.c",
      "title": "Risk analysis",
-     "coverage": "full",
+     "coverage": "partial",
      "sections": [
       {
        "lesson": "cia-and-risk",
@@ -3062,7 +3199,8 @@
        "lesson": "risk-management",
        "section": "Risk treatment"
       }
-     ]
+     ],
+     "note": "Impact, likelihood, owners and current mitigations are taught, and 27.1 works with both scores and money; the terms qualitative and quantitative analysis and the difference between them are not."
     },
     {
      "number": "5.2.d",
@@ -3089,7 +3227,7 @@
     {
      "number": "5.2.f",
      "title": "Business-level considerations",
-     "coverage": "full",
+     "coverage": "partial",
      "sections": [
       {
        "lesson": "risk-management",
@@ -3103,7 +3241,8 @@
        "lesson": "control-design",
        "section": "Effectiveness and residual risk"
       }
-     ]
+     ],
+     "note": "Business impact analysis, risk appetite, residual risk, SLE and ALE are taught. 27.1 uses the number of events per year but does not name it annualized rate of occurrence (ARO)."
     }
    ]
   },
@@ -3153,7 +3292,7 @@
        "section": "Assurance and sector requirements"
       }
      ],
-     "note": "Right to audit, attestations and assessments are taught; service-level monitoring and a vendor registry are not."
+     "note": "Right to audit, attestations, assessments and a vendor list with tiers and review dates are taught; service-level monitoring and penetration testing of a vendor are not."
     },
     {
      "number": "5.3.d",
@@ -3198,7 +3337,7 @@
        "section": "Training types, topics and delivery"
       }
      ],
-     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Data handling, AML/CTF and anti-bribery training are taught in 27.8."
+     "note": "Data handling, AML/CTF and anti-bribery training are taught in 27.8."
     },
     {
      "number": "5.4.b",
@@ -3230,7 +3369,7 @@
        "section": "CUI, DFARS and CMMC"
       }
      ],
-     "note": "Fines and contractual consequences are taught; reputational damage, sanctions and loss of license are not."
+     "note": "Fines, regulators' sanctions and contractual consequences are taught; reputational damage is only touched on (16.4) and loss of license is not taught."
     },
     {
      "number": "5.4.d",
@@ -3282,9 +3421,13 @@
       {
        "lesson": "attack-frameworks",
        "section": "Attack sequences and the Cyber Kill Chain"
+      },
+      {
+       "lesson": "vendor-risk",
+       "section": "Vendors and contracts"
       }
      ],
-     "note": "Sampling, ATT&CK and the Cyber Kill Chain are taught; the Diamond Model is not."
+     "note": "Sampling, interviews (27.6), questionnaires (27.3), ATT&CK and the Cyber Kill Chain are taught; assertion and the Diamond Model are not."
     },
     {
      "number": "5.5.b",
@@ -3316,7 +3459,7 @@
        "section": "Control design and operation"
       }
      ],
-     "note": "Internal and external assessments and gap analysis are taught; regulatory examinations and audit committees are not."
+     "note": "Internal and external assessments and self-assessments are taught, and 27.4 lists the gaps between Northstar's controls and a framework without calling it a gap analysis; regulatory examinations and the work of an audit committee are not taught."
     },
     {
      "number": "5.5.d",
@@ -3336,7 +3479,7 @@
        "section": "Atomic Red Team in an isolated lab"
       }
      ],
-     "note": "Authorized testing and passive and active reconnaissance are taught; known, partially known and unknown environments and physical testing are not."
+     "note": "Authorized testing and passive and active reconnaissance are taught; known, partially known and unknown environments as types of penetration test and physical testing are not. Offensive work and working together as a purple team are taught in 15.5, but offensive, defensive and integrated are not taught as types of penetration test."
     },
     {
      "number": "5.5.e",
@@ -3364,14 +3507,18 @@
     {
      "number": "5.5.f",
      "title": "Functional testing",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "policies",
        "section": "Control design and operation"
+      },
+      {
+       "lesson": "security-awareness-programs",
+       "section": "Behavioral testing and effectiveness reporting"
       }
      ],
-     "note": "Testing whether a control operates is taught; functional testing is not named."
+     "note": "CompTIA lists no examples. 27.2 tests whether a control operates; 27.8 defines functional testing and sets it against behavioral testing."
     },
     {
      "number": "5.5.g",
@@ -3383,7 +3530,7 @@
        "section": "Behavioral testing and effectiveness reporting"
       }
      ],
-     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Behavioral testing is taught in 27.8, with functional testing for contrast."
+     "note": "Behavioral testing is taught in 27.8, with functional testing for contrast."
     }
    ]
   },
@@ -3405,7 +3552,7 @@
        "section": "Training types, topics and delivery"
       }
      ],
-     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Onboarding, ongoing, targeted and corrective training are taught in 27.8."
+     "note": "Onboarding, ongoing, targeted and corrective training are taught in 27.8."
     },
     {
      "number": "5.6.b",
@@ -3417,7 +3564,7 @@
        "section": "Training types, topics and delivery"
       }
      ],
-     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): LMS, self-service portals, one-to-one and one-to-many delivery are taught in 27.8."
+     "note": "LMS, self-service portals, one-to-one and one-to-many delivery are taught in 27.8."
     },
     {
      "number": "5.6.c",
@@ -3433,7 +3580,7 @@
        "section": "Behavioral testing and effectiveness reporting"
       }
      ],
-     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Metrics, managerial reports and personnel behavior risk scoring are taught in 27.8."
+     "note": "Metrics, managerial reports and personnel behavior risk scoring are taught in 27.8."
     },
     {
      "number": "5.6.d",
@@ -3457,7 +3604,7 @@
        "section": "Training types, topics and delivery"
       }
      ],
-     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Every listed topic is taught as training content in 27.8, including removable media and cables, situational awareness and operational security."
+     "note": "Every listed topic is taught as training content in 27.8, including removable media and cables, situational awareness and operational security."
     }
    ]
   }

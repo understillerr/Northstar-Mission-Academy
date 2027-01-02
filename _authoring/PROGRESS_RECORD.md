@@ -25,7 +25,7 @@ Fields are only added, and every added field may be missing.
 
 ## Answers
 
-- `scope` is a lesson's slug, `module:<number>` or `checkpoint:<number>`.
+- `scope` is a lesson's slug, `module:<number>`, `checkpoint:<number>` or `case:<id>`. A case has no score: it counts as handed in when all its answers have `d`.
 - `question` is the hash of the question's type, text and options. A changed question has no answer. A written answer to it
   is shown at the end of the lesson under "Answers to questions that changed". Moving a question moves nothing.
 - A changed key or accepted answer does not change the hash: stored answers are graded again with the new key.

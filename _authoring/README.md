@@ -33,6 +33,13 @@ How to write them:
 ## The incident
 `CASE.md` holds the facts of the Northstar case: who made each account, service, task and file, its state after each module, the clock and the open questions. Read it before you write or review anything that names one of them.
 
+## cases/
+Unguided cases (audit R-23): `cases.json` (place in the course and the tracks, time, lessons needed), `<id>.md` (the learner's page: it names no lesson, no step and no number of findings) and `<id>.key` (the answer key, sealed).
+This repository is public, so a key never lies here in plain words. Sealed means encoded, not encrypted: it keeps a key out of sight, out of searches and out of the page until an answer is handed in, and no more. The plain keys, the sources and the fact checks stay with the facilitator files outside this repository.
+- `tools/build/caselib.py`: the rules for pages, keys and places; the build runs them. `--seal ID key.json` checks a plain key and writes the sealed one, `--open ID` prints it.
+- `caselib.STRETCH`: the most lesson hours a track may go without a checked piece of work. It may only go down.
+- Every new or changed case is solved blind by somebody who did not write it, before the key counts.
+
 ## tools/curriculum/
 - `case_names.py`: lists every place of the names in `CASE.md`, quizzes, pictures and lab generators included, for comparison by hand.
 - `curriculum_map.py`: v2 source map (missions, topics, cards, new concepts, splits). THE source of the map: add or change a lesson here.

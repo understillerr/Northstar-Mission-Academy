@@ -277,7 +277,9 @@ for r in msg.get_all('Received', []):
         print('  %s [%s] -> %s' % m.groups())
 
 print('== Authentication-Results (verdicts only)')
-for part in ' '.join(str(msg.get('Authentication-Results', '')).split()).split(';')[1:]:
+auth = [a for a in (' '.join(str(h).split()) for h in msg.get_all('Authentication-Results', [])) if a.startswith('mx1.lab.test;')]
+if len(auth) != 1: flags.append('authentication: %d headers name mx1.lab.test, expected 1; verdicts not used' % len(auth))
+for part in (auth[0] if len(auth) == 1 else '').split(';')[1:]:
     print('  ' + part.strip())
     if re.match(r'(spf|dkim|dmarc)=(fail|softfail|none)', part.strip()):
         flags.append('authentication: ' + part.strip().split(' ')[0])
@@ -360,14 +362,14 @@ Read the script with its output beside it.
 
 - `email.message_from_binary_file(..., policy=policy.default)` reads the raw bytes and returns a message object. `policy.default` selects Python's modern parser, which removes the line breaks from folded headers, decodes encoded text and adds helper methods. `msg.get('From', '-')` returns one header, or `-` if it's missing. `msg.get_all('Received', [])` returns every Received header as a list, top (newest) first, which is why the Path section says newest hop first. Each Path line reads: name the sender gave, `[address your server saw]`, `->` the server that received it.
 - `domain()` and `host()` use regular expressions from [Working with data: CSV, JSON, regex and SQL](lesson:data-formats): `@([\w.-]+)` captures what follows the `@`, and `host()` captures the part of a URL between `://` and the first `/`, `:`, `?` or `#`. `' '.join(str(r).split())` splits a header on any run of spaces and tabs and rejoins it with single spaces, so one pattern can match it.
-- For Authentication-Results, the script splits the header at each `;`, drops the first piece (the name of the server that did the checks, `mx1.lab.test`) and prints the rest, flagging any `fail`, `softfail` or `none`.
+- For Authentication-Results, the script takes the header that names `mx1.lab.test`, splits it at each `;`, drops the first piece (the name of the server that did the checks, `mx1.lab.test`) and prints the rest, flagging any `fail`, `softfail` or `none`.
 - `msg.walk()` visits every MIME part. For HTML parts, `get_content()` returns the decoded text, and the `Links` class, a small subclass of Python's `HTMLParser`, collects the text and `href` of each `<a>` tag: `handle_starttag` starts a link, `handle_data` gathers its text and `handle_endtag` saves the pair.
 - `msg.iter_attachments()` yields the attachment parts. `get_payload(decode=True)` undoes the Base64 and returns the real bytes, and `data[:2]` is their first two bytes. `hashlib.sha256(data).hexdigest()` is the SHA-256 digest from [Encoding, hashing and encryption](lesson:hashing), and `zipfile.ZipFile(io.BytesIO(data)).namelist()` lists the files inside the zip in memory, without writing anything to disk.
 - `'%-12s %s' % (...)` is printf-style formatting: `%s` inserts a value, `%-12s` pads it to 12 characters, left-aligned, and `%d` inserts a whole number.
 
 It's a teaching tool, and it stops well short of a mail gateway. Know where:
 
-- It reads the first Authentication-Results header it finds, whoever wrote it. An attacker can put a fake one in the message before sending. RFC 8601 says to trust only a header whose first field names your own server (`mx1.lab.test` here), and it expects your gateway to delete copies that falsely claim that name. Check that name before you read the verdicts.
+- It uses an Authentication-Results header only if it names your own server (`mx1.lab.test` here) and only if exactly one does. Otherwise it prints no verdict and raises a flag. RFC 8601 says to trust only a header whose first field names your own server, and it expects your gateway to delete copies that falsely claim that name. If your gateway adds no header of its own, a single fake one with its name still gets through.
 - It only reads `<a href>` links in HTML parts. Real phishing also puts links in plain-text parts, images, forms, QR codes (quishing, [Social engineering and phishing](lesson:phishing)) and attachments.
 - It knows two file signatures, calls every zip "Office" (plain zips and Java archives start with `PK` too) and flags a mismatch only when the declared type is PDF. It never compares the file name's extension with the real type, and `iter_attachments()` looks only one level down, so a file inside a forwarded message is missed. Gateways and EDR tools recognize hundreds of types and unpack nested content.
 - Its `host()` misreads a URL with a user name before an `@`, such as `https://portal.lab.test@login.lab-test.example/`: a browser goes to `login.lab-test.example`. Part 4 of Try it fixes that.

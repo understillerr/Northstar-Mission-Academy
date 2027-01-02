@@ -35,6 +35,7 @@ AUDIT LEFTOVERS, January 1, 2027: MF-842. New part "After the fix: replace what 
 AUDIT LEFTOVERS, January 2, 2027: MF-147, finding 6: in Part 1 the result comes before the task, and the reason moved to answer 1. Wording only: no fact, command or output changed.
 AUDIT LEFTOVERS, January 2, 2027: Second reader, problem 9: the download route goes off in step 1. Text only.
 AUDIT LEFTOVERS, January 2, 2027: Second reader, round 2, E: the summary has the order of the steps. Answer 1 below is left out: it names that fault as open.
+JUDGMENT 1: Save the logs, switch the route off, revoke export_token, end its sessions, put the fix live, issue a new token, search for past use and replace every other secret the service account could read; the steps list all of it and the summary keeps the same order. (answered by second reader)
 JUDGMENT 2: Version 2 must refuse a path that leaves uploads, written with ../, as an absolute path or with %2e%2e%2f; the page's blocks ran and it refused all three, while version 1 served the settings file. (answered by second reader)
 JUDGMENT 3: Lesson 21.8 shows the same made-up token, FAKE-export-token-0001, and treats it the same way: revoke, then replace. 21.10 and 21.11 use another value in labs of their own. No Northstar host or case date is used, so nothing disagrees. (answered by second reader)
 VERIFY LATER: none
