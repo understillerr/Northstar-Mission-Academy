@@ -26,6 +26,8 @@ Part: Electives · Level: Intermediate
 
 Run a technique in the lab, catch it in the logs, block it, and prove the block holds. The Mission comes after the last lesson and uses only what the lessons taught.
 
+Each pair runs one attack, its trail, a detection and a control. Most pairs end with a short list of what comes next on a real network. The full response is taught in [Containment decisions](../16_Incident_response/16-03_containment.md) and [Eradication and recovery](../16_Incident_response/16-05_eradication.md), and Mission C asks you for it.
+
 [Open Mission C](99_Mission.md)
 
 [Back to the course map](../00_Course_map.md)

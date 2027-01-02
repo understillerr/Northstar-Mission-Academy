@@ -57,7 +57,7 @@
         "prompt": "`fab.rules` on a new sensor, last week's capture replayed, no alerts. Besides \"no unauthorized writes,\" what could explain it, and what tells them apart?",
         "options": [
           "The capture is too old for the rules; replay this week's capture through the sensor instead",
-          "The sensor is too slow for the capture; run Suricata twice and compare the alert counts",
+          "The sensor is too slow for the capture and dropped the writes; run Suricata twice on the same file and compare the alerts",
           "The rules or the parser were not set up, or the connection was already open or past 1 MB; replay known writes of each kind",
           "The writes were encrypted on the wire; ask the vendor for the session keys and replay"
         ],
@@ -249,7 +249,7 @@
       {
         "type": "self",
         "prompt": "Write a triage note for May 19 of six short lines. The first line is for the plant: what you do first, in order, and who does it. Then name each finding, give the technique ID and name from this lesson's table for it, state the ATT&CK version, and for each finding say what you can't tell from the capture alone and who you would ask.",
-        "expected": "A sound note: (1) The plant first: operations called; vendor laptop taken off the network and kept as it is, its port closed and the vendor's remote access disabled; operations writes down the values as found, sets loops 3 and 4 back to the approved values and reads them back; the product owner checks what they cool. Each with a name and a time, and a new capture shows no packet from 127.0.4.66. (2) vendor-laptop set loop 4 to 5.0, T0864 Transient Cyber Asset and T1692.001 Command Message, plus T0836 Modify Parameter; the capture can't say who or what on the laptop sent it, so call the vendor's engineer and have the laptop examined. (3) It wrote on May 18 too and was still connected: find out why the cable and the port were not dealt with. (4) ews-1 set loop 3 to -50.0, T0836; the capture can't say whether it was an approved change, so check the change record and ask the engineer before anyone disconnects a workstation the plant needs. (5) ews-2's write was approved and normal, recorded for audit. (6) All IDs from ATT&CK for ICS version 20.1.",
+        "expected": "A sound note: (1) The plant first: operations called; vendor laptop taken off the network and kept as it is, its port closed and the vendor's remote access disabled; operations writes down the values as found, sets loops 3 and 4 back to the approved values and reads them back; the product owner checks what they cool. Each with a name and a time, and a new capture shows no packet from 127.0.4.66. (2) vendor-laptop set loop 4 to 5.0, T0864 Transient Cyber Asset and T1692.001 Command Message, plus T0836 Modify Parameter; the capture can't say who or what on the laptop sent it, so call the vendor's engineer and have the laptop examined. (3) It wrote on May 18 too and was still connected: find out why the cable and the port were not dealt with. (4) ews-1 set loop 3 to -50.0, T0836; the capture can't say whether it was an approved change, so check the change record and ask the engineer before anyone disconnects a workstation the plant needs. (5) ews-2's write was approved and normal, recorded for audit. (6) All IDs from ATT&CK for ICS, the version you read today (20.2 on January 1, 2027).",
         "explanation": "The plant and the connected laptop come first. Then at least two findings, with different techniques and next steps."
       },
       {

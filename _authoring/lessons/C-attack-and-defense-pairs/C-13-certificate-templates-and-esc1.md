@@ -509,11 +509,20 @@ Look at row 5. Its alternative name isn't its requester. That is what an abuse l
 
 A name can also stand there as a URL. Microsoft describes `URL=tag:microsoft.com,2022-09-14:sid:` followed by an account's SID, a form that newer domain controllers use to find the account. So read every name in the row, and look up whose SID it is. In the run, the function `San` kept only lines with `Name=` and would have missed a URL. It was changed afterward to keep every kind of name. The new version was checked against the saved text of the lab's requests 3, 4 and 5, with the same result, and against a made-up line with a URL. It hasn't run on the lab's CA, and no certificate with a URL was made there.
 
-On a real CA, run the same list with a time limit back to the day the template was created (event 5136 on the template gives that date) and read each row before revoking: a row whose requester isn't the alternative name (or the subject, when the alternative name is `none`) is an incident, not only a cleanup.
+On a real CA, run the same list with a time limit back to the day the template was created (event 5136 on the template gives that date) and read each row before revoking: a row whose requester isn't the alternative name (or the subject, when the alternative name is `none`) is an incident, not only a cleanup. Then the order is:
+
+1. **Save the evidence:** the row in the CA database, the CA's events and the domain controllers' Security logs.
+2. **Disable two accounts:** the requester's, and the one the certificate names. Before you disable an administrator, make sure another one can sign in. Unpublish the template, so nobody can ask again.
+3. **Revoke the certificate and publish the list.** Then follow the next part, because revoking isn't the end either.
+4. **Give both accounts a new password and end their sessions.** A Kerberos ticket that was already issued outlives the revocation.
+5. **Close the other ways in.** Look for other certificates these two accounts asked for, from any template, and for accounts or rights they added.
+6. **Search for past use.** On every domain controller, look for event 4768 (a TGT was issued) with the certificate's serial number in `CertSerialNumber`. Then follow the logons of both accounts from that time on.
+
+Finding no 4768 doesn't prove the certificate was never used. The auditing may have been off, or the log may be too short. And a VPN that checks certificates itself keeps its own log. Try it Part 2 practices the search on made-up rows.
 
 ### Worked example: is it really dead?
 
-Revocation only works where clients see it. Back on the workstation, `hd-ana`'s certificate is checked online against the CA's revocation list in her PowerShell window. Then her cached lists are deleted from disk and the check runs twice more: in the same window, and in a new PowerShell process.
+Who has to refuse a stolen certificate? Not its owner's computer. At a sign-in it's the **domain controller**, and for a VPN it's the **VPN appliance**. Each of them decides with the revocation list it holds at that moment. This lab has no certificate sign-in, so it can't show those two. It shows, on the workstation, how a Windows machine holds on to an old list. Back on the workstation, `hd-ana`'s certificate is checked online against the CA's revocation list in her PowerShell window. Then her cached lists are deleted from disk and the check runs twice more: in the same window, and in a new PowerShell process.
 
 **Windows PowerShell** (on the workstation, as `hd-ana`)
 
@@ -540,7 +549,14 @@ this window, disk cache deleted: chain valid True
 new process, disk cache deleted: chain valid False Revoked
 ```
 
-Minutes after the revocation, the certificate still passed. Windows had downloaded the CA's revocation lists when the certificate was issued and kept them on disk; a CRL stays valid until its next update time ([Certificates and PKI](lesson:pki)), and this CA's 4872 events below show the next base list due in a week and the next delta list in a day. Deleting the disk cache was not enough for the window that had already checked: it still passed. Windows' certificate engine also keeps the lists a program has read in that program's own memory, and `certutil -urlcache crl delete` clears only the disk copy (Microsoft's page How Certificate Revocation Works lists the memory cache, the disk cache, then the network, in that order). The new process had nothing in memory and nothing on disk, so it fetched the CA's current list and said `Revoked`. On a real network, plan for that window: revoke, publish, and assume the certificate still works somewhere until the cached lists expire and the programs that read them restart.
+Minutes after the revocation, the certificate still passed. Windows had downloaded the CA's revocation lists when the certificate was issued and kept them on disk; a CRL stays valid until its next update time ([Certificates and PKI](lesson:pki)), and this CA's 4872 events below show the next base list due in a week and the next delta list in a day. Deleting the disk cache was not enough for the window that had already checked: it still passed. Windows' certificate engine also keeps the lists a program has read in that program's own memory, and `certutil -urlcache crl delete` clears only the disk copy (Microsoft's page How Certificate Revocation Works lists the memory cache, the disk cache, then the network, in that order). The new process had nothing in memory and nothing on disk, so it fetched the CA's current list and said `Revoked`. So this check says something about the workstation only. It isn't proof that the certificate is dead.
+
+On a real network, plan for that window:
+
+- Find out when each domain controller and the VPN appliance fetches a new list. The list's own next update time is the latest point; here it was a week for the base list and a day for the delta list.
+- Until all of them have it, keep the account named in the certificate disabled, and watch for its sign-ins.
+- Ask the owner of the VPN to load the new list now. For domain controllers, the answer to Try it Part 2 names Microsoft's command.
+
 
 ### Worked example: the record
 
@@ -638,7 +654,7 @@ Together they tell the story with times. The domain controller's lines show the 
 
 **Sweeping for one part.** `SubCA` and `WebServer` let the requester supply the subject; `User` and `Machine` are open to Domain Users. A sweep that reports either part alone flags half the built-in templates. ESC1 needs all four on a published template.
 
-**Expecting a revocation to work at once.** Minutes after the revocation, `hd-ana`'s certificate still passed on the workstation, which held the CA's earlier revocation lists on disk and in the memory of the program that had checked it. Revoke, publish, and treat the certificate as live until the cached lists expire.
+**Expecting a revocation to work at once.** Minutes after the revocation, `hd-ana`'s certificate still passed on the workstation, which held the CA's earlier revocation lists on disk and in the memory of the program that had checked it. Revoke, publish, and treat the certificate as live until every domain controller and the VPN appliance has the new list. A check on the owner's computer says nothing about them.
 
 **Leaving the CA's auditing at the default.** The Certification Services subcategory and the CA audit filter were both off on the new CA: no 4886 or 4887 until both were set. A CA that issued certificates for months with auditing off has only its database to show for it.
 
@@ -801,6 +817,57 @@ Read the two rows that a check of the subject alone gets wrong. The 22:17:32 row
 
 These are sample rows. The rule has not been tried on a real abuse, because this lesson makes none.
 
+Then ask the next question for the two certificates that name the administrator: **was one of them used?** A domain controller writes event 4768 when it issues a TGT. When the sign-in used a certificate, that event carries the certificate's issuer, serial number and thumbprint. So the serial number in the CA database leads you to the sign-in.
+
+Every row below is made up. `issued.csv` holds the two certificates with a serial number, written in small letters as this lab's CA wrote it. `signins.csv` holds 4768 events from two domain controllers. Their serial numbers are in capitals, as in Microsoft's sample of the event, so the script ignores the difference.
+
+**Linux**
+
+```bash
+# Move into the exercise folder
+cd ~/mClab/esc1
+# Write issued.csv: the two certificates to follow, from the CA database (made-up rows)
+cat > issued.csv <<'CSV'
+issued,requester,names,serial
+2026-11-30 22:14:05Z,NSLAB\jlee,administrator,2900000011a4c07be19f35d286000000000011
+2026-11-30 22:17:32Z,NSLAB\jlee,administrator,29000000125e8d3390b7fa6c41000000000012
+CSV
+# Write signins.csv: event 4768 from every domain controller (made-up rows); cert_serial is empty when a password was used
+cat > signins.csv <<'CSV'
+time,dc,account,status,cert_serial,address
+2026-11-30 21:58:10Z,DC01,administrator,0x0,,10.20.30.10
+2026-11-30 22:19:03Z,DC02,administrator,0x0,29000000125E8D3390B7FA6C41000000000012,10.20.30.42
+2026-12-01 08:02:44Z,DC01,mtorres,0x0,29000000090C4417D2AB6E5F38000000000009,10.20.30.57
+CSV
+# Write certuse.py: for each certificate, every TGT a domain controller issued for its serial number
+cat > certuse.py <<'PY'
+#!/usr/bin/env python3
+"""Read issued.csv (CA database) and signins.csv (event 4768); match them by certificate serial number."""
+import csv
+signins = list(csv.DictReader(open("signins.csv")))
+for c in csv.DictReader(open("issued.csv")):
+    hits = [s for s in signins if s["cert_serial"].lower() == c["serial"].lower()]
+    print(f"{c['serial']} issued {c['issued']} to {c['requester']}")
+    for s in hits:
+        print(f"    USED {s['time']} on {s['dc']}: TGT for {s['account']}, status {s['status']}, from {s['address']}")
+    if not hits:
+        print("    no 4768 in these logs")
+PY
+# Run it
+python3 certuse.py
+```
+
+Expected result:
+
+```text
+2900000011a4c07be19f35d286000000000011 issued 2026-11-30 22:14:05Z to NSLAB\jlee
+    no 4768 in these logs
+29000000125e8d3390b7fa6c41000000000012 issued 2026-11-30 22:17:32Z to NSLAB\jlee
+    USED 2026-11-30 22:19:03Z on DC02: TGT for administrator, status 0x0, from 10.20.30.42
+```
+
+One certificate was used, 91 seconds after it was issued, on `DC02` and from `10.20.30.42`. Next you'd follow every logon of `administrator` from that address and time. The other one has no row, and that proves little: Kerberos auditing may have been off, the log may not go back that far, or a domain controller is missing from the file. And a VPN that accepts certificates doesn't ask for a TGT in this way, so look in its own log too.
+
 What to try next: one sample's requester is a service account asking for another name. Write down what you'd check before calling it abuse: is it an enrollment agent, and does the template require one?
 
 **Part 3: Run it on your domain**
@@ -821,8 +888,8 @@ Success check: the shape matches the run. Serials, OIDs and times will differ.
 
 - ESC1 is four parts on a template a CA publishes: the requester supplies the subject (name flag `0x1`), a use that signs a user in, Enroll for a broad group, and no approval or signature step.
 - The sweep read every template in the forest; one of 34 had all four: the planted `NSLabUser`. `hd-ana`, with no admin rights or tools, read the same four parts and the CA's own list.
-- Her request in her own name produced 4886, 4898 and 4887 on the CA, with requester, subject and template; an abuse shows as a requester that isn't the alternative name in the certificate, or the subject when there's no alternative name. Her certificate had no SID extension.
-- Three fixes closed the template, and the sweep came back clean. Her certificate was still valid until the second procedure, a search of the CA database by template, found it, revoked it and published a new CRL, and even then it passed on the workstation until her cached revocation lists were deleted and a new process checked it.
+- Her request in her own name produced 4886, 4898 and 4887 on the CA, with requester, subject and template; an abuse shows as a requester that isn't the alternative name in the certificate, or the subject when there's no alternative name. Event 4768 with the certificate's serial number shows whether it was used to sign in. Her certificate had no SID extension.
+- Three fixes closed the template, and the sweep came back clean. Her certificate was still valid until the second procedure, a search of the CA database by template, found it, revoked it and published a new CRL. Even then it passed on the workstation until her cached lists were deleted and a new process checked it. What counts is the list each domain controller and the VPN appliance holds; until they have the new one, keep the account named in the certificate disabled.
 - The CA's events (4886, 4887, 4898, 4870, 4872) and the domain controller's 5136 lines on the templates container recorded the whole story, but only after auditing was turned on in both places.
 
 ### Key terms
@@ -840,23 +907,25 @@ Success check: the shape matches the run. Serials, OIDs and times will differ.
 3. **Because the requester supplied the name.** Microsoft's KB5014754 page says the CA adds the SID extension to certificates from online templates, which build the name from the directory; strong mapping can't fix a template that lets the requester choose.
 4. **Because the sweep reads templates, not certificates.** The fix changed the rule for new requests; certificates already issued stayed valid.
 5. **Because the CA never checked any of the names.** With the supply flag on, it issued whatever name it was given.
-6. **Because the workstation still held the CA's earlier revocation lists**, downloaded when the certificate was issued and valid until their next update, on disk and in the memory of the program that checked. After the disk copies were deleted, a new process fetched the new lists and said `Revoked`.
+6. **Because the workstation still held the CA's earlier revocation lists**, downloaded when the certificate was issued and valid until their next update, on disk and in the memory of the program that checked. After the disk copies were deleted, a new process fetched the new lists and said `Revoked`. That's proof for the workstation only: the machines that must refuse a stolen certificate are the domain controllers and the VPN appliance, each with its own copy of the list.
 
 **Try it answers.**
 
 1. Part 1: `NSLabUser` is the only run row with all four parts on a published template. Only administrators may enroll in `SubCA`; `WebServer` also has no use that signs a user in; `User` and `Machine` build the subject from the directory; `Administrator` does both. In the samples, `VPNUserCustom` is ESC1, `LegacyWebCert` has no authentication use, `ProjectSmartcard` needs approval, and `OldUserSAN` has all four parts but no CA publishes it, so fix it before anyone does.
 2. Part 2: both run rows are `ok`: `hd-ana` asked for `CN=hd-ana` with no SAN. So are `mtorres`, whose subject is a display name but whose SAN is the account's own, and the server `srv01$` with its own DNS name. The samples give four `LOOK CLOSER` lines: `jlee` asking for `CN=Administrator`; `jlee` with `CN=jlee` and `administrator@ad.lab.test` in the SAN, which is what an ESC1 abuse usually looks like; `svc-enroll` asking for `mtorres` on `SmartcardOnBehalf`, which may be an enrollment agent doing its job; and a 4885 by `jlee`, a change to the CA audit filter a day later by the same account. The two certificates that name the administrator are an incident:
-    - Save the events and the CA's database rows. Disable `jlee`, and unpublish `VPNUserCustom` so nobody can ask again.
-    - **Revoke both certificates and publish the CRL. This is the step that stops them,** because the domain controller checks for revocation at a certificate sign-in. Disabling `jlee` doesn't: the certificates sign in as `administrator`. Neither does a new password.
+    - Save the events and the CA's database rows. Disable `jlee`, and `administrator` too, once another administrator can sign in. Unpublish `VPNUserCustom` so nobody can ask again.
+    - **Revoke both certificates and publish the CRL. This is the step that ends them,** because the domain controller checks for revocation at a certificate sign-in. Disabling `jlee` alone doesn't: the certificates sign in as `administrator`. A disabled `administrator` is refused too, but only until somebody enables it again. A new password changes nothing for a certificate.
     - It works once the domain controllers read the new list. Run `certutil -setreg chain\ChainCacheResyncFiletime @now` on each, which makes Windows drop the lists it holds (Microsoft's command; this lab didn't run it, and it didn't try a sign-in with a revoked certificate).
     - Then give `administrator` a new password and end its sessions. A certificate sign-in can hand its holder the account's password hash, and that hash works until the password changes. A Kerberos ticket it already got keeps working until it expires, 10 hours by default, so watch for `administrator` until then.
-    - Turn the CA's audit filter back on and ask how `jlee` could change it. List everything the template issued from the CA database, because the log may have gaps. Search for sign-ins as `administrator` since November 30, 22:14.
+    - Turn the CA's audit filter back on and ask how `jlee` could change it. List everything the template issued from the CA database, because the log may have gaps. Search for sign-ins as `administrator` since November 30, 22:14. The second script finds the first one: the 22:17:32 certificate got a TGT on `DC02` at 22:19:03 from `10.20.30.42`. The 22:14:05 certificate has no row in these logs, which doesn't prove it was never used.
+    - **One certificate was used, so this is a case about the whole domain.** Isolate the machine at `10.20.30.42` and leave it on. A domain administrator can copy every password hash, the krbtgt key too. Look for that in event 4662, and plan the double krbtgt reset and the search for new accounts, rights and certificates: [Replication rights and the krbtgt key](lesson:replication-rights-and-the-krbtgt-key) and [Eradication and recovery](lesson:eradication).
 3. Part 3: the shape should match the run.
 
 ## Sources and further reading
 
-Sources and facts checked as of December 7, 2026. The lab run was on December 8, 2026 on the course's lab domain: DC01 (Windows Server 2025 Standard Evaluation), NSLAB-SRV01 (Windows Server 2025 Standard Evaluation, the member server, which became the CA) and the Windows 11 VM (no RSAT), on the host-only network with no route out. Every PowerShell block above ran from powered-off snapshots in the order shown, and its output is that run's; one block is different, the one that lists and revokes the certificates. It was changed and run on December 31, 2026, on the same three VMs from the same snapshots, after the blocks before it, except the second try from her seat. Its function `San` was changed again on January 1, 2027, and checked on saved text only, as the page says there. That run made the CA and ran the revocation block in scheduled tasks as a lab administrator, because both need a full sign-in on the server. For the two test requests the template was opened again inside the run. Part 2 of Try it was changed and run again on January 1, 2027.
+Sources and facts checked as of December 7, 2026. The lab run was on December 8, 2026 on the course's lab domain: DC01 (Windows Server 2025 Standard Evaluation), NSLAB-SRV01 (Windows Server 2025 Standard Evaluation, the member server, which became the CA) and the Windows 11 VM (no RSAT), on the host-only network with no route out. Every PowerShell block above ran from powered-off snapshots in the order shown, and its output is that run's; one block is different, the one that lists and revokes the certificates. It was changed and run on December 31, 2026, on the same three VMs from the same snapshots, after the blocks before it, except the second try from her seat. Its function `San` was changed again on January 1, 2027, and checked on saved text only, as the page says there. That run made the CA and ran the revocation block in scheduled tasks as a lab administrator, because both need a full sign-in on the server. For the two test requests the template was opened again inside the run. Part 2 of Try it was changed and run again on January 1, 2027, and its search for a certificate's use was added that day, on made-up rows only. The order after a mismatch and the part on which machines must refuse a certificate were added that day too; the lab has no certificate sign-in to test them on.
 
+- Microsoft Learn, [4768(S, F): A Kerberos authentication ticket (TGT) was requested](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768) (read January 1, 2027): written on domain controllers only, the fields `CertIssuerName`, `CertSerialNumber` and `CertThumbprint`, and a sample with the serial number in capitals.
 - Microsoft Learn, [Install-AdcsCertificationAuthority](https://learn.microsoft.com/en-us/powershell/module/adcsdeployment/install-adcscertificationauthority) and [Install the Certification Authority](https://learn.microsoft.com/en-us/windows-server/networking/core-network-guide/cncg/server-certs/install-the-certification-authority) (read December 21, 2026): `Install-WindowsFeature ADCS-Cert-Authority`, `-CAType EnterpriseRootCa`, and Enterprise Admins membership for an enterprise CA.
 - Microsoft, [MS-CRTD 2.28 msPKI-Certificate-Name-Flag](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-crtd/1192823c-d839-4bc3-9b6b-fa8c53507ae1) (read December 21, 2026): `CT_FLAG_ENROLLEE_SUPPLIES_SUBJECT` is `0x1`; and [MS-WCCE 2.2.2.7.7.4 szOID_NTDS_CA_SECURITY_EXT](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-wcce/e563cff8-1af6-4e6f-a655-7571ca482e71) (read December 21, 2026): the CA considers the extension from the request when that flag is set.
 - Microsoft Learn, [Security assessment: Prevent users to request a certificate valid for arbitrary users (ESC1)](https://learn.microsoft.com/en-us/defender-for-identity/security-posture-assessments/certificates) (read December 21, 2026): the conditions, the authentication EKUs, the five remediations, and the ESC2 case of no EKU.

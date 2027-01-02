@@ -111,6 +111,18 @@
         ],
         "answer": 2,
         "explanation": "She may read her own note and no tool is called; a trusted host can still pass an address on."
+      },
+      {
+        "type": "choice",
+        "prompt": "A web page shows the assistant's summary as raw HTML. A planted line makes the model write a script tag into it. What is the harm, and which control stops it?",
+        "options": [
+          "The script runs in the reader's browser; encode the text for the page",
+          "The model keeps the script; train it again without the planted line",
+          "The search returns other pages; filter the results by the asker's groups",
+          "The tool gate runs the script; take the web tool off the assistant's list"
+        ],
+        "answer": 0,
+        "explanation": "Improper output handling: treat what a model writes as you treat what a stranger types. A database needs bound values instead."
       }
     ]
   },

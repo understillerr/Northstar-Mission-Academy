@@ -55,4 +55,5 @@ VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A, B and C, 199 lessons) to Desktop\Northstar-release-1 on November 27, 2026; status published after Owner's OK in the P5-RELEASE chat.
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 TAKEN THINGS REPAIR 2027-01-01 (audit R-12, MF-30): accounts behind the taken tickets disabled or reset before the control; how the requests came about is asked the same day. Run on the lab domain on December 31, 2026; the dated name of the saved log was added afterward. Second reader, two rounds; the last repairs were tested but not read again. Owner's yes for Elective C on a card, 2027-01-01. Not in a release yet.
-OWNER: yes 2027-01-01
+AUDIT LEFTOVERS, January 1, 2027 (SC-RV-R5-3): the page says that the later outputs come from a run with svc-legacy enabled, and Try it Part 3 switches the account on again before the SPN test. Not run on Windows. Owner's yes: not yet. Not in a release yet.
+OWNER: yes 2027-01-02
