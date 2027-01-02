@@ -22,6 +22,10 @@ progress stays in that browser (Progress & backup exports it). The hands-on labs
 [Releases page](https://github.com/understillerr/Northstar-Mission-Academy/releases), or clone this repository. Extract
 it, then open `Start_Here.html` in Edge or Chrome. `Read_Me_First.txt` explains the rest.
 
+**Which browser:** Edge or Chrome on a computer. Only they can save your work into the course folder. Firefox and Safari
+work too, but there you back up with Export progress file. Safari can delete what a website stored after seven days of
+use without a visit to it, so export often if you read the course online in Safari.
+
 **Stay with one of the two.** The online copy and the copy on your PC keep separate progress. To move, use Export
 progress file in the one and Import in the other (both in Progress & backup).
 

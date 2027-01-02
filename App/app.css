@@ -690,3 +690,11 @@ details.part > .modules { padding: 0 1em 1em; }
 .ask-box::backdrop { background: rgba(0, 0, 0, .6); }
 .ask-box h2 { margin-top: 0; }
 @media print { #notices, .ask-box { display: none; } }
+/* A further Mission attempt, a text past the limit, the last backup, the portfolio files one by one (January 2, 2027) */
+.over-note { margin: .4em 0 1em; padding: .5em .8em; border-left: 4px solid var(--bad); background: var(--bad-soft); color: var(--ink); }
+.old-work { margin: .6em 0; }
+.backup-dates { margin: .4em 0; }
+input[data-check] { width: 100%; box-sizing: border-box; font: inherit; padding: .4em .55em; background: var(--field); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; }
+.pf-files li { margin: .5em 0; }
+/* MF-90: closed answers stay out of the print on purpose, and the paper says so */
+@media print { #content details:not([open]) > summary::after { content: " (Closed, so not printed. Open it on the page first, then print.)"; font-weight: normal; font-style: italic; } }

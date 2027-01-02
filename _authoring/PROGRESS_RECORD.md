@@ -18,6 +18,8 @@ Fields are only added, and every added field may be missing.
 | `lessons.<slug>.notes`, `.tables`, `modules.<n>.tables`, `.handin`, `.writeup`, `capstones`, `portfolio` | what the learner wrote | by place; a second text is kept under `kept`. A write-up text that Release 13 filled in by itself counts as not written. One that the learner typed here word for word ends with a line feed, a space and a line feed, which say so; no extra field |
 | `modules.<n>.mission.attempts[]` | `seed`, `started`, `status` | joined; one attempt is its start time and seed |
 | the same, `handed` and `undone` | time it was marked handed in, and unmarked | the side with the later mark counts |
+| `modules.<n>.work.<attempt>` | `handin`, `tables`: the texts of an earlier attempt, moved here when the next one was started. `check`: what the learner copied from the checker, up to 300 characters. `<attempt>` is `<started>_<seed>`, or `draft` before the first attempt | by place, like notes |
+| `modules.<n>.extra` | a score like `test`, for the questions on optional lessons | like `test` |
 | `answers.<scope>.<question>` | `{ t }` a written answer or `{ v }` another one, `d: true` once submitted | see Answers below |
 | `cards.<slug>.<term>` | `box`, `due`, `on`. Reserved for flashcards (MF-94): no page writes it yet | the later answer |
 | `modules.<n>.aside` | module set aside with "I already know this module" (`on`: when, `off`: when it was undone) | the later mark counts |
@@ -110,6 +112,18 @@ text. A record with a higher version is not overwritten either, until the learne
   after an update can keep a page that nobody changed. Nothing is lost by that.
 - Every folder is tried, and the message names the ones that failed (MF-1508). A file that the app made for a write that
   then failed is removed again (MF-1507).
+
+## Dates of backups (MF-52)
+
+`nma-backup` in the browser holds `since` (the first save there without a backup), `export` and `folder`, each with `on`, `read`
+(lessons read then) and `mark` (`workMark`: a hash of the record without settings and common state). It is no part of the
+record: no export and no `progress.json` has it, Import leaves it alone, Clear removes it. The app knows only that a
+download was started, not that the file was kept, and says so ("Last export started").
+
+## Texts past a limit (MF-1502)
+
+A text over a limit is not stored. It stays on the page in `ui.over`, also after a redraw, with a message beside it, and is
+tried again when another text gets shorter. Closing the page asks first. It is lost only when the page is closed.
 
 ## Places
 

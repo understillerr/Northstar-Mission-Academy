@@ -359,6 +359,15 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         self.assertEqual(len(rules), 1)
         for need in ('display: block !important', 'content-visibility: visible !important'):
             self.assertIn(need, rules[0])
+        # MF-90: closed answers are left out on purpose, and the paper says so beside each of them
+        self.assertRegex(css, r'@media print \{ #content details:not\(\[open\]\) > summary::after \{ content: "[^"]*not printed')
+
+    def test_10e4_read_me_names_the_browsers(self):
+        """MF-1505: both start texts say which browsers can save into the course folder."""
+        for name in ('README.md', 'Read_Me_First.txt'):
+            text = ' '.join(self.read_course(name).decode('utf-8').split())
+            for need in ('Only they can save your work into the course folder', 'Firefox and Safari work too', 'Export progress file'):
+                self.assertIn(need, text, name)
 
     def test_10f_doc_html_is_inert(self):
         """December 11, 2026 security pass: every page in academy-data.js is shown with innerHTML, so its HTML must hold no
@@ -631,7 +640,7 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         r = subprocess.run([node, os.path.join(HERE, 'app_save_check.js'), L.COURSE], capture_output=True, text=True, timeout=170)
         self.assertEqual(r.returncode, 0, '\n'.join(x for x in r.stdout.splitlines() if not x.startswith('PASS')) + r.stderr[-2000:])
         self.assertRegex(r.stdout, r'(?m)^(\d+) of \1 pass')
-        self.assertGreaterEqual(r.stdout.count('PASS '), 128, 'a saving test was removed')
+        self.assertGreaterEqual(r.stdout.count('PASS '), 144, 'a saving test was removed')
 
     def test_14d_export_check(self):
         """January 1, 2027 (MF-122 to MF-125): no key, password or claim the learner did not write leaves in a portfolio
