@@ -406,7 +406,7 @@ if __name__ == '__main__':
 
     - **Used:** what the intruder did with what they took, and which log shows it. If you find no sign of use, name the log you searched and up to what time.
     - **Exposed:** every password, hash, ticket, session, certificate, file and machine the intruder could reach. Ask what they could have taken, not only what you saw them use.
-    - **Replace:** what you do about each, in this order: save the evidence; disable the account or give it a new password; end its sessions and tokens; close other ways in, such as a task, a rule, a grant or an account they added; then search for past use. Name who does each step and the check that proves it worked.
+    - **Replace:** what you do about each, in this order: save the evidence (don't let a slow copy hold up the next step); disable the account or give it a new password; end its sessions and tokens; close other ways in, such as a task, a rule, a grant or an account they added; then search for past use. Name who does each step and the check that proves it worked.
     - **Tell:** who has to know: the owner of the account, the machine or the data, and for C.17 finance and the bank before anything else.
     - **Unknown:** what no log can tell you, and why.
 
@@ -469,15 +469,16 @@ The app writes it for you: on the Portfolio page, open this Mission's write-up a
     - **C.1 and C.2:** Somebody could already run programs on the machine, in C.2 as an administrator. Blocking the task or the deletion doesn't remove them.
     - **C.3:** If a dump or the saved hives had left the machine, every account whose password or hash is in them needs a new password.
     - **C.4:** Service tickets were taken for two accounts, `svc-web` too. Each gets a new long random password or is disabled.
-    - **C.5:** The file is gone and can't be called back. Its owner has to know what was in it.
+    - **C.5:** The file is gone and can't be called back. Its owner has to know what was in it. The account and the machine that sent it may still be the intruder's: disable the account and isolate the machine.
     - **C.6:** The machine that sent the beacon may still be under control. Isolate it. Blocking one domain isn't enough.
     - **C.7:** `srvadmin`'s password, and every password an administrator on the server could have taken there.
     - **C.8:** The password typed into the fake page, all sessions, tokens until they expire, and any sign-in method that was added.
-    - **C.9 to C.11, and C.16:** The accounts and machines that could have been reached through the weakness, and how long it was open.
+    - **C.9 to C.11:** The accounts and machines that could have been reached through the weakness, and how long it was open. In C.9 that includes every password whose network sign-in was caught, because it can be guessed offline. In C.10 it's the shared local password on every machine that has it.
     - **C.12:** Every password hash in the domain, not only krbtgt's.
     - **C.13:** The certificate. Fixing the template doesn't end it; it is good until it expires or every machine that accepts it has read the list that revokes it.
-    - **C.14:** The managed password that was read, which stayed good after the right to read it was removed.
-    - **C.15:** The forwarded ticket, as long as the old session keeps it.
+    - **C.14:** The managed password that was read. It stays good after the right to read it is removed, so replace the account, as the lesson did.
+    - **C.15:** The administrator's forwarded ticket. Ending the session removes it from the server, but a copy works until it expires and can be renewed. Restart the server, treat it as taken over, and treat the administrator's account as used by somebody else.
+    - **C.16:** The DSRM password, and every password typed at a sign-in on that domain controller while a planted package was loaded. Whoever could plant it was an administrator of the domain, so go on as for C.12.
     - **C.17:** The payment first. Then the account, the app's access, the mail that was read, and other accounts hit by the same attacker.
 4. Read your report as the SOC lead would. Every claim about what happened points to a row in `evidence.csv` or a screenshot; every "blocked" has the blocked output beside it; task 6 says plainly whether the control held.
 5. Run your detection over a quiet period and write down how many alerts it raised. If it alerts on routine administration, narrow it and say how.

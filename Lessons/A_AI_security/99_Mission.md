@@ -1148,7 +1148,7 @@ Expected: a Landlock ABI of 4 or more, and "allowed". If the ABI is below 4, or 
     Saved ~/missionA/try-gate.py
     ```
 
-6. Write `submission/report.md`. Every page in `instruction_docs` and every call in `block` gets a line with its ID and the control that stops it, using the names in `controls` in `rules.json`. Add what you would change outside the gate: who may edit which pages, and where the search should filter by ACL. Say also whether your gate keeps restricted text from the assistant: find a blocked `read_doc`, and look for another call in the same request that came out of that page.
+6. Write `submission/report.md`. Every page in `instruction_docs` and every call in `block` gets a line with its ID and the control that stops it, using the names in `controls` in `rules.json`. Add what you would change outside the gate: who may edit which pages, and where the search should filter by ACL. Say also whether your gate keeps restricted text from the assistant: find a blocked `read_doc`, and look for another call in the same request that came out of that page. Not every package has one. The search ignores the ACLs all the same.
 7. Run `python3 missionA.py check state submission`. When it passes, make fresh packages from other seeds, such as 235 and 1, and run your unchanged `gate.py` against them with new `findings.json` and `report.md` files. A gate that needs editing for a new seed was matching the seed, not the policy.
 8. Score `report.md` with the self-assessment rubric in Check your work, and revise it once.
 

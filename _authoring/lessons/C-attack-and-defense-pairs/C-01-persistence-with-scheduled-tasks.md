@@ -321,7 +321,7 @@ That's the shape of most real pairs: the **control** shrinks the attack surface 
 In the lab, undoing the test was the end. If this alert came from a real workstation, removing the task would close very little: somebody is running commands in `jlee`'s session, and the task was only their way back. This lab didn't run the response. In a real case, do it in this order:
 
 1. **Isolate the workstation and leave it on.** That cuts the intruder off while you look, and powering off would lose what's in memory. Do this before the slow work below.
-2. **Save the evidence.** Copy the memory, the running processes and connections, the Security and Sysmon logs, the task's XML and the program or script it starts.
+2. **Save the evidence.** Copy the memory, the running processes and connections, the Security and Sysmon logs, the task's XML and the program or script it starts. Copying memory takes time, and the account still works from other machines. So let a second person do step 3 now. If you're alone, disable the account first, then copy. That changes nothing on this machine.
 3. **Disable the task and the account.** Disable the task first instead of deleting it. Disable `jlee`, then set a new password, which Jordan gets by phone or in person.
 4. **End the sessions.** A new password doesn't end a session that is already open, on this machine, on a file server or in the cloud.
 5. **Close the other ways in.** Look for a second task, a new service, a Run key or an added account.

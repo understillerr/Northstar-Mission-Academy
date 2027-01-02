@@ -384,19 +384,19 @@ Then the response. It starts with a step that isn't in Microsoft's guide, becaus
 
 Then, or at the same time if there are enough people, the account. Microsoft's guide to a compromised email account gives the steps, and the order matters. First save what you are about to change: export the four logs, the list of inbox rules with their actions (hidden ones too), the MFA methods and the consent grants. It takes minutes. Don't let it hold up the calls or step 1.
 
-1. **Disable the account.** The guide prefers this and highly recommends it until the investigation is complete. If that can't be done, its next best step is a new password. For a synchronized account, it says to reset the password in on-premises AD, twice. Users must also delete their app passwords and make new ones.
+1. **Disable the account.** The guide prefers this and highly recommends it until the investigation is complete. If that can't be done, its next best step is a new password. For a synchronized account, it says to reset the password in on-premises AD, twice. Disable the account there too: Microsoft's page on revoking access starts with that. Users must also delete their app passwords and make new ones.
 2. **Revoke the sessions.** `Revoke-MgUserSignInSession` ends the user's sessions and invalidates their refresh tokens. Do this after a reset too: don't count on a new password to end every session.
-3. **Review the MFA methods.** An attacker in the account may have added a phone or an app of their own. Ask the user which ones are theirs and remove the rest.
+3. **Review the MFA methods.** An attacker in the account may have added a phone or an app of their own. Ask the user which ones are theirs and remove the rest. Look at the devices registered for the account as well, and disable any the user doesn't know.
 4. **Remove consent grants the user didn't mean to give.** The guide says to review the applications with user consent and remove or revoke them. Microsoft's user consent page adds that changing the consent setting affects only future consent: grants already given stay until someone removes them.
 5. **Review admin roles**, in case the account had any.
 6. **Remove forwarding and rules.** The guide gives `Get-Mailbox` for forwarding set on the mailbox and `Get-InboxRule -IncludeHidden` for rules, looking at `RedirectTo`, `ForwardTo` and `ForwardAsAttachmentTo`. ATT&CK's page warns that rules can be hidden from Outlook and most admin tools, which is why the guide asks for hidden rules too.
-7. **Look past Jordan.** This step is the course's own; the guide follows one account. Jordan noticed because a supplier phoned. Others may not have noticed. Search the whole tenant for every sign this case left:
+7. **Look past Jordan.** This step is the course's own; the guide follows one account. First block the app for everyone: under Enterprise applications, set **Enabled for users to sign-in?** to **No**. Microsoft says that prevents all tokens from being issued for that application. Tokens it already has may work until they expire, about an hour. Jordan noticed because a supplier phoned. Others may not have noticed. Search the whole tenant for every sign this case left:
     - all users' sign-ins, for both attacker addresses and the app's server;
     - the Entra audit log, for other consents to the same `AppId`;
     - all inbox rules and the mail flow, for `mailbox-sync.example`;
     - all mailboxes, for the message with the link, as [Mailbox and collaboration risks](lesson:mailbox-risks) did. Save a copy before you remove it.
 
-    Every hit gets steps 0 to 6. Then block the app for everyone: under Enterprise applications, set **Enabled for users to sign-in?** to **No**. Microsoft says that prevents all tokens from being issued for that application.
+    Every hit gets steps 0 to 6.
 
 **Open the account last.** When the case is clear, give it a new password first, then enable it. The guide says not to email the password, because the attacker may be reading the mailbox. Say it by phone or in person.
 
@@ -801,6 +801,17 @@ Read it as the lead's two answers.
 
 **What it did.** 91 requests, all from `203.0.113.145`, the app's own server: not the proxy, not the attacker's `198.51.100.23`, and not an address Jordan ever used. The second request, six minutes after the first, searched their mail for "invoice". Then at 11:31, eleven minutes after "Invoice 4471" arrived, one `POST` to `/me/sendMail`, accepted with 202. That is the likeliest source of the new bank details that finance paid to, but the Graph log can't prove it: look for a `Send` record near 11:31 in the unified audit log first. The message itself should be in Jordan's Sent Items unless the app asked Graph not to save it, and a mailbox content search is how to find and keep it. That message is also the lead for step 0: it shows the account the money went to, which the bank needs, and who else received it.
 
+A `Send` record for that message could look like this. It is made up: the lab writes none, and Microsoft's pages don't say which fields an app's send fills. The field names come from Microsoft's schema, the values from this case.
+
+```json
+{"CreationTime": "2026-12-08T11:31:00", "RecordType": 2, "Workload": "Exchange", "Operation": "Send",
+ "UserId": "jlee@northstar.test", "MailboxOwnerUPN": "jlee@northstar.test", "LogonType": 0,
+ "ClientIPAddress": "203.0.113.145", "AppId": "b7e4a2d9-1c3f-4e8a-a6d0-9f2c5e8b1a43",
+ "ResultStatus": "Succeeded", "Item": {"Subject": "New bank details (FAKE)"}}
+```
+
+Read it in three steps. `Operation` and `CreationTime` say that a message went out in Jordan's name at 11:31. `ClientIPAddress` and `AppId` say who sent it: the app's server and the app's ID, not Jordan's computer. `Item` gives the subject to search for. It doesn't hold the text of the message, so the search for the message itself comes next.
+
 **Whether it stopped.** Two reads succeeded after the response began, at 08:29 and at 08:44, the second ten minutes after the grant was removed. Both used `tok022`, issued at 07:59 before anything was revoked. At 08:59 that token was an hour old, Graph answered 401, and the app's refresh came back 50173. That is the last record. The response worked; it just took the rest of the hour, which is why the lead's question "when did it stop?" has a time in it, 08:59, rather than "at 08:34".
 
 In a tenant that sends Graph activity logs to Log Analytics, the same questions are one KQL query each. Not run here, because the course has no tenant; the IDs are the model's:
@@ -991,7 +1002,7 @@ Sources and facts checked as of December 12, 2026, read in a browser on the cour
 - MITRE ATT&CK, [T1564.008 Email Hiding Rules](https://attack.mitre.org/techniques/T1564/008/), [T1114.003 Email Forwarding Rule](https://attack.mitre.org/techniques/T1114/003/) and [T1528 Steal Application Access Token](https://attack.mitre.org/techniques/T1528/).
 - IETF, [RFC 5737: IPv4 Address Blocks Reserved for Documentation](https://www.rfc-editor.org/rfc/rfc5737): the three address ranges the records use.
 - Microsoft Learn, [Microsoft Graph activity logs](https://learn.microsoft.com/en-us/graph/microsoft-graph-activity-logs-overview): what is logged, the P1 or P2 license, Security Administrator, the three destinations, the `MicrosoftGraphActivityLogs` columns, the 30-minute and 2-hour delivery times, the size estimate, no filtering in diagnostic settings, and the join on `SignInActivityId`.
-- Microsoft Learn, [Revoke user access in Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access): access tokens last 1 hour by default, access ends when the access token expires, and continuous access evaluation for CAE-capable apps.
+- Microsoft Learn, [Revoke user access in Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access) (read again January 2, 2027): for a synchronized account, disable it in on-premises AD and reset the password twice; disable the user's registered devices; access tokens last 1 hour by default, access ends when the access token expires, and continuous access evaluation for CAE-capable apps.
 - Microsoft Learn, [user: revokeSignInSessions](https://learn.microsoft.com/en-us/graph/api/user-revokesigninsessions): invalidates all the refresh tokens issued to applications for a user, after a possible delay of a few minutes.
 - Microsoft Learn, [Refresh tokens in the Microsoft identity platform](https://learn.microsoft.com/en-us/entra/identity-platform/refresh-tokens): the revocation table, including a confidential client's token surviving an admin password reset in the Entra admin center.
 - Microsoft Learn, [Microsoft Entra authentication and authorization error codes](https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes): AADSTS50173.

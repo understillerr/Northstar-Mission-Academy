@@ -933,7 +933,7 @@ Success check: the shape matches the run: A in the first sweep, B only in the se
 - Two planted grants gave non-Tier 0 groups the directory's secrets: A, both replication rights to `SyncOps`; B, WriteDacl on the domain object to `DirDelegates`, whose member `hd-ana` could read that from an ordinary seat.
 - The first sweep, three GUIDs only, found A and missed B, Domain Admins and Enterprise Admins. The second sweep added the rights that let a holder grant them, with the users behind each group, and found B. Event 5136 recorded each change once its auditing was on.
 - Before a grant goes, ask its owner what stops without it. A sync account such as `MSOL_sync01` keeps the right and is Tier 0. A search for event 4662 asks whether the right was used; an empty result covers only that log, its time span and the accounts the audit list names.
-- The krbtgt key had version 2 since the domain was built. Two resets, took it to 4, each recorded as a 4724.
+- The krbtgt key had version 2 since the domain was built. Two resets took it to 4, each recorded as a 4724.
 - After one reset a TGT sealed with the old key still got a service ticket. After two, the same kind of TGT failed with a 4769 failure `0x1f` and no account name.
 - A forged TGT leaves no 4768 and changes nothing on the krbtgt account. Before the double reset its 4769s look ordinary; after it, it fails like the run's old TGT.
 - Between the two resets, a planned change waits 10 hours. After a suspected theft the incident lead decides, because the stolen key works until the second reset. Both check replication first.

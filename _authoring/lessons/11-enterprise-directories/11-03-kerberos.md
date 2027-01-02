@@ -72,7 +72,7 @@ The **krbtgt account**'s key seals every TGT in the domain. Anyone who learns it
 
 ### Why time and DNS matter
 
-Kerberos relies on timestamps to stop replays: if a message's time is too far from the receiver's clock, it's rejected. Microsoft's default for the "Maximum tolerance for computer clock synchronization" policy is 5 minutes. A computer whose clock drifts further can't get tickets, the same "clocks must agree" lesson as NTP in [DHCP, ICMP and NTP](lesson:dhcp-icmp-ntp). The **clock skew** is the difference between two computers' clocks as Kerberos sees it. Domain members keep it small by syncing time from domain controllers. Those sync up the domain hierarchy to one domain controller in the forest root domain, the one holding the PDC emulator role. It's the forest's best time source, and it should take its own time from a reliable external source.
+Kerberos relies on timestamps to stop replays: if a message's time is too far from the receiver's clock, it's rejected. Microsoft's default for the "Maximum tolerance for computer clock synchronization" policy is 5 minutes. Beyond that, the domain controller refuses the request with a skew error, the same "clocks must agree" lesson as NTP in [DHCP, ICMP and NTP](lesson:dhcp-icmp-ntp). The error carries the controller's own time. Windows clients normally use that time and ask again, so a sign-in or a share often still works. Don't count on it: replication between domain controllers can fail, and so can some other vendors' software, appliances, and a computer whose clock is ahead by more than a ticket's 10 hours. The **clock skew** is the difference between two computers' clocks as Kerberos sees it. Domain members keep it small by syncing time from domain controllers. Those sync up the domain hierarchy to one domain controller in the forest root domain, the one holding the PDC emulator role. It's the forest's best time source, and it should take its own time from a reliable external source.
 
 DNS matters twice. Clients find domain controllers by looking up DNS **SRV record**s, which list the host and port that offers a named service: for example `_ldap._tcp.dc._msdcs.ad.lab.test` for "domain controllers of ad.lab.test" and `_kerberos._tcp.ad.lab.test` for KDCs. And SPNs contain host names, so the name a user types has to match a registered SPN. A broken DNS zone means nobody can get tickets.
 
@@ -255,7 +255,7 @@ With no domain there's no KDC, so no tickets. A domain member shows a `krbtgt/AD
 ### Check your understanding
 
 1. A classmate asks why Jordan can't just edit their own TGT to add Domain Admins to the group list. Explain what stops it.
-2. A laptop has been off the network for weeks and its clock is now 9 minutes slow. Jordan can log on to it with cached credentials (Windows keeps a verifier of their last successful domain logon so they can sign in offline) but can't open any share. Explain using what you learned.
+2. A laptop has been off the network for weeks and its clock is now 9 minutes slow. Jordan can log on to it with cached credentials (Windows keeps a verifier of their last successful domain logon so they can sign in offline). It opens shares with another vendor's software, which doesn't correct for a wrong clock, and no share opens. Explain using what you learned.
 3. In the model, the KDC issued Jordan a service ticket for SQL without checking whether they're allowed to use it. Where does the "is Jordan allowed?" decision actually happen?
 
 ## NTLM and legacy dependence
@@ -431,7 +431,7 @@ Windows rarely tells a user "Kerberos failed." It uses **Negotiate**, a security
 
 - **A reachable KDC, found through DNS.** The **DC locator** is the Windows process that finds a domain controller by querying DNS SRV records for the domain and site, then pinging the candidates. Missing SRV records or the wrong DNS server mean no KDC to ask.
 - **A name with exactly one SPN.** The client builds the SPN from the name it was given. If the user typed an IP address, by default there's no SPN to request: Windows tries Kerberos for an IP address only if each client has the `TryIPSPN` registry value set and someone registered an IP-address SPN by hand, which Microsoft suggests only when a DNS name is impossible. If no account has the SPN, the KDC can't seal a ticket. If two accounts have the same SPN, the KDC can't know which key to use and refuses.
-- **Clocks within tolerance.** More than 5 minutes of skew by default, and tickets fail.
+- **Clocks within tolerance.** Over 5 minutes of skew by default, the KDC answers with an error. Windows clients usually correct for it; other software may fail.
 - **A shared encryption type.** Each ticket is encrypted with a **Kerberos encryption type** that the client, the KDC and the service account all support: AES256 and AES128 with HMAC-SHA1 today, and the legacy RC4-HMAC, whose key is simply the NT hash.
 
     Microsoft has moved domain controllers off RC4 in phases (KB5073381, CVE-2026-20833).
@@ -520,7 +520,7 @@ w32tm /query /status
 
 **Treating the NT hash like a protected password store.** It's unsalted, fast, and usable directly for NTLM and RC4 Kerberos. Anyone who has the hash can act as the user; protect hashes as if they were passwords.
 
-**Ignoring clocks until logons break.** More than 5 minutes of skew stops Kerberos. Domain members should sync from domain controllers, and the PDC emulator of the forest root domain from a reliable external source.
+**Ignoring clocks until logons break.** More than 5 minutes of skew can stop replication between domain controllers and every client that doesn't correct for it. Windows clients often hide the problem. Domain members should sync from domain controllers, and the PDC emulator of the forest root domain from a reliable external source.
 
 **Using IP addresses and duplicated SPNs.** Both quietly push connections to NTLM. Use DNS names, keep each SPN on exactly one account, and check with `setspn -X`.
 
@@ -760,7 +760,7 @@ If it differs: reread "Why time and DNS matter", the `klist` paragraph after the
 - **Service ticket:** A ticket for one service, sealed with that service account's key, carrying the user's identity and groups.
 - **Service principal name (SPN):** The name of a service instance, such as `cifs/fs01.ad.lab.test`, registered on the account that runs it.
 - **Kerberos authenticator:** The client name and time encrypted with a session key, proving the sender holds the ticket's key.
-- **Clock skew:** The time difference between two computers as Kerberos sees it; over 5 minutes by default fails.
+- **Clock skew:** The time difference between two computers as Kerberos sees it; over 5 minutes by default, the KDC answers with an error.
 - **SRV record:** A DNS record giving the host and port that offer a named service, used to find domain controllers.
 - **NTLM:** Microsoft's older challenge-response authentication protocol, now deprecated.
 - **NT hash:** The unsalted MD4 hash of a password in UTF-16, stored by the domain controller and used by NTLM.
@@ -773,7 +773,7 @@ If it differs: reread "Why time and DNS matter", the `klist` paragraph after the
 ## Check your answers
 
 1. **Because the TGT is sealed with the krbtgt key, which only the KDC has.** Jordan can't decrypt it to edit it, and any change to the ciphertext fails the integrity check when the KDC opens it. Only someone who knows the krbtgt key could make a TGT with a different group list.
-2. **The clock skew is over the 5-minute default, so the KDC rejects its requests.** Cached credentials let Jordan unlock the laptop locally, but getting tickets for shares needs Kerberos, which fails with a skew error until the clock is synced from a domain controller.
+2. **The clock skew is over the 5-minute default, so the KDC rejects its requests, and this software doesn't try again with the KDC's time.** Cached credentials let Jordan unlock the laptop locally, but getting tickets for shares needs Kerberos, which fails with a skew error until the clock is synced from a domain controller. Windows' own client would normally correct for the difference and ask again.
 3. **On the SQL service.** The ticket only says who Jordan is and which groups they're in; SQL Server compares those against its own logins and permissions. The KDC hands out service tickets to any authenticated user.
 4. **Identical.** The NT hash has no salt, so the same password always gives the same hash. Anyone who sees two equal hashes knows the passwords are equal, and cracking one cracks both.
 5. **Because NTLM's response is computed from the NT hash, not the password.** As the demo showed, an answer made from the hash alone is byte-for-byte the same as one made from the typed password, so the domain controller can't tell them apart.
@@ -799,6 +799,7 @@ If it differs: reread "Why time and DNS matter", the `klist` paragraph after the
 - IETF, [RFC 1320: The MD4 Message-Digest Algorithm](https://www.rfc-editor.org/rfc/rfc1320.html): the algorithm and test suite used to check `md4.py`.
 - Microsoft, [MS-NLMP: NT LAN Manager Authentication Protocol](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/b38c36ed-2804-4868-a9ff-8dd3182128e4): NTOWFv1 (MD4 of the UTF-16 password), NTOWFv2 and the NTLMv2 response.
 - Microsoft Learn, [Maximum tolerance for computer clock synchronization](https://learn.microsoft.com/windows/security/threat-protection/security-policy-settings/maximum-tolerance-for-computer-clock-synchronization): the 5-minute default and its replay-protection purpose; [Maximum lifetime for user ticket](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/maximum-lifetime-for-user-ticket): the 10-hour default; [Maximum lifetime for user ticket renewal](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/maximum-lifetime-for-user-ticket-renewal): the 7-day default.
+- Microsoft, Ask the Directory Services Team, [Monthly Mail Sack: Yes, I Finally Admit It Edition](https://techcommunity.microsoft.com/blog/askds/monthly-mail-sack-yes-i-finally-admit-it-edition/400095) (August 24, 2012, read January 2, 2027): the skew error carries the KDC's time and Windows clients retry with it; what still fails.
 - Microsoft Learn, [Deprecated features for Windows client](https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features): NTLM (all versions) deprecated, Negotiate recommended; [Removed features](https://learn.microsoft.com/en-us/windows/whats-new/removed-features): NTLMv1 removed in Windows 11 24H2 and Windows Server 2025.
 - Microsoft Support, [KB5073381: How to manage Kerberos KDC usage of RC4 for service account ticket issuance changes related to CVE-2026-20833](https://support.microsoft.com/help/5073381) (read November 13, 2026): the January 13, 2026 audit phase (KDCSVC events 201 to 209), the April 14, 2026 change of `DefaultDomainSupportedEncTypes` to AES-SHA1 only (0x18), the July 2026 removal of `RC4DefaultDisablementPhase` with enforcement on all domain controllers, per-account RC4 exceptions through `msDS-SupportedEncryptionTypes` (0x24) as the recommended option, and the domain-wide `DefaultDomainSupportedEncTypes` registry value on all domain controllers as the last resort that leaves all accounts vulnerable.
 - Microsoft Learn, [Detect and remediate RC4 usage in Kerberos](https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos) (last updated February 6, 2026; read November 8, 2026): Windows Server 2025 domain controllers don't issue RC4 TGTs; written before the change shipped, it still describes disabling RC4 as the default by the end of the second quarter of 2026 as a plan.

@@ -140,8 +140,10 @@ for (cid, decision, cons, comp), kinds in groups.items():
         step = step % practice[cid]
     seen = [f for f in flows if kind_of[f['src']] == 'scanner' and kind_of[f['dst']] in kinds]
     if comp == 'passive-monitoring' and seen:   # the log already holds the event this control must catch
-        step = ('take the capture that holds %s and see the monitor list it with its source; a week after the scanner '
-                'lost these targets, see no flow from %s in the list' % (cite(seen), seen[0]['src']))
+        step = ('show that the target list of %s no longer holds these machines and that %s, the link it used, no longer '
+                'lets it through to them; replay a made-up flow like %s on a test bench and see the monitor list it with '
+                'its source; then read a week of flows for anything from %s'
+                % (seen[0]['src'], seen[0]['conduit'], cite(seen), seen[0]['src']))
     lines.append('- %s: %s, forced by %s. Compensating control: %s. Verify: %s.' % (where, decision, why, comp, step))
 
 retire = []
@@ -272,7 +274,7 @@ lines += ['', '## A sensor rule for the writes', '',
 
 # The next step per single point of failure: what would remove it.
 NEXT = (('support contract', 'sign a second integrator who knows these chillers'),
-        ('On-call technician', 'train a second technician and put both on a rota'),
+        ('On-call technician', 'train a second technician and have both take turns on call'),
         ('UPS-', 'add a second UPS on another feed for the control cabinet'),
         ('core network', 'move the backup link to another carrier, because both links stop with this one'),
         ('Duct bank', 'bring the backup in by another route, because one digger cuts both links here'),

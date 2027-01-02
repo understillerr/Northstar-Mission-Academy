@@ -40,4 +40,5 @@ EDITORIAL REVIEW WAVE 3 SIGN-OFF 2026-12-22: Owner's yes for Modules 0 to 28, A,
 VERIFY LATER: none
 RELEASED in release 1 (Modules 1 and 2, 13 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P5 chat.
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
+SECOND READING, January 2, 2027 (data and AI tools): a short paragraph and a summary line say that permission covers data too, in the words of the data rule in the lesson on AI in security operations. The course's own rule; no legal fact added. Owner's yes: not yet. Not in a release yet.
 OWNER: yes 2026-12-22

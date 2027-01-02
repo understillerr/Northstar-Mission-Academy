@@ -24,7 +24,7 @@
           "The laptop's computer account was disabled while offline"
         ],
         "answer": 0,
-        "explanation": "Shares need Kerberos tickets, which fail with a skew error until the clock is synced from a DC."
+        "explanation": "The KDC answers with a skew error. Windows' own client normally asks again with the KDC's time. Software that doesn't fails until the clock is synced from a DC."
       },
       {
         "type": "choice",

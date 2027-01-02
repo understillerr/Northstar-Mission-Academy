@@ -246,10 +246,10 @@ And least privilege only works while the attacker doesn't have an administrator 
 Deleting shadow copies is often one of the last steps before the files are encrypted, so a real alert can't wait for a full investigation. This lab didn't run the response. In a real case, do it in this order:
 
 1. **Isolate the machine at once, and leave it on.** Minutes count here. Isolate every other machine with the same alert too.
-2. **Save the evidence.** Copy the memory, the running processes, the Security and Sysmon logs, and the program that started the commands.
-3. **Disable the administrator account that ran the commands, then set a new password.** It comes before all other accounts, because it can do the same on the next machine. First make sure a second administrator can sign in, from a clean machine. If the commands ran as SYSTEM, ask which account gave the intruder those rights.
+2. **Save the evidence.** Copy the memory, the running processes, the Security and Sysmon logs, and the program that started the commands. Copying memory takes time, and the account still works from other machines. So let a second person do step 3 now. If you're alone, disable the account first, then copy. That changes nothing on this machine.
+3. **Disable the administrator account that ran the commands, then set a new password.** It comes before all other accounts, because it can do the same on the next machine. First make sure a second administrator can sign in, from a clean machine. If the commands ran as SYSTEM, ask which account gave the intruder those rights. An administrator can also have copied the passwords and hashes of everybody who signed in on that machine. Treat those accounts as stolen too: [Credential dumping from LSASS](C-03_credential-dumping-from-lsass.md) (Lesson C.3) has the list.
 4. **End that account's sessions** on every server and workstation it reached.
-5. **Close the other ways in.** Look for new accounts, tasks, services and remote access tools. Check that the backups are still there and out of that account's reach.
+5. **Close the other ways in.** Look for new accounts, tasks, services and remote access tools. Check that the backups are still there and out of that account's reach. Plan to rebuild the machine.
 6. **Search for past use.** Run RULE3 over every machine's events, and list where the account signed in during the last days. This step comes late in an attack, so the break-in is probably older than the alert.
 
 [Containment decisions](../16_Incident_response/16-03_containment.md) (Lesson 16.3) teaches how to choose between acting now and acting all at once. [Eradication and recovery](../16_Incident_response/16-05_eradication.md) (Lesson 16.5) teaches how to restore from a backup you can trust.

@@ -34,8 +34,7 @@
     "_authoring/lessons/15-detection-engineering/15-05-adversary-emulation.md",
     "_authoring/lessons/19-threat-intelligence-and-hunting/19-02-iocs-and-osint.md",
     "_authoring/lessons/19-threat-intelligence-and-hunting/19-04-hunt-to-detection.md",
-    "_authoring/lessons/19-threat-intelligence-and-hunting/mission.md",
-    "_authoring/lessons/B-specialist-environments/B-06-fab-security.md"
+    "_authoring/lessons/19-threat-intelligence-and-hunting/mission.md"
    ],
    "mentions": "(?:ATT&CK|enterprise-attack)[^|]{0,60}?(?<![0-9.])v?2[0-9]\\.[0-9]\\b"
   },

@@ -74,7 +74,7 @@
     "options": [
      "Nobody has ever pulled password hashes from this domain",
      "No audited account used the right there since the log's oldest event",
-     "The audit policy for directory access is turned off",
+     "The audit policy for directory access is turned off everywhere",
      "SyncOps never had a working replication right"
     ],
     "answer": 1,

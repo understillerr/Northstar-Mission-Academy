@@ -287,13 +287,14 @@ EOF
 cat > lint_mac.py <<'EOF'
 """Lint FAKE macOS launchd job plists and an app's Info.plist (XML or binary). Teaching checker, stated rules.
 L1, L2 and L4 read everything the job names: program, every argument, working folder, environment variables.
-L1 nothing in a user-writable or temporary folder; L2 no hidden file or folder; L4 no plain http:// address;
+L1 nothing in a user-writable or temporary folder; L2 no hidden file or folder; L4 no plain http:// or ftp:// address;
 L3 the program should sit inside an app bundle in /Applications (then check its signature on a real Mac);
-I1 NSAllowsArbitraryLoads true turns App Transport Security off; I2 every ...UsageDescription key asks for
+I1 the NSAllowsArbitraryLoads keys turn App Transport Security off, for all, web or media; I2 every ...UsageDescription key asks for
 a privacy permission (a TCC prompt) and must be on the app's FAKE approved list; I3 no domain may get an
 exception for plain HTTP. Usage: lint_mac.py FILE..."""
 import plistlib, posixpath, re, sys
-USER_WRITABLE = ('/Users/', '/tmp/', '/private/tmp/', '/var/tmp/', '/private/var/tmp/', '/~', '/$HOME/', '/$TMPDIR/')
+USER_WRITABLE = ('/Users/', '/tmp/', '/private/tmp/', '/var/tmp/', '/private/var/tmp/', '/~', '/$HOME/', '/$TMPDIR/',
+                 '/Volumes/')   # the last one: USB drives and disk images
 APPROVED_USAGE = {'net.example.coldview': {'NSLocalNetworkUsageDescription'}}
 STARTERS = ('KeepAlive', 'RunAtLoad', 'StartInterval', 'StartCalendarInterval', 'WatchPaths', 'QueueDirectories',
             'StartOnMount', 'Sockets', 'MachServices')   # the keys that make launchd start a job
@@ -308,7 +309,7 @@ def job(path, p):
     # Drop quotes, backslashes and braces, so "/Us""ers/x" reads like /Users/x. Case does not matter on most Macs
     text = re.sub(r'[\'"\\\\{}]', '', ' '.join(named)).lower()
     # Take web addresses out, then cut at every / and every separator: what is left are the names in the paths
-    parts = [x for x in re.split(r'[/\s;|&()<>:=,`]+', re.sub(r'https?://[^\s;|&()<>`]+', ' ', text)) if x]
+    parts = [x for x in re.split(r'[/\s;|&()<>:=,`]+', re.sub(r'(?:https?|ftp)://[^\s;|&()<>`]+', ' ', text)) if x]
     joined = '/' + '/'.join(parts) + '/'
     bad = []
     if any(folder.lower() in joined for folder in USER_WRITABLE):
@@ -317,8 +318,9 @@ def job(path, p):
         bad.append('L2 names a hidden file or folder')
     if not (prog.startswith('/Applications/') and '.app/Contents/' in prog):
         bad.append('L3 program is not inside an app bundle in /Applications')
-    if 'http://' in text:
-        bad.append('L4 names an http:// address: whatever it sends or fetches can be read and changed on the way')
+    plain = re.search(r'\b(?:http|ftp)://', text)
+    if plain:
+        bad.append('L4 names an %s address: whatever it sends or fetches can be read and changed on the way' % plain[0])
     return bad
 
 def info(path, p):
@@ -334,6 +336,9 @@ def info(path, p):
     for domain, rule in sorted(ats.get('NSExceptionDomains', {}).items()):
         if rule.get('NSExceptionAllowsInsecureHTTPLoads') is True:
             bad.append('I3 plain HTTP allowed for %s' % domain)
+    for key, where in (('NSAllowsArbitraryLoadsInWebContent', 'web views'), ('NSAllowsArbitraryLoadsForMedia', 'media')):
+        if ats.get(key) is True:
+            bad.append('I1 %s is true: ATS off for %s' % (key, where))
     return bad
 
 for path in sys.argv[1:]:
@@ -371,9 +376,9 @@ mac/ColdView.app/Contents/Info.plist: app net.example.coldview, version 4.2 (FAK
   XML plist, result: FAIL (2 findings)
 ```
 
-`file` shows the two formats; `plistlib` read both without being told which. If `file` is missing, install it with the line in Before you start; the linter runs without it. ColdView's own agent passes. The Polar sync job fails all four job rules: it runs a script from a hidden folder under /Users/Shared, a folder any local user can write to, and sends to a plain HTTP address; `KeepAlive` restarts it if it stops. Whoever can edit that script runs code every time the job starts, and Gatekeeper's check is made when downloaded software first opens, not each time launchd runs a local script. The Info.plist turns App Transport Security (ATS), Apple's default requirement that an app's connections use HTTPS with current TLS, off for every connection (Apple says the key "significantly reduces the security of your app") and asks for the microphone, which a temperature dashboard does not need.
+`file` shows the two formats; `plistlib` read both without being told which. ColdView's own agent passes. The Polar sync job fails all four job rules: it runs a script from a hidden folder under /Users/Shared, a folder any local user can write to, and sends to a plain HTTP address; `KeepAlive` restarts it if it stops. Whoever can edit that script runs code every time the job starts, and Gatekeeper's check is made when downloaded software first opens, not each time launchd runs a local script. The Info.plist turns App Transport Security (ATS), Apple's default requirement that an app's connections use HTTPS with current TLS, off for every connection (Apple says the key "significantly reduces the security of your app") and asks for the microphone, which a temperature dashboard does not need.
 
-The linter reads every argument, because `/bin/bash` in front of the script would otherwise hide it. It doesn't open the script, and it can't follow a path that a command builds from pieces or decodes. A person must do that.
+The linter reads every argument, because `/bin/bash` in front of the script would otherwise hide it. It doesn't open the script, and it can't follow a path that a command builds from pieces or decodes. A person must do that. It also misses an address written without `http://`. PASS means only that these rules found nothing.
 
 ### Stop: the sync job is a question, not a typo
 
@@ -719,7 +724,7 @@ Most security controls do not change between sectors. Their parameters do: how f
 - The FDA's rule for electronic records, 21 CFR 11.10, requires validated systems (a validated system has been tested and documented to show it performs accurately, reliably and consistently as intended) and secure, computer-generated, time-stamped audit trails, kept at least as long as the records they cover. A validated system is not patched like a laptop: a change means revalidation, which is Change control with evidence attached.
 - HIPAA sets a 60-calendar-day outer limit for notifying individuals of a breach of unsecured PHI (protected health information), as [Privacy and regulations](lesson:regulations) showed.
 
-The approach that holds up: tag each record with every sector that applies, let the strictest rule win per record, then roll records up to the systems that hold them. A system inherits the strictest rule of anything stored on it: the cost of mixing data. One exception: for retention, the longest duty wins only up to a rule that says delete. GDPR Article 5(1)(e) lets you keep personal data no longer than its purpose needs. Where such a limit meets a duty to keep, write CONFLICT and ask Rosa.
+So tag each record with every sector that applies, let the strictest rule win per record, then roll records up to the systems that hold them. A system inherits the strictest rule of anything stored on it: the cost of mixing data. One exception: for retention, the longest duty wins only up to a rule that says delete. GDPR Article 5(1)(e) lets you keep personal data no longer than its purpose needs. Where such a limit meets a duty to keep, write CONFLICT and ask Rosa.
 
 ### Worked example: the Cold Store's records
 
@@ -808,9 +813,9 @@ kiosk     patch within 14 days
 lims      patch within 30 days
 ```
 
-R2, the custody register, is both cold-chain and research, so it gets research's 30-day patch deadline, research's 10-year retention and cold-chain's audit trail. Per system, the iPad app shows the collision: it holds a validated cold-chain record, so changes need a validated change, but it also has to be patched within 30 days. Don't skip the patch: have the validation plan ready before it arrives, or move R2 off the iPads. The kiosk carries only payments data and gets the shortest deadline; keeping card data on its own system keeps that deadline off everything else.
+R2, the custody register, is both cold-chain and research, so it gets research's 30-day patch deadline, research's 10-year retention and cold-chain's audit trail. The iPad app shows the collision: it holds a validated cold-chain record, so each update needs a validated change, but within 30 days. Don't skip the patch: have the validation plan ready before it arrives, or move R2 off the iPads. The kiosk carries only payments data, so its shortest deadline stays off everything else.
 
-The 30 days also cover iPadOS on every iPad with the app. They're the longest wait: a flaw that attackers already use goes first. Kofi tests the app on one updated iPad, Joe sends the update through the MDM, and Ana reads the versions in the inventory on the last day.
+The 30 days also cover iPadOS on every iPad with the app. They're the longest wait: a flaw that attackers already use goes first. Kofi tests the app on one updated iPad, Joe sends the update through the MDM, and Ana reads the versions in the inventory on the last day. Kofi owns the scanners, and they get the same rule: 30 days after the maker's patch, with Ana reading the security patch dates.
 
 ### When something happens: who is told, by when
 
@@ -865,7 +870,7 @@ records: R2 sample custody register, R5 iPad inventory app cache
   notices: 2
 ```
 
-Two notices: the QA lead within 24 hours for the custody register, and the study sponsor and Dana (`dana`) within 72 hours. The device response from [Endpoint management and remote work](lesson:endpoint-management) runs alongside: lock, revoke sessions, retire through MDM. The passcode payload you just added is what makes "lost" a lesser event.
+Two notices: the QA lead within 24 hours for the custody register, and the study sponsor and Dana (`dana`) within 72 hours. The device response from [Endpoint management and remote work](lesson:endpoint-management) runs alongside: lock, revoke sessions, retire through MDM. The passcode payload makes "lost" a lesser event.
 
 ### Check your understanding
 
@@ -1515,7 +1520,7 @@ Sources checked November 8, 2026 (UTC) and rechecked November 20, 2026 (Module B
 - Apple, [Controlling app access to files in macOS](https://support.apple.com/guide/security/secddd1d86a6/web) (Apple Platform Security, February 18, 2021) and [Privacy Preferences Policy Control MDM payload settings](https://support.apple.com/guide/deployment/privacy-preferences-policy-control-payload-dep38df53c2a/web) (Apple Platform Deployment, July 29, 2024): consent for protected folders and full storage access; supervision requirement and deny wording for camera, microphone and screen recording.
 - Apple Developer, [Passcode](https://developer.apple.com/documentation/devicemanagement/passcode) and [Restrictions](https://developer.apple.com/documentation/devicemanagement/restrictions), with the key definitions in Apple's [device-management repository](https://github.com/apple/device-management/blob/release/mdm/profiles/com.apple.applicationaccess.yaml): payload types, user-enrollment behavior, allow-key defaults and supervision.
 - Apple, [launchctl manual page](https://keith.github.io/xcode-man-pages/launchctl.1.html) (a copy of Apple's page, read January 1, 2027): a disabled service can't be loaded until it is enabled again, also after a restart; `bootout` removes it from the running system.
-- Apple Developer, [NSAllowsArbitraryLoads](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowsarbitraryloads) and [Creating Launch Daemons and Agents](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html) (Documentation Archive, 2016): ATS off for all connections; launch agent locations, ProgramArguments and KeepAlive.
+- Apple Developer, [NSAllowsArbitraryLoads](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowsarbitraryloads), its narrower keys for [web views](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowsarbitraryloadsinwebcontent) and [media](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowsarbitraryloadsformedia) (read January 2, 2027) and [Creating Launch Daemons and Agents](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html) (Documentation Archive, 2016): ATS off for all connections; launch agent locations, ProgramArguments and KeepAlive.
 - Apple, launchd's manual page [launchd.plist(5)](https://github.com/apple-oss-distributions/launchd/blob/main/man/launchd.plist.5) (the copy in Apple's published source, read January 1, 2027): RunAtLoad is false by default, KeepAlive, and the keys that start a job; Apple Developer, [NSExceptionDomains](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsexceptiondomains): plain HTTP exceptions for one domain.
 - Apple, [About Lockdown Mode](https://support.apple.com/en-us/105120) (September 14, 2026) and [Apple security releases](https://support.apple.com/en-us/100100), both read December 31, 2026: what Lockdown Mode limits, no new profile or enrollment while it is on, not an MDM setting; the newest fix for each iPadOS version.
 - Apple, [Unauthorized modification of iOS](https://support.apple.com/HT201954): jailbreaking bypasses security features.

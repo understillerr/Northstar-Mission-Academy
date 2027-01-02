@@ -111,6 +111,18 @@
         ],
         "answer": 2,
         "explanation": "GDPR, PCI DSS and the SEC rule each have their own clocks."
+      },
+      {
+        "type": "choice",
+        "prompt": "The maker releases a security patch for the scanners. Who does what, and how do you know that it's done?",
+        "options": [
+          "Polar patches them at its next visit, and its invoice shows the work",
+          "Each user installs it when asked, and Kofi counts the complaints",
+          "Kofi owns them, Joe installs it by day 30, Ana reads the patch dates",
+          "Joe installs it when he has time, and the MDM keeps the release notes"
+        ],
+        "answer": 2,
+        "explanation": "An update needs an owner, a deadline and a check that reads the installed version on the device."
       }
     ],
     "Android app packages": [
