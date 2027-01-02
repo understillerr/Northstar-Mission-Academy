@@ -1,14 +1,14 @@
-# Capstone 6: Application security assessment
+# Portfolio package 6: Application security assessment
 
 Prerequisites: [Mission 21: Prevent one researcher from reading another researcher's record](../Lessons/21_Web_and_API_security/99_Mission.md) and [Mission 20: Protect Northstar's release pipeline and make a small change reviewable](../Lessons/20_Secure_development_and_supply_chain/99_Mission.md). Each lists the lessons it builds on under "Before you start".
 
-Portfolio routes: choose two projects for the recommended route, or all six for the extended route. Any selected portfolio route adds one shared 12-hour polish/review block to its selected local build estimates. Use the build estimate below. Keep data synthetic and follow the [safe lab setup guide](../Reference_Library/Orientation/01_Safe_Lab_Setup.md).
+A portfolio package collects work you have already finished and shows it to a reader as one project. It asks for nothing new; the capstones do. The [portfolio playbook](00_Portfolio_Playbook.md) helps you choose. Keep data synthetic and follow the [safe lab setup guide](../Reference_Library/Orientation/01_Safe_Lab_Setup.md).
 
 ## Build brief
 
-This capstone is not new work. It is Mission 21's access-control assessment and Mission 20's release review, packaged as one application security project: find which routes of a record API break the written sharing rule, prove it from your own tests and the access log, fix the service so every route enforces the rule and nothing more, then fix a function that passes its own tests but not its requirement, and decide whether the release around it may ship. If both Missions are finished, the build is finished and only the evidence list below is left. If either is unfinished, finish it there, not here.
+This package is not new work. It is Mission 21's access-control assessment and Mission 20's release review, packaged as one application security project: find which routes of a record API break the written sharing rule, prove it from your own tests and the access log, fix the service so every route enforces the rule and nothing more, then fix a function that passes its own tests but not its requirement, and decide whether the release around it may ship. If both Missions are finished, the build is finished and only the evidence list below is left. If either is unfinished, finish it there, not here.
 
-Build estimate: Mission 21 says to allow 60 to 90 minutes. Mission 20 says 75 to 120 minutes. Packaging is extra and comes out of the shared polish block.
+Build estimate: Mission 21 says to allow 60 to 90 minutes. Mission 20 says 75 to 120 minutes. Packaging is extra and comes out of the time for writing up that the playbook plans.
 
 Part A, the assessment ([Mission 21](../Lessons/21_Web_and_API_security/99_Mission.md), tasks 1 to 6):
 
@@ -35,7 +35,7 @@ From Part A: the items Mission 21 lists under "What to hand in": `findings.json`
 
 From Part B: the items Mission 20 lists under "What to hand in": `answer.json`, your corrected `counts.py` with your `test_counts.py` and why you chose its cases, and `review.md`. Add the seed and the `PASS` output of the check.
 
-Both Missions already have you build a `module-21` and a `module-20` portfolio folder. Do not make a second copy. In `module-21`'s README, add one line under "What it is" that names `module-20` as the second half of this capstone.
+Both Missions already have you build a `module-21` and a `module-20` portfolio folder. Do not make a second copy. In `module-21`'s README, add one line under "What it is" that names `module-20` as the second half of this package.
 
 ## Portfolio rubric (100 points)
 

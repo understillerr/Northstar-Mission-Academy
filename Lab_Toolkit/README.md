@@ -23,6 +23,9 @@ Reading online? Click a kit to download it. On GitHub, click the kit, then the d
 | [mission28-lab-kit.zip](Module28/mission28-lab-kit.zip) | [Mission 28](../Lessons/28_Professional_practice_and_portfolio/99_Mission.md) | Module28 |
 | [missionA-lab-kit.zip](ModuleA/missionA-lab-kit.zip) | [Mission A](../Lessons/A_AI_security/99_Mission.md) | ModuleA |
 | [missionB-lab-kit.zip](ModuleB/missionB-lab-kit.zip) | [Mission B](../Lessons/B_Specialist_environments/99_Mission.md) | ModuleB |
+| [network-case.zip](Capstone02/network-case.zip) | [Capstone 2](../Capstones/02_Network_Investigation.md), Part C | capstone02 |
+| [vendor-file.zip](Capstone08/vendor-file.zip) | [Capstone 8](../Capstones/08_Vendor_Control_Plan.md) | capstone08 |
+| [branch-office.zip](Capstone09/branch-office.zip) | [Capstone 9](../Capstones/09_Undocumented_Branch_Office.md) | capstone09 |
 
 The folder Module17/network holds the same files as 17-06-network-forensics-lab.zip, already extracted.
 

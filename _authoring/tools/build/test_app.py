@@ -1713,8 +1713,10 @@ class Abilities(unittest.TestCase):
         self.missions[a['proof']['id']] = text
         self.assertEqual(self.check()[0], [])
         c = self.proof_of('capstone')
-        self.capstones.pop(c['proof']['id'])
+        rel, title = self.capstones.pop(c['proof']['id'])
         self.assertNames(c['id'], 'Capstone ' + c['proof']['id'])
+        self.capstones[c['proof']['id']] = (rel, build.AB.PACKAGE + c['proof']['id'] + ': ' + title)   # MF-8: a package proves nothing
+        self.assertNames(c['id'], 'is a portfolio package')
 
     def test_a_proof_set_to_none_is_a_warning(self):
         a = self.proof_of('mission')
@@ -1768,7 +1770,7 @@ class Abilities(unittest.TestCase):
                 (m, 'proof.tasks', [3, 3], 'task 3 twice'), (m, 'proof.tasks', [], 'no task'),
                 (m, 'proof.limits', ' ', 'what it does not show'), (m, 'proof.without_steps', '', 'what has no printed steps'),
                 (m, 'proof.id', 3, 'id of the proof'), (m, 'proof.kind', ['mission'], 'proof needs a kind'),
-                (n, 'proof.why', ' ', 'says why'), (c, 'proof.id', '1', 'packs finished work'), (c, 'proof.id', '6', 'packs finished work'),
+                (n, 'proof.why', ' ', 'says why'), (c, 'proof.id', '1', 'is a portfolio package'), (c, 'proof.id', '6', 'is a portfolio package'),
                 (c, 'proof.tasks', [1], 'no task numbers')):
             with self.subTest(field=field, bad=bad):
                 self.data = json.loads(clean)
