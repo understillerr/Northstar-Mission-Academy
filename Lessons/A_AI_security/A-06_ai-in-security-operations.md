@@ -637,7 +637,7 @@ Think of it as two separate gates. The provider's gate asks "will we help with t
 
 Using an assistant on a live case creates three more obligations.
 
-**Data.** Never paste secrets, customer data, evidence or personal data into an AI tool unless your organization has approved that tool for that data and decided how it is handled. Check where prompts go, who can read them and how long they are kept. A verified-access account may be required to retain data so the provider can monitor misuse, so the program that unlocks more help can also mean your prompts are kept longer. Redact what the task does not need: an assistant can explain an encoded command without the hostname, the user's name or the customer's IP addresses.
+**Data.** Never paste passwords or other secrets into an AI tool. Don't paste customer data, evidence or personal data either, unless your organization has approved that tool for that data and decided how it is handled. Check where prompts go, who can read them and how long they are kept. A verified-access account may be required to retain data so the provider can monitor misuse, so the program that unlocks more help can also mean your prompts are kept longer. Redact what the task does not need: an assistant can explain an encoded command without the hostname, the user's name or the customer's IP addresses.
 
 **Verification.** Every AI output gets a grounding check before it is used: a run against samples for rules and queries, a schema or documentation check for fields and IDs, an authoritative record for CVEs, and a strike for claims nothing supports.
 

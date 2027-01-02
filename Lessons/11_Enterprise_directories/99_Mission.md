@@ -294,7 +294,7 @@ Record each command and its output in your notes as you go, with the time and yo
 
     - With 2 virtual CPUs the VM hung in its firmware before Setup started; VirtualBox's log stopped at a line ending `DXE_AP`. The same log said `HM: HMR3Init: Attempting fall back to NEM: VT-x is not available`: on that computer VirtualBox runs on top of Windows' own hypervisor (WSL2 needs it). Win11-Eval already used 1 CPU there. With 1 CPU the install ran normally.
     - An unattended install writes the password into an answer file. VirtualBox keeps its copy in the VM's folder, and Windows Setup keeps two copies under `C:\Windows\Panther`. On the test server `unattend.xml` there had the password replaced by Setup, but `unattend-original.xml` still held it in plain text. Delete VirtualBox's `Unattended-*` files from the VM folder and that `unattend-original.xml` as soon as Setup finishes. A leftover answer file is a classic place to find a password, and now you know why.
-    - The server's clock fell 7 minutes behind the host within an hour (`Get-Date` printed `12:18:05` when the host read `12:25:26`). Kerberos refuses clocks more than 5 minutes apart by default ([Kerberos and NTLM](11-03_kerberos.md) (Lesson 11.3)). Check it before task 12 and after any long pause, and set it with `Set-Date` if needed.
+    - The server's clock fell 7 minutes behind the host within an hour (`Get-Date` printed `12:18:05` when the host read `12:25:26`). By default, Kerberos answers with an error when clocks are more than 5 minutes apart ([Kerberos and NTLM](11-03_kerberos.md) (Lesson 11.3)). Check it before task 12 and after any long pause, and set it with `Set-Date` if needed.
 
     Take a snapshot of the finished, empty server.
 
@@ -704,7 +704,7 @@ The app writes it for you: on the Portfolio page, open this Mission's write-up a
 
 **Leaving the answer file behind.** `C:\Windows\Panther\unattend-original.xml` still held the password after Setup finished, even though `unattend.xml` beside it had been cleaned. Check both, and the VM folder on the host.
 
-**Trusting the server's clock.** It fell 7 minutes behind in under an hour. Past 5 minutes, Kerberos sign-ins fail.
+**Trusting the server's clock.** It fell 7 minutes behind in under an hour. Past 5 minutes, Kerberos answers with an error, and a client that doesn't correct for it can't sign in.
 
 **Expecting one event per sign-in.** One console sign-in gave one 4768, six 4769 and nineteen type 3 logons on the domain controller. Count them on your run before you write a detection threshold.
 
