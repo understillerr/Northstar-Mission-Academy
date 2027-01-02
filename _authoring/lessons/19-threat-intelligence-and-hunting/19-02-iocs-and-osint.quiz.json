@@ -434,12 +434,12 @@
         "prompt": "The search has no hit for 203.0.113.131 (I7). What can you say?",
         "options": [
           "The attacker never used it against Northstar",
-          "It isn't in these two logs, which cover hours of one day",
+          "It isn't in these two logs from a few hours",
           "The address can be deleted from the indicator list",
           "September's logs were searched and are clean"
         ],
         "answer": 1,
-        "explanation": "A miss speaks only for the days and the sources the log covers."
+        "explanation": "A miss speaks only for the days, the sources and the fields the log has."
       },
       {
         "type": "choice",
@@ -447,7 +447,7 @@
         "options": [
           "Block it, because an attacker's name pointed to it",
           "Ignore it, because the name has moved since",
-          "Alert and search, because you don't know who else uses it",
+          "Alert and search: others may use it too",
           "Warn its owner first, because it is a partner's"
         ],
         "answer": 2,

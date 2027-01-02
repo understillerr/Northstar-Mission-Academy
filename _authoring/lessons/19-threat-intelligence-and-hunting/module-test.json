@@ -161,13 +161,13 @@
       "type": "choice",
       "prompt": "Before sending an indicator to a public reputation service, what must you check about it?",
       "options": [
-        "That it holds no sensitive or personal data",
+        "That it holds nothing private and its label allows it",
         "That its score is already above 50",
         "That it was first seen within 30 days",
-        "That two other services list it too"
+        "That at least two other reputation services list it too"
       ],
       "answer": 0,
-      "explanation": "A lookup tells the service what you are looking at, and VirusTotal adds queried indicators to its dataset. Check the sharing label too: a value known only from a TLP:AMBER or GREEN report needs its source's yes.",
+      "explanation": "A lookup tells the service what you are looking at, and VirusTotal adds queried indicators to its dataset. Check the sharing label too: a value known only from a report with any label except TLP:CLEAR needs its source's yes.",
       "lesson": "iocs-and-osint"
     },
     {

@@ -28,6 +28,8 @@ There is no installer. The misp-docker project publishes ready-made images on Gi
 
 Do this if you set the lab up before January 2, 2027. MISP 3.0.1 and 3.0.2 fix security bugs, and 3.0.2 fixes one that 3.0.0 has too: a page that runs an attacker's script in your browser. Your events and your key stay. The course ran this block from 3.0.0 to 3.0.2 in under three minutes, and the events were still there.
 
+If you can't lose the events, copy the database first: stop MISP with `down` (see Save and stop), then run `podman volume export misp-docker_mysql_data -o ~/misplab/mysql-before.tar` (about 2.4 GB). To go back, stop MISP, then remove the volume with `podman volume rm`, make it again with `podman volume create`, and fill it with `podman volume import misp-docker_mysql_data ~/misplab/mysql-before.tar`. The course tested the copy and the way back with MISP 3.0.2.
+
 ```bash
 # Go to MISP's container setup and stop the old version (the database stays)
 cd ~/misplab/misp-docker && ~/misp-venv/bin/podman-compose -f lab-compose.yml down > ~/misplab/down.log 2>&1
@@ -45,7 +47,7 @@ for i in $(seq 30); do curl -sf -o /dev/null -H "Authorization: $(cat ~/misplab/
 curl -s -H "Authorization: $(cat ~/misplab/admin.key)" -H 'Accept: application/json' http://127.0.0.1:8088/servers/getVersion | python3 -c "import json, sys; print('MISP', json.load(sys.stdin)['version'])"
 ```
 
-The last line must be `MISP 3.0.2`. If it's missing, `tail ~/misplab/pull.log ~/misplab/up.log` shows which step failed. Then write the new `share19.py` from the lesson's block and continue there: the older one made one feed, the new one makes two.
+The last line must be `MISP 3.0.2`. If it's missing, `tail ~/misplab/pull.log ~/misplab/up.log` shows which step failed. Your old events have no block tag. For Lesson 19.2 Part 6, start with an empty database, as the lesson says; the update is for events you want to keep.
 
 ## Verify before starting
 
@@ -57,6 +59,6 @@ The second block prints `MISP 3.0.2`, the six running containers, and `127.0.0.1
 
 ## Save and stop
 
-Record your outcome in the mission's My workspace tab and attach exported evidence there; `share19.py` prints the feeds and the STIX summary, which you can save with `> file`. The program handles the destination. Stop MISP with `cd ~/misplab/misp-docker && ~/misp-venv/bin/podman-compose -f lab-compose.yml down`, which keeps the database. To remove the lab and free the disk space, run `down -v` instead (it deletes the database), remove the images with `podman rmi`, and remove the `~/misplab` folder.
+Record your outcome in the mission's My workspace tab and attach exported evidence there; `share19.py` prints the feeds and the STIX summary, which you can save with `> file`. The program handles the destination. Stop MISP with `cd ~/misplab/misp-docker && ~/misp-venv/bin/podman-compose -f lab-compose.yml down`, which keeps the database. To remove the lab and free the disk space, run `down -v` instead (it deletes the database), remove the images with `podman rmi`, and remove the folder with `podman unshare rm -rf ~/misplab` (some files belong to the containers' users, so plain `rm` refuses).
 
 [Shared setup, isolation and saving guide](00_Shared_Setup.md)

@@ -329,7 +329,7 @@ if __name__ == '__main__':
 4. **Write the hypothesis and hunt.** State the actor, behavior, location and evidence for report item R1, using the interpreter and maximum interval in `policy.json`. A real 4698 event carries the whole task definition as XML in its Task Content field; `tasks.csv` flattens the command and the repeat interval into its `command` and `every_min` columns. Search `tasks.csv` for task creations whose command uses that interpreter with an interval at or below the maximum, and `proc.csv` for that interpreter started by the Task Scheduler service. First test both queries on a host listed in `changes.csv`: it runs an approved task that both should return. If they don't, fix them before you trust an empty result anywhere else.
 5. **Give every host a verdict.** Use `found` (a match no change record explains), `explained` (the host and the exact command are in `changes.csv`), `not found` (no match, with Sysmon and Security events on every day and 4698 audited), `partial` (no match, but at least one of those is missing) or `not observable` (the platform can't produce the behavior as the hypothesis defines it: a Windows scheduled task can't appear on a Linux host, though Linux has its own scheduled jobs). Read `coverage.csv` and `hosts.csv` for the gaps. A host is `explained` only if every command it matched is the change's exact command; one extra matching command makes it `found`. Expected: one verdict for every host in `hosts.csv`, Linux included. For every unexplained task, also write down who created it (`user` in `tasks.csv`) and what the incident in Modules 16 and 19 told you about that account. Without a 4698 event the creator is unknown: write that.
 6. **Write the detection and map it.** Write a rule in `answer.json` that names the interpreter's image and lists each approved activity as an exact exception with its change, owner, review date, hosts and command. Give `hosts` as a JSON list of host names, as the schema below shows, not the space-separated string `changes.csv` stores, and don't leave it empty: the checker treats an exception with an empty `hosts` list as covering every host. Expected: the checker reports recall 1.00 and precision of at least 0.75 for your rule. If recall is lower, an exception is hiding an unapproved case; if precision is lower, approved activity still alerts. Pick the ATT&CK technique in `attack-mini.json` that describes the behavior and one of its mitigations. The checker's rule is a teaching model: you supply only the image and the exact exceptions, and the checker adds the Task Scheduler parent itself. In a Sigma rule ([Writing rules: Sigma and YARA](lesson:sigma-and-yara)) you'd write all of that yourself, as a selection on image and parent plus a filter for each exception.
-7. **Write for the decider.** The incident commander acts on your words, not your JSON. `sources.json` carries the partner's own reliability letters, in lowercase: check each one and say whether you agree. Give each source an Admiralty reliability letter and each report item a credibility number, with a reason for each. Then write the statement: what was found and where, whose account created it, which hosts and days you couldn't see, one likelihood sentence in estimative language, a separate confidence sentence that says what limits it, and the next steps in order. Expected: a reader who sees only that statement knows what to do next. The checker can't judge this part; the model and the rubric in Check your work can.
+7. **Write for the decider.** The incident commander acts on your words, not your JSON. `sources.json` carries the partner's own reliability letters, in lowercase: check each one and say whether you agree. Give each source an Admiralty reliability letter and each report item a credibility number, with a reason for each. Then write the statement: what was found and where, whose account created it, which hosts and days you couldn't see, one likelihood sentence in estimative language, a separate confidence sentence that says what limits it, and the next steps in the order of [Containment](lesson:containment). Expected: a reader who sees only that statement knows what to do next. The checker can't judge this part; the model and the rubric in Check your work can.
 
 Every example below uses seed 8. The first blocks generate the case, check the manifest, and print the report and the hunt definition:
 
@@ -526,7 +526,16 @@ R3 and R5 are circular: R3's three news sites and R5's two all derive from the v
 
 The hunt found the behavior on ws14 with a command no change explains. Only ws22 is a clean negative.
 
-**Who created the task on ws14 matters most.** It was `svc-backup2`. In the incident the intruder made that account on portal01, and it went when the server was rebuilt ([Eradication and recovery](lesson:eradication)). So the account works again here: it was never off everywhere, it was made anew, or something restored it. The records don't say which. Tell the incident commander first. Then disable the account wherever it exists (the domain, ws14, other hosts), end its sessions, and isolate ws14 but leave it switched on. After that, find out what brought the account back and what the task did. In other seeds the creator can be `tgray` or `mpatel`: real staff whose passwords were stolen on November 3. Treat the account as stolen again until its owner confirms the task. This Mission is practice, not a later chapter of Northstar's case.
+**Who created the task on ws14 matters most.** It was `svc-backup2`. In the incident the intruder made that account on portal01, and it went when the server was rebuilt ([Eradication and recovery](lesson:eradication)). So the account works again here: it was never off everywhere, it was made anew, or something restored it. The records don't say which. Tell the incident commander first. Then use the order of [Containment](lesson:containment):
+
+1. **Save the evidence:** the task's definition, a copy of the script, and the account's groups, sessions and sign-ins.
+2. **Act in one go at an agreed time:** disable the account wherever it exists (the domain, ws14, other hosts), end its sessions, and isolate ws14 but leave it switched on. Don't stop at the account: the task runs as `SYSTEM`, so it goes on running when its creator is disabled. Take a copy of ws14's memory after the isolation; don't delay the isolation for it.
+3. **Look for other ways in:** added sign-in factors, more tasks, services and accounts.
+4. **Search for past use:** every log for what the account did since November 3. Find out what brought it back and what the script did.
+
+In other seeds the creator can be `tgray` or `mpatel`: real staff whose passwords were stolen on November 3. Treat the account as stolen again: save its sessions and sign-ins, then in one go reset the password, end the sessions, remove unknown sign-in factors and isolate the host. Ask the owner by phone, but a yes isn't enough: the task also needs a change record.
+
+This Mission is practice, not a later chapter of Northstar's case.
 
 The rule keeps the change's exact hosts and command as its exception, and on the hidden week it alerts on both unapproved cases, a new attacker task and the approved command copied to a host the change doesn't cover, and nothing else.
 
@@ -539,16 +548,19 @@ The model is one good answer for seed 8, not the only one.
 - **Hypothesis.** "The actor in RSX-2026-108, once inside, creates a scheduled task that runs PowerShell every 30 minutes or less, on any Northstar Windows host, November 16 to 22. Event 4698 would show the creation, and Sysmon would show `powershell.exe` started by the Task Scheduler service. It's wrong if no host with full records shows either."
 - **Known match.** "Both queries return the approved task on lab-02, lab-07 and lab-08, so they work."
 - **Found.** "ws14: `\PortalUpdate`, created November 17, 03:44:00 UTC by `svc-backup2`, then 280 runs from 04:14 that day to November 22, 23:44. No change record covers it."
-- **Not seen.** "ws11: no Sysmon from November 19. ws32: nothing from November 19. ws16: 4698 isn't audited. files08: Linux, needs its own hunt."
+- **Not seen.** "ws11: no Sysmon from November 19. ws32: nothing from November 19. ws16: 4698 isn't audited, all seven days. files08: Linux, needs its own hunt."
+- **Verdicts.** "ws14 found. lab-02, lab-07, lab-08 explained: only the exact command of CHG-2026-444. ws22 not found: Sysmon and Security on 7 of 7 days, 4698 audited. ws11, ws16, ws32 partial. files08 not observable."
+- **Next.** "Tell Pat about ws14 today. Then list the tasks on ws11, ws16 and ws32 directly."
 
 **Model, `report.md`.**
 
 - **Sources.** "S1: B, we agree, a member's own incident. S2: C, we agree, telemetry without its method. S3: F, we can't judge the blog. S4 to S6: the partner says C; for this report we use F, because they only repeat S3."
 - **Items.** "R1: B1, two independent members. R2: B2, one source, but its path I5 is the folder of the script on ws14. R4: C3, one real source and nothing to test it with. R3 and R5: F6, one blog counted several times."
-- **Indicators.** "I1 (57 days) and I2 (113 days): retire. I3: alert, 985 domains share it. I4 and I6: block. I5: alert, a path."
+- **Indicators.** "I1 (57 days) and I2 (113 days): retire. I3 (9 days): alert, 985 domains share it. I4 (78 of 90 days) and I6 (1 day, 1 domain): block. I5: alert, a path."
+- **Rule.** "Alert when the Task Scheduler service starts `powershell.exe`. One exception: CHG-2026-444, owner jdoe, lab-02, lab-07 and lab-08, that exact command, review February 21, 2027."
 - **Gaps to fix.** "Repair Sysmon on ws11, turn on 4698 auditing on ws16, find out why ws32 is silent. Until then, list the tasks on all three directly."
 - **Mitigation.** "M1018, User Account Management: only the admin tier should be able to create tasks, and this account isn't in it."
-- **Statement.** "We found an unapproved task on ws14 that has run a PowerShell script every 30 minutes since November 17. `svc-backup2`, the intruder's account from November 3, created it, so that account works again. We couldn't fully check ws11, ws16 and ws32. It's very likely (80 to 95 percent) that the same intruder is back. Another reading is that an administrator restored the old account and used it; Joe can tell us today. Our confidence is moderate: the account and the pattern match, but nobody has read the script or the sign-ins yet, and three hosts are only partly visible. Please approve now: disable the account everywhere and end its sessions, then isolate ws14 switched on. After that we check the three hosts and find what brought the account back."
+- **Statement.** "We found an unapproved task on ws14 that has run a PowerShell script every 30 minutes since November 17. `svc-backup2`, the intruder's account from November 3, created it, so that account works again. We couldn't fully check ws11, ws16 and ws32. It's very likely (80 to 95 percent) that the same intruder is back. Another reading is that an administrator restored the old account and used it; Joe can tell us today. Our confidence is moderate: the account and the pattern match, but nobody has read the script or the sign-ins yet, and three hosts are only partly visible. Please approve now: we save the task, the script and the account's sign-ins, then in one step disable the account everywhere, end its sessions and isolate ws14 switched on. After that we check the three hosts, look for other ways in, search for everything the account did since November 3, and find what brought it back."
 
 **A weak statement that sounds fine.** "We found malware on ws14, created by `svc-backup2`. All other hosts are clean. Three news sites confirm that research portals are next. We have high confidence that the attacker is probably back. We'll keep monitoring ws14."
 
@@ -559,16 +571,16 @@ The model is one good answer for seed 8, not the only one.
 - Confidence and likelihood share a sentence, and neither has a reason.
 - Monitoring leaves the account and the task working.
 
-**Rubric.** Give `hunt.md` and `report.md` 0, 1 or 2 on each line. 0 means it's missing.
+**Rubric.** Score the two files together, 0, 1 or 2 on each line. 0 means it's missing.
 
 | Line | Full marks (2) | Half marks (1) |
 | --- | --- | --- |
 | Evidence for each claim | Every verdict, grade, indicator decision and finding names its record: time, host, account or source ID | Right claims, but a reader must search for the proof of some |
 | Rival explanation | The strongest other reading of the finding, and what would settle it. In the hypothesis: what result would prove it wrong | Another reading is named, without a test |
 | What is unknown | Each partial host with its days and its missing record, the account's return, the limits on your confidence | "Some gaps" or a host list without days or reasons |
-| Next step | Actions in order, the account first, and who decides; each gap has a repair | Sensible actions without order or owner |
+| Next step | Actions in order: save the evidence, then account, sessions and host together, then the search for other ways in and past use; and who decides. Each gap has a repair | Sensible actions without order or owner |
 
-12 or more of 16, with no 0, is ready to send. The weak statement earns half marks on the first line and 0 on the rest.
+6 or more of 8, with no 0, is ready to send. The weak statement earns at most half marks on the first line and 0 on the rest.
 
 Other seeds differ. In odd seeds, the host that loses Sysmon also has a matching task, visible only through its 4698 event. In seeds divisible by three, someone has copied the approved command to a host outside the change, which must be `found`, not `explained`. Generate a few seeds and confirm your process handles both.
 
