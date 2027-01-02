@@ -12,7 +12,7 @@
                 Phase 4 P0: on a standalone fixture copy under ~ (statuses set in the copy only), the refusal with every
                 lesson draft, a whole-module release (Module 1: lessons, Mission, module test) with app_render_check's
                 pure-function tests run on it, and a report line (not a failure) of em dashes in copied reference pages
-  8. page       the real page runs in jsdom (app_dom_smoke.js, app_tables_dom_smoke.js): every check passes and the page
+  8. page       the real page runs in jsdom (app_dom_smoke.js, app_tables_dom_smoke.js, app_keep_smoke.js): every check passes and the page
                 reports no error. Needs Node.js and, once per clone, npm ci in this folder. The two scripts run one after
                 the other in the background from the start; their output is printed here, as the last step
 Exit code 0 only when all eight pass.
@@ -54,7 +54,7 @@ def step(name, ok):
     print('\n==> %s: %s\n' % (name, 'PASS' if ok else 'FAIL'))
 
 
-PAGE_SCRIPTS = ('app_dom_smoke.js', 'app_tables_dom_smoke.js')
+PAGE_SCRIPTS = ('app_dom_smoke.js', 'app_tables_dom_smoke.js', 'app_keep_smoke.js')
 PAGE_LIMIT = 600   # seconds for one script; a run takes about 20
 
 

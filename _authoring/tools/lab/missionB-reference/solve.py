@@ -113,6 +113,13 @@ legacy = [cd['id'] for cd in service['conduits'] if cd['name'].startswith('legac
 lines = ['# Northstar Cold Store (FAKE): office plan adapted, %s' % pid, '',
          'Prepared by avega for pwalsh and kokafor. FAKE teaching data. As of 2027-05-14 (UTC).', '',
          '## Office controls', '']
+kind_of = {a['id']: a['kind'] for a in assets}
+
+
+def cite(fs):
+    return ', '.join('%s at %s from %s' % (f['id'], f['time'], f['src']) for f in fs)
+
+
 ids = {}
 for a in assets:
     ids.setdefault(a['kind'], []).append(a['id'])
@@ -131,6 +138,12 @@ for (cid, decision, cons, comp), kinds in groups.items():
     step = VERIFY[comp]
     if '%s' in step:
         step = step % practice[cid]
+    seen = [f for f in flows if kind_of[f['src']] == 'scanner' and kind_of[f['dst']] in kinds]
+    if comp == 'passive-monitoring' and seen:   # the log already holds the event this control must catch
+        step = ('show that the target list of %s no longer holds these machines and that %s, the link it used, no longer '
+                'lets it through to them; replay a made-up flow like %s on a test bench and see the monitor list it with '
+                'its source; then read a week of flows for anything from %s'
+                % (seen[0]['src'], seen[0]['conduit'], cite(seen), seen[0]['src']))
     lines.append('- %s: %s, forced by %s. Compensating control: %s. Verify: %s.' % (where, decision, why, comp, step))
 
 retire = []
@@ -146,7 +159,6 @@ if retire:
     lines += ['', '## Office rules to retire for another reason', ''] + retire
 
 # Act now: the flows no function describes, read as events.
-kind_of = {a['id']: a['kind'] for a in assets}
 
 
 def matches(filt, topic):
@@ -161,10 +173,6 @@ def described(f):
                  any(matches(x, f['code']) for x in fn['codes'])):
             return True
     return False
-
-
-def cite(fs):
-    return ', '.join('%s at %s from %s' % (f['id'], f['time'], f['src']) for f in fs)
 
 
 bad = {}
@@ -252,10 +260,43 @@ for a in assets:
     if a['kind'] == 'sensor':
         lines += ['user %s' % a['id'], 'topic write %s' % re.search(r'coldstore/\S+', a['name'])[0]]
 lines += ['```']
+# One Suricata rule. Modbus flows only: the sensor cannot read topics behind TLS. The addresses are made up.
+first = office_wrote[0]
+lines += ['', '## A sensor rule for the writes', '',
+          'For %s. The package holds no addresses, so these are made up: 192.0.2.17 is %s, 192.0.2.66 the '
+          'engineering workstation, the only machine that may write to it.' % (cite([first]), first['dst']), '',
+          '    alert modbus !192.0.2.66 any -> 192.0.2.17 502 (msg:"Write to a chiller PLC, not from the engineering '
+          'workstation"; modbus: access write; sid:1000701; rev:1;)', '',
+          'The sensor reads a copy of the traffic on the control zone\'s side, where %s and the ops-control firewall '
+          'both reach the PLCs. A sensor at the ops-control firewall alone would miss this flow. It watches and '
+          'blocks nothing. The Modbus parser must be on. Code 8 is not a write to Suricata and needs a rule of its own. '
+          'Not tested against this site: the package holds a flow list, no capture.' % first['conduit']]
+
+# The next step per single point of failure: what would remove it.
+NEXT = (('support contract', 'sign a second integrator who knows these chillers'),
+        ('On-call technician', 'train a second technician and have both take turns on call'),
+        ('UPS-', 'add a second UPS on another feed for the control cabinet'),
+        ('core network', 'move the backup link to another carrier, because both links stop with this one'),
+        ('Duct bank', 'bring the backup in by another route, because one digger cuts both links here'),
+        ('transfer switch', 'add a bypass around the switch and practice using it, because utility and generator both '
+                            'pass through it'))
 lines += ['', '## Single points of failure', '']
 for r in sorted(spof):
-    lines.append('- %s %s (owner %s): needed by %s.'
-                 % (r, res[r]['name'], res[r]['owner'], ', '.join(spof[r])))
+    lines.append('- %s %s (owner %s): needed by %s. Next step: %s.'
+                 % (r, res[r]['name'], res[r]['owner'], ', '.join(spof[r]),
+                    next(step for key, step in NEXT if key in res[r]['name'])))
+
+# What the list leaves open: resources that nothing needs and nothing runs through.
+used = {r for s in deps['services'] for g in s['needs'] for r in g} | {v for r in res.values() for v in r['via']}
+unused = [r for r in sorted(res) if r not in used]
+lines += ['', '## Questions for Kofi about the list', '']
+for r in unused:
+    lines.append('- Nothing in the list needs %s %s or runs through it. What does it do on site?' % (r, res[r]['name']))
+lines += ['- %s, and when did the generator last start and carry the real load?'
+          % ('What switches from the utility feed to the generator'
+             if any('transfer switch' in res[r]['name'] for r in unused) else
+             'Can somebody switch to the generator by hand if the transfer switch fails'),
+          '- The list gives no power source for the links and none for the broker. What feeds them in an outage?']
 lines += ['', '## Limits', '',
           '- The allowlist works per zone, not per host: anything that lands in the engineering zone can send the '
           'engineering writes. Keep that zone to one workstation.',

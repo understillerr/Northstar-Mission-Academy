@@ -2,7 +2,7 @@
 
 ## Briefing
 
-Northstar's SOC lead wants evidence, not opinions. For one ATT&CK technique, she wants to see the attack work in a lab, the log lines it left, a detection that fires on those lines, a control that makes the same attack fail, and proof that the detection still sees the attempt once the control is on. She also wants to know what the control doesn't cover.
+Northstar's SOC lead wants evidence, not opinions. For one ATT&CK technique, she wants to see the attack work in a lab, the log lines it left, a detection that fires on those lines, a control that makes the same attack fail, and proof that the detection still sees the attempt once the control is on. She also wants to know what the control doesn't cover. Last, she asks what the intruder would still hold after the hole is closed: a control stops the next attempt, not the use of what was already taken.
 
 You pick one pair from this elective. Unless its line says otherwise, a pair needs the Windows 11 lab VM and nothing more.
 
@@ -31,9 +31,9 @@ Here the "attack" run is a planted weakness or a measurement, taken before the c
 - [DSRM and LSA packages on a domain controller](lesson:dsrm-and-lsa-packages-on-a-domain-controller) (C.16): the DSRM logon setting and the LSA's package lists as a defender sees them, T1547.005 and T1556.001. Needs only the domain controller. The "attack" run is two inert settings planted inside a snapshot, and nothing touches LSASS's memory.
 - [Microsoft 365 mailbox takeover from the logs](lesson:microsoft-365-mailbox-takeover-from-the-logs) (C.17): hiding and forwarding rules and an app consent, T1564.008, T1114.003 and T1528. Needs no VM and no tenant: its tenant is an offline Python model in WSL that writes made-up records shaped like Microsoft's logs, and its "attack" run is the model's takeover.
 
-You run your pair end to end in your own isolated lab, the way the lessons did, and hand in a short purple-team report with the evidence behind every claim. Then you test one procedure for the same technique that the lesson didn't run, and report honestly whether your control and your detection hold against it.
+You run your pair end to end in your own isolated lab, the way the lessons did, and hand in a short purple-team report with the evidence behind every claim. Then you test one procedure for the same technique that the lesson didn't run, and report honestly whether your control and your detection hold against it. Last, on paper, you write what has to happen after the hole is closed.
 
-A checker script, `missionC.py`, tells you whether your hand-in is complete and consistent: every file present, every expected event in your evidence or its absence explained, every part of the report there, no password left in a file. It reads your files as data and runs none of them. It cannot tell whether what you wrote is true. The Check your work section gives the questions a reviewer asks for that, and the lessons' recorded outputs to compare with.
+A checker script, `missionC.py`, tells you whether your hand-in is complete and consistent: every file present, every expected event in your evidence or its absence explained, every part of the report there, task 8's five answers included, no password left in a file. It reads your files as data and runs none of them. It cannot tell whether what you wrote is true. The Check your work section gives the questions a reviewer asks for that, and the lessons' recorded outputs to compare with.
 
 ## Before you start
 
@@ -54,7 +54,7 @@ You need a Windows 11 lab VM with Sysmon, an ordinary user account and an admini
 - C.16 needs only the domain controller and nothing to install, and restarts it twice, so run it only inside a snapshot of it.
 - C.17 needs only WSL and Python 3: no VM, no Sysmon, no Atomic Red Team and no Microsoft account; its "snapshot" is `m365sim.py reset`.
 
-Plan about three hours.
+Plan about three and a half hours.
 
 If you can't run a Windows VM, see the last section.
 
@@ -70,6 +70,7 @@ asks for are present and agree with each other. It cannot check that what you wr
 evidence and a reviewer can do that, with the rubric in Check your work.
   missionC.py pairs              list the pairs and what each one's hand-in must hold
   missionC.py check PAIR FOLDER  check the hand-in in FOLDER for PAIR (C.1 to C.17)
+  missionC.py check PAIR FOLDER --without-task-8   for a hand-in finished before task 8 was added in January 2027
 """
 import argparse
 import csv
@@ -122,7 +123,7 @@ COLUMNS = ['time', 'event_id', 'user', 'integrity', 'detail', 'source', 'run']
 RUNS = {'attack', 'blocked', 'task6', 'quiet', 'recorded'}
 LIMITS = {'report.md': 60000, 'evidence.csv': 200000}
 DETECTION_LIMIT = 20000
-# What the report must cover (Mission tasks 2 to 7), each as words any one of which will do
+# What the report must cover (Mission tasks 2 to 7; after_close checks task 8), each as words any one of which will do
 TOPICS = [('the attack and its effect', ['attack']),
           ('the trail', ['trail', 'event']),
           ('the detection', ['detection', 'detect']),
@@ -130,6 +131,11 @@ TOPICS = [('the attack and its effect', ['attack']),
           ('task 6, a procedure the lesson did not run', ['task 6', 'second procedure', 'another procedure']),
           ('what the control does not cover', ["doesn't cover", 'does not cover', 'not cover', 'limit', 'gap']),
           ('the cleanup and revert', ['revert', 'restored', 'snapshot'])]
+# Task 8: the answers under the heading 'After you close it', each starting with its word and a colon
+AFTER = [('Used', 'what the intruder did with it, and which log shows it'), ('Exposed', 'everything the intruder could reach or may still hold'),
+         ('Replace', 'what is replaced or ended, in order'), ('Tell', 'who is told'), ('Unknown', 'what you cannot know, and why')]
+AFTER_WORDS = 8   # fewer different words than this say nothing a reader could check
+REPORT_WORDS = (250, 1900)
 ABSENT = ['missing', 'absent', 'not logged', 'no event', 'not recorded', 'none', 'was off', 'no auditing']
 PLACEHOLDER = re.compile(r'^[<\[(*{]|redacted|password|example|\*\*\*', re.I)
 SECRET = [re.compile(r'net\s+use\s+\S+\s+(\S+)\s+/u(?:ser)?:', re.I),
@@ -155,7 +161,40 @@ def read(folder, name, limit):
         raise Problem('%s is not UTF-8 text' % name)
 
 
-def check(pair, folder):
+def after_close(report):
+    """Task 8: the problems with the part 'After you close it', or an empty list when all five answers are there."""
+    text = re.sub(r'<!--.*?-->', '', report, flags=re.S)
+    labels = '|'.join(label for label, _what in AFTER)
+    head = re.search(r'^[#*\s]*after you close it[*:.\s]*$', text, re.I | re.M)
+    if not head:
+        return ['report.md has no part headed "After you close it" (task 8)']
+    level = head.group().strip().count('#')             # a heading of this level or above ends the part
+    answers, now = {}, None
+    for line in text[head.end():].splitlines():
+        m = re.match(r'[\s>*#\-\d.]*(%s)[*\s]*:[*\s]*(.*)' % labels, line, re.I) or \
+            re.match(r'\s*#+[\s\d.*]*(%s)[*\s]*()$' % labels, line, re.I)
+        if m:
+            now = m.group(1).capitalize()
+            answers[now] = answers.get(now, '') + ' ' + m.group(2)
+        elif re.match(r'\s*#{1,%d}\s' % (level or 6), line):
+            break
+        elif now:
+            answers[now] += ' ' + line
+    bad, seen = [], {}
+    for label, what in AFTER:
+        if label not in answers:
+            bad.append('"After you close it" has no answer that starts "%s:" (%s)' % (label, what))
+            continue
+        words = tuple(re.findall(r"[^\W_][\w'.$-]*", answers[label].lower()))
+        if len(set(words)) < AFTER_WORDS:
+            bad.append('"After you close it", %s: too short to check; say %s' % (label, what))
+        elif words in seen:
+            bad.append('"After you close it", %s repeats %s word for word' % (label, seen[words]))
+        seen.setdefault(words, label)
+    return bad
+
+
+def check(pair, folder, task8=True):
     spec, out, bad = PAIRS[pair], [], []
 
     def ok(msg):
@@ -222,13 +261,13 @@ def check(pair, folder):
                 for need, why in (('attack', 'task 2'), ('blocked', 'task 5'), ('task6', 'task 6')):
                     if need not in runs:
                         fail('no evidence row with run "%s" (%s)' % (need, why))
-    # 4. report.md: length, technique, the seven things it must cover
+    # 4. report.md: length, technique, the seven things it must cover, and task 8
     if report:
         words = len(report.split())
-        if 250 <= words <= 1500:
+        if REPORT_WORDS[0] <= words <= REPORT_WORDS[1]:
             ok('report.md is %d words' % words)
         else:
-            fail('report.md is %d words; one to two pages is about 250 to 1500' % words)
+            fail('report.md is %d words; two to three pages is about %d to %d' % ((words,) + REPORT_WORDS))
         for t in spec['techniques']:
             if t.lower() not in low:
                 fail('report.md never names %s' % t)
@@ -236,7 +275,13 @@ def check(pair, folder):
         if missing:
             fail('report.md does not cover: ' + '; '.join(missing))
         else:
-            ok('report.md names %s and covers all seven parts' % ' and '.join(spec['techniques']))
+            ok('report.md names %s and covers the seven parts of tasks 2 to 7' % ' and '.join(spec['techniques']))
+        if task8:
+            problems = after_close(report)
+            for msg in problems:
+                fail(msg)
+            if not problems:
+                ok('"After you close it" answers %s (task 8)' % ', '.join(label for label, _what in AFTER))
         # 5. Every expected event is in the evidence, or the report says why it is not
         have = {r['event_id'] for r in rows}
         for ev in spec['events']:
@@ -282,6 +327,7 @@ def main():
     c = sub.add_parser('check')
     c.add_argument('pair')
     c.add_argument('folder')
+    c.add_argument('--without-task-8', action='store_true', help='for a hand-in finished before January 2027')
     a = ap.parse_args()
     if a.cmd == 'pairs':
         for k, s in PAIRS.items():
@@ -294,12 +340,14 @@ def main():
     folder = Path(a.folder)
     if not folder.is_dir():
         sys.exit('%s is not a folder' % a.folder)
-    out, bad = check(a.pair, folder)
+    out, bad = check(a.pair, folder, not a.without_task_8)
     print('Mission C check, pair %s (%s)' % (a.pair, PAIRS[a.pair]['title']))
     print('\n'.join(out))
     if bad:
         print('NOT YET: %d thing(s) to fix. Nothing of yours was run.' % len(bad))
         sys.exit(1)
+    if a.without_task_8:
+        print('note  task 8 (After you close it) was not checked; a new hand-in needs it')
     print('PASS: the hand-in is complete and consistent. This does not say it is true: now score the rubric.')
 
 
@@ -349,15 +397,24 @@ if __name__ == '__main__':
     - **C.14:** The grants, the KDS root key and the gMSA made inside snapshots, with Directory Service Access auditing and the SACL entry on the password attribute turned on first.
     - **C.15:** The settings made inside snapshots of all three VMs, with Computer and User Account Management auditing on first.
     - **C.16:** The two settings made inside a snapshot of the domain controller, with Audit Registry, Audit Security System Extension and the key's audit entry on first.
-    - **C.17:** The money step first (written down, because the model can't run it), then the response in Microsoft's order and the two tenant settings, with `takeover.py` run over the ordinary week first so you know it is quiet.
+    - **C.17:** The money step first (written down, because the model can't run it), then the response in the lesson's order (the account disabled first, a new password before it opens again) and the two tenant settings, with `takeover.py` run over the ordinary week first so you know it is quiet.
 6. Run one procedure for the same technique that the lesson didn't: another atomic test in the same file, or another built-in way to do the same thing, read first and run only in the VM. Record whether the control stopped it and whether the detection saw it.
 7. Clean up with the tests' cleanup commands, then revert the VM to the snapshot you took in task 2, and note that you did.
+8. Write what comes after, as if the run had been a real attack. This task is on paper: change nothing in the lab. End the report with a part headed **After you close it**. For C.9 to C.16, suppose somebody had used the weakness you planted or measured. Write five answers, each starting with its word and a colon:
+
+    - **Used:** what the intruder did with what they took, and which log shows it. If you find no sign of use, name the log you searched and up to what time.
+    - **Exposed:** every password, hash, ticket, session, certificate, file and machine the intruder could reach. Ask what they could have taken, not only what you saw them use.
+    - **Replace:** what you do about each, in this order: save the evidence (don't let a slow copy hold up the next step); disable the account or give it a new password; end its sessions and tokens; close other ways in, such as a task, a rule, a grant or an account they added; then search for past use. Name who does each step and the check that proves it worked.
+    - **Tell:** who has to know: the owner of the account, the machine or the data, and for C.17 finance and the bank before anything else.
+    - **Unknown:** what no log can tell you, and why.
+
+    For example, after C.4 the control stops the next ticket request, but the tickets already taken can still be guessed offline until each account has a new password or is disabled. A report that ends with the control leaves the intruder in.
 
 ## What to hand in
 
 Put these in `My_Work/C_Attack_and_defense_pairs`:
 
-- `report.md`, one to two pages: the technique and procedures you ran, what the attack did, the trail, the detection, the control, task 6's result, what the control doesn't cover, and the revert.
+- `report.md`, two to three pages: the technique and procedures you ran, what the attack did, the trail, the detection, the control, task 6's result, what the control doesn't cover, the revert, and the part **After you close it** with its five answers.
 - `evidence.csv`: the table from task 3, one row per event. Its first line is exactly `time,event_id,user,integrity,detail,source,run`. `detail` is the command line, task name or share; `source` is the log that wrote the event; `run` is `attack`, `blocked`, `task6` or `quiet`. Put quotes around a field that holds a comma. For C.8 the events are the identity provider's: `event_id` holds the event type (`LOGIN`, `CODE_TO_TOKEN`, `REFRESH_TOKEN_ERROR`), `detail` the source address and session ID, `source` the identity provider's saved events or its server log, `integrity` a hyphen, and `user` the account the session belongs to. For C.17 the events are the model's records: `event_id` holds the operation or activity (`New-InboxRule`, `MailItemsAccessed`, `Consent to application`), `detail` the address and session ID or the rule's parameters, `source` the log file (`ual.jsonl`, `audit.jsonl`, `signins.jsonl`), `integrity` a hyphen, and `user` the account.
 - Your detection as a file (`detect.ps1`, `detect.jq` or `detect.py`, or `outbound.py`, `beacon.py`, `lateral.py`, `replay.py`, `fallback.ps1`, `logontest.ps1`, `aclsweep.ps1`, `replsweep.ps1`, `escsweep.ps1`, `gposweep.ps1`, `msasweep.ps1`, `delegsweep.ps1`, `lsasweep.ps1` or `takeover.py` for C.5, C.6, C.7, C.8, C.9, C.10, C.11, C.12, C.13, C.14, C.15, C.16 and C.17), and for C.1 the AppLocker policy file you applied, as an `.xml` file.
 - Screenshots or saved console output for the attack, the blocked attack and task 6, with names that start `attack`, `blocked` and `task6` (for example `attack-1.png`), and the report naming at least one of each.
@@ -368,7 +425,7 @@ Every value must come from your own VM. Where you couldn't observe something, th
 
 Before you export or commit anything, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report, the evidence table and your detection instead, never the atomic test files.
 
-The app writes it for you: on the Portfolio page, open this Mission's write-up and fill in what is missing. The app copies your hand-in boxes into Evidence: read that text before you export. Click **Mark ready**, then open **Check and export** and follow [Publish your portfolio with GitHub Desktop](../../Reference_Library/09_Publish_your_portfolio_on_GitHub.md). The export needs Edge or Chrome. It makes the folder `module-C` with a `README.md` and the folders `files` and `screenshots`, and a `NOTES.md` if you filled in its lines. **Add files** on the write-up copies `report.md`, `evidence.csv`, your detection and your screenshots into them.
+The app writes it for you: on the Portfolio page, open this Mission's write-up and fill in what is missing. The app copies your hand-in boxes into Evidence: read that text before you export. Click **Mark ready**, then open **Check and export** and follow [Publish your portfolio with GitHub Desktop](../../Reference_Library/09_Publish_your_portfolio_on_GitHub.md). In Edge or Chrome the export writes into a folder you pick; in other browsers, download each file on that page. It makes the folder `module-C` with a `README.md` and the folders `files` and `screenshots`, and a `NOTES.md` if you filled in its lines. **Add files** on the write-up copies `report.md`, `evidence.csv`, your detection and your screenshots into them.
 
 **The other way, with Git.** Copy your hand-in files to a folder named `module-C` in your portfolio repository (a repository of your own work, private at first, described in [Building a portfolio](lesson:portfolio)). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](lesson:git) taught. Read it on GitHub as a stranger would before you make the repository public.
 
@@ -384,6 +441,8 @@ The app writes it for you: on the Portfolio page, open this Mission's write-up a
     ```
 
     It prints one line per check and ends with `PASS` or `NOT YET` and the number of things to fix. A `FAIL` line says what is missing, never what the answer should be. For an event your run did not produce, either find it or say in `report.md` why it is missing, on a line that names the event ID. `PASS` means complete and consistent, not correct: the next steps are still yours.
+
+    Task 8 was added in January 2027. If you finished this Mission before that, your hand-in still counts: add `--without-task-8` to the command to check it by the rules it was written for. Adding the part to your old report is worth the time.
 2. Compare your run with the lesson's recorded outputs. The shape should match. Times, IDs and counts will differ.
 
     - **C.1:** The task created as an ordinary user, Sysmon Event ID 1 and 11, a 4698 only after the audit policy is on, then "This program is blocked by group policy" and 8004 events after the policy.
@@ -403,15 +462,32 @@ The app writes it for you: on the Portfolio page, open this Mission's write-up a
     - **C.15:** The three settings in the sweep, the help desk user able to write only the resource-based attribute, a forwarded TGT on the member server with a 4624 at the Delegation level, no forwardable TGT after the sensitive flag but the older session's ticket kept until the restart, and nothing left after the fixes.
     - **C.16:** Both plants and LSA protection off in the sweep, a 4657 for every change, ten 4622 loads with nothing naming the planted package, and after the fixes and a second restart a clean sweep and WinInit event 12.
     - **C.17:** One alert per step on the attack day and none on the ordinary week, the replay refused after the revocation, the forward bounced with 5.7.520 and the consent refused after the two settings while the hiding rule and the reading still happened, and with a passkey only a 50074 sign-in.
-3. Read your report as the SOC lead would. Every claim about what happened points to a row in `evidence.csv` or a screenshot; every "blocked" has the blocked output beside it; task 6 says plainly whether the control held.
-4. Run your detection over a quiet period and write down how many alerts it raised. If it alerts on routine administration, narrow it and say how.
-5. Self-assessment rubric. Score each line 0, 1 or 2, then ask someone who hasn't seen your run to read the report and tell you what they'd question first ([nobody to ask?](../../Reference_Library/10_When_you_are_stuck.md)):
+3. Compare your **After you close it** with what the lessons left open:
+
+    - **C.1 and C.2:** Somebody could already run programs on the machine, in C.2 as an administrator. Blocking the task or the deletion doesn't remove them.
+    - **C.3:** If a dump or the saved hives had left the machine, every account whose password or hash is in them needs a new password.
+    - **C.4:** Service tickets were taken for two accounts, `svc-web` too. Each gets a new long random password or is disabled.
+    - **C.5:** The file is gone and can't be called back. Its owner has to know what was in it. The account and the machine that sent it may still be the intruder's: disable the account and isolate the machine.
+    - **C.6:** The machine that sent the beacon may still be under control. Isolate it. Blocking one domain isn't enough.
+    - **C.7:** `srvadmin`'s password, and every password an administrator on the server could have taken there.
+    - **C.8:** The password typed into the fake page, all sessions, tokens until they expire, and any sign-in method that was added.
+    - **C.9 to C.11:** The accounts and machines that could have been reached through the weakness, and how long it was open. In C.9 that includes every password whose network sign-in was caught, because it can be guessed offline. In C.10 it's the shared local password on every machine that has it.
+    - **C.12:** Every password hash in the domain, not only krbtgt's.
+    - **C.13:** The certificate. Fixing the template doesn't end it; it is good until it expires or every machine that accepts it has read the list that revokes it.
+    - **C.14:** The managed password that was read. It stays good after the right to read it is removed, so replace the account, as the lesson did.
+    - **C.15:** The administrator's forwarded ticket. Ending the session removes it from the server, but a copy works until it expires and can be renewed. Restart the server, treat it as taken over, and treat the administrator's account as used by somebody else.
+    - **C.16:** The DSRM password, and every password typed at a sign-in on that domain controller while a planted package was loaded. Whoever could plant it was an administrator of the domain, so go on as for C.12.
+    - **C.17:** The payment first. Then the account, the app's access, the mail that was read, and other accounts hit by the same attacker.
+4. Read your report as the SOC lead would. Every claim about what happened points to a row in `evidence.csv` or a screenshot; every "blocked" has the blocked output beside it; task 6 says plainly whether the control held.
+5. Run your detection over a quiet period and write down how many alerts it raised. If it alerts on routine administration, narrow it and say how.
+6. Self-assessment rubric. Score each line 0, 1 or 2, then ask someone who hasn't seen your run to read the report and tell you what they'd question first ([nobody to ask?](../../Reference_Library/10_When_you_are_stuck.md)):
    - The attack's effect was confirmed directly, not from the framework's summary.
    - Every expected event is present, or its absence is explained.
    - The detection names who, what and when, and its allowlist is justified.
    - The control was tested before it was enforced, and the attack's failure is shown.
    - Task 6 reports what the control and the detection did against a procedure the lesson didn't run.
    - The VM was cleaned up and reverted, and the report says so.
+   - "After you close it" leaves the intruder nothing. 2: everything they took or could have taken is named, each with a step, an owner and a check, in the right order (the account or its password before the sessions). 1: the steps are there, but something taken is missing, or nobody is named. 0: something that was taken still works at the end, such as C.4's ticket, C.7's password or C.17's payment.
 
 ## If your computer can't run a VM
 
@@ -430,5 +506,6 @@ Work from the recorded evidence instead. C.17 needs no VM, so it has no recorded
     - C.14 and C.15: `rowcheck.py` and `paths.py`.
     - C.16: `allowcheck.py` and `dcwatch.py`.
 5. **Task 6:** use Try it Part 2 of the lesson you chose, which tests procedures the lab didn't run, and say what you would need to confirm in a VM.
+6. **Task 8:** the same as for everyone. It is on paper, so you need no VM for it.
 
 A reviewer should be able to tell at a glance that nothing in the report was observed by you.

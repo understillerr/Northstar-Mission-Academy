@@ -361,6 +361,47 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         self.assertEqual(len(rules), 1)
         for need in ('display: block !important', 'content-visibility: visible !important'):
             self.assertIn(need, rules[0])
+        # MF-90: closed answers are left out on purpose, and the paper says so beside each of them
+        self.assertRegex(css, r'@media print \{ #content details:not\(\[open\]\) > summary::after \{ content: "[^"]*not printed')
+
+    def test_10e5_styles_from_the_browser_check(self):
+        """SC-BR-3, 6, 7, 8, 10, 13, 14, 15: what the run in Firefox, WebKit and Chromium of January 1, 2027 found in app.css."""
+        css = self.read_course('App/app.css').decode('utf-8')
+        for name, need in (('SC-BR-3 menu bar hides the focus', 'html { scroll-padding-top: 4.5em; }'),
+                           ('SC-BR-6 questions wider than their box', '.quiz .qitem, .wu-group { min-width: 0;'),
+                           ('SC-BR-6 long badge', '.qitem .badge { white-space: normal; }'),
+                           ('SC-BR-7 search box', '.topbar form label { flex: 1 1 0; min-width: 0; }'),
+                           ('SC-BR-8 logo', '.home-logo img { background: #121a23; forced-color-adjust: none;'),
+                           ('SC-BR-8 current group', '.navgroup:not(.current) .navgroup-btn { border-bottom-color: Canvas; }'),
+                           ('SC-BR-14 placeholder', '::placeholder { color: var(--muted); opacity: 1; }'),
+                           ('SC-BR-15 zoom on an iPhone', 'font-size: max(16px, 1em);')):
+            self.assertIn(need, css, name)
+        self.assertRegex(css, r'@media print \{\s*html:root, html:root\[data-theme\][^{]*\{[^}]*--ink: #1c2733', 'SC-BR-10: dark ink on paper in every theme')
+        self.assertRegex(css, r'ol\.lessons \.meta a[^{]*\.doclist li > a ~ a[^{]*\{ text-decoration: underline', 'SC-BR-13')
+
+        def lum(h):
+            c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+            c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+            return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+        def ratio(a, b):
+            la, lb = sorted((lum(a), lum(b)), reverse=True)
+            return (la + 0.05) / (lb + 0.05)
+        for sel in (':root', 'html[data-theme="light"]', 'html[data-theme="sepia"]'):
+            t = {}
+            for m in re.finditer(r'^' + re.escape(sel) + r' \{([^}]*)\}', css, re.M):
+                t.update(re.findall(r'--([a-z-]+):\s*(#[0-9a-fA-F]{6})', m.group(1)))
+            for bg in ('field', 'card', 'card-alt', 'paper'):
+                self.assertGreaterEqual(ratio(t['field-line'], t[bg]), 3, 'SC-BR-14: %s field border on --%s' % (sel, bg))
+            self.assertGreaterEqual(ratio(t['muted'], t['field']), 4.5, 'SC-BR-14: %s placeholder' % sel)
+        self.assertGreaterEqual(ratio('#8cc4ea', '#0b1219'), 3, 'SC-BR-14: focus ring in the top bar')
+
+    def test_10e4_read_me_names_the_browsers(self):
+        """MF-1505: both start texts say which browsers can save into the course folder."""
+        for name in ('README.md', 'Read_Me_First.txt'):
+            text = ' '.join(self.read_course(name).decode('utf-8').split())
+            for need in ('Only they can save your work into the course folder', 'Firefox and Safari work too', 'Export progress file'):
+                self.assertIn(need, text, name)
 
     def test_10f_doc_html_is_inert(self):
         """December 11, 2026 security pass: every page in academy-data.js is shown with innerHTML, so its HTML must hold no
@@ -657,7 +698,7 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         r = subprocess.run([node, os.path.join(HERE, 'app_save_check.js'), L.COURSE], capture_output=True, text=True, timeout=170)
         self.assertEqual(r.returncode, 0, '\n'.join(x for x in r.stdout.splitlines() if not x.startswith('PASS')) + r.stderr[-2000:])
         self.assertRegex(r.stdout, r'(?m)^(\d+) of \1 pass')
-        self.assertGreaterEqual(r.stdout.count('PASS '), 110, 'a saving test was removed')
+        self.assertGreaterEqual(r.stdout.count('PASS '), 163, 'a saving test was removed')
 
     def test_14d_export_check(self):
         """January 1, 2027 (MF-122 to MF-125): no key, password or claim the learner did not write leaves in a portfolio
@@ -700,8 +741,17 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
             self.assertEqual(m['overview'], 'Lessons/%s/00_Module_overview.html' % f)
             self.assertTrue(os.path.isdir(os.path.join(L.COURSE, 'Lessons', f)), f)
         top = sorted(os.listdir(work))
-        extra = sorted(set(top) - set(folders) - {'README.md', 'templates', 'progress.json', 'progress.previous.json'})
+        extra = sorted(x for x in set(top) - set(folders) - {'README.md', 'templates', 'progress.json', 'progress.previous.json'} if not x.startswith(('progress.before-clear-', 'progress.from-newer-copy-')))
         self.assertEqual(extra, [], 'not a module folder: %s' % extra)
+        # every file the app makes in My_Work is a learner file for the package check, Git and the page about My_Work
+        self.course_text = lambda rel: self.read_course(rel).decode('utf-8')
+        made = ['before-clear', 'from-newer-copy']
+        self.assertEqual(sorted(re.findall(r"_FILE = 'progress\.([a-z-]+)-'", self.course_text('App/app.js'))), made, 'the app makes another file: name it in verify.py, .gitignore and My_Work/README.md')
+        rule = re.search(r"re\.fullmatch\(r'(My_Work/progress[^']*)'", self.course_text('_authoring/tools/phase1/verify.py')).group(1)
+        for n in made:
+            self.assertTrue(re.fullmatch(rule, 'My_Work/progress.%s-2027-01-02-2.json' % n), 'verify.py: ' + n)
+            self.assertIn('My_Work/progress.%s-*.json' % n, self.course_text('.gitignore').split())
+            self.assertEqual(self.course_text('My_Work/README.md').count('progress.%s-<date>.json' % n), 2)
         self.assertEqual(sorted(set(folders) - set(top)), [], 'module without a hand-in folder')
         man = json.loads(self.read_course('App/Verification/SHA256_Manifest.json'))
         for rel in ['My_Work/README.md'] + ['My_Work/%s/00_HAND_IN_HERE.txt' % f for f in folders]:
@@ -710,6 +760,8 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         for f in folders:
             text = self.read_course('My_Work/%s/00_HAND_IN_HERE.txt' % f).decode('utf-8')
             self.assertNotIn('\u2014', text)
+            self.assertNotIn('never deletes or overwrites', text, 'MF-50: the app does write two pages there')
+            self.assertIn('the app keeps your version', text)
         legacy = [r for r, _, fs in os.walk(work) for x in fs if x == 'practice-answers.md' or '02_Study' in r]
         self.assertEqual(legacy, [], 'legacy My_Work layout is back')
 

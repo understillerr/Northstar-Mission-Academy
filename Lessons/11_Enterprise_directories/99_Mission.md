@@ -294,7 +294,7 @@ Record each command and its output in your notes as you go, with the time and yo
 
     - With 2 virtual CPUs the VM hung in its firmware before Setup started; VirtualBox's log stopped at a line ending `DXE_AP`. The same log said `HM: HMR3Init: Attempting fall back to NEM: VT-x is not available`: on that computer VirtualBox runs on top of Windows' own hypervisor (WSL2 needs it). Win11-Eval already used 1 CPU there. With 1 CPU the install ran normally.
     - An unattended install writes the password into an answer file. VirtualBox keeps its copy in the VM's folder, and Windows Setup keeps two copies under `C:\Windows\Panther`. On the test server `unattend.xml` there had the password replaced by Setup, but `unattend-original.xml` still held it in plain text. Delete VirtualBox's `Unattended-*` files from the VM folder and that `unattend-original.xml` as soon as Setup finishes. A leftover answer file is a classic place to find a password, and now you know why.
-    - The server's clock fell 7 minutes behind the host within an hour (`Get-Date` printed `12:18:05` when the host read `12:25:26`). Kerberos refuses clocks more than 5 minutes apart by default ([Kerberos and NTLM](11-03_kerberos.md) (Lesson 11.3)). Check it before task 12 and after any long pause, and set it with `Set-Date` if needed.
+    - The server's clock fell 7 minutes behind the host within an hour (`Get-Date` printed `12:18:05` when the host read `12:25:26`). By default, Kerberos answers with an error when clocks are more than 5 minutes apart ([Kerberos and NTLM](11-03_kerberos.md) (Lesson 11.3)). Check it before task 12 and after any long pause, and set it with `Set-Date` if needed.
 
     **Name the server now.** If you clicked through Setup, Windows picked a name for the server. Every later step, and the optional Windows ticket of Capstone 7, expects `DC01`. Do it before task 10: a domain controller's name also stands in DNS records and service principal names, and Microsoft has a separate procedure to rename one (`netdom computername`). In an elevated PowerShell on the server:
 
@@ -706,7 +706,7 @@ Write these in the hand-in boxes that follow this list on the Mission page; the 
 
 Before you export or commit anything, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead.
 
-The app writes it for you: on the Portfolio page, open this Mission's write-up and fill in what is missing. The app copies your hand-in boxes into Evidence: read that text before you export. Click **Mark ready**, then open **Check and export** and follow [Publish your portfolio with GitHub Desktop](../../Reference_Library/09_Publish_your_portfolio_on_GitHub.md). The export needs Edge or Chrome. It makes the folder `module-11` with a `README.md` and the folders `files` and `screenshots`, and a `NOTES.md` if you filled in its lines. **Add files** on the write-up copies your scripts, notes and screenshots into them.
+The app writes it for you: on the Portfolio page, open this Mission's write-up and fill in what is missing. The app copies your hand-in boxes into Evidence: read that text before you export. Click **Mark ready**, then open **Check and export** and follow [Publish your portfolio with GitHub Desktop](../../Reference_Library/09_Publish_your_portfolio_on_GitHub.md). In Edge or Chrome the export writes into a folder you pick; in other browsers, download each file on that page. It makes the folder `module-11` with a `README.md` and the folders `files` and `screenshots`, and a `NOTES.md` if you filled in its lines. **Add files** on the write-up copies your scripts, notes and screenshots into them.
 
 **The other way, with Git.** Copy your hand-in files to a folder named `module-11` in your portfolio repository (a repository of your own work, private at first, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](../08_Scripting_automation_and_version_control/08-07_git.md) (Lesson 8.7) taught. Read it on GitHub as a stranger would before you make the repository public.
 
@@ -724,7 +724,7 @@ The app writes it for you: on the Portfolio page, open this Mission's write-up a
 
 **Leaving the answer file behind.** `C:\Windows\Panther\unattend-original.xml` still held the password after Setup finished, even though `unattend.xml` beside it had been cleaned. Check both, and the VM folder on the host.
 
-**Trusting the server's clock.** It fell 7 minutes behind in under an hour. Past 5 minutes, Kerberos sign-ins fail.
+**Trusting the server's clock.** It fell 7 minutes behind in under an hour. Past 5 minutes, Kerberos answers with an error, and a client that doesn't correct for it can't sign in.
 
 **Expecting one event per sign-in.** One console sign-in gave one 4768, six 4769 and nineteen type 3 logons on the domain controller. Count them on your run before you write a detection threshold.
 

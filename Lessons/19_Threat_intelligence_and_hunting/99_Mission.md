@@ -211,6 +211,8 @@ def expected(c):
         age = (as_of - datetime.strptime(i['last_seen'], '%Y-%m-%d')).days
         if age > p['lifetime_days'][i['type']]:
             ind[i['id']] = 'retire'
+        elif i['type'] == 'ipv4' and i['value'] not in c['pdns']:
+            ind[i['id']] = 'alert'   # no passive DNS record: sharing unknown, so don't block
         elif c['pdns'].get(i['value'], {}).get('domains', 0) > p['shared_domains_over']:
             ind[i['id']] = 'alert'
         else:
@@ -325,11 +327,11 @@ if __name__ == '__main__':
 
 1. **Generate and verify the case.** Run `python3 mission19.py make --seed N --out state` with a seed of your choice. Check every file in `state/manifest.json` before you use it, and don't edit anything in `state`. Expected: a `Generated seed N case` line and a `Hosts:` line, then every hash in the manifest matching (the seed-8 block below shows a check). If a hash doesn't match, or `make` says the folder already exists, delete the folder with `rm -r state` and generate it again.
 2. **Grade the report.** Read `report.json` and `sources.json`. Trace every cited source to its origin through `derived_from`. List the items that cite more than one source but have only one independent origin: those are circular reporting, and they can't be rated "confirmed by other sources". Expected: a list of item IDs, which may be empty. If an item looks corroborated, write each cited source's origin next to it: two citations with one origin are still one source.
-3. **Decide what each indicator does.** Using `indicators.json`, `passive-dns.json` and the lifetimes in `policy.json`, label each indicator `retire` (older than its lifetime on the `as_of` date), `alert` (shared infrastructure above the policy's threshold, or a type you can't block, such as a path), or `block`. On real work two checks come first, as in [Indicators and OSINT](19-02_iocs-and-osint.md) (Lesson 19.2): renew each entry from newer reports and your own logs, and stop at an address that is your own or a partner's. This case gives you neither a newer report nor a list of your own addresses, so skip both here. Apply the tests in the order retire, alert, block: an indicator past its lifetime is retired even if it's also shared. Count age in whole days from `last_seen` to `as_of`; an indicator exactly at its lifetime is still live. Expected: one label for every indicator ID.
-4. **Write the hypothesis and hunt.** State the actor, behavior, location and evidence for report item R1, using the interpreter and maximum interval in `policy.json`. A real 4698 event carries the whole task definition as XML in its Task Content field; `tasks.csv` flattens the command and the repeat interval into its `command` and `every_min` columns. Search `tasks.csv` for task creations whose command uses that interpreter with an interval at or below the maximum, and `proc.csv` for that interpreter started by the Task Scheduler service. Test your queries on a host you expect to match before trusting an empty result. A host listed in `changes.csv` runs an approved task that both queries should return; if yours don't, fix the query before you trust an empty result anywhere else.
-5. **Give every host a verdict.** Use `found` (a match no change record explains), `explained` (the host and the exact command are in `changes.csv`), `not found` (no match, with Sysmon and Security events on every day and 4698 audited), `partial` (no match, but at least one of those is missing) or `not observable` (the platform can't produce the behavior as the hypothesis defines it: a Windows scheduled task can't appear on a Linux host, though Linux has its own scheduled jobs). Read `coverage.csv` and `hosts.csv` for the gaps. A host is `explained` only if every command it matched is the change's exact command; one extra matching command makes it `found`. Expected: one verdict for every host in `hosts.csv`, Linux included. For each `not found`, you should be able to point at seven days of Sysmon and Security counts and a `yes` under `audit_4698`.
+3. **Decide what each indicator does.** Using `indicators.json`, `passive-dns.json` and the lifetimes in `policy.json`, label each indicator `retire` (older than its lifetime on the `as_of` date), `alert` (shared infrastructure above the policy's threshold, an address with no passive DNS record at all, or a type you can't block, such as a path), or `block`. On real work two checks come first, as in [Indicators and OSINT](19-02_iocs-and-osint.md) (Lesson 19.2): renew each entry from newer reports and your own logs, and stop at an address that is your own or a partner's. This case gives you neither a newer report nor a list of your own addresses, so skip both here. Apply the tests in the order retire, alert, block: an indicator past its lifetime is retired even if it's also shared. Count age in whole days from `last_seen` to `as_of`; an indicator exactly at its lifetime is still live. Expected: one label for every indicator ID.
+4. **Write the hypothesis and hunt.** State the actor, behavior, location and evidence for report item R1, using the interpreter and maximum interval in `policy.json`. A real 4698 event carries the whole task definition as XML in its Task Content field; `tasks.csv` flattens the command and the repeat interval into its `command` and `every_min` columns. Search `tasks.csv` for task creations whose command uses that interpreter with an interval at or below the maximum, and `proc.csv` for that interpreter started by the Task Scheduler service. First test both queries on a host listed in `changes.csv`: it runs an approved task that both should return. If they don't, fix them before you trust an empty result anywhere else.
+5. **Give every host a verdict.** Use `found` (a match no change record explains), `explained` (the host and the exact command are in `changes.csv`), `not found` (no match, with Sysmon and Security events on every day and 4698 audited), `partial` (no match, but at least one of those is missing) or `not observable` (the platform can't produce the behavior as the hypothesis defines it: a Windows scheduled task can't appear on a Linux host, though Linux has its own scheduled jobs). Read `coverage.csv` and `hosts.csv` for the gaps. A host is `explained` only if every command it matched is the change's exact command; one extra matching command makes it `found`. Expected: one verdict for every host in `hosts.csv`, Linux included. For every unexplained task, also write down who created it (`user` in `tasks.csv`) and what the incident in Modules 16 and 19 told you about that account. Without a 4698 event the creator is unknown: write that.
 6. **Write the detection and map it.** Write a rule in `answer.json` that names the interpreter's image and lists each approved activity as an exact exception with its change, owner, review date, hosts and command. Give `hosts` as a JSON list of host names, as the schema below shows, not the space-separated string `changes.csv` stores, and don't leave it empty: the checker treats an exception with an empty `hosts` list as covering every host. Expected: the checker reports recall 1.00 and precision of at least 0.75 for your rule. If recall is lower, an exception is hiding an unapproved case; if precision is lower, approved activity still alerts. Pick the ATT&CK technique in `attack-mini.json` that describes the behavior and one of its mitigations. The checker's rule is a teaching model: you supply only the image and the exact exceptions, and the checker adds the Task Scheduler parent itself. In a Sigma rule ([Writing rules: Sigma and YARA](../15_Detection_engineering/15-04_sigma-and-yara.md) (Lesson 15.4)) you'd write all of that yourself, as a selection on image and parent plus a filter for each exception.
-7. **Write for the decider.** The incident commander acts on your words, not your JSON. `sources.json` carries the partner's own reliability letters, in lowercase: check each one and say whether you agree. Give each source an Admiralty reliability letter and each report item a credibility number, with a reason for each. Then write the statement: what was found and where, which hosts and days you couldn't see, one likelihood sentence in estimative language and a separate confidence sentence that says what limits it. Expected: a reader who sees only that statement knows what was found, what wasn't checked and what to do next. The checker can't judge this part; if your confidence sentence doesn't mention the `partial` hosts, revise it.
+7. **Write for the decider.** The incident commander acts on your words, not your JSON. `sources.json` carries the partner's own reliability letters, in lowercase: check each one and say whether you agree. Give each source an Admiralty reliability letter and each report item a credibility number, with a reason for each. Then write the statement: what was found and where, whose account created it, which hosts and days you couldn't see, one likelihood sentence in estimative language, a separate confidence sentence that says what limits it, and the next steps in the order of [Containment](../16_Incident_response/16-03_containment.md) (Lesson 16.3). Expected: a reader who sees only that statement knows what to do next. The checker can't judge this part; the model and the rubric in Check your work can.
 
 Every example below uses seed 8. The first blocks generate the case, check the manifest, and print the report and the hunt definition:
 
@@ -379,14 +381,14 @@ hunt: {'interpreter': 'powershell', 'image': 'C:\\Windows\\System32\\WindowsPowe
 
 Notice that R3 cites three sources and R5 two, and that R4 cites two as well. Count origins, not citations, before you decide which of them is corroborated.
 
-The next block prints the rest of the seed-8 inputs the examples below rely on: the policy values, each indicator with its passive DNS count, every task creation, and each host's coverage. `csv.DictReader` reads each CSV row as a dictionary keyed by the header row. The block only reads `state`, so it's safe to run again. If you can't run Python, read its output; if you can, compare it with your own seed's files.
+The next block prints the rest of the seed-8 inputs the examples below rely on: the policy values, each indicator with its passive DNS count, every task creation with its creator, and each host's coverage. `csv.DictReader` reads each CSV row as a dictionary keyed by the header row. If you can't run Python, read its output.
 
 **Linux**
 
 ```bash
 # Work in the Mission folder
 cd ~/m19lab/mission
-# Run the Python below (reads only): print the policy values, each indicator with its passive DNS count, every task creation and each host's coverage
+# Run the Python below (reads only): print the policy values, each indicator with its passive DNS count, every task creation with its creator and each host's coverage
 python3 - <<'PY'
 import csv, json
 from pathlib import Path
@@ -399,7 +401,7 @@ for i in json.loads((s / 'indicators.json').read_text()):
     print('  %s %-6s %-40s last_seen %s  pdns domains %s' % (i['id'], i['type'], i['value'], i['last_seen'], n))
 with open(s / 'tasks.csv', newline='') as f:
     for row in csv.DictReader(f):
-        print('task %s %-7s every %s min: %s' % (row['time'], row['host'], row['every_min'], row['command']))
+        print('task %s %-7s by %-11s every %s min: %s' % (row['time'], row['host'], row['user'], row['every_min'], row['command']))
 days = {}
 with open(s / 'coverage.csv', newline='') as f:
     for row in csv.DictReader(f):
@@ -420,11 +422,11 @@ as_of 2026-11-23 | lifetime_days {'ipv4': 30, 'domain': 90, 'path': 365} | share
   I4 domain portal.corp.test.account-verify.example  last_seen 2026-09-06  pdns domains -
   I5 path   C:\ProgramData\VendorSync                last_seen 2026-11-18  pdns domains -
   I6 ipv4   203.0.113.84                             last_seen 2026-11-22  pdns domains 1
-task 2026-11-16T09:00:11Z lab-02  every 30 min: powershell.exe -File \\files02\it$\inventory\collect.ps1
-task 2026-11-16T09:00:18Z lab-07  every 30 min: powershell.exe -File \\files02\it$\inventory\collect.ps1
-task 2026-11-16T09:00:25Z lab-08  every 30 min: powershell.exe -File \\files02\it$\inventory\collect.ps1
-task 2026-11-17T03:44:00Z ws14    every 30 min: powershell.exe -NoProfile -File C:\ProgramData\VendorSync\sync.ps1
-task 2026-11-17T10:10:00Z ws22    every 60 min: "C:\Program Files\Browser\update.exe" /check
+task 2026-11-16T09:00:11Z lab-02  by jdoe        every 30 min: powershell.exe -File \\files02\it$\inventory\collect.ps1
+task 2026-11-16T09:00:18Z lab-07  by jdoe        every 30 min: powershell.exe -File \\files02\it$\inventory\collect.ps1
+task 2026-11-16T09:00:25Z lab-08  by jdoe        every 30 min: powershell.exe -File \\files02\it$\inventory\collect.ps1
+task 2026-11-17T03:44:00Z ws14    by svc-backup2 every 30 min: powershell.exe -NoProfile -File C:\ProgramData\VendorSync\sync.ps1
+task 2026-11-17T10:10:00Z ws22    by SYSTEM      every 60 min: "C:\Program Files\Browser\update.exe" /check
 host ws11     windows audit_4698 yes Sysmon 3/7 days, Security 7/7 days
 host ws16     windows audit_4698 no  Sysmon 7/7 days, Security 7/7 days
 host ws14     windows audit_4698 yes Sysmon 7/7 days, Security 7/7 days
@@ -441,7 +443,7 @@ host files08  linux   audit_4698 n/a Sysmon 0/7 days, Security 0/7 days
 Submit a `submission` directory containing:
 
 - `answer.json`, using the schema below.
-- `hunt.md`, with your hypothesis in actor, behavior, location and evidence form, the queries you ran and their output, the test you ran on a known match, and every host's verdict with its reason.
+- `hunt.md`, with your hypothesis in actor, behavior, location and evidence form, the queries you ran and their output, the test you ran on a known match, every host's verdict with its reason, and the creator of each unexplained task.
 - `report.md`, with your source grading (Admiralty letters and numbers, and why), the circular items, each indicator's decision, the gaps your hunt found and what should be fixed, your detection rule with its exceptions, its ATT&CK mapping with one sentence on why your mitigation applies to this behavior, and a short statement for Northstar's incident commander that states what was found and what couldn't be seen, using separate likelihood and confidence sentences.
 
 The answer structure, with placeholders rather than values:
@@ -464,7 +466,7 @@ Include every indicator and every host. Use an empty list if you find no circula
 
 Before you export or commit anything, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead.
 
-The app writes it for you: on the Portfolio page, open this Mission's write-up and fill in what is missing. The app copies your hand-in boxes into Evidence: read that text before you export. Click **Mark ready**, then open **Check and export** and follow [Publish your portfolio with GitHub Desktop](../../Reference_Library/09_Publish_your_portfolio_on_GitHub.md). The export needs Edge or Chrome. It makes the folder `module-19` with a `README.md` and the folders `files` and `screenshots`, and a `NOTES.md` if you filled in its lines. **Add files** on the write-up copies your scripts, notes and screenshots into them.
+The app writes it for you: on the Portfolio page, open this Mission's write-up and fill in what is missing. The app copies your hand-in boxes into Evidence: read that text before you export. Click **Mark ready**, then open **Check and export** and follow [Publish your portfolio with GitHub Desktop](../../Reference_Library/09_Publish_your_portfolio_on_GitHub.md). In Edge or Chrome the export writes into a folder you pick; in other browsers, download each file on that page. It makes the folder `module-19` with a `README.md` and the folders `files` and `screenshots`, and a `NOTES.md` if you filled in its lines. **Add files** on the write-up copies your scripts, notes and screenshots into them.
 
 **The other way, with Git.** Copy your hand-in files to a folder named `module-19` in your portfolio repository (a repository of your own work, private at first, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](../08_Scripting_automation_and_version_control/08-07_git.md) (Lesson 8.7) taught. Read it on GitHub as a stranger would before you make the repository public.
 
@@ -474,7 +476,7 @@ After your independent attempt, run `python3 mission19.py check state submission
 
 The checker verifies the supplied files first, then your circular items, indicator decisions and host verdicts. It runs your rule over a hidden second week that it builds from the seed, grouping alerts by host and command line, and requires recall 1.00 and precision of at least 0.75. It also checks that each exception's change, owner and review date match `changes.csv`. Finally it checks that your technique describes the behavior and that your mitigation is one ATT&CK links to it; it accepts any of them, so the sentence in your report is what shows you chose well (M1047, "Audit", is about reviewing task permissions, not about turning on event logging, as [From hunt to detection](19-04_hunt-to-detection.md) (Lesson 19.4) showed).
 
-It can't judge your hypothesis, your source grades, your report or your statement for the incident commander.
+It can't judge your hypothesis, your source grades, your report or your statement for the incident commander. For those, use the model, the weak example and the rubric below.
 
 If `answer.json` isn't valid JSON, has the wrong shape (a list, or a string where an object belongs), has an exception without its `hosts` or `command`, or a file in `state` is missing, the checker prints one `FAIL:` line naming the problem and exits with status 1: fix the file and run it again. `make` also prints one `FAIL:` line if the `--out` folder already exists.
 
@@ -524,11 +526,67 @@ ws32: Sysmon 3/7 days, Security 3/7 days, 4698 audited: yes
 
 R3 and R5 are circular: R3's three news sites and R5's two all derive from the vendor blog. R4 also cites a news site, but it cites S2 as well, an independent origin, so it isn't circular. Two indicators are retired by age, two are alerts (one on an address that 985 domains share, one a path), and two are blocked.
 
-The hunt found the behavior on ws14 with a command no change explains. The three lab hosts run Joe Doe's (`jdoe`) approved inventory task, so they're explained. Only ws22 is a clean negative. ws11 lost Sysmon partway through the week, ws32 went silent on every source, and ws16 never audits task creation, so each of those is `partial`, not clear, and the hunt notes say why. files08 is Linux and can't show a Windows scheduled task at all. The rule keeps the change's exact hosts and command as its exception, and on the hidden week it alerts on both unapproved cases, a new attacker task and the approved command copied to a host the change doesn't cover, and nothing else.
+The hunt found the behavior on ws14 with a command no change explains. Only ws22 is a clean negative.
+
+**Who created the task on ws14 matters most.** It was `svc-backup2`. In the incident the intruder made that account on portal01, and it went when the server was rebuilt ([Eradication and recovery](../16_Incident_response/16-05_eradication.md) (Lesson 16.5)). So the account works again here: it was never off everywhere, it was made anew, or something restored it. The records don't say which. Tell the incident commander first. Then use the order of [Containment](../16_Incident_response/16-03_containment.md) (Lesson 16.3):
+
+1. **Save the evidence:** the task's definition, a copy of the script, and the account's groups, sessions and sign-ins.
+2. **Act in one go at an agreed time:** disable the account wherever it exists (the domain, ws14, other hosts), end its sessions, and isolate ws14 but leave it switched on. Don't stop at the account: the task runs as `SYSTEM`, so it goes on running when its creator is disabled. Take a copy of ws14's memory after the isolation; don't delay the isolation for it.
+3. **Look for other ways in:** added sign-in factors, more tasks, services and accounts.
+4. **Search for past use:** every log for what the account did since November 3. Find out what brought it back and what the script did.
+
+In other seeds the creator can be `tgray` or `mpatel`: real staff whose passwords were stolen on November 3. Treat the account as stolen again: save its sessions and sign-ins, then in one go reset the password, end the sessions, remove unknown sign-in factors and isolate the host. Ask the owner by phone, but a yes isn't enough: the task also needs a change record. Then do steps 3 and 4 for this account too.
+
+This Mission is practice, not a later chapter of Northstar's case.
+
+The rule keeps the change's exact hosts and command as its exception, and on the hidden week it alerts on both unapproved cases, a new attacker task and the approved command copied to a host the change doesn't cover, and nothing else.
+
+### Judge your writing
+
+The model is one good answer for seed 8, not the only one.
+
+**Model, `hunt.md`.**
+
+- **Hypothesis.** "The actor in RSX-2026-108, once inside, creates a scheduled task that runs PowerShell every 30 minutes or less, on any Northstar Windows host, November 16 to 22. Event 4698 would show the creation, and Sysmon would show `powershell.exe` started by the Task Scheduler service. It's wrong if no host with full records shows either."
+- **Known match.** "Both queries return the approved task on lab-02, lab-07 and lab-08, so they work."
+- **Found.** "ws14: `\PortalUpdate`, created November 17, 03:44:00 UTC by `svc-backup2`, then 280 runs from 04:14 that day to November 22, 23:44. No change record covers it."
+- **Not seen.** "ws11: no Sysmon from November 19. ws32: nothing from November 19. ws16: 4698 isn't audited, all seven days. files08: Linux, needs its own hunt."
+- **Verdicts.** "ws14 found. lab-02, lab-07, lab-08 explained: only the exact command of CHG-2026-444. ws22 not found: Sysmon and Security on 7 of 7 days, 4698 audited. ws11, ws16, ws32 partial. files08 not observable."
+- **Next.** "Tell Pat about ws14 today. Then list the tasks on ws11, ws16 and ws32 directly."
+
+**Model, `report.md`.**
+
+- **Sources.** "S1: B, we agree, a member's own incident. S2: C, we agree, telemetry without its method. S3: F, we can't judge the blog. S4 to S6: the partner says C; for this report we use F, because they only repeat S3."
+- **Items.** "R1: B1, two independent members. R2: B2, one source, but its path I5 is the folder of the script on ws14. R4: C3, one real source and nothing to test it with. R3 and R5: F6, one blog counted several times."
+- **Indicators.** "I1 (57 days) and I2 (113 days): retire. I3 (9 days): alert, 985 domains share it. I4 (78 of 90 days) and I6 (1 day, 1 domain): block. I5: alert, a path."
+- **Rule.** "Alert when the Task Scheduler service starts `powershell.exe`. One exception: CHG-2026-444, owner `jdoe`, lab-02, lab-07 and lab-08, that exact command, review February 21, 2027."
+- **Gaps to fix.** "Repair Sysmon on ws11, turn on 4698 auditing on ws16, find out why ws32 is silent. Until then, list the tasks on all three directly."
+- **Mitigation.** "M1018, User Account Management: only the admin tier should be able to create tasks, and this account isn't in it."
+- **Statement.** "We found an unapproved task on ws14 that has run a PowerShell script every 30 minutes since November 17. `svc-backup2`, the intruder's account from November 3, created it, so that account works again. We couldn't fully check ws11, ws16 and ws32. It's very likely (80 to 95 percent) that the same intruder is back. Another reading is that an administrator restored the old account and used it; Joe can tell us today. Our confidence is moderate: the account and the pattern match, but nobody has read the script or the sign-ins yet, and three hosts are only partly visible. Please approve now: we save the task, the script and the account's sign-ins, then in one step disable the account everywhere, end its sessions and isolate ws14 switched on. After that we check the three hosts, look for other ways in, search for everything the account did since November 3, and find what brought it back."
+
+**A weak statement that sounds fine.** "We found malware on ws14, created by `svc-backup2`. All other hosts are clean. Three news sites confirm that research portals are next. We have high confidence that the attacker is probably back. We'll keep monitoring ws14."
+
+- "Malware": nobody has opened the script. The finding is a task.
+- It names the account and doesn't say that it's the intruder's.
+- "Clean" hides three partial hosts and a Linux host nobody searched.
+- Three news sites are one blog.
+- Confidence and likelihood share a sentence, and neither has a reason.
+- Monitoring leaves the account and the task working.
+
+**Rubric.** Score the two files together, 0, 1 or 2 on each line. 0 means it's missing.
+
+| Line | Full marks (2) | Half marks (1) |
+| --- | --- | --- |
+| Evidence for each claim | Every verdict, grade, indicator decision and finding names its record: time, host, account or source ID | Right claims, but a reader must search for the proof of some |
+| Rival explanation | The strongest other reading of the finding, and what would settle it. In the hypothesis: what result would prove it wrong | Another reading is named, without a test |
+| What is unknown | Each partial host with its days and its missing record, the account's return, the limits on your confidence | "Some gaps" or a host list without days or reasons |
+| Next step | Actions in order: save the evidence, then account, sessions and host together, then the search for other ways in and past use; and who decides. Each gap has a repair | Sensible actions without order or owner |
+
+6 or more of 8, with no 0, is ready to send. The weak statement earns at most half marks on the first line and 0 on the rest.
 
 Other seeds differ. In odd seeds, the host that loses Sysmon also has a matching task, visible only through its 4698 event. In seeds divisible by three, someone has copied the approved command to a host outside the change, which must be `found`, not `explained`. Generate a few seeds and confirm your process handles both.
 
-The four shortcuts below were actually tried against the same seed-8 answer. Each gets a nonzero checker exit, and each matches a mistake Module 19 warned about: counting citations as corroboration, reporting "not found" without coverage, writing an exception broad enough to hide behind, and mapping the tool instead of the behavior.
+The four shortcuts below were tried against the same seed-8 answer. The checker fails each one.
 
 **Linux**
 ```
@@ -563,13 +621,13 @@ exception-by-command-only exit 1 | FAIL: rule (recall 0.50, precision 1.00 on th
 powershell-technique exit 1 | FAIL: attack
 ```
 
-The broad exception is the instructive one. It still catches the new attacker task, so its precision is perfect, but on the hidden week someone runs the approved command on a host the change doesn't cover, and an exception that ignores hosts lets that through. Recall drops to 0.50.
+The broad exception still catches the new attacker task. But on the hidden week someone runs the approved command on a host the change doesn't cover, and an exception that ignores hosts lets that through. Recall drops to 0.50.
 
-The reference passed seeds 1 to 42 and 124 on Ubuntu 24.04 under WSL2 (Python 3.12.3).
+The reference passed seeds 1 to 42 and 124 on Ubuntu 24.04 under WSL2 (Python 3.12.3), and seeds 1 to 300 on January 2, 2027 in a cloud machine with Ubuntu 24.04.
 
 ## If your computer can't run a VM
 
-`mission19.py` needs only Python 3.10 or later and the standard library, so it runs on Linux, macOS and Windows. The inspection blocks in this mission are bash heredocs, though: on Windows, save the lines between `<<'PY'` and `PY` as a `.py` file and run it with `py`, and run the mission as `py mission19.py`. Python writes Windows line endings into the JSON files there, so the manifest hashes differ from a Linux run of the same seed; the checker compares them on the same machine, so that's expected. Keep the case in its own folder and delete it when you finish. If you can't run Python at all, use the seed-8 outputs above (the report, the inputs block and the hunt notes): grade the five report items, decide the six indicators and the nine host verdicts by hand from the printed values and the rules in the tasks, write the report, and compare your reasoning with the explanation of the reference result.
+`mission19.py` needs only Python 3.10 or later and the standard library, so it runs on Linux, macOS and Windows. The inspection blocks are bash heredocs: on Windows, save the lines between `<<'PY'` and `PY` as a `.py` file and run it with `py`, and run the mission as `py mission19.py`. Python writes Windows line endings into the JSON files there, so the manifest hashes differ from a Linux run of the same seed; the checker compares them on the same machine, so that's expected. If you can't run Python at all, work from the seed-8 outputs above: grade the five items, decide the six indicators and nine hosts by hand, write the report, and compare it with the model.
 
 ---
 

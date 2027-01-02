@@ -367,6 +367,19 @@ The picture lays every attempt in this lesson against the layers it met: the fou
 
 So the pair ends where C.1's did. The control (LSA protection) closed the route it was built for, completely and silently. A sibling route to the same prize stayed open, and only a detection on the thing that route must do caught it. A real response would add a control here too, such as removing local administrator rights from the people who don't need them, because every step in this lesson that worked needed an administrator.
 
+### After you close it: the credentials are gone
+
+Deleting the dump in the lab ended the exercise. On a real machine, the intruder may have copied the file already, and they can use what's in it from somewhere else. So isolating the machine isn't the end. This lab didn't run the response. In a real case, do it in this order:
+
+1. **Isolate the machine and leave it on.**
+2. **Save the evidence:** the memory, the logs, and the dump or hive files. Guard those files like the passwords themselves. Copying memory takes time, and the stolen accounts still work from other machines. So let a second person do step 3 now. If you're alone, disable the administrators' accounts first, then copy. That changes nothing on this machine.
+3. **Disable or reset every account the machine held**, not only the one that ran the command. For an LSASS dump, that's everybody signed in at the time, services included: list them from the sign-in events (4624). For the hives, it's every local account, the domain accounts that signed in there earlier and the passwords of services. Administrators come first. Do the resets from a clean machine. If a domain administrator was signed in, the whole domain may be lost, the krbtgt key too: go on with [Eradication and recovery](../16_Incident_response/16-05_eradication.md) (Lesson 16.5). If other machines have the same local administrator password, change it there too.
+4. **End the sessions** of those accounts, because a stolen ticket or an open session outlives the new password.
+5. **Close the other ways in.** The intruder was an administrator on this machine, so plan to rebuild it instead of cleaning it. The SECURITY hive also holds the computer's own domain password, so the rebuilt machine joins the domain anew.
+6. **Search for past use.** Since the time of the dump, did any of those accounts sign in from a machine they don't normally use?
+
+[Containment decisions](../16_Incident_response/16-03_containment.md) (Lesson 16.3) and [Eradication and recovery](../16_Incident_response/16-05_eradication.md) (Lesson 16.5) teach these steps.
+
 ### Check your understanding
 
 4. After attempt 4 there was no Event ID 10 from `rundll32.exe`. Why not, and which Sysmon event does show the attempt?
@@ -488,6 +501,7 @@ If it differs: if `Invoke-AtomicTest` isn't found, run the execution-policy line
 - A refused attempt leaves no Sysmon Event ID 10; its only Sysmon trail is the process creation.
 - The VM's community Sysmon configuration collected no Event ID 10 at all; one include rule for `lsass.exe` fixed it. A detection on the read bit (`0x10`) of the access mask caught the dump and two pieces of noise to tune.
 - LSA protection doesn't cover the SAM, SYSTEM and SECURITY hives: `reg save` copied them with protection on, and a process-creation rule caught it.
+- After a real dump or hive copy, treat every account the machine held as stolen: disable or reset them all, administrators first, and end their sessions.
 
 ### Key terms
 
@@ -510,7 +524,7 @@ If it differs: if `Invoke-AtomicTest` isn't found, run the execution-policy line
 **Try it answers.**
 
 1. Part 1: five lines print. To allow the Wazuh agent narrowly, change the test so a source is skipped only when it equals `c:\program files (x86)\ossec-agent\wazuh-agent.exe` (lowercased) and the user is `NT AUTHORITY\SYSTEM`, for example with `allowed_exact = {("c:\\program files (x86)\\ossec-agent\\wazuh-agent.exe", "NT AUTHORITY\\SYSTEM")}` and `(e["source"].lower(), e["user"]) not in allowed_exact` added to the `if`. For `wmiprvse.exe`, don't allowlist yet: it touched LSASS in the same second as the attack and the lab didn't establish why. Keep it as an alert of lower severity, or find which WMI query caused it, before deciding. The sample `upd.exe` (`0x1010`, read plus limited query) from a user folder is exactly what the rule exists for.
-2. Part 2: four lines print, and none of the four read anything. 11:54:52 was blocked by AMSI before `rundll32` ran (its command line is inside a PowerShell wrapper Sysmon recorded); 11:55:35 was Jordan, who can't read LSASS; 12:09:42 was refused by LSA protection; 12:11:12 didn't touch LSASS at all, but it did copy the SAM hive, so it's the one that succeeded. The `HKLM\software` backup isn't matched because the pattern names only `sam`, `system` and `security`, the three hives the test's description says hold local account hashes, cached credentials and LSA secrets.
+2. Part 2: four lines print, and none of the four read anything. 11:54:52 was blocked by AMSI before `rundll32` ran (its command line is inside a PowerShell wrapper Sysmon recorded); 11:55:35 was Jordan, who can't read LSASS; 12:09:42 was refused by LSA protection; 12:11:12 didn't touch LSASS at all, but it did copy the SAM hive, so it's the one that succeeded. The `HKLM\software` backup isn't matched because the pattern names only `sam`, `system` and `security`, the three hives the test's description says hold local account hashes, cached credentials and LSA secrets. The SAM hive holds the hashes of the local accounts. So change those passwords, on every machine that shares them.
 3. Part 3: the shape should match: antivirus message, "Access is denied", silent failure, a dump only with LSA protection off, and the SAM hives saved with it on. Times, process IDs and counts will be your own.
 
 ## Sources and further reading
@@ -521,8 +535,9 @@ Sources and facts checked as of November 27, 2026. The lab run was on November 2
 - MITRE ATT&CK, [OS Credential Dumping: Security Account Manager, T1003.002](https://attack.mitre.org/techniques/T1003/002/).
 - Red Canary, [Atomic Red Team T1003.001](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1003.001/T1003.001.yaml) and [T1003.002](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1003.002/T1003.002.yaml) (checked November 26, 2026): T1003.001 test 2 "Dump LSASS.exe Memory using comsvcs.dll" (command, cleanup, elevation required) and T1003.002 test 1 "Registry dump of SAM, creds, and secrets".
 - Microsoft Learn, [Configure added LSA protection](https://learn.microsoft.com/windows-server/security/credentials-protection-and-management/configuring-additional-lsa-protection): what it prevents, `RunAsPPL` values 1 and 2, WinInit event 12, the automatic-enablement criteria, audit mode, and switching it off.
+- Microsoft Learn, [Cached and Stored Credentials Technical Overview](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/hh994565(v=ws.11)) (read January 2, 2027): LSA secrets include the password of the computer's own domain account and the passwords of services.
 - Microsoft Learn, [Process security and access rights](https://learn.microsoft.com/windows/win32/procthread/process-security-and-access-rights): `PROCESS_VM_READ` (0x0010), `PROCESS_QUERY_INFORMATION` (0x0400), `PROCESS_QUERY_LIMITED_INFORMATION` (0x1000), `PROCESS_ALL_ACCESS`, and the rights a protected process refuses.
-- Microsoft Learn, [Sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon) (v15.22): Event ID 10 ProcessAccess and its logging volume, Event ID 1, Event ID 255, `-c` and `-accepteula`.
+- Microsoft Learn, [Sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon) (v15.22 in the lab; v15.31 came out December 15, 2026, so a fresh install prints newer numbers): Event ID 10 ProcessAccess and its logging volume, Event ID 1, Event ID 255, `-c` and `-accepteula`.
 - Microsoft Learn, [Credential Guard overview](https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/): what it protects, its requirement for virtualization-based security, supported editions, and that it doesn't protect the SAM.
 - Microsoft Learn, [Attack surface reduction rules reference](https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference): the rule that blocks credential stealing from LSASS (no ASR rules were configured on the lab VM).
 - Process access mask values in the worked examples come from the run's own Sysmon events.

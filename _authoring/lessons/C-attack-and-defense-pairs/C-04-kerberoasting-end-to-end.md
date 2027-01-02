@@ -310,6 +310,8 @@ Turning on failure auditing looked like the fix, so a second run on November 27,
 
 The Security log still held no 4769 for either request, and no failure event of any ID in the twenty minutes up to each read (the reads came 29 seconds to two minutes after the request). So on this domain controller the refusal was silent in the Security log with failure auditing on as well, and visible only on the wire.
 
+One limit of this page: the outputs after the disable step come from the first run, when `svc-legacy` was still enabled. That is why the failure here shows what removing the SPN does. In your own lab, switch the account on again before you test this, or a disabled account could be the reason.
+
 The control works for the next request, and it's silent. It does nothing about the ticket already taken: that one is worthless only because `svc-legacy` is disabled, and `svc-web`'s only once its password has changed. Don't promise anyone an alert on requests for removed SPNs until you have seen that event on your own domain controller.
 
 Now the careful attacker. They don't run a test that sweeps the whole directory; they ask for one ticket, for the one user service account that is left:
@@ -452,7 +454,7 @@ If it differs: if `svc-report` shows `AES-only`, check the number: 28 is `0x1C`,
 
 Purpose: reproduce the trail, the alert, the control and the gap on your own domain.
 
-Do: take powered-off snapshots of both VMs. Start the domain controller (it may shut itself down after an hour; see the warning in Before you start). As a domain administrator, create a test account with an SPN and the `0x24` exception; as an ordinary user on the workstation, run tests 3 and 5 and `klist`; on the domain controller, run `Get-TicketRequests` and `Find-Kerberoast`; disable the test account; remove the SPN and RC4, rerun test 5, request the removed SPN and one remaining SPN directly, and run the detection again. Delete the test account and restore both snapshots.
+Do: take powered-off snapshots of both VMs. Start the domain controller (it may shut itself down after an hour; see the warning in Before you start). As a domain administrator, create a test account with an SPN and the `0x24` exception; as an ordinary user on the workstation, run tests 3 and 5 and `klist`; on the domain controller, run `Get-TicketRequests` and `Find-Kerberoast`; disable the test account and check that its password no longer works; switch it on again, so that the next test shows what the SPN removal does; remove the SPN and RC4, rerun test 5, request the removed SPN and one remaining SPN directly, and run the detection again. Delete the test account and restore both snapshots.
 
 Expected: the same shape: one RC4 ticket among AES ones, one alert, a failed request after the control with no 4769 for it, and silence for the single AES request. Your times, addresses and the workstation's name will differ.
 

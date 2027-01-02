@@ -199,6 +199,13 @@ def kit_link_problems(rel, text, listed, root=None):
     return out
 
 
+# What a module's overview adds under its Mission: where the scope ends (MF-1409 and MF-2604, January 1, 2027).
+OVERVIEW_NOTES = {
+    'A': "The Mission builds mostly on Lessons A.2 and A.4, with a part of A.3 and A.5. Lesson A.6 isn't part of it. Read A.6 all the same if you use an AI tool at work: it says which data you may give one.",
+    'C': 'Each pair runs one attack, its trail, a detection and a control. Most pairs end with a short list of what comes next on a real network. The full response is taught in [Containment decisions](lesson:containment) and [Eradication and recovery](lesson:eradication), and Mission C asks you for it.',
+}
+
+
 class Build:
     def __init__(self, release=False):
         self.cur, self.lessons = L.load_map()
@@ -445,6 +452,9 @@ class Build:
         lines += ['', '## %s' % m['mission']['title'], '',
                   m['mission']['assignment'] + ' The Mission comes after the last lesson and uses only what the lessons taught.'
                   + (' Its required tasks need none of the optional lessons.' if extra else ''), '']
+        if m['number'] in OVERVIEW_NOTES:
+            # a partial release may lack the lesson: then only its title stands there
+            lines += [L.LESSON_LINK.sub(lambda mm: mm.group(0) if mm.group(2) in self.sources else mm.group(1), OVERVIEW_NOTES[m['number']]), '']
         if m['number'] in self.missions:
             lines += ['[Open %s](99_Mission.md)' % m['mission']['title'], '']
         else:
@@ -625,6 +635,10 @@ class Build:
                 'cases': self.cases,         # R-23: unguided cases; 'key' is sealed by caselib
                 'checkpoints': self.checkpoints,                   # Phase 5 step 3
                 'release': release_info()}                          # MF-261: shown in the footer, Progress & backup and exports
+        places = '_authoring/build/saved_places.json'   # not in the small test courses; test_14c fails when the real one is gone
+        moves = (json.loads(read_bytes(places)).get('moves') or []) if os.path.exists(os.path.join(ROOT, places)) else []
+        if moves:   # MF-48: where saved work has to go because a box, table, step, rubric line or lesson moved (app_places.js)
+            data['places'] = {'n': max(x['n'] for x in moves), 'moves': moves}
         return COURSE_JS_PREFIX + json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + ';\r\n'
 
     def generate(self):
@@ -698,7 +712,7 @@ class Build:
                     del docs[key]
                     removed_hand.append(key[:-5] + '.md')
         capstones, capstone_changes = [], []
-        for key in sorted(k for k in docs if k.startswith(tuple(r + '/' for r in HAND_ROOTS))):
+        for key in sorted(k for k in docs if k.startswith(tuple(r + '/' for r in HAND_ROOTS) + ('My_Work/',))):   # My_Work: only the pages that are docs already, never a learner's own file
             rel = key[:-5] + '.md'
             if not os.path.exists(q(rel)):
                 continue

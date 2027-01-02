@@ -417,15 +417,47 @@
       },
       {
         "type": "choice",
-        "prompt": "Why were I4, I7 and I8 in MISP but never in the feed?",
+        "prompt": "Why is the shared address I4 in the alert feed but not in the block feed?",
         "options": [
-          "MISP rejected them as duplicates of RSX-2026-087",
-          "They were tagged tlp:green",
-          "Their warning list hits removed them",
-          "Their IDS flag (to_ids) was off, following iocage.py"
+          "MISP drops shared addresses from block feeds by itself",
+          "The event was still a draft when the feed was asked",
+          "Its warning list hit removed it from one of the feeds",
+          "It has the to_ids flag but not the action:block tag"
         ],
         "answer": 3,
-        "explanation": "One is shared, one is stale and one is a partner's. They stay searchable, but nothing acts on them automatically."
+        "explanation": "The script iocage.py said ALERT ONLY. The flag carries the alert, the tag carries the block, so a firewall never gets the shared address."
+      }
+    ],
+    "Part 7: Check the new names and search the logs": [
+      {
+        "type": "choice",
+        "prompt": "The search has no hit for 203.0.113.131 (I7). What can you say?",
+        "options": [
+          "The attacker never used it against Northstar",
+          "It isn't in these two logs from a few hours",
+          "The address can be deleted from the indicator list",
+          "September's logs were searched and are clean"
+        ],
+        "answer": 1,
+        "explanation": "A miss speaks only for the days, the sources and the fields the log has."
+      },
+      {
+        "type": "choice",
+        "prompt": "Passive DNS shows that 198.51.100.61 held update.northstar-cdn.example in October, and nothing else is known. What is the decision?",
+        "options": [
+          "Block it, because an attacker's name pointed to it",
+          "Ignore it, because the name has moved since",
+          "Alert and search: others may use it too",
+          "Warn its owner first, because it is a partner's"
+        ],
+        "answer": 2,
+        "explanation": "No data on sharing isn't proof that the address belongs to the attacker alone."
+      },
+      {
+        "type": "self",
+        "prompt": "Write down the two sign-ins from I1 and your next step for each.",
+        "expected": "`mpatel` at 09:12:05 and `tgray` at 11:41:30 UTC on November 3, both successful, both from 203.0.113.77. Treat both accounts as stolen: save the evidence, reset the password, end the sessions, remove unknown sign-in factors, and tell the incident lead. Then look at what each session did, and check the computers that opened the lookalike page, named through the DHCP leases.",
+        "explanation": "A hit is the start of a check, not the end: an account, a time and a next step."
       }
     ]
   }

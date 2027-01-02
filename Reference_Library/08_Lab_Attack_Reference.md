@@ -223,6 +223,8 @@ Lessons C.11 to C.15 plant a weak permission on a lab domain object with `dsacls
 | C.14 | Link GPOs on the Domain Controllers OU; write the reader list of a gMSA | Changing the policy Tier 0 runs; reading a managed password |
 | C.15 | Write the resource-based delegation list of a server | Acting as other users on that server |
 
+On a real domain, don't remove a replication right before you know who uses it. Entra Connect's sync account (its name starts with `MSOL_`) needs both rights, and without them password changes stop reaching the cloud. Ask the owner first. An account that keeps the right belongs to Tier 0, and so does its server.
+
 ```powershell
 # Fix A: remove every entry SyncOps holds on the domain object (/R = revoke)
 dsacls $dom /R 'NSLAB\SyncOps' | Select-Object -Last 1
@@ -250,7 +252,7 @@ Taught in [Lesson 7.2: Windows identity: users, SIDs and tokens](../Lessons/07_W
 
 ## macOS
 
-The lab has no Mac, so the course reads the files a Mac uses instead of running macOS commands ([Lesson B.3](../Lessons/B_Specialist_environments/B-03_mobile-and-macos.md)). The points that matter to a tester and a defender: launchd starts the jobs described by property lists in /Library/LaunchAgents and each user's Library/LaunchAgents, with `ProgramArguments` naming what runs and `KeepAlive` keeping it running; Gatekeeper, notarization, SIP and TCC each enforce something different, and none of them stops a signed, notarized program from setting up persistence in a user's own Library. That is a configuration review, and the lesson does it with a linter:
+The lab has no Mac, so the course reads the files a Mac uses instead of running macOS commands ([Lesson B.3](../Lessons/B_Specialist_environments/B-03_mobile-and-macos.md)). The points that matter to a tester and a defender: launchd starts the jobs described by property lists in /Library/LaunchAgents and each user's Library/LaunchAgents, with `ProgramArguments` naming what runs, `RunAtLoad` starting it when it is loaded and `KeepAlive` keeping it running (a job with neither needs another trigger, such as a schedule or a watched path); Gatekeeper, notarization, SIP and TCC each enforce something different, and none of them stops a signed, notarized program from setting up persistence in a user's own Library. That is a configuration review, and the lesson does it with a linter:
 
 ```bash
 # Lint both launch agents and ColdView's Info.plist

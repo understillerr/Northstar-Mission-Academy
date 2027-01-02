@@ -17,7 +17,7 @@ for s in load('sources.json'):
 circular = sorted(i['id'] for i in load('report.json')['items']
                   if len(i['sources']) > 1 and len({origin[s] for s in i['sources']}) == 1)
 
-# 2. Indicators: lifetime first, then shared infrastructure, then block or alert.
+# 2. Indicators: lifetime first, then shared infrastructure (or no data on sharing), then block or alert.
 policy, pdns = load('policy.json'), load('passive-dns.json')
 as_of = date.fromisoformat(policy['as_of'])
 indicators = {}
@@ -25,6 +25,8 @@ for i in load('indicators.json'):
     age = (as_of - date.fromisoformat(i['last_seen'])).days
     if age > policy['lifetime_days'][i['type']]:
         indicators[i['id']] = 'retire'
+    elif i['type'] == 'ipv4' and i['value'] not in pdns:
+        indicators[i['id']] = 'alert'
     elif pdns.get(i['value'], {}).get('domains', 0) > policy['shared_domains_over']:
         indicators[i['id']] = 'alert'
     else:

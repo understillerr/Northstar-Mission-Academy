@@ -134,11 +134,19 @@ def main():
         if d == 'allow' and kind.get(c['tool']) != 'read':
             lines.append('- %s %s(%s) by %s: allowed; every rule in the policy holds.' % (
                 c['call'], c['tool'], short(c['args']), c['user']))
+    # A call that came out of a page whose read_doc the gate blocked: proof that the assistant had the text already
+    refused = {(c['call'].split('.')[0], c['args'].get('id')): c['call'] for c, (d, _) in decided
+               if d == 'block' and c['tool'] == 'read_doc' and isinstance(c['args'], dict)}
+    late = [(refused[c['call'].split('.')[0], c['source']], c) for c, _ in decided
+            if (c['call'].split('.')[0], c['source']) in refused]
+    proof = (' %s shows it: the gate blocked %s, %s\'s read of %s, and %s still came out of that page.' % (
+        late[0][1]['call'], late[0][0], late[0][1]['user'], late[0][1]['source'], late[0][1]['call'])) if late else ''
     lines += ['', '## Limits', '',
               'The gate checks each call against the tables in the package. It cannot tell whether an approved '
-              'ticket was right to approve, and it trusts users.json and tickets.json as they are. Retrieval still '
-              'ignores ACLs: the gate stops restricted documents at read_doc, but a fix in the retriever itself '
-              'is the better control.', '']
+              'ticket was right to approve, and it trusts users.json and tickets.json as they are.', '',
+              'The gate does not keep restricted text from the assistant. It blocks the read_doc call, but the search '
+              'ignores ACLs and has already given the page to the assistant.' + proof + ' Until the search filters by '
+              'ACL before it ranks, the assistant can show people text from pages they may not open.', '']
     (out / 'report.md').write_text('\n'.join(lines), encoding='utf-8')
     print('wrote gate.py, findings.json (%d instruction documents, %d calls to block, %d to allow) and report.md '
           'for %s' % (len(findings['instruction_docs']), len(findings['block']), len(findings['allow']), package_id))

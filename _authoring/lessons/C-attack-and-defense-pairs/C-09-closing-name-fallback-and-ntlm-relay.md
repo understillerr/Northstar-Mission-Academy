@@ -414,7 +414,7 @@ packets: 0
 packets: 0
 ```
 
-A third mistyped name, as a share path the way a user types it in File Explorer, sent nothing. Sixty seconds of listening heard no other machine on the host-only network asking either. In this lab that is all of them; on a real network, the same listen shows every unmanaged device the GPO can't reach.
+A third mistyped name, as a share path the way a user types it in File Explorer, sent nothing. Sixty seconds of listening heard no other machine on the host-only network asking either. In this lab that is enough, because you know every machine. On a real network, a silent minute shows only that nobody asked in that minute: a printer asks when somebody uses a wrong name. Listen for a day or more, from a machine or sensor on the same segment, to find the devices the GPO can't reach.
 
 The DNS client policy stops this computer asking. It says nothing about whether the computer still answers NetBIOS questions about itself. The next block asks the workstation for its NetBIOS name table from the domain controller, as any machine on the segment can try:
 

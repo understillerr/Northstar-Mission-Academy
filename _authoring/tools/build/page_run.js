@@ -9,6 +9,8 @@ exports.root = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 
 // App/Local/pc-readiness.js comes from the launcher's scan of this PC and is not in git. When it is there, the page
 // loads it. When it is not, the page gets the fixture in its place, and nothing is written into the App folder.
 class Loader extends ResourceLoader {
+  // jsdom puts a file together chunk by chunk, which takes about 8 seconds for the course data. Read in one piece it takes none.
+  _readFile(file) { const p = fs.promises.readFile(file); p.abort = () => {}; return p; }
   fetch(url, options) {
     const real = path.join(exports.root, 'App', 'Local', 'pc-readiness.js');
     if (/^file:.*\/App\/Local\/pc-readiness\.js$/.test(url) && !fs.existsSync(real)) return this._readFile(FIXTURE);

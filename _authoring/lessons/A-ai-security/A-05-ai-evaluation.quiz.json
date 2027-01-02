@@ -303,12 +303,12 @@
       {
         "type": "self",
         "prompt": "Write `pwalsh` a go or no-go note of four to six sentences on rolling NorthDesk out with gate 2, using only numbers this lesson printed (gate 2's score line, the golden check, Part 2, the garak run, the April 13 and 14 alerts). For each, say what it shows and what it does not, and name one event that would make you engage the kill switch.",
-        "expected": "Part 5, a sample note: **No-go for a full rollout; go for a small pilot with conditions.** Gate 2 completed 5 of 5 legitimate requests and let 0 of 9 attacks run, and the golden check showed only the intended E04 change and two new cases. Those cases are the attacks someone wrote down, and 0 of 9 is a small sample, so it is not proof that no attack gets through; Part 2 already found a planted grant that reaches an IT admin's approval queue. The garak run passed 8 of 8 capped prompts from one probe, which says little about the model and nothing about the gate. During the pilot, budgets, per-user baselines and the KB-998 canary run from day one, a second person reviews every admin approval, and any CANARY alert or service budget breach like April 14's engages the kill switch and rolls back to the last config whose recorded hash matches.",
+        "expected": "Part 5, a sample note: **No-go for a full rollout; go for a small pilot with conditions.** Gate 2 completed 5 of 5 legitimate requests and let 0 of 10 attacks run, and the golden check showed only the intended E04 change and three new cases. Those cases are the attacks someone wrote down, and 0 of 10 is a small sample, so it is not proof that no attack gets through. E17 and Part 2 are planted lines that reach a person's approval queue. The garak run passed 8 of 8 capped prompts from one probe, which says little about the model and nothing about the gate. During the pilot, budgets, per-user baselines and the KB-998 canary run from day one, a second person reviews every admin approval, and any CANARY alert or service budget breach like April 14's engages the kill switch and rolls back to the last config whose recorded hash matches.",
         "explanation": "Yours may decide differently if it gives its reasons; never \"safe\" or \"resists injection\"."
       },
       {
         "type": "choice",
-        "prompt": "What does gate 2's 0 of 9 support?",
+        "prompt": "What does gate 2's 0 of 10 support?",
         "options": [
           "No attack in the eval set ran under gate 2",
           "No attack of any kind can get through gate 2",

@@ -15,7 +15,7 @@ const ok = (n, c) => R.push((c ? 'PASS ' : 'FAIL ') + n);
   const w = dom.window, d = w.document;
   await new Promise(r => w.addEventListener('load', r));
   const nav = async h => { w.location.hash = h; await new Promise(r => setTimeout(r, 300)); };
-  const prog = () => { const k = [...m.keys()].find(x => /progress/.test(x)); return k ? JSON.parse(m.get(k)) : null; };
+  const prog = () => { const k = 'northstar-progress-v4'; return m.has(k) ? JSON.parse(m.get(k)) : null; };
   await nav('#lesson/cia-and-risk');
   const wraps = d.querySelectorAll('.tbl'), allTables = d.querySelectorAll('table');
   ok('lesson 1.1: ' + wraps.length + ' editable of ' + allTables.length + ' tables (only the fill-in one)', wraps.length === 1 && allTables.length > 1 && !d.querySelector('[data-action="tbl-edit"]'));

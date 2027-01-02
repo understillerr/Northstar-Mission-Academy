@@ -37,7 +37,7 @@
         "The monitor's report on the PLC's own port"
       ],
       "answer": 3,
-      "explanation": "The relay's log shows only what it refused; the PLC's own port shows what arrived.",
+      "explanation": "The relay's log shows only what it refused; the PLC's own port shows what arrived in this capture. That the direct path is closed needs its own test: an attempt that fails.",
       "lesson": "ot-ics"
     },
     {
@@ -89,7 +89,7 @@
         "Whichever sector the system owner names as primary"
       ],
       "answer": 1,
-      "explanation": "Each parameter comes from whichever sector is strictest for it.",
+      "explanation": "Each parameter comes from whichever sector is strictest for it. If one rule says keep and another says delete, that is a conflict for legal, not for the matrix.",
       "lesson": "mobile-and-macos"
     },
     {
@@ -215,7 +215,7 @@
       "options": [
         "Replay last week's capture a second time and compare the two outputs",
         "Check that Suricata's exit code was 0 after the replay of that capture",
-        "Count the packets in the capture and compare them with the switch's count",
+        "Count the packets in the capture and compare that with the number the switch counted on the mirror port",
         "Replay known writes through the same configuration: in a short, an already open and a long connection"
       ],
       "answer": 3,
