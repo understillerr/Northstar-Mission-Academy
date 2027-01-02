@@ -26,7 +26,7 @@ Some tracks leave out a Mission that proves an ability. Each ability says so, an
 | Judge a risk and say what to do | [Mission 27](27_Governance_risk_and_compliance/99_Mission.md), tasks 2 to 8 |
 | Automate a repeated job | [Mission 8](08_Scripting_automation_and_version_control/99_Mission.md), tasks 3 to 9 |
 
-Capstones 1 to 6 are not named as proof, because each one packs work from finished lessons and Missions and asks for no new work.
+Portfolio packages are not named as proof, because each one collects finished lessons and Missions and asks for little or no new work.
 
 ## Work tickets and hand them over
 

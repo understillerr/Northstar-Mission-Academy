@@ -395,8 +395,8 @@ ok('pc report rejects junk', App.validPcReport({ schema: 2 }, C.lab.tools) === n
     ok('R17 a Mission of a module set aside is passed over', App.nextStep(idx, aside(d0, '0')).main[0] === 'lesson/' + m1.lessons[0].slug && !App.nextStep(idx, aside(d0, '0')).also);
     const five = idx.byModule['5'], opt = five.lessons.map(l => idx.bySlug[l.slug]).filter(l => l.optional), need = five.lessons.map(l => idx.bySlug[l.slug]).filter(l => !l.optional), before = idx.modules.slice(0, 5).reduce((q, m) => handIn(readAll(q, m.lessons), m.number), App.setTestScore(E, '5', 80, T('20'))), o5 = App.nextStep(idx, readAll(before, need));
     ok('R17 an unread optional lesson does not hold up the Mission, and is named', opt.length === 1 && o5.main[0] === 'mission/5' && o5.optional.map(l => l.slug).join() === opt[0].slug && at(readAll(before, need), 'home').indexOf('Optional and still unread: <a href="#lesson/' + opt[0].slug + '"') > 0);
-    const end = idx.modules.reduce((q, m) => handIn(readAll(q, m.lessons), m.number), E), six = [1, 2, 3, 4, 5, 6].reduce((q, c) => ready(q, 'c' + c), end);
-    ok('R17 after the last Mission come the portfolio and the capstones, Capstone 7 with the release ZIP named', App.nextStep(idx, end).main[0] === 'portfolio' && /Capstone 1/.test(App.nextStep(idx, end).also[1]) && /^The Northstar range: (?!The Northstar range)/.test(App.nextStep(idx, six).also[1]) && /only from the release ZIP/.test(at(six, 'home')) && App.nextStep(idx, ready(six, 'c7')).kind === 'done');
+    const end = idx.modules.reduce((q, m) => handIn(readAll(q, m.lessons), m.number), E), rest = idx.capstones.filter(c => !c.pack && c.cap !== 7), six = rest.reduce((q, c) => ready(q, c.number), end);
+    ok('R17 after the last Mission come the portfolio and the capstones, Capstone 7 with the release ZIP named', App.nextStep(idx, end).main[0] === 'portfolio' && /^Capstone 2: /.test(App.nextStep(idx, end).also[1]) && rest.map(c => c.cap).join() === '2,8,9' && /^The Northstar range: (?!The Northstar range)/.test(App.nextStep(idx, six).also[1]) && /only from the release ZIP/.test(at(six, 'home')) && App.nextStep(idx, ready(six, 'c7')).kind === 'done');
   }
   // after the second reader: a project set aside is not "marked ready"; Module 0 by a name that reads in a sentence; the seed box
   // R-23: unguided cases. The key is sealed in the data, it is on the page only after every box has an answer, and a case never scores.
@@ -1034,18 +1034,27 @@ const wuM = idx.byModule['3'] && idx.byModule['3'].mission.doc ? idx.byModule['3
       /id="wu-preview"/.test(wv.html) && /data-action="wu-addfiles"/.test(wv.html) && wv.html.indexOf('href="#doc/') >= 0) editors++;
     const md = App.writeupMarkdown(idx, E, c);
     if (wuHasFive(c)) five++;
-    if (/course capstone, FAKE data/.test(md.split('\n')[0]) && md.indexOf('northstar-export:') > 0 && md.indexOf('\u2014') < 0 && wv.html.indexOf('\u2014') < 0) fake++;
+    if (md.split('\n')[0].indexOf('(course ' + (c.pack ? 'portfolio package' : 'capstone') + ', FAKE data)') > 0 && md.indexOf('northstar-export:') > 0 && md.indexOf('\u2014') < 0 && wv.html.indexOf('\u2014') < 0) fake++;
     const n = (c.parts.length || c.sections.length);
     if (n >= 2 && App.writeupFields(idx, c)[2].fields.length === n) steps++;
   }
   ok('WC every capstone page has a publish card that opens its write-up', cards === caps.length);
   ok('WC every capstone write-up renders its editor, preview, Add files and a link back', editors === caps.length);
   ok('WC every capstone README has the five portfolio-check sections', five === caps.length);
-  ok('WC every capstone README title says course capstone, FAKE data, carries the export mark, no em dash', fake === caps.length);
+  ok('WC every capstone README title says course capstone or course portfolio package, FAKE data, carries the export mark, no em dash', fake === caps.length);
   ok('WC every capstone gives its parts or report sections as steps', steps === caps.length);
   ok('WC capstones built on Missions go in the Mission folder their brief names', byNum[1].folder === 'module-11' && byNum[1].file === 'CAPSTONE.md' &&
     byNum[3].folder === 'module-15' && byNum[4].folder === 'module-16' && byNum[5].folder === 'module-23' && byNum[6].folder === 'module-21' &&
     byNum[2].folder === 'capstone-02' && byNum[2].file === 'README.md' && byNum[7].folder === 'capstone-07' && byNum[7].sections.length === 7);
+  // MF-8 (January 2, 2027): a page that collects finished work is a package, and a page called capstone never says that it is no new work.
+  ok('WC packages and capstones are told apart by title and text', [1, 3, 4, 5, 6].every(n => byNum[n].pack && /^Portfolio package \d$/.test(byNum[n].label) && byNum[n].brief) &&
+    caps.every(c => c.pack === /not new work/.test(A.docs[c.doc].text)) && [2, 7, 8, 9].every(n => !byNum[n].pack));
+  const pageOf = App.renderRoute(mk(E), '#portfolio').html, split = pageOf.indexOf('<h2>Portfolio packages');
+  ok('WC the Portfolio page lists capstones first and packages apart', split > pageOf.indexOf('<h2>Capstones: ') && caps.every(c => (pageOf.indexOf('href="#writeup/' + c.number + '"') > split) === c.pack));
+  // the starting texts of Release 13 must stay word for word: a stored one counts as untouched
+  ok('WC the old starting texts are kept after the new names', App.oldStartingText(idx, byNum[1], 'summary').indexOf('A capstone project from my cybersecurity training: Mission 10\'s leaver offboarding') === 0 &&
+    App.oldStartingText(idx, byNum[1], 'reproduce').indexOf('The project comes from Capstone 1 of the course, which packages ') === 0 &&
+    App.oldStartingText(idx, byNum[2], 'summary').indexOf('training: the capture I recorded in Lesson 4.6, Try it, Part C, and the two detection tools I ran on that same file') > 0);
   ok('WC rubric lines become self-score boxes', byNum[1].rubric.length === 5 && byNum[1].rubric.reduce((s, r) => s + r.points, 0) === 100 &&
     App.writeupKeys(idx, byNum[1]).indexOf('rubric4') >= 0 && App.writeupKeys(idx, byNum[1]).indexOf('wrong') < 0);
   const c1 = byNum[1], n = c1.number, m11 = idx.byModule['11'];
@@ -1068,9 +1077,9 @@ const wuM = idx.byModule['3'] && idx.byModule['3'].mission.doc ? idx.byModule['3
     App.writeupMarkdown(idx, p, m11).indexOf('see [CAPSTONE.md](CAPSTONE.md).\n') > 0 &&
     App.writeupMarkdown(idx, E, m11).indexOf('CAPSTONE.md') < 0);
   const front = App.portfolioMarkdown(idx, p);
-  ok('WC front page lists ready capstones apart from labs', front.indexOf('## Capstone projects') > 0 && front.indexOf('](module-11/CAPSTONE.md)') > 0 && front.indexOf('## Lab write-ups') < 0 &&
+  ok('WC front page lists ready capstones apart from labs', front.indexOf('## Portfolio packages') > 0 && front.indexOf('## Capstone projects') < 0 && front.indexOf('](module-11/CAPSTONE.md)') > 0 && front.indexOf('## Lab write-ups') < 0 &&
     App.readyWriteups(idx, p).length === 1);
-  ok('WC titles and the Portfolio page', App.titleFor(idx, App.parseRoute(idx, '#writeup/' + n)) === 'Capstone 1 write-up' &&
+  ok('WC titles and the Portfolio page', App.titleFor(idx, App.parseRoute(idx, '#writeup/' + n)) === 'Portfolio package 1 write-up' &&
     caps.every(c => App.renderRoute(mk(p), '#portfolio').html.indexOf('href="#writeup/' + c.number + '"') >= 0));
   const p2 = App.setWriteupField(p, n, 'learned', 'I used password = Winter2026! here'), f2 = App.exportFindings(idx, p2);
   const p3 = App.fixWriteupFinding(idx, p2, App.wuSubject(idx, f2[0] && f2[0].module), f2[0] && f2[0].key, f2[0] && f2[0].match, f2[0] && f2[0].fix);

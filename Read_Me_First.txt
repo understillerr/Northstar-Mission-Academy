@@ -35,7 +35,7 @@ Menu: Learn (Roadmap, Role tracks, Exam maps), Practice (Cases, Flashcards, PC &
 Display (top right): dark, light or sepia theme and four text sizes, kept with your progress. On a phone the page links sit behind the Menu button.
 Lesson pages: each section is its own card. Key terms are highlighted where the lesson first uses them (hover for the definition). Common mistakes and Try it are marked. Check your answers stays hidden until you open it. Mark a lesson as read at the bottom.
 Mission pages: the Mission brief, with the hand-in section marked.
-Portfolio: the capstone projects and every module's Mission hand-in.
+Portfolio: the capstones (new work), the portfolio packages (finished work) and every module's Mission hand-in.
 Library: the lab toolkit and the reference library.
 Cases: short problems without steps. You decide what happened, write your answer, and then a key opens beside it.
 Glossary and Flashcards: every key term from every lesson, with the lesson that teaches it. Flashcards open on the module you are studying.
@@ -50,7 +50,7 @@ WHEN YOU ARE STUCK
 Reference_Library/10_When_you_are_stuck.md (Library in the app) says what to try first, how to ask other people without giving away answers or private data, where public groups meet, and how to find someone to read your work. Nobody can promise you an answer.
 
 FOLDERS
-Capstones: portfolio projects
+Capstones: capstones and portfolio packages
 Lab_Toolkit: lab files and kits the lessons and Missions use
 Reference_Library: lab setup guides, sources and reference pages
 My_Work: your saved work, one hand-in folder per module, progress.json, and templates
