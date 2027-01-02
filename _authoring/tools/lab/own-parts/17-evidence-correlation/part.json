@@ -1,0 +1,21 @@
+{
+ "module": "17",
+ "lesson": "evidence-correlation",
+ "part": "Part 6: Write it from blank: a timeline that says what it can't place.",
+ "workdir": "~/m17own",
+ "answer": "place.py",
+ "check": "python3 check-place.py",
+ "wrong": [
+  "wrong-correction-added.py",
+  "wrong-damaged-clocks-are-none.py",
+  "wrong-missing-records-crash.py",
+  "wrong-no-measurement-is-zero.py",
+  "wrong-no-offset-is-utc.py",
+  "wrong-one-uncertainty-only.py",
+  "wrong-same-second-is-sure.py",
+  "wrong-second-argument-accepted.py",
+  "wrong-sorted-before-correction.py",
+  "wrong-sorted-by-time-only.py"
+ ],
+ "needs": []
+}

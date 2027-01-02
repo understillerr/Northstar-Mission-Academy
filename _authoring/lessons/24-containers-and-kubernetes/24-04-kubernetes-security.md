@@ -8,7 +8,7 @@ concepts:
   - Network and admission policy
   - Secrets, images and provenance
   - Auditing, runtime visibility and upgrades
-minutes: 150
+minutes: 195
 status: reviewed
 verified: 2026-11-07
 ---
@@ -59,6 +59,7 @@ You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading
 - Check a Pod template against the Pod Security Standards and explain enforce and warn modes.
 - Explain why a Kubernetes Secret is not encrypted by base64, and admit only signed images pinned by digest.
 - Read Kubernetes audit events for suspicious access and check a cluster's versions against the support and skew policy.
+- Write a small program that reviews NetworkPolicy manifests against given rules.
 
 ## Network and admission policy
 
@@ -537,7 +538,7 @@ Many real releases skip long-lived keys altogether. In keyless signing the signe
 
 ### The problem
 
-If 24.3's stolen-token attack had happened, how would anyone know? And the cluster portal-export is joining: is it still a version that gets security fixes?
+If 24.3's stolen-token attack had happened, how would anyone know? And the cluster portal-export is joining: is it still a version that gets security fixes? Both questions are already pressing. A copy of portal-export has been running on the shared cluster since December 15, before Pat approved anything, as the log below shows.
 
 ### Kubernetes audit logs
 
@@ -545,7 +546,7 @@ A **Kubernetes audit log** is the API server's chronological record of the reque
 
 ### Worked example: read the audit events
 
-`audit.jsonl` holds six hand-written events in that format, a short night on the shared cluster. This night and the one in Try it are practice records. They play out 24.3's attack so you can follow it in a log. They aren't part of the November portal case, and nobody at Northstar found them in December.
+`audit.jsonl` holds six hand-written events in that format, a short night on the shared cluster. This night and the one in Try it are practice records. They play out 24.3's attack so you can follow it in a log. They aren't part of the November portal case, and nobody at Northstar found them in December. Only the first event belongs to the course's own story: Joe did start a copy of portal-export on December 15, and Mission 24 comes back to it. The sample in the next example that names `jdoe-debug` belongs to it too.
 
 `auditq.py` prints one line per event and flags requests worth a second look, whatever the answer was:
 
@@ -620,7 +621,7 @@ python3 auditq.py audit.jsonl
 2026-12-16T09:12:30Z system:anonymous                           list   research/secrets           403 203.0.113.77  SECRET UNAUTHENTICATED
 ```
 
-Joe's deployment and Dana's config read are normal. The deployment is flagged because anyone who creates a workload can mount a Secret into it, so you want to know who did and whether it was planned. The anonymous `/version` request from 203.0.113.77, the address from the November portal incident, succeeded: a default role lets unauthenticated clients read the version, which is what Shadowserver measured. By itself it is not a breach, but it shows the API server is reachable from that address. The two lines at 02:31 are what 24.3's attack would look like from the API server's side: portal-export's service account, from a Pod address, listing and then reading secrets in the research namespace, and succeeding. A detection rule for "service account reads secrets outside its namespace" catches it in minutes. At 09:12 the same outside address came back as `system:anonymous` and tried to list the secrets in `research`; authorization refused it with 403. That is why `auditq.py` flags anonymous requests by their group, not by a 401: one probe succeeded and one was refused, and a rule that looked only for 401 would have missed both.
+Only Dana's config read is normal. Joe started a copy of portal-export on the shared cluster on December 15 without Pat's approval. His Role let him, because it allows deployments in `portal`, but a right to do something isn't an approval. So the early copy is a finding of its own: ask Joe who agreed to it, and ask Pat to have it stopped or to accept it with an end date. Pod Security Admission can't catch this, because it checks settings, not approvals. The audit log can, if somebody compares it with the list of approved changes. `auditq.py` flags every new workload for one more reason: anyone who creates one can mount a Secret into it. The anonymous `/version` request from 203.0.113.77, the address from the November portal incident, succeeded: a default role lets unauthenticated clients read the version, which is what Shadowserver measured. By itself it is not a breach, but it shows the API server is reachable from that address. The two lines at 02:31 are what 24.3's attack would look like from the API server's side: portal-export's service account, from a Pod address, listing and then reading secrets in the research namespace, and succeeding. A detection rule for "service account reads secrets outside its namespace" catches it in minutes. At 09:12 the same outside address came back as `system:anonymous` and tried to list the secrets in `research`; authorization refused it with 403. That is why `auditq.py` flags anonymous requests by their group, not by a 401: one probe succeeded and one was refused, and a rule that looked only for 401 would have missed both.
 
 ### What to do with this finding
 
@@ -640,7 +641,7 @@ Then work in this order:
 
 ### Worked example: the other flags
 
-Step 5 asks for the events that `audit.jsonl` doesn't have. `audit-flags.jsonl` holds one made-up sample for each. They are separate samples, not a story.
+Step 5 asks for the events that `audit.jsonl` doesn't have. `audit-flags.jsonl` holds one made-up sample for each. Read the first four together: they come from one account, one address and one morning. The fifth stands alone.
 
 **Linux**
 
@@ -653,10 +654,10 @@ export LC_ALL=C
 cd ~/m24lab/policy
 # Write audit-flags.jsonl: one FAKE sample event for each remaining flag
 cat > audit-flags.jsonl <<'EOF'
-{"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"FAKE-0201","stage":"ResponseComplete","requestURI":"/api/v1/namespaces/portal/pods","verb":"create","user":{"username":"jdoe","groups":["system:authenticated"]},"sourceIPs":["10.20.0.15"],"objectRef":{"resource":"pods","namespace":"portal","name":"export-shell","apiVersion":"v1"},"responseStatus":{"code":201},"stageTimestamp":"2026-12-10T10:00:00Z"}
-{"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"FAKE-0202","stage":"ResponseComplete","requestURI":"/api/v1/namespaces/portal/pods/export-shell/exec?command=sh","verb":"create","user":{"username":"jdoe","groups":["system:authenticated"]},"sourceIPs":["10.20.0.15"],"objectRef":{"resource":"pods","namespace":"portal","name":"export-shell","apiVersion":"v1","subresource":"exec"},"responseStatus":{"code":101},"stageTimestamp":"2026-12-10T10:01:00Z"}
-{"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"FAKE-0203","stage":"ResponseComplete","requestURI":"/api/v1/namespaces/portal/serviceaccounts/portal-export/token","verb":"create","user":{"username":"jdoe","groups":["system:authenticated"]},"sourceIPs":["10.20.0.15"],"objectRef":{"resource":"serviceaccounts","namespace":"portal","name":"portal-export","apiVersion":"v1","subresource":"token"},"responseStatus":{"code":201},"stageTimestamp":"2026-12-10T10:02:00Z"}
-{"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"FAKE-0204","stage":"ResponseComplete","requestURI":"/apis/rbac.authorization.k8s.io/v1/clusterrolebindings","verb":"create","user":{"username":"jdoe","groups":["system:authenticated"]},"sourceIPs":["10.20.0.15"],"objectRef":{"resource":"clusterrolebindings","name":"jdoe-debug","apiGroup":"rbac.authorization.k8s.io","apiVersion":"v1"},"responseStatus":{"code":201},"stageTimestamp":"2026-12-10T10:03:00Z"}
+{"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"FAKE-0201","stage":"ResponseComplete","requestURI":"/api/v1/namespaces/portal/pods","verb":"create","user":{"username":"platform-admin","groups":["platform-admins","system:authenticated"]},"sourceIPs":["10.20.0.15"],"objectRef":{"resource":"pods","namespace":"portal","name":"export-shell","apiVersion":"v1"},"responseStatus":{"code":201},"stageTimestamp":"2026-12-10T10:00:00Z"}
+{"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"FAKE-0202","stage":"ResponseComplete","requestURI":"/api/v1/namespaces/portal/pods/export-shell/exec?command=sh","verb":"create","user":{"username":"platform-admin","groups":["platform-admins","system:authenticated"]},"sourceIPs":["10.20.0.15"],"objectRef":{"resource":"pods","namespace":"portal","name":"export-shell","apiVersion":"v1","subresource":"exec"},"responseStatus":{"code":101},"stageTimestamp":"2026-12-10T10:01:00Z"}
+{"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"FAKE-0203","stage":"ResponseComplete","requestURI":"/api/v1/namespaces/portal/serviceaccounts/portal-export/token","verb":"create","user":{"username":"platform-admin","groups":["platform-admins","system:authenticated"]},"sourceIPs":["10.20.0.15"],"objectRef":{"resource":"serviceaccounts","namespace":"portal","name":"portal-export","apiVersion":"v1","subresource":"token"},"responseStatus":{"code":201},"stageTimestamp":"2026-12-10T10:02:00Z"}
+{"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"FAKE-0204","stage":"ResponseComplete","requestURI":"/apis/rbac.authorization.k8s.io/v1/clusterrolebindings","verb":"create","user":{"username":"platform-admin","groups":["platform-admins","system:authenticated"]},"sourceIPs":["10.20.0.15"],"objectRef":{"resource":"clusterrolebindings","name":"jdoe-debug","apiGroup":"rbac.authorization.k8s.io","apiVersion":"v1"},"responseStatus":{"code":201},"stageTimestamp":"2026-12-10T10:03:00Z"}
 {"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"FAKE-0205","stage":"ResponseComplete","requestURI":"/api/v1/secrets","verb":"list","user":{"username":"system:serviceaccount:portal:portal-export","groups":["system:serviceaccounts","system:serviceaccounts:portal","system:authenticated"]},"sourceIPs":["10.244.1.17"],"objectRef":{"resource":"secrets","apiVersion":"v1"},"responseStatus":{"code":200},"stageTimestamp":"2026-12-10T10:04:00Z"}
 EOF
 # Read and flag them
@@ -668,15 +669,19 @@ python3 auditq.py audit-empty.jsonl || true
 )
 ```
 ```text
-2026-12-10T10:00:00Z jdoe                                       create portal/export-shell        201 10.20.0.15    WORKLOAD
-2026-12-10T10:01:00Z jdoe                                       create portal/export-shell/exec   101 10.20.0.15    EXEC
-2026-12-10T10:02:00Z jdoe                                       create portal/portal-export/token 201 10.20.0.15    TOKEN
-2026-12-10T10:03:00Z jdoe                                       create /apis/rbac.authorization.k8s.io/v1/clusterrolebindings 201 10.20.0.15    BINDING
+2026-12-10T10:00:00Z platform-admin                             create portal/export-shell        201 10.20.0.15    WORKLOAD
+2026-12-10T10:01:00Z platform-admin                             create portal/export-shell/exec   101 10.20.0.15    EXEC
+2026-12-10T10:02:00Z platform-admin                             create portal/portal-export/token 201 10.20.0.15    TOKEN
+2026-12-10T10:03:00Z platform-admin                             create /apis/rbac.authorization.k8s.io/v1/clusterrolebindings 201 10.20.0.15    BINDING
 2026-12-10T10:04:00Z system:serviceaccount:portal:portal-export list   /api/v1/secrets            200 10.244.1.17   SECRET ALL-NAMESPACES
 audit-empty.jsonl: no events read, so this says nothing about the cluster
 ```
 
 The last event is the worst. One request without a namespace returned every Secret in the cluster, values included, so every one of those passwords needs replacing. The others are ways to get there or to stay: a new Pod that can mount a Secret, a command inside a Pod, a token that works outside it, and a binding that grants the rights. Administrators do all four for good reasons, so ask who, and whether it was planned.
+
+Here "who" has no good answer. The binding in the sample has the name from 24.3, `jdoe-debug`, and the log says that `platform-admin` made it, like the Pod, the shell and the token before it. Several administrators share that account. It was used from 10.20.0.15, the address from which `jdoe` created the Deployment in the first log. 24.3's RBAC file doesn't settle it: for `create clusterrolebindings`, `rbac.py` answers `no` for `jdoe`, and `no` for `platform-admin` too, although the log shows that this account did it. So the file doesn't show every right in the cluster, and the model also ignores the groups a user belongs to and Kubernetes' default ClusterRoles. What names the account is the log. So far nobody is accused: a name such as `jdoe-debug` proves nothing, and an address shows a computer, not a person. Ask Joe, and ask the administrators who share the account, who used it that morning.
+
+The binding is the smaller half of this finding. If you only delete it, whoever can use `platform-admin` can make it again tomorrow. So the fix covers that access too: replace the shared credential, give each administrator a named account of their own, and tell Pat that a shared account with these rights was in use.
 
 The empty file matters too. No events can mean a quiet night, or that auditing is off. The script says so and ends with an error, so nobody reads silence as good news.
 
@@ -763,7 +768,7 @@ The API server runs a supported version, but it enters maintenance mode in Decem
 
 ## Try it
 
-This exercise takes about 75 minutes in six parts. Work in `~/m24lab/policy`, the folder the worked examples filled. The parts reuse `cluster.yaml`, `netpol-research.yaml`, `netpol.py`, `pss.py`, `ns-portal.yaml`, `sign.py`, `trusted.json`, `auditq.py` and `skew.py`. If a block stops with `No such file or directory`, run the worked examples' blocks again in order (the cosign block is optional); they rewrite their own files and are safe to repeat. Part 6 also needs `audit-night2.jsonl` from Part 4 and `~/sigma-venv` (Before you start). Each Try it block writes its own new file with `>`, so running a part twice gives the same result.
+Parts 1 to 6 take about 75 minutes, and Part 7, where you write a program yourself, about 45 more. Parts 1 to 6 work in `~/m24lab/policy`, the folder the worked examples filled; Part 7 has a folder of its own. Parts 1 to 6 reuse `cluster.yaml`, `netpol-research.yaml`, `netpol.py`, `pss.py`, `ns-portal.yaml`, `sign.py`, `trusted.json`, `auditq.py` and `skew.py`. If a block stops with `No such file or directory`, run the worked examples' blocks again in order (the cosign block is optional); they rewrite their own files and are safe to repeat. Part 6 also needs `audit-night2.jsonl` from Part 4 and `~/sigma-venv` (Before you start). Each Try it block writes its own new file with `>`, so running a part twice gives the same result.
 
 **Part 1: Open one path through default deny**
 
@@ -958,7 +963,7 @@ kubelet node-c  1.35.10 1 minor(s) behind: skew ok; end of life 2027-02-28, main
 kubectl 1.36.6: skew ok
 ```
 
-Expected: one line for the API server, one per kubelet and one for `kubectl`. Find the line that does not say `skew ok`: node-a's line reads `-1 minor(s) behind: OUTSIDE SKEW POLICY`. `skew.py` counts how many minors a kubelet is behind the API server, so -1 means one minor ahead of it.
+Expected: one line for the API server, one per kubelet and one for `kubectl`. The lines of node-b, node-c and `kubectl` say `skew ok`. Node-a's line reads `-1 minor(s) behind: OUTSIDE SKEW POLICY`. `skew.py` counts how many minors a kubelet is behind the API server, so -1 means one minor ahead of it. Find the line in the output that decides the plan before you write your three sentences.
 
 If it differs: `No such file or directory` for `skew.py` means you need the version worked example's block first. `skew.py` reads only the minor version, so a patch number you change does not change a verdict.
 
@@ -1126,6 +1131,248 @@ Expected: for each version, `Parsing Sigma rules`, the converted query and ten g
 
 If it differs: `Command 'sigma' not found` (Ubuntu's message in an interactive terminal, which may offer a package named sigma-align, an unrelated program: do not install it) or `sigma: command not found` means `~/sigma-venv` is missing: build it (Before you start) or read the captured output. `No such file or directory` for `audit-night2.jsonl` means you need Part 4's block first, and for `audit.jsonl` the audit worked example's. `no such column` means the rule names a field that no sample event has; check its spelling. `expected one SELECT line` means the conversion failed; read the error printed above it.
 
+**Part 7: Write it from blank: a reviewer for network policies**
+
+Purpose: before a team joins the shared cluster, somebody reads its manifests. A small program reads them the same way every time. It is the first step to Mission 24: there too, your program reads a package of manifests and prints one JSON object with its findings, but for twelve other rules.
+
+Do: The rules are those of the write-it-from-blank parts in Module 8. Start from an empty file and type the code yourself. You may look at this lesson's programs and at Python's own help; don't paste from them, and don't ask an AI assistant to write it, because the point is to find out what you can produce alone. You need Python 3 and PyYAML, which this lesson already uses, and no cluster. Plan 45 minutes, then compare with "Check your answers".
+
+Write `review_net.py` in `~/m24own`. It is started as `python3 review_net.py FILE`. FILE holds several YAML documents, as `cluster-net.yaml` below does. The program looks at three kinds of object, `Namespace`, `Deployment` and `NetworkPolicy`, and skips every other kind and every empty document. They can stand in any order, and a policy may belong to a namespace that has no `Namespace` object in the file. Check such a policy all the same. It reports what breaks a rule:
+
+| Rule | What breaks it | `object` | `path` |
+|---|---|---|---|
+| `no-default-deny` | A `Namespace` object has no default-deny policy for ingress. That is a policy in this namespace with an empty `podSelector`, with `Ingress` among its `policyTypes`, and without ingress rules: `ingress` is missing or an empty list | `Namespace/portal` | `metadata.name` |
+| `selects-nothing` | A policy's `podSelector` names labels, and no Deployment in the policy's namespace has all of them in its Pod template. Often that is a typing error, and the Pods it was meant for stay open | `NetworkPolicy/portal/web-in` | `spec.podSelector` |
+| `no-ports` | An ingress rule has no `ports`, or an empty list. It opens every port | `NetworkPolicy/portal/web-in` | `spec.ingress[0]` |
+| `split-peer` | The `from` list of one ingress rule has a peer with only a `namespaceSelector` and another peer with only a `podSelector`. Each of them lets Pods in by itself, and often one peer with both was meant | `NetworkPolicy/portal/web-in` | `spec.ingress[0]` |
+
+More about the input:
+
+- If a policy has no `policyTypes`, `Ingress` counts as set.
+- Selectors here use `matchLabels` only. A selector with empty `matchLabels` is an empty selector, and an empty selector selects every Pod.
+- The number in `spec.ingress[0]` is the place of the rule in the list, counted from 0.
+
+The output is one JSON object and nothing else: `{"findings": [{"object": "Namespace/portal", "path": "metadata.name", "rule": "no-default-deny"}]}`. Sort the findings by object, then path, then rule. With no findings the list is empty. The exit status is 0. If the file can't be read or isn't YAML, print a message of your own to standard error, nothing to standard output, and exit with status 2.
+
+This block writes the sample and the checker. Read the sample first and mark by hand what your program should find. Then read `CASES` in the checker: each line there is one namespace with its policies and the findings they must give.
+
+**Linux**
+
+```bash
+# Make a folder for your own work and move into it
+mkdir -p ~/m24own && cd ~/m24own
+# Write cluster-net.yaml: two made-up namespaces, two workloads and three policies
+cat > cluster-net.yaml <<'EOF'
+# FAKE namespaces, workloads and network policies (teaching data)
+kind: Namespace
+metadata: {name: portal}
+---
+kind: Namespace
+metadata: {name: research}
+---
+kind: Deployment
+metadata: {namespace: portal, name: portal-web}
+spec: {template: {metadata: {labels: {app: portal-web, tier: front}}}}
+---
+kind: Deployment
+metadata: {namespace: research, name: research-db}
+spec: {template: {metadata: {labels: {app: research-db}}}}
+---
+kind: NetworkPolicy
+metadata: {namespace: research, name: default-deny}
+spec: {podSelector: {}, policyTypes: [Ingress]}
+---
+kind: NetworkPolicy
+metadata: {namespace: research, name: db-from-backup}
+spec:
+  podSelector: {matchLabels: {app: research-db}}
+  policyTypes: [Ingress]
+  ingress:
+  - from: [{podSelector: {matchLabels: {app: research-api}}}]
+    ports: [{port: 5432}]
+  - from:
+    - namespaceSelector: {matchLabels: {team: platform}}
+    - podSelector: {matchLabels: {app: backup}}
+    ports: [{port: 5432}]
+---
+kind: NetworkPolicy
+metadata: {namespace: portal, name: web-in}
+spec:
+  podSelector: {matchLabels: {app: portal-wbe}}
+  ingress:
+  - from: [{namespaceSelector: {matchLabels: {team: edge}}}]
+EOF
+# Write check_review.py: the checker
+cat > check_review.py <<'PY'
+"""check_review.py: judges review_net.py (Lesson 24.4, Part 7). Every object is made up."""
+import json, os, random, subprocess, sys, tempfile
+import yaml
+
+ANSWER = 'review_net.py'
+PORTS, WEB = [{'port': 8443}], {'matchLabels': {'app': 'web'}}
+NS, POD = {'namespaceSelector': {'matchLabels': {'team': 'edge'}}}, {'podSelector': {'matchLabels': {'app': 'api'}}}
+
+
+def policy(selector=WEB, types=('Ingress',), **rules):
+    """The spec of one NetworkPolicy. types=None leaves policyTypes out."""
+    return dict({'podSelector': selector}, **({'policyTypes': list(types)} if types else {}), **rules)
+
+
+def rule(*peers, ports=PORTS):
+    return dict({'from': list(peers)}, **({'ports': ports} if ports else {}))
+
+
+DENY, GOOD = policy({}), policy(ingress=[rule(POD)])
+NO_DENY = ('NAMESPACE', 'metadata.name', 'no-default-deny')
+# Every test is one namespace: its policies, and the findings they must give. P1 is the first policy, P2 the second.
+CASES = {
+    'a namespace that breaks no rule': [
+        ([DENY, GOOD], []), ([GOOD, DENY], []),
+        ([DENY, policy({'matchLabels': {'app': 'jobs', 'tier': 'back'}}, ingress=[rule(POD)])], [])],
+    'a namespace without a policy': [([], [NO_DENY])],
+    'policies, but no default deny among them': [
+        ([GOOD], [NO_DENY]), ([policy()], [NO_DENY]), ([policy({}, ingress=[rule(POD)])], [NO_DENY]),
+        ([policy({}, ingress=[rule(POD, ports=None)])], [NO_DENY, ('P1', 'spec.ingress[0]', 'no-ports')]),
+        ([policy({}, ingress=[{}])], [NO_DENY, ('P1', 'spec.ingress[0]', 'no-ports')]),
+        ([policy({}, types=['Egress'])], [NO_DENY])],
+    'a default deny written in another way': [
+        ([policy({}, types=None)], []), ([policy({}, ingress=[])], []), ([policy({}, types=['Egress', 'Ingress'])], []),
+        ([policy({'matchLabels': {}})], []), ([policy({}, types=['Ingress', 'Egress'], egress=[{}])], [])],
+    'a rule without ports': [
+        ([DENY, policy(ingress=[rule(POD), rule(NS, ports=None)])], [('P2', 'spec.ingress[1]', 'no-ports')]),
+        ([DENY, policy(ingress=[dict(rule(POD), ports=[])])], [('P2', 'spec.ingress[0]', 'no-ports')])],
+    'the two selectors as two peers': [
+        ([DENY, policy(ingress=[rule(NS, POD)])], [('P2', 'spec.ingress[0]', 'split-peer')]),
+        ([DENY, policy(ingress=[rule(POD), rule(POD, dict(NS, **POD), NS)])], [('P2', 'spec.ingress[1]', 'split-peer')]),
+        ([DENY, policy(ingress=[rule({'namespaceSelector': {}}, POD)])], [('P2', 'spec.ingress[0]', 'split-peer')])],
+    'the two selectors in one peer, or in two rules': [
+        ([DENY, policy(ingress=[rule(dict(NS, **POD))])], []), ([DENY, policy(ingress=[rule(NS), rule(POD)])], []),
+        ([DENY, policy(ingress=[rule(NS, NS), rule(POD, POD), rule(dict(NS, **POD), POD)])], [])],
+    'a policy that selects no workload': [
+        ([DENY, policy({'matchLabels': {'app': 'wbe'}}, ingress=[rule(POD)])], [('P2', 'spec.podSelector', 'selects-nothing')]),
+        ([DENY, policy({'matchLabels': {'app': 'web', 'tier': 'back'}}, ingress=[rule(POD)])],
+         [('P2', 'spec.podSelector', 'selects-nothing')]),
+        ([DENY, policy({'matchLabels': {'role': 'web'}}, ingress=[rule(POD)])],
+         [('P2', 'spec.podSelector', 'selects-nothing')]),
+        ([DENY, policy({'matchLabels': {'app': 'wbe'}}, types=['Egress'])], [('P2', 'spec.podSelector', 'selects-nothing')])],
+    'a policy whose label stands in another namespace only': [
+        ([DENY, policy({'matchLabels': {'app': 'elsewhere'}}, ingress=[rule(POD)])],
+         [('P2', 'spec.podSelector', 'selects-nothing')])],
+    'several faults in one policy': [
+        ([policy({'matchLabels': {'app': 'wbe'}}, ingress=[rule(NS, POD, ports=None), {}])],
+         [NO_DENY, ('P1', 'spec.ingress[0]', 'no-ports'), ('P1', 'spec.ingress[0]', 'split-peer'),
+          ('P1', 'spec.ingress[1]', 'no-ports'), ('P1', 'spec.podSelector', 'selects-nothing')])],
+}
+SAMPLE = [('NetworkPolicy/portal/web-in', 'spec.ingress[0]', 'no-ports'),
+          ('NetworkPolicy/portal/web-in', 'spec.podSelector', 'selects-nothing'),
+          ('NetworkPolicy/research/db-from-backup', 'spec.ingress[1]', 'split-peer'),
+          ('Namespace/portal', 'metadata.name', 'no-default-deny')]
+
+
+def run(path):
+    """Run the answer in isolated mode, as Mission 24 does, with one file name as its only argument."""
+    try:
+        return subprocess.run([sys.executable, '-I', ANSWER, path], capture_output=True, text=True, timeout=10)
+    except subprocess.TimeoutExpired:
+        sys.exit('FAIL  %s did not finish in 10 seconds: look for a loop that never ends' % ANSWER)
+
+
+def judge(path, want):
+    """Run the answer on one file and say what kind of fault there is, or return an empty text."""
+    r, want = run(path), sorted(want)
+    if r.returncode:
+        return 'exit status %d. Its last message: %s' % (r.returncode, (r.stderr.strip().split('\n')[-1] or 'none')[:90])
+    try:
+        got = [(f['object'], f['path'], f['rule']) for f in json.loads(r.stdout)['findings']]
+    except (ValueError, KeyError, TypeError):
+        return 'the output is not one JSON object in the form of the specification: %r' % r.stdout[:60]
+    for name, more, less in (('MISSED', want, got), ('REPORTED WITHOUT REASON', got, want)):
+        rules = sorted({str(f[2]) for f in more if f not in less})
+        if rules:
+            return '%s, or with another object or path: %s' % (name, ', '.join(rules))
+    if len(got) != len(want):
+        return 'the same finding is reported more than once'
+    return '' if got == want else 'the right findings in the wrong order'
+
+
+def build(rnd, tests):
+    """A file with one new namespace for each test, and the findings it must give."""
+    docs, want = [], []
+    for ns, (specs, findings) in zip(rnd.sample(range(100, 999), len(tests)), tests):
+        ns, names = 'ns-%d' % ns, ['pol-%d' % n for n in rnd.sample(range(100, 999), len(specs))]
+        docs.append({'kind': 'Namespace', 'metadata': {'name': ns}})
+        for kind, app, tier in (('Deployment', 'web', 'front'), ('Deployment', 'jobs', 'back'), ('StatefulSet', 'wbe', 'back')):
+            docs.append({'kind': kind, 'metadata': {'namespace': ns, 'name': 'run-' + app},
+                         'spec': {'template': {'metadata': {'labels': {'app': app, 'tier': tier}}}}})
+        docs += [{'kind': 'NetworkPolicy', 'metadata': {'namespace': ns, 'name': n}, 'spec': s} for n, s in zip(names, specs)]
+        where = {'NAMESPACE': 'Namespace/' + ns,
+                 **{'P%d' % (i + 1): 'NetworkPolicy/%s/%s' % (ns, n) for i, n in enumerate(names)}}
+        want += [(where[o], path, r) for o, path, r in findings]
+    docs.append({'kind': 'Deployment', 'metadata': {'namespace': 'other', 'name': 'e'},
+                 'spec': {'template': {'metadata': {'labels': {'app': 'elsewhere'}}}}})
+    rnd.shuffle(docs)
+    return docs, want
+
+
+def main():
+    if not os.path.isfile(ANSWER):
+        sys.exit('FAIL  there is no %s in this folder yet' % ANSWER)
+    rnd, results, tmp = random.Random('own-24.4'), {}, tempfile.TemporaryDirectory()
+    path = os.path.join(tmp.name, 'input.yaml')
+
+    def case(name, docs, want):
+        with open(path, 'w') as f:
+            yaml.Dumper.ignore_aliases = lambda *a: True
+            yaml.dump_all(docs, f, Dumper=yaml.Dumper)
+        results[name] = results.get(name) or judge(path, want)
+
+    results['cluster-net.yaml, the sample'] = judge('cluster-net.yaml', SAMPLE)
+    for name, tests in CASES.items():
+        for test in tests:
+            case(name, *build(rnd, [test]))
+    everything = [t for tests in CASES.values() for t in tests]
+    for _ in range(5):
+        case('many namespaces at once, in any order', *build(rnd, rnd.choices(everything, k=12)))
+    docs, want = build(rnd, [everything[0], everything[3]])
+    case('an empty document and other kinds in between', [None, {'kind': 'Service', 'metadata': {'name': 's'}}] + docs, want)
+    lone = [{'kind': 'NetworkPolicy', 'metadata': {'namespace': 'lone', 'name': n}, 'spec': s}
+            for n, s in (('p', GOOD), ('deny', DENY))]
+    case('a policy whose namespace has no Namespace object in the file', docs + lone,
+         want + [('NetworkPolicy/lone/p', 'spec.podSelector', 'selects-nothing')])
+    with open(path, 'w') as f:
+        f.write('kind: [Namespace\n---\n')
+    for bad, kind in ((path, 'is not YAML'), (path + '.none', 'does not exist')):
+        r = run(bad)
+        results['a file that ' + kind] = (
+            'the exit status must be 2, got %d' % r.returncode if r.returncode != 2 else
+            'something was printed to standard output' if r.stdout.strip() else
+            'one plain message belongs on standard error' if not r.stderr.strip() or 'Traceback' in r.stderr else '')
+    for name, fault in results.items():
+        print('FAIL  %s: %s' % (name, fault) if fault else 'PASS  ' + name)
+    good = sum(not f for f in results.values())
+    print('%d of %d passed' % (good, len(results)))
+    sys.exit(good != len(results))
+
+
+main()
+PY
+```
+
+Run the checker once before you have written a line. Then write `review_net.py` and run it until everything passes:
+
+**Linux**
+
+```bash
+# Go to your folder
+cd ~/m24own
+# Run the checker against your review_net.py
+python3 check_review.py
+```
+
+Expected: the first run prints `FAIL  there is no review_net.py in this folder yet`. After that you see one line for each case. The checker builds its own namespaces with new names, so an answer that only knows the sample fails. When your program is right, the last line is `16 of 16 passed`.
+
+If it differs: `MISSED` names a rule your program should have reported, `REPORTED WITHOUT REASON` one that it should not have; an object or path that is spelled in another way counts as both. If nearly every case says `exit status 1`, run `python3 review_net.py cluster-net.yaml` yourself and read the whole error. If only "many namespaces at once" fails, your program may compare a policy with a Deployment that it hasn't read yet: collect all objects first, then ask the rules. If the file that is not YAML gives a long error, find out with `python3 -c 'import yaml; help(yaml.YAMLError)'` which kind of error PyYAML raises; it isn't the one that `json` raises.
+
 ## Summary
 
 - Pods accept all traffic until a NetworkPolicy selects them; then only allowed traffic gets through, and only if the network plugin enforces policies.
@@ -1176,13 +1423,70 @@ If it differs: `Command 'sigma' not found` (Ubuntu's message in an interactive t
     - Fourth, `get` and `list` are not the only verbs that return Secrets: [Kubernetes objects and access](lesson:kubernetes-basics) named `watch` among the verbs that read Secrets (the RBAC good practices page says list and watch reveal their contents), and neither version looks for it.
     - Fifth, somebody can get a Secret without ever asking for it. Whoever may create a Pod in a namespace can mount any Secret of that namespace into it. Under that account the log shows only a Pod or workload being created, and at the Metadata level not which Secret it mounts, because request bodies aren't kept. This rule never looks at those events. Let few accounts create Pods, and write a second rule that watches who does.
 
+7. All 16 cases pass with this `review_net.py`:
+
+```python
+"""Report network policies that break Northstar's four rules for shared namespaces."""
+import json
+import sys
+import yaml
+
+
+def name_of(doc):
+    meta = doc['metadata']
+    return '/'.join([doc['kind']] + [meta[k] for k in ('namespace', 'name') if k in meta])
+
+
+def is_default_deny(spec):
+    return (not (spec['podSelector'] or {}).get('matchLabels') and 'Ingress' in spec.get('policyTypes', ['Ingress'])
+            and not spec.get('ingress'))
+
+
+def policy_findings(spec, pods):
+    wanted = (spec['podSelector'] or {}).get('matchLabels') or {}
+    if wanted and not any(wanted.items() <= labels.items() for labels in pods):
+        yield 'spec.podSelector', 'selects-nothing'
+    for i, rule in enumerate(spec.get('ingress') or []):
+        if not rule.get('ports'):
+            yield 'spec.ingress[%d]' % i, 'no-ports'
+        peers = [set(peer) for peer in rule.get('from') or []]
+        if {'namespaceSelector'} in peers and {'podSelector'} in peers:
+            yield 'spec.ingress[%d]' % i, 'split-peer'
+
+
+try:
+    with open(sys.argv[1]) as f:
+        docs = [d for d in yaml.safe_load_all(f) if d]
+except (OSError, ValueError, yaml.YAMLError) as e:
+    print('cannot read the manifests: %s' % e, file=sys.stderr)
+    sys.exit(2)
+pods, policies = {}, {}
+for d in docs:
+    if d['kind'] == 'Deployment':
+        pods.setdefault(d['metadata']['namespace'], []).append(d['spec']['template']['metadata']['labels'])
+    elif d['kind'] == 'NetworkPolicy':
+        policies.setdefault(d['metadata']['namespace'], []).append(d)
+found = [(name_of(d), 'metadata.name', 'no-default-deny') for d in docs if d['kind'] == 'Namespace'
+         and not any(is_default_deny(p['spec']) for p in policies.get(d['metadata']['name'], []))]
+for ns in policies:
+    for p in policies[ns]:
+        found += [(name_of(p), path, rule) for path, rule in policy_findings(p['spec'], pods.get(ns, []))]
+print(json.dumps({'findings': [{'object': o, 'path': p, 'rule': r} for o, p, r in sorted(found)]}, indent=1))
+```
+
+**Collect first, then judge.** The objects come in any order, so the program sorts Deployments and policies by namespace before it asks a single rule. On the sample it reports four findings. `portal` has no default deny, and its policy `web-in` names `portal-wbe`, a typing error, so it protects nothing; it has no ports either. In `research`, the second rule of `db-from-backup` lets in every Pod of the platform team's namespaces, and every Pod labeled `backup` in `research` itself. One dash too many did that.
+
+`split-peer` and `selects-nothing` are questions, not proof: someone may want both peers, and a policy may be written before its workload. A reviewer asks. What the program can't see stays out of its reach: whether the network plugin enforces policies at all, and what runs in the cluster but not in the file.
+
+Another good answer uses `any(...)` loops or a small class for each object instead of the sets; `{'podSelector'}` as a set of the peer's keys is only the shortest way to say "this key and no other". The common wrong answer takes a policy with an empty `podSelector` as default deny without looking at its rules. Policies add up, so a policy that selects everybody and then lets somebody in is no default deny by itself. The second one forgets `policyTypes: [Egress]`, which leaves ingress open.
+
 ## Sources and further reading
 
 Sources checked as of November 19, 2026 (Module 24 review; first checked November 7, 2026); the anonymous-request and default-role facts on November 8, 2026; the Pod-creation path to Secrets again on January 1, 2027. The manifests, policies, events, keys and inventory are made-up teaching data; the evaluators are teaching models, not Kubernetes.
 
 - BleepingComputer, Catalin Cimpanu, [Tesla Internal Servers Infected with Cryptocurrency Miner](https://www.bleepingcomputer.com/news/security/tesla-internal-servers-infected-with-cryptocurrency-miner/) (February 20, 2018): RedLock's findings (console without a password, AWS credentials in a pod, Monero mining, evasion steps) and Tesla's statement.
 - Kubernetes documentation, [Network Policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/): non-isolated by default, isolation per direction, additive rules, peer selectors, enforcement depending on the network plugin, and default deny.
-- Kubernetes API reference, [NetworkPolicy](https://kubernetes.io/docs/reference/kubernetes-api/policy-resources/network-policy-v1/): an ingress rule whose `from` list is empty or missing matches all sources, and a `namespaceSelector` that is present but empty selects all namespaces.
+- Kubernetes API reference, [NetworkPolicy](https://kubernetes.io/docs/reference/kubernetes-api/policy-resources/network-policy-v1/): an ingress rule whose `from` list is empty or missing matches all sources, one whose `ports` list is empty or missing matches all ports, and a `namespaceSelector` that is present but empty selects all namespaces.
 - Kubernetes documentation, [Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/): the three profiles and the Baseline and Restricted controls used in `pss.py`.
 - Kubernetes documentation, [Pod Security Admission](https://kubernetes.io/docs/concepts/security/pod-security-admission/): the enforce, audit and warn modes, the namespace labels and how workload objects are treated.
 - Kubernetes documentation, [Controlling Access to the Kubernetes API](https://kubernetes.io/docs/concepts/security/controlling-access/): where admission control sits after authentication and authorization.

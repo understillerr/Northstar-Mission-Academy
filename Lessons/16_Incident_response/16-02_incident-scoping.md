@@ -1,6 +1,6 @@
 # Lesson 16.2: Scoping and building a timeline
 
-Module 16: Incident response · about 135 minutes · status: reviewed · facts checked 2026-11-05
+Module 16: Incident response · about 170 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -17,7 +17,7 @@ This lesson builds on these:
 - Event time and normalization, from [The collection pipeline](../14_Logging_SIEM_and_security_operations/14-02_log-pipeline.md) (Lesson 14.2).
 - Event correlation and correlation keys, from [Searching and correlating events](../15_Detection_engineering/15-01_event-search.md) (Lesson 15.1).
 - Events, incidents and severity, from [Preparing for incidents](16-01_ir-preparation.md) (Lesson 16.1).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3; nothing in Try it Parts 1 to 6 needs root or the network. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3; nothing in Try it Parts 1 to 6 and 9 needs root or the network. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3.
 - For Try it Part 7 only: an internet connection once, a few hundred megabytes of free disk space, and Podman, the free container engine that [Single sign-on and federation](../10_Identity_and_access/10-05_sso.md) (Lesson 10.5) Part 7 installs. Velociraptor is free and open source and needs no account. Part 7's outputs were captured in December 2026 in WSL2 Ubuntu 24.04.5 with Podman 4.9.3 and Velociraptor 0.77.4. If you can't install software, do Part 7 from the outputs shown and in Check your answers.
 - For Try it Part 8 only: the Kusto emulator and Splunk Free containers and the `kql.sh` and `spl.sh` helpers from [Alert triage and the SOC workflow](../14_Logging_SIEM_and_security_operations/14-04_alert-triage.md) (Lesson 14.4) Try it Part 9; the PC & lab setup pages "Kusto emulator" and "Splunk Free" give their downloads, licenses and limits. Both are free and need no account. Part 8's outputs were captured on December 18, 2026 in Ubuntu 24.04 with rootless Podman 4.9.3, the Kusto emulator image `kustainer-linux:latest` and Splunk 10.6.2.5.
 
@@ -283,7 +283,7 @@ RFC 3227 also tells the collector to "note the difference between the system clo
 
 ## Try it
 
-This exercise takes about 95 minutes. Parts 1 to 6 work in `~/m16lab/scoping` with the files the worked example made: `dhcp.csv`, `proxy.csv`, `signins.csv`, `portal.log` and `scope.py`. If they're missing, or you changed them in an earlier attempt, rerun the worked example's block: its `cat >` lines rewrite every file from scratch. In a pipeline, `head -4` keeps only the first four lines of output. Part 7 works in its own folder, `~/vrlab`, and is the only part that needs the internet. Part 8 asks two of the same questions in KQL and SPL, in the Kusto emulator and Splunk Free containers from [Alert triage and the SOC workflow](../14_Logging_SIEM_and_security_operations/14-04_alert-triage.md) (Lesson 14.4).
+Parts 1 to 8 take about 95 minutes, and Part 9, in a folder of its own, 30 to 45 minutes more. Parts 1 to 6 work in `~/m16lab/scoping` with the files the worked example made: `dhcp.csv`, `proxy.csv`, `signins.csv`, `portal.log` and `scope.py`. If they're missing, or you changed them in an earlier attempt, rerun the worked example's block: its `cat >` lines rewrite every file from scratch. In a pipeline, `head -4` keeps only the first four lines of output. Part 7 works in its own folder, `~/vrlab`, and is the only part that needs the internet. Part 8 asks two of the same questions in KQL and SPL, in the Kusto emulator and Splunk Free containers from [Alert triage and the SOC workflow](../14_Logging_SIEM_and_security_operations/14-04_alert-triage.md) (Lesson 14.4).
 
 **Part 1: Pivot from the attacker's address.**
 
@@ -457,7 +457,7 @@ If it differs: compare yours with the answer below. If you marked "`mpatel`'s pa
 
 **Part 7: Ask the endpoints themselves, with a Velociraptor hunt.**
 
-Purpose: Parts 1 to 6 scoped the incident from logs, which record what crossed the network. They can't tell you what is sitting on a machine, and they say nothing about a machine that never showed up in them. An endpoint tool asks the machines directly. Velociraptor is a free, open-source endpoint investigation tool: a server, and the same program running as a small client on each endpoint. A hunt sends one collection to every client and gathers the results in one place. Here you hunt three lab endpoints, ws09, ws14 and ws21, for a saved copy of the lookalike page. That checks the log-based scope from the machines' side, and it tests ws14, which no log line mentioned.
+Purpose: Parts 1 to 6 scoped the incident from logs, which record what crossed the network. They can't tell you what is sitting on a machine, and they say nothing about a machine that never showed up in them. An endpoint tool asks the machines directly. Velociraptor is a free, open-source endpoint investigation tool: a server, and the same program running as a small client on each endpoint. A hunt sends one collection to every client and gathers the results in one place. Here you hunt three lab endpoints, ws09, ws14 and ws21, for a saved copy of the lookalike page. In a real case that would check the log-based scope from the machines' side, and it would test ws14, which no log line mentioned. Here the lab places the files first, so you learn how a hunt works and how to read its answer, not whether the scope is right.
 
 Do: this part, unlike Parts 1 to 6, needs the internet once, a few hundred megabytes of free disk space and Podman, the free container engine; [Single sign-on and federation](../10_Identity_and_access/10-05_sso.md) (Lesson 10.5) Part 7 installs it, and the PC & lab setup page "Podman" has the details. Everything runs as your ordinary user and listens only on `127.0.0.1`. The three endpoints are Ubuntu 24.04 containers named after the workstations, so they are Linux stand-ins for what would be Windows machines at Northstar; the hunt works the same way on both. The server runs in a fourth container, so it keeps running after you close the terminal. *Hypothesis-driven hunting* uses this lab folder again, so keep it.
 
@@ -554,7 +554,7 @@ ws21,C.a79426d6cf7a6d2b,2026-12-13T02:02:05.14314Z
 
 The NOTE comes from `user add`: it changed the data store directly, which is fine here because the server isn't running yet. Your client ids and times differ; every client gets its own random id when it first enrolls.
 
-Now put the evidence on the endpoints and hunt for it. The first three lines play the incident: they save the lookalike page into Maya's Downloads folder on ws21 and Theo's on ws09, dated with `touch -d` at the second each proxy line recorded the form being posted, and put an ordinary file on ws14. `hunt16.vql` is the hunt, in VQL, Velociraptor's query language. `hunt()` starts a hunt of the built-in artifact `Linux.Search.FileFinder` (an artifact is Velociraptor's name for a packaged, reusable collection) with four of its settings: which files to look at, a YARA rule (*From hunt to detection* covers YARA) that matches the lookalike domain in a file's contents, SHA-256 hashes for every match, and `LocalFilesystemOnly='N'`, because a container's files sit on a kind of file system the artifact would otherwise skip. The two queries after the pause read the hunt back: `hunt_flows()` lists what each endpoint did with it, and `hunt_results()` the rows they returned.
+Now put staged files on the endpoints and hunt for them. The first three lines set the stage: they save the lookalike page into Maya's Downloads folder on ws21 and Theo's on ws09, dated with `touch -d` at the second each proxy line recorded the form being posted, and put an ordinary file on ws14. `hunt16.vql` is the hunt, in VQL, Velociraptor's query language. `hunt()` starts a hunt of the built-in artifact `Linux.Search.FileFinder` (an artifact is Velociraptor's name for a packaged, reusable collection) with four of its settings: which files to look at, a YARA rule (*From hunt to detection* covers YARA) that matches the lookalike domain in a file's contents, SHA-256 hashes for every match, and `LocalFilesystemOnly='N'`, because a container's files sit on a kind of file system the artifact would otherwise skip. The two queries after the pause read the hunt back: `hunt_flows()` lists what each endpoint did with it, and `hunt_results()` the rows they returned.
 
 **Linux**
 
@@ -608,7 +608,7 @@ ws09,/home/tgray/Downloads/verify-account (1).html,2026-11-03T11:20:58Z,449a0916
 
 Then look at the same hunt in the web console. Open `https://127.0.0.1:8889/` in your Windows browser (WSL2 passes `127.0.0.1` through to Ubuntu). The browser warns that the certificate isn't trusted, because the server made its own; that's expected for this lab, so continue to the page and sign in as `admin` with `Lab-vr-pass1`. Choose **Hunt Manager** in the menu on the left and select the hunt: its Overview shows Total scheduled 3 and Finished 3, and the Clients tab lists the three endpoints, each `Completed`, with how many rows it returned. Hunts you start in the console start paused, and Run Hunt sends them. When you're done, stop the lab with `bash ~/vrlab/vrlab.sh stop`; `bash ~/vrlab/vrlab.sh start` brings it back with its data.
 
-Expected: the version line `0.77.4` and the hash shown, which is the one Velociraptor's downloads page lists for this build; three endpoints `running` and three clients listed; a hunt id starting `H.`; all three endpoints `FINISHED`, with one row each from ws09 and ws21 and none from ws14; and two matching files with the same SHA-256, dated 08:44:19 and 11:20:58. Your hunt id differs. Compare the two times with the timeline from the worked example, then answer: what does this hunt add to the scope, and what does ws14's `FINISHED` with 0 rows mean that "no row" alone wouldn't?
+Expected: the version line `0.77.4` and the hash shown, which is the one Velociraptor's downloads page lists for this build; three endpoints `running` and three clients listed; a hunt id starting `H.`; all three endpoints `FINISHED`, with one row each from ws09 and ws21 and none from ws14; and two matching files with the same SHA-256, dated 08:44:19 and 11:20:58. Your hunt id differs. Compare the two times with the timeline from the worked example, then answer: what does this hunt add to the scope, and what does ws14's `FINISHED` with 0 rows mean that "no row" alone wouldn't? Last, answer one more question in writing: which hunt would you run next on all three hosts, and for which period?
 
 If it differs: if the hash differs, delete `velociraptor` and download it again; don't run a binary whose hash doesn't match. `podman: command not found` means Podman isn't installed: see the setup page "Podman". If `bash vrlab.sh start` never prints its `server:` line, press Ctrl+C and run `podman logs vr-server | tail`; `address already in use` means another program has port 8000 or 8889, and `ss -ltnp | grep -E ':(8000|8889) '` names it. If `status` lists fewer than three hosts, wait 30 seconds and run `bash vrlab.sh status` again. If a host shows `RUNNING`, or the results have fewer rows than shown, the endpoints haven't answered yet: wait and run only the last two commands again. If you run the whole block a second time, it starts a second hunt with the same description; the last two commands read the first one, which already holds the answer.
 
@@ -716,6 +716,227 @@ Expected: step 2 prints the new database, the three tables and one row for each 
 
 If it differs: `General_BadRequest` from the emulator means a typing error in the command or query; it doesn't say where, so compare it with the block character by character (an unquoted `time` or `bytes` is the usual one). `BadRequest_TableNotExist` means step 2's table command failed: rerun step 2. If the emulator was restarted since you loaded the data, its `volatile` database is gone: rerun step 2. If the KQL portal times are 7 hours early (02:13 instead of 09:13), the `todatetime` was left out. If every row appears twice, a load step ran twice: for the emulator, run `echo '.drop database M16' | ~/siemlab/kql.sh NetDefaultDB` and then step 2 once; for Splunk, which indexes a file again every time you add it, put `| dedup _raw` after the first line of each search. If step 3 prints `Authentication needed, run "splunk login"`, Splunk's first-start setup hadn't finished: wait a minute and run step 3 again. If `podman start` says there's no such container, you removed it: do Try it Part 9 of [Alert triage and the SOC workflow](../14_Logging_SIEM_and_security_operations/14-04_alert-triage.md) (Lesson 14.4) steps 1 and 2 again.
 
+**Part 9: Write it from blank: where an address or account was, and when.**
+
+Purpose: write the small program an analyst needs in every scoping: one name in, one UTC timeline out, with the machine that held each address at that moment. Mission 16 asks you to do this step by hand on five logs of another day; this program is the first step to it.
+
+Do: start from an empty file and type the code yourself. You may look at `scope.py` in this lesson and at Python's own help; don't paste from it, and don't ask an AI assistant to write it, because the point is to find out what you can produce alone. Compare with "Check your answers" only when you're done. Allow 30 to 45 minutes. Python's standard library is enough.
+
+Write `activity.py`, run as `python3 activity.py FOLDER NAME`. NAME is an address or an account. FOLDER holds four files, made up for this part:
+
+| File | Columns | Clock |
+| --- | --- | --- |
+| `dhcp.csv` | `id,time,event,ip,host` | UTC |
+| `proxy.csv` | `id,time,src_ip,dest` | UTC |
+| `signins.csv` | `id,time,user,src_ip,result` | UTC |
+| `portal.csv` | `id,time,user,src_ip,action` | local time, each record with its own offset |
+
+What it does:
+
+- It prints one line for each proxy, sign-in and portal record whose address or account is exactly NAME, and nothing else on standard output. The oldest comes first; two records of the same second are ordered by their ID.
+- Each line has six values with one space between them: the time in UTC, the ID, the address, the host, the account, and the last column of the record. A proxy record has no account, so it gets `-`. Example: `2026-11-12T08:43:51Z X-01 10.20.30.61 ws31 - docs.example`.
+- The host comes from `dhcp.csv`, where `assign` gives an address to a host and `release` takes it back. The newest record for the address at or before the event's moment decides. Write `unknown` for an address of Northstar's own network, `10.20.`, that no host held at that moment as far as the file shows. Write `outside` for every other address.
+- The records of a file aren't always in time order.
+- It exits with 0 if it printed at least one line and with 1 if there was none. If it didn't get exactly two arguments, or can't read one of the four files, it prints a message to standard error, prints nothing else and exits with 2.
+
+This block writes a small day to practice on. Work out two or three lines by hand before you write code:
+
+**Linux**
+
+```bash
+# Make a folder for this part with a folder for the day's logs, and move into it (-p: no error if it exists)
+mkdir -p ~/m16own/day && cd ~/m16own
+# Write dhcp.csv: who got and gave back which address (made-up records)
+cat > day/dhcp.csv <<'EOF'
+id,time,event,ip,host
+D-01,2026-11-12T07:58:02Z,assign,10.20.30.61,ws31
+D-02,2026-11-12T08:01:30Z,assign,10.20.30.6,ws30
+D-04,2026-11-12T10:52:10Z,assign,10.20.30.61,ws32
+D-03,2026-11-12T10:30:00Z,release,10.20.30.61,ws31
+EOF
+# Write proxy.csv: web visits by address
+cat > day/proxy.csv <<'EOF'
+id,time,src_ip,dest
+X-01,2026-11-12T08:43:51Z,10.20.30.61,docs.example
+X-02,2026-11-12T09:00:12Z,10.20.30.6,news.example
+X-03,2026-11-12T10:41:07Z,10.20.30.61,files.example
+X-04,2026-11-12T11:20:33Z,10.20.30.61,docs.example
+EOF
+# Write signins.csv: sign-ins at the identity provider
+cat > day/signins.csv <<'EOF'
+id,time,user,src_ip,result
+A-01,2026-11-12T07:50:00Z,rkhan,10.20.30.61,failure
+A-02,2026-11-12T08:02:10Z,rkhan,10.20.30.61,success
+A-03,2026-11-12T09:12:05Z,rkhan,192.0.2.44,success
+A-04,2026-11-12T11:05:00Z,tgray,10.20.30.61,success
+EOF
+# Write portal.csv: the portal's log, in local time with an offset
+cat > day/portal.csv <<'EOF'
+id,time,user,src_ip,action
+P-01,2026-11-12T01:09:40-07:00,rkhan,10.20.30.61,view
+P-02,2026-11-12T02:19:02-07:00,rkhan,192.0.2.44,export
+P-03,2026-11-12T04:05:00-07:00,tgray,10.20.30.61,view
+EOF
+# Write check-activity.py: runs your program on the day above and on further days it makes itself
+cat > check-activity.py <<'PY'
+"""Test activity.py (Lesson 16.2, Part 9). It changes nothing outside a temporary folder."""
+import csv, os, random, shutil, subprocess, sys, tempfile
+from datetime import datetime, timedelta, timezone
+
+PROGRAM = os.path.abspath('activity.py')
+COLUMNS = ('time', 'ID', 'address', 'host', 'account', 'last value')
+FILES = {'dhcp.csv': 'id,time,event,ip,host', 'proxy.csv': 'id,time,src_ip,dest',
+         'signins.csv': 'id,time,user,src_ip,result', 'portal.csv': 'id,time,user,src_ip,action'}
+# What the day on the page must give
+DAY = {'rkhan': '''2026-11-12T07:50:00Z A-01 10.20.30.61 unknown rkhan failure
+2026-11-12T08:02:10Z A-02 10.20.30.61 ws31 rkhan success
+2026-11-12T08:09:40Z P-01 10.20.30.61 ws31 rkhan view
+2026-11-12T09:12:05Z A-03 192.0.2.44 outside rkhan success
+2026-11-12T09:19:02Z P-02 192.0.2.44 outside rkhan export''',
+       '10.20.30.61': '''2026-11-12T07:50:00Z A-01 10.20.30.61 unknown rkhan failure
+2026-11-12T08:02:10Z A-02 10.20.30.61 ws31 rkhan success
+2026-11-12T08:09:40Z P-01 10.20.30.61 ws31 rkhan view
+2026-11-12T08:43:51Z X-01 10.20.30.61 ws31 - docs.example
+2026-11-12T10:41:07Z X-03 10.20.30.61 unknown - files.example
+2026-11-12T11:05:00Z A-04 10.20.30.61 ws32 tgray success
+2026-11-12T11:05:00Z P-03 10.20.30.61 ws32 tgray view
+2026-11-12T11:20:33Z X-04 10.20.30.61 ws32 - docs.example'''}
+
+def compare(got, want):
+    """What kind of thing is wrong in the first wrong line, or None."""
+    got, want = got.splitlines(), want.splitlines()
+    for n, (g, w) in enumerate(zip(got, want), 1):
+        if g != w:
+            a, b = g.split(' '), w.split(' ')
+            if len(a) != len(b):
+                return 'line %d does not have six values with one space between them' % n
+            if sorted(got) == sorted(want):
+                return 'the lines are right, but their order is not (see line %d)' % n
+            return 'line %d: the %s is not right' % (n, COLUMNS[[x == y for x, y in zip(a, b)].index(False)])
+    if len(got) != len(want):
+        return '%d lines, and there must be %d' % (len(got), len(want))
+
+def problem(args, status, want):
+    """Run the program and say what is wrong, or None."""
+    try:
+        r = subprocess.run([sys.executable, PROGRAM] + args, stdin=subprocess.DEVNULL, capture_output=True, timeout=5)
+    except subprocess.TimeoutExpired:
+        sys.exit('FAIL  activity.py was still running after 5 seconds: look for a loop that never ends')
+    out, err = r.stdout.decode('utf-8', 'replace'), r.stderr.decode('utf-8', 'replace')
+    if 'Traceback' in err or 'SyntaxError' in err or 'IndentationError' in err:
+        return 'Python stopped with: ' + err.strip().splitlines()[-1][:150]
+    wrong = compare(out, want)
+    if wrong:
+        return wrong
+    if r.returncode != status:
+        return 'exit status %d, and it must be %d' % (r.returncode, status)
+    if status == 2 and not err.strip():
+        return 'no message on standard error'
+
+def further_day(rnd, folder):
+    """Write one more day. Returns what two names, an address and an account, must give."""
+    start = datetime(2026, 11, rnd.randint(13, 28), 6, tzinfo=timezone.utc)
+    z = lambda t: t.strftime('%Y-%m-%dT%H:%M:%SZ')
+    rows, number, truth = {name: [] for name in FILES}, {}, []
+    def new_id(letter):
+        number[letter] = number.get(letter, 0) + 1
+        return '%s-%02d' % (letter, number[letter])
+    def event(t, ip, host):
+        user, kind = rnd.choice(['rkhan', 'rkhan2', 'tgray']), rnd.choice('XAP')
+        last = {'X': rnd.choice(['docs.example', 'mail.example']), 'A': rnd.choice(['success', 'failure']), 'P': rnd.choice(['view', 'export'])}[kind]
+        n = new_id(kind)
+        if kind == 'X':
+            rows['proxy.csv'].append([n, z(t), ip, last])
+            user = '-'
+        elif kind == 'A':
+            rows['signins.csv'].append([n, z(t), user, ip, last])
+        else:
+            offset = timezone(timedelta(minutes=rnd.choice([-420, -420, 120, 330])))
+            rows['portal.csv'].append([n, t.astimezone(offset).isoformat(), user, ip, last])
+        truth.append([z(t), n, ip, host, user, last])
+    net = rnd.randint(1, 9)
+    for ip in ('10.20.30.%d' % net, '10.20.30.%d1' % net):
+        # The address goes from nobody to a host, sometimes back to nobody, and to the next host
+        t, host = start + timedelta(seconds=rnd.randint(600, 3000)), 'unknown'
+        event(t - timedelta(seconds=rnd.randint(1, 500)), ip, host)
+        for _ in range(5):
+            if host != 'unknown' and rnd.random() < 0.5:
+                rows['dhcp.csv'].append([new_id('D'), z(t), 'release', ip, host])
+                host = 'unknown'
+            else:
+                host = rnd.choice([h for h in ('ws11', 'ws12', 'ws13') if h != host])
+                rows['dhcp.csv'].append([new_id('D'), z(t), 'assign', ip, host])
+            length = rnd.randint(1200, 9000)
+            for s in [0] + [rnd.randint(1, length - 1) for _ in range(3)]:
+                event(t + timedelta(seconds=s), ip, host)
+            t += timedelta(seconds=length)
+    for ip in ('192.0.2.%d' % net, '10.200.30.%d1' % net):
+        # Four records of the same second, so that the order by ID shows
+        for s in (900, 900, 900, 900, rnd.randint(0, 50000)):
+            event(start + timedelta(seconds=s), ip, 'outside')
+    for name, head in FILES.items():
+        rnd.shuffle(rows[name])
+        with open(os.path.join(folder, name), 'w', newline='') as f:
+            csv.writer(f).writerows([head.split(',')] + rows[name])
+    truth.sort()
+    return {name: '\n'.join(' '.join(x) for x in truth if name in (x[2], x[4])) for name in ('10.20.30.%d' % net, '10.20.30.%d1' % net, '192.0.2.%d' % net, '10.200.30.%d1' % net, 'rkhan')}
+
+def main():
+    if not os.path.isfile(PROGRAM):
+        sys.exit('FAIL  there is no activity.py in this folder yet')
+    if not os.path.getsize(PROGRAM):
+        sys.exit('FAIL  activity.py is empty')
+    if not all(os.path.isfile(os.path.join('day', name)) for name in FILES):
+        sys.exit('FAIL  the folder day is not complete: run the block that writes it again')
+    tmp = tempfile.mkdtemp()
+    try:
+        missing = None
+        for name in FILES:
+            part = os.path.join(tmp, 'without ' + name)
+            shutil.copytree('day', part)
+            os.remove(os.path.join(part, name))
+            missing = missing or problem([part, 'rkhan'], 2, '')
+        results = [('not exactly two arguments: status 2', problem([], 2, '') or problem(['day', 'rkhan', 'tgray'], 2, '')),
+                   ('a folder with one file missing: status 2', missing),
+                   ('an account on the day', problem(['day', 'rkhan'], 0, DAY['rkhan'])),
+                   ('an address on the day', problem(['day', '10.20.30.61'], 0, DAY['10.20.30.61'])),
+                   ('a name that is in no log: no line, status 1', problem(['day', '10.20.30.'], 1, ''))]
+        rnd, wrong = random.Random(1602), {}
+        for n in range(1, 9):
+            folder = os.path.join(tmp, 'further %d' % n)
+            os.mkdir(folder)
+            for name, want in further_day(rnd, folder).items():
+                kind = 'an account' if name == 'rkhan' else 'an address of our network' if name.startswith('10.20.') else 'an address outside it'
+                wrong.setdefault(kind, None)
+                wrong[kind] = wrong[kind] or problem([folder, name], 0 if want else 1, want)
+        results += [('8 further days, %s' % kind, w) for kind, w in wrong.items()]
+    finally:
+        shutil.rmtree(tmp)
+    for name, w in results:
+        print('FAIL  %s: %s' % (name, w) if w else 'PASS  %s' % name)
+    good = sum(not w for _, w in results)
+    print('%d of %d passed' % (good, len(results)))
+    sys.exit(0 if good == len(results) else 1)
+
+main()
+PY
+```
+
+Run the checker once before you have written a line, then write `activity.py` and run it until everything passes:
+
+**Linux**
+
+```bash
+# Go to this part's folder
+cd ~/m16own
+# Test your program
+python3 check-activity.py
+```
+
+Expected: the first run prints `FAIL  there is no activity.py in this folder yet`. When your program is right, the last line is `8 of 8 passed`. Note which line held out longest, because that is what to practice.
+
+If it differs: each `FAIL` names the first value that's wrong, and your own run on the folder `day` shows you the line. A wrong time in a portal record means the offset in the record wasn't used, or was used the wrong way around. A wrong order although the lines are right often means that you sorted before you converted, or only within one file. A wrong host has four usual causes: the `release` records are ignored, the newest lease is taken from the order of the lines instead of from their times, a host is looked up at the wrong moment, or the network is tested without its last dot, so that an address in `10.200.` counts as one in `10.20.`. Too many lines means NAME is found inside a longer address or account. If the script stops with a traceback for a missing file, catch `OSError`.
+
 ## Summary
 
 - An incident's scope is discovered, not known: pivot from confirmed indicators across all sources until a round finds nothing new, and check it on the endpoints, where a hunt also tests machines no log mentioned.
@@ -752,12 +973,64 @@ If it differs: `General_BadRequest` from the emulator means a typing error in th
     The decision comes first because it's the only part that can't wait. *Containment decisions* takes it up, with its cost and its limit.
 7. The real run printed `3d467bf0...0f9c` for the binary, the hash Velociraptor's downloads page lists for the static Linux build of 0.77.4, then all three endpoints `FINISHED`: ws09 and ws21 with 1 row, ws14 with 0.
 
-    **The host evidence confirms the log-based scope:** the lookalike page is on exactly the two workstations the proxy and DHCP logs pointed to, saved by the two users who signed in there, and its modification times, 08:44:19 on ws21 and 11:20:58 on ws09, are the seconds the proxy logged each POST. Both copies have the same SHA-256, `449a0916...33c7`, so it is one page, which is evidence for one campaign.
+    **The lab placed these files, so this run shows that the hunt works; it is not independent proof of the scope.** The two hosts, the times 08:44:19 and 11:20:58 and the shared SHA-256, `449a0916...33c7`, all match because the block wrote one line into both files and set their times from the proxy log. In a real case, a page that someone visits and fills in normally shows in the browser's history. A saved copy would be a lucky find, and its time would be the time of saving, which need not be the second of the POST.
 
     **ws14 is a tested negative, not a gap:** it received the hunt, ran it and finished with 0 rows, so no file in its users' Downloads folders contains the domain. A host missing from `hunt_flows()` would mean it never answered, which says nothing.
 
     Even so, the claim stays narrow: Downloads folders only, on the day you hunted; a page opened in the browser and never saved, or deleted afterward, leaves nothing here. That's the limit to write beside ws14, the way *Hypothesis-driven hunting* writes coverage beside every negative result.
+
+    **The next hunt, on all three hosts:** the programs, network connections and startup entries present now, and the endpoint logs of program starts from the start of November 3 until now, and from earlier days if the logs reach back that far. The way in is not known yet. The lookalike page is the earliest thing these logs show, and something else may have run on a host before it, or since.
 8. The real run printed the same four visits in both languages: GET at 08:43:51, POST at 08:44:19, GET at 11:20:33 and POST at 11:20:58, all from `10.20.30.41` to `portal.lab.test.account-verify.example`. For Question 2 both printed the same five lines: 09:12:05 Maya signed in to portal, 09:13:40 `search query="sequencing 2026"`, 09:19:02 `export dataset=arctic-seq rows=48211`, 11:41:30 Theo signed in to portal and 11:44:10 `export dataset=lims-samples rows=9930`, all UTC, the same times as the worked example's timeline. **Neither search can say which machine `10.20.30.41` was:** the proxy log records addresses, not hosts, and the DHCP leases show the address was ws21's until 10:31:15 and ws09's after it, so the four visits came from two machines. Add `dhcp.csv` to the search, and match each visit to the lease in force at its time, the way Part 3 did with scope.py, before you name hosts in the scope.
+
+9. This program passes all eight lines. **Every time becomes a UTC `datetime` the moment it's read, so sorting and the lease lookup compare real moments.**
+
+**Linux**
+
+```python
+"""activity.py FOLDER NAME: what an address or account did, in UTC, with the host that held each address."""
+import csv, os, sys
+from datetime import datetime, timezone
+
+def utc(text):
+    return datetime.fromisoformat(text).astimezone(timezone.utc)
+
+def read(folder, name):
+    with open(os.path.join(folder, name), newline='') as f:
+        return list(csv.DictReader(f))
+
+def host_at(leases, ip, moment):
+    if not ip.startswith('10.20.'):
+        return 'outside'
+    before = [r for r in leases if r['ip'] == ip and utc(r['time']) <= moment]
+    if not before:
+        return 'unknown'
+    newest = max(before, key=lambda r: utc(r['time']))
+    return newest['host'] if newest['event'] == 'assign' else 'unknown'
+
+if len(sys.argv) != 3:
+    print('usage: activity.py FOLDER NAME', file=sys.stderr)
+    sys.exit(2)
+folder, name = sys.argv[1:]
+try:
+    leases = read(folder, 'dhcp.csv')
+    sources = [(read(folder, 'proxy.csv'), 'dest'), (read(folder, 'signins.csv'), 'result'), (read(folder, 'portal.csv'), 'action')]
+except OSError as err:
+    print('cannot read %s: %s' % (err.filename, err.strerror), file=sys.stderr)
+    sys.exit(2)
+
+events = []
+for rows, last in sources:
+    for r in rows:
+        user = r.get('user', '-')
+        if name in (r['src_ip'], user):
+            t = utc(r['time'])
+            events.append((t, r['id'], r['src_ip'], host_at(leases, r['src_ip'], t), user, r[last]))
+for t, *rest in sorted(events):
+    print(t.strftime('%Y-%m-%dT%H:%M:%SZ'), *rest)
+sys.exit(0 if events else 1)
+```
+
+`host_at` keeps the records for that one address up to the event's moment and takes the newest by its time, not by its place in the file. If the newest record is a `release`, nobody held the address, and `unknown` is the honest answer: between 10:30:00 and 10:52:10 the file can't name a machine for 10.20.30.61, although it names one before and one after. Another good solution sorts the leases once and walks through them together with the sorted events, which is faster on a large log. The common wrong one ignores `release`: it then blames the last holder for everything that happens until the next lease, and a report names a machine that had already left. In the lesson's `dhcp.csv`, which has no releases, that mistake wouldn't show.
 
 ## Sources and further reading
 

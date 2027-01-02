@@ -1,0 +1,36 @@
+REVIEW RECORD, Capstones 2 (Part C), 8 and 9, portfolio packages 1, 3, 4, 5 and 6, playbook
+Kept here, not in reviews\phase4: that folder holds one record per lesson only. No finding, name or solution of a case stands here.
+Audit: R-27 steps 1 and 2, the GRC brief of report 29, stages 1 and 2 of the large task; MF-8 (core only, stays open),
+MF-155, MF-126, MF-127, MF-130, MF-1599, MF-1611.
+DATE: 2027-01-02
+WHAT CHANGED: pages 01, 03, 04, 05 and 06 are called portfolio packages, because they collect finished work. File names, numbers and
+saved write-ups stay. New work: Capstone 2 Part C, Capstone 8 (the GRC track's project), Capstone 9 stages 1 and 2. Package 1 has one
+new page, a look back. Stages 3 to 5 of Capstone 9 are not built; the page says so.
+MODEL ANSWERS: in the public repo only as boxes (.locked). tools\modelbox makes and opens them. A lid, not a safe; the pages say it.
+CHECKED BY COMMAND: each kit has its own checker, packed with its sources. Every page block ran in an empty home folder on Linux.
+Old and new app side by side: 56 starting texts of the seven old pages are the same word for word; no saved text, title, rubric
+text or ready mark is lost after opening, export and import. build.py, test_all.py and verify.py: see the commit.
+SECOND READERS: AI readers who had written nothing of it, not learners, solved each case without the answers: one for Capstone 2,
+one for Capstone 8, three for Capstone 9, one for each case folder. All found what their case turns on before opening the model. Their
+corrections went in, and a reader checked each repaired version: no must-fix is left. One more reader checked the app, the packages
+and the playbook.
+
+CAPSTONE 2, PART C
+JUDGMENT 1: The responder must save copies of the logs before they are overwritten and let whoever handles legal duties decide whether anyone outside must be told; the model lacked both and says them now (answered by the blind reader of Capstone 2)
+JUDGMENT 2: The opener must refuse an empty or unfinished report and the block a wrong path, and they did; a report of one repeated word opens the box, and the scoring guide gives it 0, because a line without evidence scores 0 (answered by the blind reader of Capstone 2)
+JUDGMENT 3: Lessons 4.6 and 6.6 supply the warm-up and agree in part numbers, file names and minutes, and Lesson 5.2 agrees on how addresses are handed out; the case's names and addresses stand on no other page (answered by the blind reader of Capstone 2)
+
+CAPSTONE 8
+JUDGMENT 1: The person who acts still has to write the letter to the supplier and the signed risk acceptance; page and model say what both must achieve, by when and who signs, but give no text (answered by the blind reader of Capstone 8)
+JUDGMENT 2: An unfinished report, a plan over budget or with empty fields, a wrong price, a bad date and an altered case file must be refused, and all were; the cap of 79 points is applied by the learner, no script does it (answered by the blind reader of Capstone 8)
+JUDGMENT 3: Lesson 27.3 has the same supplier rules, Lesson 27.1 the same limits and 180-day exceptions, Mission 13 the same rules for protected copies and restore tests, and they agree with the case's rules page (answered by the blind reader of Capstone 8)
+
+CAPSTONE 9
+JUDGMENT 1: The responder still has to get prices, find the exact commands and set a time and a proof for each step; the page says that prices are missing and that it does not train live changes (answered by the last reader of Capstone 9)
+JUDGMENT 2: An unfinished report, a damaged box and a changed kit file must be refused, and an empty form, a report without its letter, a false box and an altered file all were (answered by the last reader of Capstone 9)
+JUDGMENT 3: The playbook, the toolkit list, Capstone 8 and Lesson 16.3 agree on hours, kit name, folder, the cap of 79, the aim of 80 and isolating a machine rather than switching it off; the office stands on no other page (answered by the last reader of Capstone 9)
+
+SUCCESSOR LOOKED FOR ON: 2027-01-02 no dated outside edition is named on these pages; the sources behind Capstone 8 (CSF 2.0, IR 8286 Rev. 1, SOC 2) were opened on January 1, 2027
+NOT TRIED: no learner has done any of them and nobody was timed. Not run: Windows and WSL2 themselves, a Mac, Wireshark's window, Zeek from the lesson's package source. Windows outputs in Capstone 9 are written after the course's recorded outputs, not taken from a real PC.
+VERIFY LATER: if Lesson 27.1 names who accepts a risk above the limit (MF-1185), compare Capstone 8's rules page.
+OWNER: yes 2027-01-02 (one card: sign off the three capstones and the portfolio packages, and push them). Not in a release yet.

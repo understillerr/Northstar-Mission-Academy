@@ -57,6 +57,25 @@ vc.on('error', e => errs.push('console.error: ' + e));
   R.push(['header search', w.location.hash === '#search/least%20privilege' && /page/.test(txt())]);
   await go('#lab');
   R.push(['lab view with PC report', /Windows launcher report/.test(txt()) && d.querySelectorAll('.lab-tool').length === 68]);  // 68 cards: January 1, 2027 added windows11; Phase D (December 18, 2026) added seaweedfs; Phase C3 (December 18, 2026) added hayabusa and chainsaw; Phase C2 added kusto and splunk (62 to 64)
+  // MF-147: on real lessons the printed results of Try it wait under a closed fold
+  for (const [slug, mark] of [['data-representation', 0], ['packet-capture', 1], ['detection-as-code', 0], ['kubernetes-security', 0], ['cloud-logging', 1]]) {
+    await go('#lesson/' + slug);
+    const card = [...d.querySelectorAll('section.card.try')][0], det = card ? [...card.querySelectorAll('details.output')] : [], vis = card ? [...card.querySelectorAll('pre > code[class^="language-text"]')].filter(x => !x.closest('details.output') && /language-(bash|powershell)/.test((x.closest('.copy-wrap').previousElementSibling || d.body).innerHTML || '')) : [];
+    R.push(['MF-147 ' + slug + ': outputs are closed, only marked input is in view', det.length > 1 && det.every(x => !x.open) && vis.every(x => x.classList.contains('keep-open')) && card.querySelectorAll('.keep-open').length === mark]);
+    R.push(['MF-147 ' + slug + ': answer boxes stand outside the folds', card.querySelectorAll('form.quiz').length > 0 && !card.querySelector('details.output form, details.output [contenteditable]')]);
+    R.push(['MF-147 ' + slug + ': every fold has a name of its own, and its blocks a Copy button', new Set(det.map(x => x.querySelector('summary').textContent)).size === det.length && det.every(x => x.querySelectorAll('pre').length === x.querySelectorAll('.copy-btn').length)]);
+    const all = () => d.querySelector('[data-action="outputs-all"]'), tick = () => new Promise(r => setTimeout(r, 30));
+    det[1].open = true; await tick(); d.querySelector('[data-action="toggle-read"]').click(); await tick();
+    R.push(['MF-147 ' + slug + ': an open output stays open when the page is drawn again', [...d.querySelectorAll('details.output')].every((x, i) => x.open === (i === 1)) && d.querySelectorAll('details.output')[1] !== det[1]]);
+    all().click(); await tick();
+    R.push(['MF-147 ' + slug + ': one button opens all outputs and closes them', [...d.querySelectorAll('details.output')].every(x => x.open) && all().textContent === 'Close all outputs' && (all().click(), await tick(), [...d.querySelectorAll('details.output')].every(x => !x.open)) && all().textContent === 'Open all outputs']);
+    d.querySelector('[data-action="toggle-read"]').click();
+  }
+  { // the browser reports an opened output a moment later: by then the learner may be on the next page
+    await go('#lesson/dns'); await go('#lesson/data-representation'); d.querySelector('[data-action="outputs-all"]').click();
+    await go('#lesson/dns'); const next = [...d.querySelectorAll('details.output')].map(x => x.open);
+    await go('#lesson/data-representation'); const back = [...d.querySelectorAll('details.output')].map(x => x.open);
+    R.push(['MF-147 outputs opened right before a page change belong to the page they are on', next.length > 1 && !next.includes(true) && back.length > 1 && !back.includes(false)]); }
   await go('#mission/1'); R.push(['mission view', /hand-in|Hand-in/i.test(txt())]);
   { const hb = d.querySelector('textarea[data-handin="1|0"]'), was = d.querySelector('.handin-state').textContent; hb.value = 'x'; hb.dispatchEvent(new w.Event('input', { bubbles: true }));
     const now = [...d.querySelectorAll('.handin-state, .attempts > h2')].map(x => x.textContent); hb.value = ''; hb.dispatchEvent(new w.Event('input', { bubbles: true }));
@@ -124,7 +143,7 @@ vc.on('error', e => errs.push('console.error: ' + e));
   await go('#lesson/cia-and-risk');
   const ta = d.querySelector('textarea[data-notes]'); ta.value = 'note typed in jsdom'; ta.dispatchEvent(new w.Event('input', { bubbles: true }));
   R.push(['lesson notes saved as you type', JSON.parse(w.localStorage.getItem('northstar-progress-v4')).lessons['cia-and-risk'].notes === 'note typed in jsdom']);
-  await go('#portfolio'); R.push(['portfolio', /Capstones/.test(txt()) && d.querySelectorAll('#content .doclist li').length === 8]);   // S7-7: 8 pages in Capstones (07_Unscripted_Range.md added)
+  await go('#portfolio'); R.push(['portfolio', /Capstones/.test(txt()) && d.querySelectorAll('#content .doclist li').length === 10]);   // 10 pages in Capstones: the playbook, 4 capstones, 5 packages (MF-8)
   await go('#nonsense/x'); R.push(['not found page', /Page not found/.test(txt())]);
   // S7-17: the Copy button on code blocks, on the range page (it has a template and commands)
   await go('#portfolio');

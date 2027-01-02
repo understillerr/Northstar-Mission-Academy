@@ -1,0 +1,29 @@
+{
+ "module": "21",
+ "lesson": "broken-access-control",
+ "part": "Part 7: Write it from blank: the access rules for field notes",
+ "workdir": "~/m21own",
+ "answer": "notes_api.py",
+ "check": "python3 check_notes.py",
+ "wrong": [
+  "wrong-name-inside-the-author.py",
+  "wrong-name-begins-alike-change.py",
+  "wrong-group-begins-alike.py",
+  "wrong-group-inside-the-other.py",
+  "wrong-name-begins-alike.py",
+  "wrong-name-inside-the-other.py",
+  "wrong-author-before-admin.py",
+  "wrong-short-ids-only.py",
+  "wrong-ten-digits.py",
+  "wrong-id-before-session.py",
+  "wrong-read-changes-store.py",
+  "wrong-list-shows-group.py",
+  "wrong-lead-may-write.py",
+  "wrong-admin-in-group.py",
+  "wrong-id-as-text.py",
+  "wrong-isdigit.py",
+  "wrong-too-closed.py",
+  "wrong-says-it-exists.py"
+ ],
+ "needs": []
+}

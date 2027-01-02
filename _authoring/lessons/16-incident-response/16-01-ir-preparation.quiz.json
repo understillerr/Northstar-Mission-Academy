@@ -302,6 +302,14 @@
         "answer": 3,
         "explanation": "Dana is a possible victim, not a suspect. Pat's mailbox is checked next, because the whole plan passes through it."
       }
+    ],
+    "Part 8: Check a one-page plan": [
+      {
+        "type": "self",
+        "prompt": "Write your repaired sentence for the deputy of the executive sponsor in the one-page plan.",
+        "expected": "If the CFO can't be reached within 15 minutes, a second executive, named in the plan, may shut down the portal. If neither answers, the incident commander may, and reports it at once.",
+        "explanation": "Without a stand-in, nobody can switch off the portal while the sponsor is away. The sponsor agrees to it in writing beforehand."
+      }
     ]
   }
 }

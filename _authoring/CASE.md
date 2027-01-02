@@ -29,8 +29,8 @@ None of these may appear as healthy, as Northstar's own, or with an owner, a pas
 
 | Item | What it is | Owner | State | Lessons |
 |---|---|---|---|---|
-| `PortalWeb` | The portal's web service on portal01 | Team `portal-ops` in 20.7, `jdoe` in Mission 20 | In use | 16.5, 20.7, Mission 20 |
-| `PortalWorker` | The portal's background service | Team `portal-ops` in 20.7, `jdoe` in Mission 20 | In use | 16.5, 20.7, Mission 20 |
+| `PortalWeb` | The portal's web service on portal01 | Joe (`jdoe`); the team `portal-ops` does the work | In use | 16.5, 20.7, Mission 20 |
+| `PortalWorker` | The portal's background service | Joe (`jdoe`); the team `portal-ops` does the work | In use | 16.5, 20.7, Mission 20 |
 | `NightlyExport` | Scheduled task on portal01 | Joe | In use | 16.5 |
 | `svc-portal-db` | Account the portal uses for db01 | Joe | In use, password changed after the incident | 16.5 |
 | `svc-backup1` | Backup job's account, may sign in only on backup01 | Joe | In use. Rotation exception PE-2026-09 ran out Jan 31, 2027 | 27.1, 27.2, 28.1 |

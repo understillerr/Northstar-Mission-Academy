@@ -6,7 +6,7 @@ uses:
   - authorization
 concepts:
   - Object, function and tenant authorization
-minutes: 110
+minutes: 150
 status: reviewed
 verified: 2026-11-06
 ---
@@ -34,7 +34,7 @@ You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading
 
 - Tell object, function and tenant authorization apart, and find a failure of each, in a lab API and in a real deliberately insecure shop (OWASP Juice Shop).
 - Explain why hiding links or using random IDs doesn't fix an insecure direct object reference.
-- Fix access control on the server by checking the resolved object against the signed-in user.
+- Write the access check yourself, on the server side, for listing, reading and changing, by comparing the stored object with the signed-in user.
 - Test an access policy with an authorization matrix and read the result.
 
 ## Object, function and tenant authorization
@@ -311,7 +311,7 @@ The picture shows the three questions version 2 asks of every signed-in request,
 
 ## Try it
 
-This exercise takes about 55 minutes. Work in `~/m21lab/access`. Parts 1 to 5 need `records_app.py`, `matrix.py` and `lab.sh` from the first worked example. If they're missing, or you're not sure they're unchanged, rerun the block in "Worked example: test the API as found"; it rewrites all three and is safe to run again. Parts 1 to 5 install nothing, need no sudo and don't use the network: each starts its own app on `127.0.0.1`, sends its requests past any proxy set in your environment, and stops the app at the end. If a part prints `Address already in use`, stop the leftover app with `pkill -f records_app.py` and run the part again. Part 6 runs OWASP Juice Shop in a Podman container on `127.0.0.1` and downloads its image once. Testing your own lab app is fine; testing anyone else's application needs written authorization first, the subject of [Rules of engagement and safety](lesson:rules-of-engagement).
+Parts 1 to 6 take about 55 minutes, and Part 7, where you write the check yourself, about 40 more. Parts 1 to 6 work in `~/m21lab/access`, Part 7 in a folder of its own. Parts 1 to 5 need `records_app.py`, `matrix.py` and `lab.sh` from the first worked example. If they're missing, or you're not sure they're unchanged, rerun the block in "Worked example: test the API as found"; it rewrites all three and is safe to run again. Parts 1 to 5 install nothing, need no sudo and don't use the network: each starts its own app on `127.0.0.1`, sends its requests past any proxy set in your environment, and stops the app at the end. If a part prints `Address already in use`, stop the leftover app with `pkill -f records_app.py` and run the part again. Part 6 runs OWASP Juice Shop in a Podman container on `127.0.0.1` and downloads its image once. Testing your own lab app is fine; testing anyone else's application needs written authorization first, the subject of [Rules of engagement and safety](lesson:rules-of-engagement).
 
 In the `curl` lines, `--noproxy '*'` bypasses any proxy, `-s` hides the progress meter, `-m 3` gives up after 3 seconds, `-H` adds the cookie header, `-o /dev/null` throws the body away, and `-w` prints the text you give it after the reply, with `%{http_code}` replaced by the status code.
 
@@ -573,6 +573,245 @@ Expected: `ready`, then `201` for the sign-up and `200` for the sign-in. On a ne
 
 If it differs: If `podman --version` says `command not found`, install Podman as the PC & lab setup page "Podman" shows, then start again. If `podman run` says `address already in use`, another program has port 3000: `ss -ltnp | grep 3000` names it; stop it, or run `podman rm -f juice` if an old lab container holds it. If `podman run` says the name `juice` is already in use, run `podman rm -f juice` and start again. If line a prints `400`, sam already exists from an earlier run in the same container; the other lines still work, and `podman rm -f juice` followed by the block gives a fresh shop, because Juice Shop wipes its database every time it starts. If a basket line prints a `401` error instead of `200`, the token was refused; check that line b printed `200`. If the log block prints nothing, `podman cp` may have put the logs in `juice-logs/logs` because `juice-logs` was there from an earlier try: run `rm -rf juice-logs` and the block again.
 
+**Part 7: Write it from blank: the access rules for field notes**
+
+Purpose: a data owner gives you a rule in plain words, and you write the check that enforces it, for listing, reading and changing alike. It is the first step to Mission 21, where you repair a service that has several routes to the same record.
+
+Do: The rules are those of the write-it-from-blank parts in Module 8. Start from an empty file and type the code yourself. You may look at this lesson's programs and at Python's own help; don't paste from them, and don't ask an AI assistant to write it, because the point is to find out what you can produce alone. This time there is no server. You write three ordinary Python functions, and the checker calls them, so nothing listens on your network. Plan 40 minutes, then compare with "Check your answers".
+
+Dana's rule for field notes is a new one, made up for this part:
+
+- The author of a note may read it and change its title. That stays so if the author moves to another group; the note keeps the group it was written in.
+- The lead of a note's group may read every note of that group, but may change only the notes they wrote themselves.
+- If a note is marked `shared`, everyone in the note's group may read it. Only the author may change it.
+- An administrator gets no notes at all, also when their account is in the note's group or when they wrote the note.
+- Everyone else gets nothing.
+
+Write `notes_api.py` in `~/m21own` with these three functions. `store` holds the sessions and the notes in the shape you see in `sample.py` below. `session` is the cookie value, or `None` if the request had none. Each function returns two things, a status and a dictionary: `return 404, {'error': 'not found'}`.
+
+| Function | If all is well |
+|---|---|
+| `list_notes(store, session)` | `200` and `{'notes': [...]}`: the IDs of every note this user may read, as numbers, smallest first. An empty list is fine |
+| `read_note(store, session, note_id)` | `200` and `{'id': 32, 'title': 'Ice core 4'}` |
+| `change_title(store, session, note_id, title)` | Changes the title in `store`, then `200` and the same dictionary with the new title |
+
+The refusals:
+
+- No session, or one that isn't in `store`: `401` and `{'error': 'sign in'}`. This comes before everything else.
+- A note that doesn't exist, or that this user may not read: `404` and `{'error': 'not found'}`, for reading and for changing. The two cases must look the same.
+- A change to a note that the user may read but not change: `403` and `{'error': 'forbidden'}`. Nothing in `store` changes.
+- Listing and reading change nothing in `store`.
+- `note_id` is the piece of text that stood in the URL. One to nine of the digits 0 to 9 name a note, and zeros in front don't matter: `'032'` is note 32, with the same answer as `'32'`. Anything else, such as `'x'`, `'-32'`, `' 32'`, `None` or the number `32`, is a note that doesn't exist. The function must not stop with an error.
+
+This block writes the sample data and the checker. Read `sample.py` first, then `MATRIX` near the top of the checker: that table is the specification once more, one row for each person. You don't have to follow the rest of the checker.
+
+**Linux**
+
+```bash
+# Make a folder for your own work and move into it
+mkdir -p ~/m21own && cd ~/m21own
+# Write sample.py: four made-up sessions and four made-up notes
+cat > sample.py <<'PY'
+"""Made-up field notes for Lesson 21.3, Part 7. Sessions are labeled FAKE."""
+STORE = {
+    'sessions': {
+        'FAKE-dana':   {'name': 'dana',   'role': 'lead',       'group': 'polar'},
+        'FAKE-mpatel': {'name': 'mpatel', 'role': 'researcher', 'group': 'polar'},
+        'FAKE-tgray':  {'name': 'tgray',  'role': 'researcher', 'group': 'marine'},
+        'FAKE-jdoe':   {'name': 'jdoe',   'role': 'admin',      'group': 'it'},
+    },
+    'notes': [
+        {'id': 31, 'author': 'dana',   'group': 'polar',  'shared': False, 'title': 'Budget draft'},
+        {'id': 32, 'author': 'mpatel', 'group': 'polar',  'shared': False, 'title': 'Ice core 4'},
+        {'id': 33, 'author': 'dana',   'group': 'polar',  'shared': True,  'title': 'Camp rules'},
+        {'id': 34, 'author': 'tgray',  'group': 'marine', 'shared': True,  'title': 'Tide times'},
+    ],
+}
+PY
+# Write check_notes.py: the checker
+cat > check_notes.py <<'PY'
+"""check_notes.py: judges notes_api.py (Lesson 21.3, Part 7).
+It calls your three functions directly. No server runs and nothing listens on the network."""
+import copy, importlib.util, io, json, os, random, subprocess, sys
+
+ANSWER = 'notes_api.py'
+# The expected matrix: what each person may do with each note. r = read, w = change the title,
+# nothing = the note must look missing. "moved" wrote a note in the group, then went to the other group.
+NOTES = ['private', 'shared', 'moved', 'lead', 'away', 'admin']
+MATRIX = {
+    'author':       ['rw', 'rw', '',   '',   '',   ''],
+    'group lead':   ['r',  'r',  'r',  'rw', '',   'r'],
+    'group member': ['',   'r',  '',   '',   '',   ''],
+    'outsider':     ['',   '',   '',   '',   'rw', ''],
+    'other lead':   ['',   '',   '',   '',   'r',  ''],
+    'administrator': ['',  '',   '',   '',   '',   ''],
+    'moved author': ['',   '',   'rw', '',   'r',  ''],
+}
+
+CHANGED = 'the answer is right, but the function changed something in store'
+
+
+def world(seed):
+    """New people, groups and note numbers for every seed, in the shape of sample.py."""
+    rnd = random.Random('notes-%d' % seed)
+    one = rnd.choice(['delta', 'forest', 'glacier', 'harbor', 'lichen'])
+    two = one + '-west'  # another group, though its name begins like the first one
+    seats = {'author': ('researcher', one), 'group lead': ('lead', one), 'group member': ('researcher', one),
+             'outsider': ('researcher', two), 'other lead': ('lead', two), 'administrator': ('admin', one),
+             'moved author': ('researcher', two)}
+    names = {who: 'user%d' % n for who, n in zip(seats, rnd.sample(range(100, 999), len(seats)))}
+    names['group lead'], names['outsider'] = names['author'] + '0', names['author'] + '1'  # names that begin alike
+    names['moved author'] = names['group lead'] + '2'
+    sessions = {'FAKE-' + names[w]: {'name': names[w], 'role': r, 'group': g} for w, (r, g) in seats.items()}
+    wrote = [('author', one, False), ('author', one, True), ('moved author', one, False),
+             ('group lead', one, False), ('outsider', two, True), ('administrator', one, False)]
+    ids = rnd.sample(range(12, 99), 4) + rnd.sample(range(100, 999), 2)
+    notes = [{'id': i, 'author': names[w], 'group': g, 'shared': s, 'title': 'Title %d' % rnd.randrange(10**6)}
+             for i, (w, g, s) in zip(ids, wrote)]
+    rnd.shuffle(notes)
+    return {'sessions': sessions, 'notes': notes}, {w: 'FAKE-' + n for w, n in names.items()}, dict(zip(NOTES, ids))
+
+
+def call(api, store, name, *args):
+    """Call one function. Return its status and body, or a text that says how it broke."""
+    try:
+        got = getattr(api, name)(store, *args)
+    except BaseException as e:
+        return 'an error (%s)' % type(e).__name__, None
+    if not (isinstance(got, tuple) and len(got) == 2 and type(got[0]) is int and isinstance(got[1], dict)):
+        return 'something other than (status, dictionary)', None
+    return got
+
+
+def judge(got, want):
+    """Say what kind of fault this is, or return an empty text."""
+    if got == want:
+        return ''
+    if got[0] not in (200, 401, 403, 404):
+        return 'the function returned %s' % (got[0],)
+    if got[0] == 200 and want[0] != 200:
+        return 'TOO OPEN, this must be refused'
+    if got[0] != 200 and want[0] == 200:
+        return 'TOO CLOSED, this is allowed'
+    if got[0] != want[0]:
+        return 'refused, but not with the status the specification gives (got %s)' % got[0]
+    have, due = got[1].get('notes'), want[1].get('notes')
+    if isinstance(have, list) and due is not None:
+        more, less = [i for i in have if i not in due], [i for i in due if i not in have]
+        return ('TOO OPEN, notes too many in the list' if more else 'TOO CLOSED, a note is missing in the list' if less
+                else 'the right notes, but not as the specification wants the list')
+    return 'the status is right, the body is not: %s' % str(got[1])[:70]
+
+
+def cases(api):
+    """Yield (case, fault) for every request. An empty fault means the answer was right."""
+    signin, missing, forbidden = ((c, {'error': t}) for c, t in
+                                  ((401, 'sign in'), (404, 'not found'), (403, 'forbidden')))
+    spec = importlib.util.spec_from_file_location('sample', 'sample.py')
+    sample = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sample)
+    for who, ids in (('dana', [31, 32, 33]), ('mpatel', [32, 33]), ('tgray', [34]), ('jdoe', [])):
+        got = call(api, copy.deepcopy(sample.STORE), 'list_notes', 'FAKE-' + who)
+        yield 'sample.py: the four lists', judge(got, (200, {'notes': ids})) and who + ': ' + judge(got, (200, {'notes': ids}))
+    for seed in range(20):
+        store, session, ids = world(seed)
+        titles = {n['id']: n['title'] for n in store['notes']}
+        for who, row in MATRIX.items():
+            may = dict(zip(NOTES, row))
+            for kind, i in ids.items():
+                label = 'note "%s"' % kind
+                want = (200, {'id': i, 'title': titles[i]}) if 'r' in may[kind] else missing
+                seen = copy.deepcopy(store)
+                fault = judge(call(api, seen, 'read_note', session[who], str(i)), want) or (seen != store and CHANGED)
+                yield who + ': reading', fault and '%s: %s' % (label, fault)
+                want = (200, {'id': i, 'title': 'New'}) if 'w' in may[kind] else forbidden if may[kind] else missing
+                after, wanted = copy.deepcopy(store), copy.deepcopy(store)
+                fault = judge(call(api, after, 'change_title', session[who], str(i), 'New'), want)
+                if 'w' in may[kind]:
+                    next(n for n in wanted['notes'] if n['id'] == i)['title'] = 'New'
+                if not fault and after != wanted:
+                    fault = 'the answer is right, but the stored notes are not what they should be now'
+                yield who + ': changing', fault and '%s: %s' % (label, fault)
+            want = (200, {'notes': sorted(i for kind, i in ids.items() if 'r' in may[kind])})
+            seen = copy.deepcopy(store)
+            yield who + ': list', judge(call(api, seen, 'list_notes', session[who]), want) or (seen != store and CHANGED)
+        for bad in (None, '', 'FAKE-nobody'):
+            for name, args in (('list_notes', ()), ('read_note', (str(ids['shared']),)), ('read_note', ('x',)),
+                               ('change_title', (str(ids['shared']), 'New')), ('change_title', ('x', 'New'))):
+                yield 'no session, or an unknown one', judge(call(api, copy.deepcopy(store), name, bad, *args), signin)
+        i, j = ids['private'], ids['lead']
+        for text in ('0%d', '0000000%d'):  # the second one has nine digits
+            got = call(api, copy.deepcopy(store), 'read_note', session['author'], text % i)
+            yield 'the same ID with zeros in front', judge(got, (200, {'id': i, 'title': titles[i]}))
+            got = call(api, copy.deepcopy(store), 'read_note', session['author'], text % j)
+            yield 'the same ID with zeros in front', judge(got, missing)
+        for odd in ('', 'x', '-%d' % i, '%d.0' % i, ' %d' % i, '%d\n' % i, '\u00b2', chr(0x660 + i // 10) + chr(0x660 + i % 10),
+                    '0' * 8 + str(i), '9' * 9, i, float(i), None, True, [str(i)]):
+            for name, args in (('read_note', (odd,)), ('change_title', (odd, 'New'))):
+                fault = judge(call(api, copy.deepcopy(store), name, session['author'], *args), missing)
+                yield 'an ID of the wrong kind', fault and '%.20r: %s' % (odd, fault)
+
+
+def child():
+    """Load the answer, run every case and print one JSON line."""
+    out, sys.stdout = sys.stdout, io.StringIO()
+    sys.dont_write_bytecode = True
+    results, problem = {}, ''
+    try:
+        spec = importlib.util.spec_from_file_location('notes_api', ANSWER)
+        api = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(api)
+        lacks = [n for n in ('list_notes', 'read_note', 'change_title') if not callable(getattr(api, n, None))]
+        problem = 'there is no function ' + ', '.join(lacks) if lacks else ''
+    except SyntaxError as e:
+        problem = 'line %s is not valid Python: %s' % (e.lineno or '?', e.msg)
+    except BaseException as e:
+        problem = 'the file stopped while it was being loaded: %s' % type(e).__name__
+    for case, fault in () if problem else cases(api):
+        results[case] = results.get(case) or fault
+    print(json.dumps([problem, results]), file=out)
+
+
+def main():
+    if not os.path.isfile(ANSWER):
+        sys.exit('FAIL  there is no %s in this folder yet' % ANSWER)
+    if not os.path.isfile('sample.py'):
+        sys.exit('FAIL  sample.py is missing: run the block that writes it again, in this folder')
+    try:
+        run = subprocess.run([sys.executable, __file__, 'child'], capture_output=True, text=True, timeout=30)
+        problem, results = json.loads(run.stdout)
+    except subprocess.TimeoutExpired:
+        sys.exit('FAIL  %s did not finish in 30 seconds: look for a loop that never ends' % ANSWER)
+    except ValueError:
+        sys.exit('FAIL  %s ended the program before the checker was done' % ANSWER)
+    if problem:
+        sys.exit('FAIL  %s: %s' % (ANSWER, problem))
+    for case, fault in results.items():
+        print('FAIL  %s: %s' % (case, fault) if fault else 'PASS  ' + case)
+    good = sum(not f for f in results.values())
+    print('%d of %d passed' % (good, len(results)))
+    sys.exit(good != len(results))
+
+
+child() if sys.argv[1:] == ['child'] else main()
+PY
+```
+
+Run the checker once before you have written a line. Then write `notes_api.py` and run it until everything passes:
+
+**Linux**
+
+```bash
+# Go to your folder
+cd ~/m21own
+# Run the checker against your notes_api.py
+python3 check_notes.py
+```
+
+Expected: the first run prints `FAIL  there is no notes_api.py in this folder yet`. After that you see one line for each case. Besides the sample, the checker makes 20 sets of new people, groups and notes, so an answer that only knows Dana and note 32 fails. When your code is right, the last line is `25 of 25 passed`.
+
+If it differs: `TOO OPEN` means that somebody got something the rule doesn't give them; `TOO CLOSED` means that a person who may do it was refused. Both are faults: a check that refuses everyone is not a repair. If reading passes and the list is too open, the list doesn't ask the same question as the read, which is the gap this lesson left open in `v2`. If only the moved author fails, look at which group you compare: the user's or the note's. If the case "an ID of the wrong kind" stops with an error, something turned the text into a number before it was checked; `isdigit` also says yes to characters such as a raised 2, which `int` refuses. If the administrator's cases are too open, look at the order of your tests.
+
 ## Summary
 
 - Broken access control means the server doesn't enforce what each user may see or do. It's A01 in the OWASP Top 10:2025.
@@ -615,6 +854,67 @@ If it differs: If `podman --version` says `command not found`, install Podman as
     The fix is the one from "Fixing it on the server": look the basket up by its number and the signed-in user together, and answer 404 when they don't match.
 
     The access log has the five requests, their status codes and the client name, but no user, because the token isn't logged. To say which shopper read basket 1, a defender needs an application log that names the user, as `v2`'s `DENY` lines do; in the access log alone, one client reading consecutive basket numbers with `200` is the pattern to alert on.
+
+7. All 25 cases pass with this `notes_api.py`:
+
+```python
+"""Access rules for the field notes: list, read, change a title."""
+import re
+
+
+def may_read(user, note):
+    if user['role'] == 'admin':
+        return False
+    if note['author'] == user['name']:
+        return True
+    return note['group'] == user['group'] and (user['role'] == 'lead' or note['shared'])
+
+
+def find(store, user, note_id):
+    """The note this ID means, if this user may read it. Otherwise None."""
+    if not isinstance(note_id, str) or not re.fullmatch('[0-9]{1,9}', note_id):
+        return None
+    for note in store['notes']:
+        if note['id'] == int(note_id) and may_read(user, note):
+            return note
+    return None
+
+
+def list_notes(store, session):
+    user = store['sessions'].get(session)
+    if user is None:
+        return 401, {'error': 'sign in'}
+    return 200, {'notes': sorted(n['id'] for n in store['notes'] if may_read(user, n))}
+
+
+def read_note(store, session, note_id):
+    user = store['sessions'].get(session)
+    if user is None:
+        return 401, {'error': 'sign in'}
+    note = find(store, user, note_id)
+    if note is None:
+        return 404, {'error': 'not found'}
+    return 200, {'id': note['id'], 'title': note['title']}
+
+
+def change_title(store, session, note_id, title):
+    user = store['sessions'].get(session)
+    if user is None:
+        return 401, {'error': 'sign in'}
+    note = find(store, user, note_id)
+    if note is None:
+        return 404, {'error': 'not found'}
+    if note['author'] != user['name']:
+        return 403, {'error': 'forbidden'}
+    note['title'] = title
+    return 200, {'id': note['id'], 'title': note['title']}
+```
+
+**One function holds the rule, and all three doors ask it.** `may_read` decides from the session's user and the stored note, never from the request. `find` turns the ID into a note and refuses what this user may not read in the same step, so a missing note and a forbidden one can't look different. The administrator is turned away first. Further down, the line for the author would let them read a note they wrote, and the line for shared notes would let them in when they are in the group. The author is asked before the group, because an author keeps their note after a move.
+
+Another good answer keeps the same rule in a loop: build a dictionary of the notes this user may read, then list, read and change only from that dictionary. That is the pattern "scope the query to the user" from OWASP's cheat sheet. For the ID, `note_id.isascii() and note_id.isdigit() and len(note_id) <= 9` does the same as the pattern.
+
+The common wrong answer checks `read_note` well and lets `list_notes` return every note of the user's group, as `v2` does. The second most common one asks `may_read` before a change too and stops there, so a lead can rename everybody's notes: the right to read isn't the right to write.
 
 ## Sources and further reading
 

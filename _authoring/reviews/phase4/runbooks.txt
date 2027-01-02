@@ -36,4 +36,8 @@ VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 THREE TRACKS 2027-01-01 (audit R-15, MF-4): every lesson this page needs is named and, for a role track, in the track; lessons that are only recalled or helpful are marked so, with a short reminder where one is needed. Second reader, two rounds. Owner's yes for the changed lessons on a card, 2027-01-01. Not in a release yet.
-OWNER: yes 2027-01-01
+FOLDED OUTPUTS 2027-01-01 (audit MF-147): the app folds printed results in Try it; on this page a task, guess or warning that stood inside the fold moved outside it. Commands and outputs unchanged. Second reader in two fresh rounds, points repaired. Owner's yes on a card, 2027-01-02. Not in a release yet.
+JUDGMENT 1: The edits only move text, so they add no new work for a responder. (answered by second reader)
+JUDGMENT 2: A closed ticket with false evidence: T-108 with EV-281-O3 gives "NOT DONE: unknown evidence ID" and exit code 1; four more bad tickets were refused. (answered by second reader)
+JUDGMENT 3: Ana Vega is a help desk technician in Lesson 0.1 and junior analyst from March 2027, which fits March 15, 2027 here. (answered by second reader)
+OWNER: yes 2027-01-02

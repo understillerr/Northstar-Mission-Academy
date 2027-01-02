@@ -4,7 +4,7 @@
 
 It is December 9, 2026 (UTC). Before the portal stack moves to a cloud provider, Pat Walsh (`pwalsh`) wants a written design review: every place the planned configuration breaks Northstar's cloud baseline, and nothing else. Jordan Lee (`jlee`) leads the review, Joe Doe (`jdoe`) wrote most of the design, Dana (`dana`) owns the research data and Pat owns risk decisions and their expiry dates. These people, files, accounts and dates are teaching data, not real systems or approvals.
 
-Each exercise seed (a number that makes the generator build the same package every time you use it) generates a design package of eight JSON design files, plus the answer key and a manifest described in Before you start. `baseline.json` states eleven rules, one per finding class, from the lessons in this module: open admin and database ports from [Cloud networking and planes](lesson:cloud-networking); wildcard, NotAction and MFA-condition policies and inherited Owner assignments (an Azure Owner role assigned at a management group, which every subscription below it inherits) from [Cloud IAM policies](lesson:cloud-iam); public buckets, public snapshots and unencrypted databases from [Cloud storage and databases](lesson:cloud-storage); trails that are off or single-region from [Cloud logging and posture](lesson:cloud-logging); and literal secrets in infrastructure-as-code state from [Serverless and infrastructure as code](lesson:iac-and-serverless). `decisions.json` holds Pat's dated decisions. A decision is active when its `expires` date is on or after the review date, so a decision that expires on the review date itself still counts; it is expired when the date is earlier. An active decision approves one exact file and path; an expired one approves nothing.
+Each exercise seed (a number that makes the generator build the same package every time you use it) generates a design package of eight JSON design files, plus the answer key and a manifest described in Before you start, and `live.json`, which you need for the last task. `baseline.json` states eleven rules, one per finding class, from the lessons in this module: open admin and database ports from [Cloud networking and planes](lesson:cloud-networking); wildcard, NotAction and MFA-condition policies and inherited Owner assignments (an Azure Owner role assigned at a management group, which every subscription below it inherits) from [Cloud IAM policies](lesson:cloud-iam); public buckets, public snapshots and unencrypted databases from [Cloud storage and databases](lesson:cloud-storage); trails that are off or single-region from [Cloud logging and posture](lesson:cloud-logging); and literal secrets in infrastructure-as-code state from [Serverless and infrastructure as code](lesson:iac-and-serverless). `decisions.json` holds Pat's dated decisions. A decision is active when its `expires` date is on or after the review date, so a decision that expires on the review date itself still counts; it is expired when the date is earlier. An active decision approves one exact file and path; an expired one approves nothing.
 
 Each seed plants four to eight flaws, plus items that look risky but are not findings:
 
@@ -18,7 +18,9 @@ Each seed plants four to eight flaws, plus items that look risky but are not fin
 
 Some seeds also carry expired decisions, so an item that was approved last month is a finding today.
 
-Your program reads the package and prints its findings and a report. The checker grades the findings exactly, by file, JSON path and class. Missing a flaw fails, and so does reporting a decoy, reporting an item an active decision covers, or copying a secret value into your output. This is a static review of descriptions. Nothing is deployed, no cloud account is used and no network call is made. Plan for two to three hours.
+Your program reads the package and prints its findings and a report. The checker grades the findings exactly, by file, JSON path and class. Missing a flaw fails, and so does reporting a decoy, reporting an item an active decision covers, or copying a secret value into your output. This is a static review of descriptions. You deploy nothing, use no cloud account and make no network call. Plan for two to three hours, and about an hour more for the last task.
+
+A review can also find things that are wrong already. Joe has set up a few items at the provider, some of them under decisions that have ended. So the last task asks what the review of a plan easily forgets: was something open, did anybody use it, and what has to be replaced?
 
 ## Before you start
 
@@ -26,7 +28,7 @@ You write Python in this Mission. [Programming fundamentals](lesson:programming-
 
 Complete Lessons 23.1 to 23.7, especially the policy reading in [Cloud IAM policies](lesson:cloud-iam) and the posture exceptions in [Cloud logging and posture](lesson:cloud-logging). You need Python 3 and its standard library only; the moto environment from the lessons is not used here. Work in WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, in `~/m23mission`. The mission was first tested on Kali Rolling with Python 3.13.12; the Check your work block below was re-run on Ubuntu 24.04.5 under WSL2 with Python 3.12.3 on November 13, 2026, and matched its captured output. Nothing in this mission needs sudo, installs software, changes the system or listens on a port, so you need no snapshot first.
 
-The lab kit holds this script as `mission23.py`; it is printed here so you can read it before you run it. Without the kit, save it as `~/m23mission/mission23.py`. `make` writes a design package and a manifest of SHA-256 digests. `check` verifies the manifest, runs your `probe.py` once and grades its output. The expected answers live in the package's `truth.json`, which your program is not given and which the checker never prints; reading it yourself would defeat the exercise.
+The lab kit holds this script as `mission23.py`; it is printed here so you can read it before you run it. Without the kit, save it as `~/m23mission/mission23.py`. `make` writes a design package, a manifest of SHA-256 digests and `live.json`. `check` verifies the manifest, runs your `probe.py` once and grades its output. If that passes, it grades your `after.json`. Your program is never given `live.json`. The expected answers live in the package's `truth.json`, which your program is not given and which the checker never prints; reading it yourself would defeat the exercise.
 
 ```python
 #!/usr/bin/env python3
@@ -44,6 +46,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+from datetime import date, timedelta
 from pathlib import Path
 
 DESIGN = ('baseline.json', 'decisions.json', 'network.json', 'iam.json', 'rbac.json',
@@ -226,9 +229,13 @@ def make(seed, out):
     for name in DESIGN:
         dump(out / name, design[name])
     dump(out / 'truth.json', truth)
-    dump(out / 'manifest.json', {name: digest((out / name).read_bytes()) for name in FILES})
+    manifest = {name: digest((out / name).read_bytes()) for name in FILES}
+    dump(out / 'manifest.json', manifest)
+    live = live_file(design, truth, manifest)
+    dump(out / LIVE, live)
     print('Created fictional design package: %d files, %d decisions (%d expired)'
           % (len(DESIGN), len(design['decisions.json']['decisions']), len(truth['expired_decisions'])))
+    print('Wrote live.json: what already exists (%d rows) and %d logs' % (len(live['exists']), len(live['logs'])))
 
 
 def load_state(state):
@@ -304,6 +311,280 @@ def sections(text, level):
     return out
 
 
+# --- after you close it: start ---
+AFTER_KEYS = ('used', 'exposed', 'replace', 'not_known')
+
+def after_read(path):
+    """Read after.json. Returns (the object, None) or (None, what is wrong with the file)."""
+    if not os.path.isfile(path):
+        return None, 'after.json is missing: the four answers of "After you close it" are not there yet'
+    try:
+        with open(path, encoding='utf-8') as f:
+            got = json.load(f)
+    except (OSError, ValueError, RecursionError) as e:
+        return None, 'after.json cannot be read as JSON: %s' % e
+    if not isinstance(got, dict):
+        return None, 'after.json must hold one JSON object with an entry for each case'
+    return got, None
+
+def after_grade(want, got):
+    """want: {case: {'used': word, 'shown': [groups], 'known': names that exist, 'exposed': (must, may),
+    'replace': (must, may), 'order': [groups], 'not_known': (must, may)}}. Returns one line for each problem."""
+    bad = []
+    def texts(x):
+        return isinstance(x, list) and all(isinstance(v, (str, int)) and not isinstance(v, bool) for v in x)
+    for case in sorted(got):
+        if case not in want:
+            bad.append('%s: this case does not need the four answers' % case)
+    for case, w in want.items():
+        g = got.get(case)
+        if not isinstance(g, dict):
+            bad.append('%s: the four answers are missing' % case)
+            continue
+        for key in AFTER_KEYS:
+            if key not in g:
+                bad.append('%s, %s: no answer' % (case, key))
+        if 'used' in g:
+            u = g['used'] if isinstance(g['used'], dict) else {}
+            shown = u.get('shown_by')
+            if u.get('answer') != w['used']:
+                bad.append('%s, used: "%s" is not what the case shows (yes, no or not-known)' % (case, u.get('answer')))
+            elif not texts(shown) or not shown or len(shown) > 8:
+                bad.append('%s, used: shown_by must be a list of 1 to 8 entries' % case)
+            elif [x for x in shown if x not in w['known']]:
+                bad.append('%s, used: shown_by names something that does not exist here, or that holds no record of a use' % case)
+            elif not all(set(shown) & set(group) for group in w['shown']):
+                bad.append('%s, used: shown_by does not name everything that shows it' % case)
+        for key, what in (('exposed', 'something was exposed that you do not name'), ('replace', 'an action is missing')):
+            if key not in g:
+                continue
+            must, may = w[key]
+            if not texts(g[key]) or len(set(g[key])) != len(g[key]):
+                bad.append('%s, %s: must be a list of codes, each once' % (case, key))
+                continue
+            if set(must) - set(g[key]):
+                bad.append('%s, %s: %s' % (case, key, what))
+            extra = [x for x in g[key] if x not in must and x not in may]
+            if extra:
+                bad.append('%s, %s: nothing in the case supports %s' % (case, key, ', '.join(map(str, extra))))
+            if key == 'replace' and not extra:
+                place = [next(i for i, group in enumerate(w['order']) if x in group) for x in g[key]]
+                if place != sorted(place):
+                    bad.append('%s, replace: the order lets the attacker back in or loses evidence' % case)
+        if 'not_known' in g:
+            must, may = w['not_known']
+            rows = g['not_known'] if isinstance(g['not_known'], list) else []
+            if not rows or not all(isinstance(r, dict) and len(str(r.get('question', '')).split()) >= 4 and r.get('ask') for r in rows):
+                bad.append('%s, not_known: must be a list of {"question": a whole question, "ask": a code}' % case)
+            else:
+                ask = [str(r['ask']) for r in rows]
+                if set(must) - set(ask):
+                    bad.append('%s, not_known: a question these files cannot answer is missing' % case)
+                if [x for x in ask if x not in must and x not in may]:
+                    bad.append('%s, not_known: %s cannot answer it, or you already have it' % (
+                        case, ', '.join(x for x in ask if x not in must and x not in may)))
+    return bad
+
+def after_report(want, path):
+    """Grade the file at path, print the result, and return True when all four questions are answered for every case."""
+    got, wrong = after_read(path)
+    bad = [wrong] if wrong else after_grade(want, got)
+    for line in bad:
+        print('FAIL after: ' + line)
+    print('After you close it: %s' % ('the four answers hold for %d case%s' % (len(want), '' if len(want) == 1 else 's')
+                                     if not bad else 'not finished'))
+    return not bad
+# --- after you close it: end ---
+
+# What already exists on the review date. live.json is made from the finished package with a random object of its own,
+# so every other file keeps its bytes, and check can make it again and compare. The manifest does not list it.
+LIVE = 'live.json'
+LAST_LOG_DAY = '2026-12-08'
+AFTER_CLASSES = ('secret-in-state', 'public-snapshot', 'public-storage', 'public-database-port', 'open-admin-port',
+                 'inherited-owner', 'wildcard-policy', 'notaction-allow')
+AFTER_MOST = 4
+
+
+def next_day(day):
+    return (date.fromisoformat(day) + timedelta(days=1)).isoformat()
+
+
+def live_file(blobs, truth, manifest):
+    rng = random.Random('live-23.1-' + digest(json.dumps(manifest, sort_keys=True).encode()))
+    def pick(*options):
+        return options[int(rng.random() * len(options))]
+    classes = {f['class']: f for f in truth['findings']}
+    exists, logs, entries = [], [], []
+    def row(file, path, since, what, **more):
+        exists.append(dict(file=file, path=path, since=since, what=what, **more))
+    def log(name, shows, start, since):
+        logs.append({'name': name, 'shows': shows, 'from': start, 'to': LAST_LOG_DAY,
+                     'older_lines': 'moved to the log archive' if start > since else 'none'})
+    def entry(day, name, item, who, action, result='ok', **more):
+        entries.append(dict(day=day, log=name, item=item, who=who, action=action, result=result, **more))
+    decided = {(d['file'], d['path']): d for d in blobs['decisions.json']['decisions']}
+    buckets = blobs['storage.json']['buckets']
+    # The state file was written when Joe created the new database, so what stands in it can be read since that day.
+    since = pick('2026-11-16', '2026-11-17', '2026-11-18')
+    kind = pick('yes', 'no', 'gap')
+    start = pick('2026-12-02', '2026-12-03', '2026-12-04') if kind == 'gap' else since
+    row('iac.json', 'state', since, 'the state file in the bucket %s' % blobs['iac.json']['backend']['bucket'],
+        may_read=['jdoe', 'iac-runner'])
+    row('storage.json', 'databases.research-db', since, 'the new database, loaded with a copy of the research data')
+    log('state-access-log', 'each read and write of the state file', start, since)
+    if kind != 'gap':
+        entry(since, 'state-access-log', 'state', 'jdoe', 'write')
+        entry('2026-11-24', 'state-access-log', 'state', 'iac-runner', 'read')
+    entry('2026-12-04', 'state-access-log', 'state', 'iac-runner', 'read')
+    entry('2026-12-07', 'state-access-log', 'state', 'jdoe', 'read')
+    if kind == 'yes':
+        entry(pick('2026-11-26', '2026-12-03', '2026-12-05'), 'state-access-log', 'state', 'report-job', 'read')
+    elif rng.random() < 0.6:
+        entry('2026-12-05', 'state-access-log', 'state', 'report-job', 'read', 'refused')
+    # Snapshots. What another account does with a shared snapshot is not in this log.
+    shared = pick('2026-11-20', '2026-11-23', '2026-11-25')
+    row('storage.json', 'databases.research-db.snapshots[0]', shared, 'the snapshot research-db-premigration')
+    row('storage.json', 'databases.research-db.snapshots[1]', shared, 'the snapshot research-db-partner')
+    log('event-history', "changes of settings made in Northstar's own account; what another account does with a shared "
+        'snapshot is not in it', since, since)
+    entry(since, 'event-history', 'databases.research-db', 'jdoe', 'create database')
+    entry(shared, 'event-history', 'databases.research-db.snapshots[1]', 'jdoe', 'share snapshot with 123456789012')
+    if 'public-snapshot' in classes:
+        entry(shared, 'event-history', 'databases.research-db.snapshots[0]', 'jdoe', 'share snapshot with all')
+    # Buckets
+    for name in sorted(buckets):
+        if not name.startswith('ns-exports-'):
+            row('storage.json', 'buckets.%s' % name, '2026-11-12', 'the bucket %s' % name)
+    f = classes.get('public-storage')
+    if f:
+        name = f['path'].split('.', 1)[1]
+        d = decided.get((f['file'], f['path']))
+        kind = pick('yes', 'yes', 'no', 'gap')
+        late = rng.random() < 0.5
+        if d or rng.random() < 0.6:
+            since = '2026-11-23' if d else pick('2026-11-25', '2026-11-27', '2026-11-30')
+            start = pick('2026-12-04', '2026-12-05') if kind == 'gap' else since
+            row(f['file'], f['path'], since, 'the bucket %s, filled with export files of research data' % name,
+                may_read=['jdoe'] + (['partner-lab, as long as %s is active' % d['id']] if d else []))
+            log('exports-access-log', 'each request for an object in %s' % name, start, since)
+            if kind != 'gap':
+                entry(since, 'exports-access-log', f['path'], 'jdoe', 'write 14 objects')
+                if d:
+                    entry('2026-11-26', 'exports-access-log', f['path'], 'partner-lab', 'read 14 objects')
+            entry('2026-12-07', 'exports-access-log', f['path'], 'jdoe', 'read 1 object')
+            guest = pick('192.0.2.151', '192.0.2.152', '192.0.2.153') + ', no sign-in'
+            if kind == 'yes':
+                entry(pick('2026-12-02', '2026-12-04', '2026-12-06'), 'exports-access-log', f['path'],
+                      'partner-lab' if d and late else guest, 'read %d objects' % pick(3, 9, 14))
+            else:
+                entry('2026-12-06', 'exports-access-log', f['path'], guest, 'read 1 object', 'not found')
+    # The jump host stands only where a decision once approved its open port.
+    f = classes.get('open-admin-port')
+    d = decided.get((f['file'], f['path'])) if f else None
+    if d:
+        since, start = '2026-11-27', pick('2026-11-27', '2026-12-04')
+        row(f['file'], f['path'].split('[')[0], since,
+            'the jump host and its rules; the account vendor-mig is still enabled on it',
+            may_sign_in=['jdoe', 'vendor-mig, as long as %s is active' % d['id']])
+        log('jump-signin-log', 'each sign-in on the jump host, accepted or refused', start, since)
+        if start == since:
+            entry('2026-11-28', 'jump-signin-log', f['path'], 'vendor-mig', 'sign in')
+            entry('2026-12-02', 'jump-signin-log', f['path'], '192.0.2.154 as admin', 'sign in', 'refused')
+        entry('2026-12-06', 'jump-signin-log', f['path'], '192.0.2.155 as root', 'sign in', 'refused')
+        entry('2026-12-07', 'jump-signin-log', f['path'], 'jdoe', 'sign in')
+    entries.sort(key=lambda e: (e['day'], e['log'], e['item'], e['who']))
+    return {'note': 'What already exists at the provider on %s. An item without a row stands only in the design files. '
+                    'A row holds its own path and everything below it. Entries: every line the logs hold about these '
+                    'items. The logs end on %s.' % (REVIEW_DATE, LAST_LOG_DAY),
+            'exists': exists, 'logs': logs, 'entries': entries}
+
+
+def live_row(live, finding):
+    """The row of live.json that holds this finding, or None. A row holds its own path and everything below it."""
+    for r in sorted(live['exists'], key=lambda r: -len(r['path'])):
+        rest = finding['path'][len(r['path']):]
+        if r['file'] == finding['file'] and finding['path'].startswith(r['path']) and (not rest or rest[0] in '.['):
+            return r
+    return None
+
+
+def after_cases(truth):
+    """The findings that need the four answers: of the classes in AFTER_CLASSES, in that order, the first four."""
+    found = {f['class']: f for f in truth['findings']}
+    return [(c, found[c]) for c in AFTER_CLASSES if c in found][:AFTER_MOST]
+
+
+def after_want(blobs, truth, live):
+    """The right answers, worked out from the package and live.json."""
+    logs = {l['name']: l for l in live['logs']}
+    known = {'exists', LIVE} | set(logs) | set(DESIGN)
+    order = [['save-logs'], ['change-password', 'disable-account'], ['end-sessions'],
+             ['stop-exposure', 'clean-state', 'fix-design'], ['search-logs', 'tell-owner']]
+    def case(used, shown, exposed, replace, not_known):
+        return {'used': used, 'shown': [shown], 'known': known, 'exposed': exposed, 'replace': replace,
+                'order': order, 'not_known': not_known}
+    want = {}
+    for cls, f in after_cases(truth):
+        row = live_row(live, f)
+        if row is None:
+            want[cls] = case('no', ('exists', LIVE), ((), ()), (('fix-design',), ()), ((), ('jdoe', 'pwalsh', 'dana')))
+            continue
+        if cls == 'public-snapshot':
+            want[cls] = case('not-known', ('event-history',), (('research-data',), ('db-password',)),
+                             (('save-logs', 'stop-exposure', 'fix-design', 'search-logs', 'tell-owner'),
+                              ('change-password', 'end-sessions')), (('provider',), ('dana', 'jdoe')))
+            continue
+        name = {'secret-in-state': 'state-access-log', 'public-storage': 'exports-access-log',
+                'open-admin-port': 'jump-signin-log'}[cls]
+        ended = [d['expires'] for d in blobs['decisions.json']['decisions']
+                 if (d['file'], d['path']) == (f['file'], f['path'])]
+        opened = next_day(max(ended)) if ended else row['since']
+        allowed = [x for x in row.get('may_read', row.get('may_sign_in')) if ',' not in x]
+        hits = [e for e in live['entries'] if e['log'] == name and e['result'] == 'ok' and e['day'] >= opened
+                and e['who'] not in allowed]
+        gap = not hits and logs[name]['from'] > opened
+        used = 'yes' if hits else 'not-known' if gap else 'no'
+        ask = ('log-archive',) if gap else ()
+        if cls == 'secret-in-state':
+            want[cls] = case(used, (name,), (('db-password',), ('research-data',)),
+                             (('save-logs', 'change-password', 'end-sessions', 'clean-state', 'search-logs', 'tell-owner'),
+                              ('fix-design', 'stop-exposure') + (('disable-account',) if hits else ())),
+                             (('db-signin-log',) + ask, ('jdoe', 'dana')))
+        elif cls == 'public-storage':
+            want[cls] = case(used, (name,), (('export-files',), ('research-data',)),
+                             (('save-logs', 'stop-exposure', 'fix-design', 'search-logs', 'tell-owner'),
+                              ('disable-account', 'end-sessions') if ended else ()),
+                             (ask, ('dana', 'jdoe', 'pwalsh', 'outside-firm') + (('provider',) if hits else ())))
+        else:
+            want[cls] = case(used, (name,), (('jump-login',), ()),
+                             (('save-logs', 'disable-account', 'end-sessions', 'stop-exposure', 'fix-design',
+                               'search-logs'), ('tell-owner',)), (ask, ('outside-firm', 'jdoe', 'pwalsh')))
+    return want
+
+
+def after_check(state, submission, blobs, truth, manifest):
+    """The four questions of "After you close it". Runs only when the reviewer itself has passed."""
+    try:
+        made = json.dumps(live_file(blobs, truth, manifest), indent=1, sort_keys=True) + '\n'
+        there = (state / LIVE).is_file()
+        if not there or (state / LIVE).read_bytes() != made.encode():
+            print('FAIL after: %s' % (
+                'live.json was changed: make the package again in a new folder' if there else
+                'this package has no live.json (an older script made it): make the same seed again in a new folder'))
+            done = False
+        else:
+            live = json.loads(made)
+            done = after_report(after_want(blobs, truth, live), str(submission / 'after.json'))
+    except (OSError, RecursionError):
+        print('FAIL after: after.json or live.json cannot be read')
+        done = False
+    print('Both halves done: your reviewer passes and the four answers hold.' if done else
+          'Half done: your reviewer passes, and that stays so. The four answers in after.json do not hold yet.')
+    if done and not any(live_row(live, f) for _, f in after_cases(truth)):
+        print('All cases of this package are only planned: do task 8 once more with another seed.')
+    return 0 if done else 1
+
+
 def check(state, submission):
     try:
         blobs, truth, manifest = load_state(state)
@@ -373,7 +654,7 @@ def check(state, submission):
               % (len(expected), len(truth['active_decisions']), '' if len(truth['active_decisions']) == 1 else 's',
                  len(truth['expired_decisions']), '' if len(truth['expired_decisions']) == 1 else 's'))
         print('Manual review: severity reasoning, fix quality and report clarity')
-        return 0
+        return after_check(state, submission, blobs, truth, manifest)
     except (ValueError, KeyError, TypeError, AttributeError, OSError, subprocess.TimeoutExpired) as e:
         if isinstance(e, ValueError):
             print('FAIL:', str(e).split('\n')[0][:200])
@@ -457,11 +738,78 @@ A wrong path ends in Python's `FileNotFoundError` and extracts nothing: copy the
     - `Findings`: one `###` heading per finding. The heading contains the file and the path as separate words, with spaces around the path and no punctuation touching it. The class appears somewhere in that finding's section. No two headings name the same path.
     - `Approved deviations`: every active decision ID, and no expired decision ID.
     - `Limits`.
-7. Run `python3 mission23.py check state submission`. It prints `PASS:` lines, or one `FAIL:` line that names the first problem it found; fix that problem and run the check again. When it passes, make a fresh package from another seed into a new folder, for example `python3 mission23.py make --seed 8 --out state8` and then `python3 mission23.py check state8 submission`, without changing your code for that seed.
+7. Run `python3 mission23.py check state submission`. It prints one `PASS:` line, or one `FAIL:` line that names the first problem it found; fix that problem and run the check again. The lines after `PASS:` are about task 8. When it passes, make a fresh package from another seed into a new folder, for example `python3 mission23.py make --seed 8 --out state8` and then `python3 mission23.py check state8 submission`, without changing your code for that seed.
+8. **Answer four questions about what was open.** Do this once your program has its `PASS:` line.
+
+    **After you close it**
+
+    A finding says what is wrong today. It doesn't say what happened while it was wrong. For the items that matter most, answer: **Was it used?** **What was exposed?** **What must be replaced or ended?** **What can't be known?**
+
+    Most of this design is a plan, but a small part already exists at the provider. `state/live.json` says which. `exists` lists the items and the day each one was made. An item without a row stands only in the design files. `may_read` and `may_sign_in` say who is allowed to use it. `logs` says which days each log covers, and `entries` holds the lines about these items. An item that Pat approved for a time was fine through the last day of the decision. After that day, and where no decision exists, nobody outside the list may use it.
+
+    Look for these classes in your findings, in this order: `secret-in-state`, `public-snapshot`, `public-storage`, `public-database-port`, `open-admin-port`, `inherited-owner`, `wildcard-policy`, `notaction-allow`. The first four that your package has are your cases. If it has fewer, take those.
+
+    Write `submission/after.json` by hand, with one entry for each case. The class is its name. Every value here is a placeholder:
+
+    ```text
+    {"wildcard-policy": {"used": {"answer": "yes", "shown_by": ["..."]},
+                        "exposed": ["..."],
+                        "replace": ["...", "...", "..."],
+                        "not_known": [{"question": "A whole question, in your words?", "ask": "..."}]}}
+    ```
+
+    `used`: the answer is `yes`, `no` or `not-known`. Use means use by somebody who was not allowed to do it on that day. `yes` needs a log line that shows it; a line with the result `refused` or `not found` got nothing. `no` needs a source that would show a use and shows none: a log that covers every day from the first day the item was open without approval up to the day before the review, where all logs end, or the `exists` list, if the item doesn't exist yet. If neither holds, `not-known` is the honest answer. Finding nothing in half a log is not the same as knowing that nothing happened. `shown_by` names the log that shows it or would show it, or `exists`.
+
+    Two classes need a closer look. For `secret-in-state`, use means that somebody read the state file. For `public-snapshot`, use means that another account copied or restored the snapshot: read what `event-history` says about itself.
+
+    `exposed`: what somebody could reach through the opening, whether or not anybody did. An item that doesn't exist yet exposed nothing, so write an empty list, `[]`.
+
+    | Code | What could be reached |
+    | --- | --- |
+    | `db-password` | The master password of `research-db` |
+    | `research-data` | The rows of the research database |
+    | `export-files` | The files in the `ns-exports` bucket |
+    | `jump-login` | The sign-in of the jump host |
+    | `cloud-account` | Control over Northstar's whole cloud account |
+
+    `replace`: the actions, in the order you would do them. The order is the same in the whole course: save the evidence that the next step would destroy; disable the account or reset its password; end its sessions; close other ways in; then search the logs for past use. Keep to the actions the case needs:
+
+    | Code | What you do |
+    | --- | --- |
+    | `save-logs` | Save the log lines and the setting as they are now. Only something that exists has any |
+    | `change-password` | Change the password of `research-db`. A secret that stood in a place where it may not stand counts as known, whatever the log says |
+    | `disable-account` | Disable an account whose approval has ended |
+    | `end-sessions` | End the open sessions. They survive a new password and a disabled account, so this always follows either one |
+    | `stop-exposure` | Close the opening that exists now: stop the public share, block public access or remove the rule |
+    | `clean-state` | Take the secret out of the state file and its older versions |
+    | `fix-design` | Correct the design file. Without it, the next deployment brings the opening back |
+    | `search-logs` | Search the logs again, up to the moment you closed it. They end the day before the review, and the opening did not |
+    | `tell-owner` | Tell Dana, whenever her data or a key to it could be reached. Here it comes after the openings are closed; before or after the search, both are fine |
+    | `delete-snapshot` | Delete the snapshot itself, and with it the copy from before the migration. Stopping the share closes the opening without that loss |
+    | `deploy-fixed` | Deploy the corrected design and close the case |
+
+    `not_known`: at least one question your files can't answer, and who might have the answer. If a log starts too late, ask for its older lines. A secret needs two logs: one shows who read it, the other who signed in with it.
+
+    | Code | Who or what it is |
+    | --- | --- |
+    | `log-archive` | Holds the older lines of a log that starts too late |
+    | `db-signin-log` | The sign-in log of `research-db`. It is not in your package |
+    | `provider` | The cloud provider's support, which sees more than one customer's account |
+    | `dana` | Dana, who knows what the research data holds |
+    | `jdoe` | Joe, who knows what the design is for |
+    | `pwalsh` | Pat, who knows what was approved |
+    | `outside-firm` | The partner or the vendor that had an approval |
+    | `scanner` | A posture scanner, which reads the settings as they are now |
+
+    Run `python3 mission23.py check state submission` again. The old lines come first. Then come the `FAIL after:` lines, one for each problem, and the last line says whether both halves are done.
+
+    `after.json` belongs to one package. The answers for seed 5 are printed below, so use them to compare. Hand in the four answers for seed 8 as well: save your first file as `after-5.json` and write a new `after.json`, which you check against the folder of that seed. If you choose another seed, take one where at least one of your cases has a row in `exists`. If all of them are only planned, `check` says so in its last line.
+
+    Did you finish this Mission before? Your program still passes. Only `after.json` is new, and it needs a package with `live.json`: make the same seed again in a new folder.
 
 When something goes wrong, the `FAIL:` line tells you where to look.
 
-- A message about a finding (missing, duplicate, wrong class, a path that does not exist, not supported by the baseline, covered by an active decision) points at tasks 3 and 4; one about report sections, the scope or decision IDs points at task 6; `output repeats a secret value` points at task 5.
+- A message about a finding (missing, duplicate, wrong class, a path that does not exist, not supported by the baseline, covered by an active decision) points at tasks 3 and 4; one about report sections, the scope or decision IDs points at task 6; `output repeats a secret value` points at task 5. A `FAIL after:` line names the case and the question of task 8 that doesn't hold yet.
 - The checker keeps only what your program prints to standard output and throws its error messages away, so a crash shows up only as `FAIL: learner process failed or output too large`, and a stray debugging `print()` becomes a `FAIL:` line carrying Python's JSON error.
 - `FAIL: local process or timeout failure` usually means your program ran past the time limit, but the checker prints the same line when the state folder, or a file in it, is missing: check the folder name you passed first.
 
@@ -501,6 +849,7 @@ python3 -c 'import json, sys; a = json.load(sys.stdin); print(sorted(a), len(a["
 
 ```text
 Created fictional design package: 8 files, 4 decisions (2 expired)
+Wrote live.json: what already exists (8 rows) and 4 logs
 wrote public-test.json with 8 design files
 ['findings', 'report'] 8 findings
 ```
@@ -512,6 +861,7 @@ wrote public-test.json with 8 design files
 - `submission/probe.py`, your reviewer.
 - `submission/checked-findings.json` and `submission/checked-report.md`, written by the checker after a PASS.
 - A short note for Pat: which two findings you would fix first and why, and one thing this static review cannot tell her.
+- `submission/after-5.json` and `submission/after.json`, your four answers for seed 5 and seed 8, and the last line of each check that accepts them. Add two sentences for Pat in your own words: what was used, and what nobody can know.
 
 **Portfolio record.** The folder this step makes is optional for the module and needed for your portfolio.
 
@@ -545,11 +895,14 @@ The worked example below uses seed 5, chosen from real output because it has eig
 
     ```text
     Created fictional design package: 8 files, 4 decisions (2 expired)
+    Wrote live.json: what already exists (8 rows) and 4 logs
     PASS: 8 findings exact (file, path, class); 2 active decisions respected; 2 expired decisions not accepted; no secret value in output
     Manual review: severity reasoning, fix quality and report clarity
+    After you close it: the four answers hold for 4 cases
+    Both halves done: your reviewer passes and the four answers hold.
     ```
 
-    Seed 5 has eight findings, two decisions the checker expects you to honor and two expired decisions it expects you to report through. The last line is a reminder that the checker grades the findings' locations and classes, not whether your severities and fixes are good. This block needs the kit from Before you start. If task 1 already made `state` from seed 5, the make line stops with `FileExistsError` because the folder exists, and the check does not run; the package is the same, so run only `python3 mission23.py check state reference` in `~/m23mission`.
+    Seed 5 has eight findings, two decisions the checker expects you to honor and two expired decisions it expects you to report through. The line `Manual review` is a reminder that the checker grades the findings' locations and classes, not whether your severities and fixes are good. The last two lines are about `reference/after.json`, the answers to task 8 for seed 5; step 5 shows them. This block needs the kit from Before you start. If task 1 already made `state` from seed 5, the make line stops with `FileExistsError` because the folder exists, and the check does not run; the package is the same, so run only `python3 mission23.py check state reference` in `~/m23mission`.
 
 2. Look at the decisions and the reference findings. The outputs in steps 2 to 4 came from short scripts whose commands are not shown. You do not need to reproduce steps 3 and 4. You can read every line of step 2 yourself: the first four lines are the decisions in `state/decisions.json` (ID, active or expired on December 9, file, path, expiry date), the next eight are the findings in `reference/checked-findings.json` (file, path, class, severity), and the last four are the bullets of the Approved deviations section in `reference/checked-report.md`.
 
@@ -599,10 +952,114 @@ The worked example below uses seed 5, chosen from real output because it has eig
 
     The manifest no longer matches, so the checker refuses to grade. This protects the expected answers from accidental edits; it does not prove who made the package.
 
+5. Compare your four answers. This block prints the reference answers for seed 5, one case at a time:
+
+    **Linux**
+
+    ```bash
+    # Run the block in a subshell: its settings, cd and cleanup end with it
+    (
+    # Stop at the first failing command (-e) or unset variable (-u)
+    set -eu
+    # Work in the lab folder
+    cd ~/m23mission
+    # Print each case: was it used and what shows it, what was exposed, the actions in order, and whom to ask
+    python3 - <<'EOF'
+    import json
+    for case, a in json.load(open('reference/after.json')).items():
+        print('%s: %s (%s)' % (case, a['used']['answer'], ', '.join(a['used']['shown_by'])))
+        print('  exposed:', ', '.join(a['exposed']) or 'nothing')
+        print('  replace:', ', '.join(a['replace']))
+        print('  ask:    ', ', '.join(q['ask'] for q in a['not_known']))
+    EOF
+    )
+    ```
+
+    ```text
+    secret-in-state: no (state-access-log)
+      exposed: db-password
+      replace: save-logs, change-password, end-sessions, clean-state, fix-design, search-logs, tell-owner
+      ask:     db-signin-log
+    public-snapshot: not-known (event-history)
+      exposed: research-data
+      replace: save-logs, stop-exposure, fix-design, search-logs, tell-owner
+      ask:     provider
+    public-storage: yes (exports-access-log)
+      exposed: export-files
+      replace: save-logs, stop-exposure, fix-design, search-logs, tell-owner
+      ask:     dana
+    public-database-port: no (exists)
+      exposed: nothing
+      replace: fix-design
+      ask:     jdoe
+    ```
+
+    The state file exists since November 17, and its log covers every day since then. Joe and the runner may read it, and `report-job` was refused, so nobody else read it. The password changes all the same: it stood in the file for three weeks. Whether somebody signed in with it is a different question, and only the database's own log can answer it.
+
+    The snapshot is the honest `not-known`. The log shows the day it was shared with everyone. It says about itself that it doesn't show what another account does, so no number of days in it proves that nobody made a copy. A copy in another account also stays there when you stop sharing.
+
+    The bucket was approved until November 30. `partner-lab` read it on November 26, which was allowed. The line of December 4 comes from an address without a sign-in, after the decision had ended: that is the use. The approval of `partner-lab` has ended, so the checker also accepts disabling that account and ending its sessions. The database port exists only in the design, so nothing was open, and correcting the file is enough.
+
+    Other questions are fine too, if the person you name could answer them. Seed 5 also has an open admin port and three more findings, but they come after the first four.
+
+6. See the closing block fail. The first check has no `after.json`. The second has the reference answers with one change: the sessions end before the password is replaced.
+
+    **Linux**
+
+    ```bash
+    # Run the block in a subshell: its settings, cd and cleanup end with it
+    (
+    # Stop at the first failing command (-e) or unset variable (-u)
+    set -eu
+    # Work in the lab folder
+    cd ~/m23mission
+    # Remove the folder try-after from an earlier run
+    rm -rf try-after
+    # Make it new
+    mkdir try-after
+    # Copy the reference reviewer into it, without after.json
+    cp reference/probe.py try-after/
+    # Check it without after.json; the rc part keeps the exit status
+    python3 mission23.py check state try-after && rc=0 || rc=$?
+    # Print the exit status
+    echo "check exit status: $rc"
+    # Write after.json with end-sessions moved one place forward in the first case
+    python3 - <<'EOF'
+    import json
+    a = json.load(open('reference/after.json'))
+    steps = a['secret-in-state']['replace']
+    steps.remove('end-sessions')
+    steps.insert(1, 'end-sessions')
+    json.dump(a, open('try-after/after.json', 'w'), indent=1)
+    EOF
+    # Check it again
+    python3 mission23.py check state try-after && rc=0 || rc=$?
+    # Print the exit status
+    echo "check exit status: $rc"
+    )
+    ```
+
+    ```text
+    PASS: 8 findings exact (file, path, class); 2 active decisions respected; 2 expired decisions not accepted; no secret value in output
+    Manual review: severity reasoning, fix quality and report clarity
+    FAIL after: after.json is missing: the four answers of "After you close it" are not there yet
+    After you close it: not finished
+    Half done: your reviewer passes, and that stays so. The four answers in after.json do not hold yet.
+    check exit status: 1
+    PASS: 8 findings exact (file, path, class); 2 active decisions respected; 2 expired decisions not accepted; no secret value in output
+    Manual review: severity reasoning, fix quality and report clarity
+    FAIL after: secret-in-state, replace: the order lets the attacker back in or loses evidence
+    After you close it: not finished
+    Half done: your reviewer passes, and that stays so. The four answers in after.json do not hold yet.
+    check exit status: 1
+    ```
+
+    Whoever holds the password signs in again as soon as you end the sessions, so the password goes first. The checker compares codes. It can't judge your questions or your words for Pat, and it can't know whether you read the log lines or guessed. It also accepts more names in `shown_by` than you need. Name only the sources you used.
+
 Fifteen more edge cases were checked during authoring: a busy loop and a sleeping program are stopped and fail; invalid JSON, a missing finding, a duplicate, a wrong class, a path that does not exist, a finding in `decisions.json`, a too-short fix, a finding heading without its path, an expired decision listed as approved, a missing active decision, a scope without the review date, an extra report section and a `_ref` key reported as a secret all fail. No learner process was left running after any case.
 
-Limits of this mission: the rules are a fixed set of eleven and each seed has at most one flaw per class; paths and names come from small pools, so a reviewer could memorize them, which is why task 7 asks for a fresh seed; the checker grades locations and classes exactly but only checks that severity, reason and fix exist, so their quality needs a human; and a JSON description is not a live account, so anything only the provider can show stays outside the review. The model also simplifies provider rules: real RDS refuses to share an encrypted snapshot with `all`, so a design that pairs an encrypted database with a public snapshot (as seed 5 does) would fail at deployment, though the review still flags the intent; and one `block_public_access` flag stands in for the four S3 Block Public Access settings. The secret check looks only for the exact value in the printed text, so a value copied in an encoded form would not be caught; never copying it is your job, not the checker's.
+Limits of this mission: the rules are a fixed set of eleven and each seed has at most one flaw per class; paths and names come from small pools, so a reviewer could memorize them, which is why task 7 asks for a fresh seed; the checker grades locations and classes exactly but only checks that severity, reason and fix exist, so their quality needs a human; and a JSON description is not a live account, so anything only the provider can show stays outside the review. The model also simplifies provider rules: real RDS refuses to share an encrypted snapshot with `all`, so in a real account the share that `live.json` shows for an encrypted database (as in seeds 5 and 8) would have been refused, and in this exercise you take the log as it stands; the account numbers are AWS's example numbers and mean nothing outside this package; and one `block_public_access` flag stands in for the four S3 Block Public Access settings. The secret check looks only for the exact value in the printed text, so a value copied in an encoded form would not be caught; never copying it is your job, not the checker's.
 
 ## If your computer can't run a VM
 
-You don't need a VM: WSL2 Ubuntu, the main route in Before you start, runs the real checker. Native Windows Python cannot run it, because the checker's process limits use `resource` and `os.killpg`, which Python provides only on Unix-like systems. If neither a VM nor WSL2 is available, use the `sample-seed5` folder in the lab kit, which holds the eight design files of seed 5 without `truth.json`, and the reference reviewer's `checked-findings.json` and `checked-report.md` from the run above. Review the design files by hand against `baseline.json`: write each finding as file, path and class, mark each decision active or expired as of December 9, 2026, and draft the four-section report. Then compare your list with `checked-findings.json`. Without the checker you cannot prove an exact match, so note any difference and explain it in your hand-in.
+You don't need a VM: WSL2 Ubuntu, the main route in Before you start, runs the real checker. Native Windows Python cannot run it, because the checker's process limits use `resource` and `os.killpg`, which Python provides only on Unix-like systems. If neither a VM nor WSL2 is available, use the `sample-seed5` folder in the lab kit, which holds the eight design files and `live.json` of seed 5 without `truth.json`, and the reference reviewer's `checked-findings.json` and `checked-report.md` from the run above. Review the design files by hand against `baseline.json`: write each finding as file, path and class, mark each decision active or expired as of December 9, 2026, and draft the four-section report. Then compare your list with `checked-findings.json`. Without the checker you cannot prove an exact match, so note any difference and explain it in your hand-in. Write `after.json` by hand too, and compare it with `reference/after.json` only afterward. On this route, hand in the four answers for seed 5 only, and write that no checker confirmed them.

@@ -23,7 +23,7 @@ In PowerShell, in the folder you downloaded to, run Get-FileHash and the name of
 
 HOW THE COURSE IS ORGANIZED
 Part, then Module, then Lesson. Start here (Module 0: IT support fundamentals), Modules 1 to 28 and Electives A, B and C: 32 modules and 264 lessons. Every module ends with its Mission: hands-on work you hand in to your portfolio.
-The whole course is long: about 482 hours of lessons and about 72 to 105 hours of Missions, before capstones. These are estimates: nobody has been timed. A role track is the shorter route: it keeps the 70 to 84 lessons one entry-level job leans on (Pick a track on the Roadmap, or Role tracks in the menu). With under about 10 hours a week, take a track first and single modules afterward. Role tracks also works out the months for your own hours a week.
+The whole course is long: about 489 hours of lessons and about 76 to 110 hours of Missions, before capstones. These are estimates: nobody has been timed. A role track is the shorter route: it keeps the 70 to 84 lessons one entry-level job leans on (Pick a track on the Roadmap, or Role tracks in the menu). With under about 10 hours a week, take a track first and single modules afterward. Role tracks also works out the months for your own hours a week.
 The course prepares for entry-level security work. Some lessons go further, but this is not a specialist course. Lessons marked optional are extra depth: no Mission, capstone or track needs them.
 Start here is the first module. The app shows it as Start here, but its files still use the number 0: Lessons 0.1 to 0.6, Mission 0, and the folders Lessons\00_IT_support_fundamentals and My_Work\00_IT_support_fundamentals.
 Numbering: Module 18 holds Lessons 18.1, 18.2 and so on, and ends with the Module 18 Mission.
@@ -35,7 +35,7 @@ Menu: Learn (Roadmap, Role tracks, Exam maps), Practice (Cases, Flashcards, PC &
 Display (top right): dark, light or sepia theme and four text sizes, kept with your progress. On a phone the page links sit behind the Menu button.
 Lesson pages: each section is its own card. Key terms are highlighted where the lesson first uses them (hover for the definition). Common mistakes and Try it are marked. Check your answers stays hidden until you open it. Mark a lesson as read at the bottom. Facts checked, with a date, means that the sources were read on that day. Things can have changed since.
 Mission pages: the Mission brief, with the hand-in section marked.
-Portfolio: the capstone projects and every module's Mission hand-in.
+Portfolio: the capstones (new work), the portfolio packages (finished work) and every module's Mission hand-in.
 Library: the lab toolkit and the reference library.
 Cases: short problems without steps. You decide what happened, write your answer, and then a key opens beside it.
 Glossary and Flashcards: every key term from every lesson, with the lesson that teaches it. Flashcards open on the module you are studying. Press Again or Knew it after the flip: missed cards come back in the same round, known ones after 1, 3, 7, 21 and 60 days, and Due today collects them.
@@ -52,7 +52,7 @@ WHEN YOU ARE STUCK
 Reference_Library/10_When_you_are_stuck.md (Library in the app) says what to try first, how to ask other people without giving away answers or private data, where public groups meet, and how to find someone to read your work. Nobody can promise you an answer.
 
 FOLDERS
-Capstones: portfolio projects
+Capstones: capstones and portfolio packages
 Lab_Toolkit: lab files and kits the lessons and Missions use
 Reference_Library: lab setup guides, sources and reference pages
 My_Work: your saved work, one hand-in folder per module, progress.json, and templates

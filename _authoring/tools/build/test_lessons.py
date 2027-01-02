@@ -12,6 +12,7 @@ import html
 import importlib.util
 import json
 import os
+import pathlib
 import posixpath
 import re
 import shutil
@@ -1145,6 +1146,73 @@ class ListNumbers(unittest.TestCase):
         self.assertIn('<ol start="4">', html)
 
 
+class ModelBoxes(unittest.TestCase):
+    """Audit R-27 (January 2, 2027): a capstone's model answer ships only in a box that opens after the learner's own report."""
+    TOOLS = os.path.join(L.TOOLS, 'modelbox')
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, cls.TOOLS)
+        import modelbox
+        cls.box, cls.kits = modelbox, {}
+        top = os.path.join(L.COURSE, 'Lab_Toolkit')
+        for d in sorted(os.listdir(top)):
+            for n in sorted(os.listdir(os.path.join(top, d))) if d.startswith('Capstone') else []:
+                with zipfile.ZipFile(os.path.join(top, d, n)) as z:
+                    cls.kits[d + '/' + n] = {i: z.read(i) for i in z.namelist() if not i.endswith('/')}
+
+    @staticmethod
+    def sentences(text):
+        """The long lines of a model answer, flat, without the lines it shares with the empty form."""
+        return {x for x in (re.sub(r'\s+', ' ', y).strip() for y in text.split('\n')) if len(x) >= 60}
+
+    def test_1_every_box_opens_only_for_a_report(self):
+        with open(os.path.join(self.TOOLS, 'open_model.py'), 'rb') as f:
+            opener = f.read().replace(b'\r\n', b'\n')
+        self.assertEqual(sorted(k.split('/')[0] for k in self.kits), ['Capstone02', 'Capstone08', 'Capstone09'])
+        for kit, files in self.kits.items():
+            boxes = [n for n in files if n.endswith('.locked')]
+            self.assertTrue(boxes, kit)
+            self.assertEqual([n for n, b in files.items() if n.endswith('/open_model.py') and b == opener], [n for n in files if n.endswith('/open_model.py')], kit)
+            self.assertTrue([n for n in files if n.endswith('/open_model.py')], kit)
+            plain = {n: re.sub(r'\s+', ' ', b.decode('utf-8', 'replace')) for n, b in files.items() if not n.endswith(('.locked', '.pcap'))}
+            for n in boxes:
+                box = self.box.unlock(files[n].decode('ascii'))
+                from open_model import own_words, unfinished
+                if box['sections']:
+                    self.assertEqual(len(unfinished(box['template'], box)), len(box['sections']), '%s %s: the empty form opens it' % (kit, n))
+                    done = ''.join('## %s\n%s\n' % (h, 'word ' * k) for h, k in box['sections'].items())
+                    self.assertEqual(unfinished(done, box), [], '%s %s: a full report does not open it' % (kit, n))
+                    self.assertIn(box['template'].strip(), [b.decode('utf-8').replace('\r\n', '\n').strip() for m, b in files.items() if m.endswith('.md')],
+                                  '%s %s: its form is not the one in the kit' % (kit, n))
+                given = self.sentences(box['template'])
+                for text in box['files'].values():
+                    shown = [(m, x) for x in self.sentences(text) - given for m, b in plain.items() if x in b]
+                    self.assertEqual(shown, [], '%s %s: a line of the model stands in the open' % (kit, n))
+
+    def test_2_the_public_folder_shows_no_model(self):
+        """No line of a model answer stands on a page, and the sources are in the repository only as boxes."""
+        pages = {}
+        for d in ('Capstones', 'Reference_Library'):
+            for top, _dirs, names in os.walk(os.path.join(L.COURSE, d)):
+                for n in names:
+                    if n.endswith('.md'):
+                        with open(os.path.join(top, n), encoding='utf-8') as f:
+                            pages[n] = re.sub(r'\s+', ' ', f.read())
+        for kit, files in self.kits.items():
+            for n in files:
+                if n.endswith('.locked'):
+                    box = self.box.unlock(files[n].decode('ascii'))
+                    for text in box['files'].values():
+                        for x in self.sentences(text) - self.sentences(box['template']):
+                            self.assertEqual([p for p, t in pages.items() if x in t], [], '%s: %s' % (kit, x))
+        found = sorted(os.listdir(os.path.join(self.TOOLS, 'sources')))
+        self.assertEqual(found, ['capstone02.locked', 'capstone08.locked', 'capstone09.locked'])
+        for n in found:
+            with open(os.path.join(self.TOOLS, 'sources', n), encoding='ascii') as f:
+                self.assertIn('NOTES.md', self.box.unlock(f.read())['files'], n)
+
+
 class LabKits(unittest.TestCase):
     """MF-177 and MF-176 (January 1, 2027): every kit has a link a browser can follow, and every kit block takes any path."""
     LINK = re.compile(r'\[[^\]]+\]\(([^)\s]*Lab_Toolkit/[^)\s]+\.(?:zip|pcap))\)')
@@ -1174,7 +1242,11 @@ class LabKits(unittest.TestCase):
              'mission17-seed8.zip': 'm17lab/mission-seed8', 'mission22-lab-kit.zip': 'm22mission', 'mission23-lab-kit.zip': 'm23mission',
              'mission24-lab-kit.zip': 'm24mission', 'mission25-lab-kit.zip': 'm25mission', '26-08-windows-results.zip': 'm26lab/win/out',
              'mission26-lab-kit.zip': 'm26mission', 'mission27-lab-kit.zip': 'm27mission', 'mission28-lab-kit.zip': 'm28mission',
-             'missionA-lab-kit.zip': 'missionA', 'missionB-lab-kit.zip': 'missionB'}
+             'missionA-lab-kit.zip': 'missionA', 'missionB-lab-kit.zip': 'missionB',
+             'network-case.zip': 'capstone02', 'vendor-file.zip': 'capstone08', 'branch-office.zip': 'capstone09'}
+    # these blocks also copy the kit's empty forms, so that the learner never writes into the form itself: copy -> form in the kit
+    FORMS = {'vendor-file.zip': {'vendor-file/my-report.md': 'vendor-file/templates/report.md', 'vendor-file/my-plan.csv': 'vendor-file/templates/control-plan.csv'},
+             'branch-office.zip': {'branch-office/my-stage-1.md': 'branch-office/templates/stage-1-report.md', 'branch-office/my-stage-2.md': 'branch-office/templates/stage-2-report.md'}}
 
     @classmethod
     def page_problems(cls, rel, text):
@@ -1191,8 +1263,9 @@ class LabKits(unittest.TestCase):
         for target, end in links:
             name = posixpath.basename(target)
             part = {'f': name, 'w': 'zip' if name.endswith('.zip') else 'file'}
-            if not target.startswith('../../Lab_Toolkit/'):
-                out.append('%s: %s must start with ../../Lab_Toolkit/, which works on GitHub' % (rel, target))
+            up = '../Lab_Toolkit/' if rel.startswith('Capstones/') else '../../Lab_Toolkit/'      # a capstone page stands one folder higher
+            if not target.startswith(up):
+                out.append('%s: %s must start with %s, which works on GitHub' % (rel, target, up))
             if cls.ONLINE not in text[end:end + 300].split('\n')[0]:
                 out.append('%s: no "%s" right after the link to %s' % (rel, cls.ONLINE, name))
             below = re.sub(r'(?m)^ +(?=\S)', '', text[end:])      # a block inside a numbered step is indented
@@ -1216,6 +1289,10 @@ class LabKits(unittest.TestCase):
                 if n.endswith('.md'):
                     with open(os.path.join(d, n), encoding='utf-8') as f:
                         yield os.path.relpath(os.path.join(d, n), L.LESSONS_DIR).replace('\\', '/'), f.read()
+        for n in sorted(os.listdir(os.path.join(L.COURSE, 'Capstones'))):      # January 2, 2027: capstones bring kits of their own
+            if n.endswith('.md'):
+                with open(os.path.join(L.COURSE, 'Capstones', n), encoding='utf-8') as f:
+                    yield 'Capstones/' + n, f.read().replace('\r\n', '\n')
 
     @staticmethod
     def kits():
@@ -1288,12 +1365,21 @@ class LabKits(unittest.TestCase):
                 want = {place + '/' + n for n in z.namelist() if not n.endswith('/')}
         else:
             want = {place + '/' + name}
+        want |= {place + '/' + n for n in cls.FORMS.get(name, {})}
         used = tempfile.mkdtemp(dir=tmp)
         code_, said, err = run(used, good)
         if code_ or err:
             out.append('the right path fails: %s %s' % (code_, err.strip()[-200:]))
         if files(used) != want:
             out.append('the right path leaves other files than the kit holds in ~/%s: %s' % (place, sorted(files(used) ^ want)[:4]))
+        for copy, form in cls.FORMS.get(name, {}).items():      # an exact copy, and a second run leaves the learner's words alone
+            mine, theirs = pathlib.Path(used, place, copy), pathlib.Path(used, place, form)
+            if mine.exists() and mine.read_bytes() != theirs.read_bytes():
+                out.append('%s is not a copy of %s' % (copy, form))
+            mine.write_bytes(b'my own words')
+            run(used, good)
+            if mine.read_bytes() != b'my own words':
+                out.append('a second run overwrites %s' % copy)
         plain = lambda s: re.sub(r'(?m)^Python 3\.[\d.]+$', 'Python 3', s)
         if shown is not None and plain(said) != plain(shown):
             out.append('the page shows other output: %r' % said[:200])
@@ -1346,6 +1432,7 @@ class LabKits(unittest.TestCase):
                     ('mission23-lab-kit.zip', 'set -eu\n', '', 'looks like success'),
                     ('17-04-portal01-evtx.zip', 'set -eu\n', '', 'looks like success'),
                     ('17-06-network-forensics-lab.zip', 'set -eu\n', '', 'looks like success'),
+                    ('vendor-file.zip', '[ -e my-plan.csv ] || ', '', 'a second run overwrites'),
                     ('missionA-lab-kit.zip', 'seed220\n```', 'seed221\n```', 'the page shows other output')):
                 code = self.block_of(text[name], name)
                 at = text[name].index("KIT_WIN='<full")

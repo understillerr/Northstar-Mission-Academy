@@ -8,17 +8,17 @@ Jordan Lee's (`jlee`) export fix is ready to ship. It's the change that came out
 
 Your job is to apply Module 20 to this release. Review the pipeline and the environments, find every commit that added the credential, decide which build may be released and what to roll back to, write a change record an approver can sign, list what the retired service left behind, and fix the code so it meets its requirement, not just its tests.
 
-This is a new, seed-generated training case. Every record is made up: the pipeline, environments, commits, builds, provenance, registry, detections, inventory and people. Hostnames end in `.example`, the action pins are random hex, and the credential is a labeled fake that grants nothing. The case doesn't claim, and nothing in it shows, that Northstar's build system was compromised. Nothing touches a real network, a real CI service or your Windows host.
+This is a new, seed-generated training case. Every record is made up: the pipeline, environments, commits, builds, provenance, registry, detections, inventory and people. The lessons' small models differ from it in places: here the leaked token hasn't been replaced yet, and some items have another owner. Go by the files of your case. Hostnames end in `.example`, the action pins are random hex, and the credential is a labeled fake that grants nothing. The case doesn't claim, and nothing in it shows, that Northstar's build system was compromised. Nothing touches a real network, a real CI service or your Windows host.
 
 ## Before you start
 
 You write Python in this Mission. [Programming fundamentals](../08_Scripting_automation_and_version_control/08-01_programming-basics.md) (Lesson 8.1), [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3) and [Writing reliable tools](../08_Scripting_automation_and_version_control/08-06_reliable-tools.md) (Lesson 8.6) teach what it needs.
 
 - Work through [The secure development lifecycle](20-01_secure-sdlc.md) (Lesson 20.1), [Memory safety and memory corruption](20-02_memory-safety.md) (Lesson 20.2), [Security testing tools: SAST, DAST and SCA](20-03_sast-dast-sca.md) (Lesson 20.3), [Dependencies and SBOMs](20-04_sbom.md) (Lesson 20.4), [Secrets in code and pipelines](20-05_secrets-in-code.md) (Lesson 20.5), [Build and release integrity](20-06_build-integrity.md) (Lesson 20.6) and [Releasing safely](20-07_safe-releases.md) (Lesson 20.7). The rules in this mission are the ones those lessons used, written into `policy.json`.
-- Allow 75 to 120 minutes. Work in WSL2 Ubuntu 24.04 or a Linux VM with Python 3.10 or later; only the standard library is needed. Nothing here needs `sudo`, changes your system or uses the network, so no snapshot is needed.
+- Allow 95 to 145 minutes. Work in WSL2 Ubuntu 24.04 or a Linux VM with Python 3.10 or later; only the standard library is needed. Nothing here needs `sudo`, changes your system or uses the network, so no snapshot is needed.
 - Tested on Ubuntu 24.04 with Python 3.12.3 (seeds 1 to 300) and with Python 3.13.18 (seeds 1 to 60). The generator uses Python's seeded random module and builds its archives with Python's `tarfile` and `gzip` modules, so the same seed produces the same case on the same Python version; the seed-8 digests below came out the same on both. The archive bytes also depend on the compression library Python uses: a Python linked against a different one, such as zlib-ng, which some Linux distributions ship in place of zlib, can produce different digests. The checker still works, because it hashes the files in your own `state` folder.
 
-The complete setup and checker script is printed here, byte-identical to the tested file. Make the folder with `mkdir -p ~/m20lab/mission`, save the script there as `mission20.py`, and read it before you run it. It's a transparent practice grader, not an anti-cheating system: the expected results and the hidden code tests are computed in `expected` and `test_counts`, so reading those before your attempt defeats the exercise. The checker runs your `counts.py` in a separate Python process with a 10-second limit, using `-I` (isolated mode, which ignores Python's environment variables and your user site-packages folder). That isn't a sandbox: the process runs as you, with your permissions, so treat it like any code you execute.
+The complete setup and checker script is printed here, byte-identical to the tested file. Make the folder with `mkdir -p ~/m20lab/mission`, save the script there as `mission20.py`, and read it before you run it. It's a transparent practice grader, not an anti-cheating system: the expected results and the hidden code tests are computed in `expected`, `after_want` and `test_counts`, and `audit_log` draws what happened, so reading those before your attempt defeats the exercise. The checker runs your `counts.py` in a separate Python process with a 10-second limit, using `-I` (isolated mode, which ignores Python's environment variables and your user site-packages folder). That isn't a sandbox: the process runs as you, with your permissions, so treat it like any code you execute.
 
 ```python
 #!/usr/bin/env python3
@@ -26,7 +26,7 @@ The complete setup and checker script is printed here, byte-identical to the tes
 Made-up, seed-generated training case. Standard library only.
   python3 mission20.py make --seed N --out state
   python3 mission20.py check state submission"""
-import argparse, base64, datetime, gzip, hashlib, io, json, random, subprocess, sys, tarfile
+import argparse, base64, datetime, gzip, hashlib, io, json, os, random, subprocess, sys, tarfile
 from pathlib import Path
 
 TRUSTED = 'https://build.northstar.example/hosted-runner'
@@ -233,6 +233,83 @@ def build(seed):
             'bug': seed % 4}
 
 
+def audit_log(c):
+    """audit.json: seven days of two logs. Its own random object, so no other file of the case changes."""
+    rnd = random.Random('audit-%d' % c['seed'])
+    days = ['2026-11-%02d' % d for d in range(8, 15)]
+    bad, good = rebuilt_and_release(c)
+    tested = c['envs']['staging']['artifact']
+    states = {x['item']: x['state'] for x in c['inv']}
+    job_on = states['nightly-export-v1 job'] == 'active'
+    scopes = lambda: ['read exports'] + rnd.choice([[], ['change export settings']])
+    tokens = {'portal-export': {'sha256': hashlib.sha256(c['token'].encode()).hexdigest(), 'allows': scopes()},
+              'export-v1': {'sha256': hexid(rnd, 64), 'allows': scopes()}}
+    api, pulls = [], []
+    clock = lambda lo, hi: '%02d:%02d:%02d' % (rnd.randint(lo, hi), rnd.randint(0, 59), rnd.randint(0, 59))
+
+    def call(day, hours, token, client, what, result='accepted'):
+        api.append({'time': '%sT%sZ' % (day, clock(*hours)), 'token': token, 'client': client, 'call': what, 'result': result})
+
+    def pull(day, hours, client, asked, digest):
+        pulls.append({'time': '%sT%sZ' % (day, clock(*hours)), 'client': client, 'asked': asked, 'delivered': digest})
+    # The leaked token: used by a stranger, not used, or no record for a day that matters. Some lost days don't matter.
+    story = rnd.choice(['used', 'not used', 'no record'])
+    lost_api = {'used': rnd.choice([None, '2026-11-09', '2026-11-11']), 'not used': rnd.choice([None, '2026-11-08', '2026-11-10']),
+                'no record': rnd.choice(days[3:6])}[story]
+    addresses = ['192.0.2.%d' % n for n in rnd.sample(range(20, 230), 3)]
+    for day in days:
+        call(day, (7, 11), 'portal-export', rnd.choice(['portal', 'portal', 'staging']), 'read exports')
+        if job_on:
+            call(day, (2, 2), 'export-v1', 'job-runner', 'read exports',
+                 'accepted' if states['export-v1 API token'] == 'active' else 'refused')
+    call(rnd.choice([d for d in days[2:6] if d != lost_api]), (12, 20), 'portal-export', 'portal', 'make download link')
+    call(rnd.choice([d for d in days[1:6] if d != lost_api]), (1, 5), 'not recognized', addresses[0], 'read exports', 'refused')
+    if story == 'used':
+        for what in ['read exports'] + rnd.choice([[], ['make download link']]):
+            call(rnd.choice([d for d in days[4:6] if d != lost_api]), (13, 22), 'portal-export', addresses[1], what)
+    if states['export-v1 API token'] == 'active' and rnd.random() < 0.5:
+        for what in ['read exports'] + rnd.choice([[], ['make download link']]):
+            call(rnd.choice([d for d in days[1:6] if d != lost_api]), (13, 22), 'export-v1', addresses[2], what)
+    # The build whose bytes don't match. No 1.4.0 build is older than the last commit, November 13.
+    staged = tested == bad
+    story = 'pulled' if staged else rnd.choice(['pulled', 'not pulled', 'no record'])
+    lost_pulls = {'pulled': rnd.choice([None, '2026-11-09', '2026-11-12']), 'not pulled': rnd.choice([None, '2026-11-08', '2026-11-11']),
+                  'no record': rnd.choice(days[5:])}[story]
+    moved = c['tags']['1.4.0'] == bad
+    late = '2026-11-14' if lost_pulls != '2026-11-14' else '2026-11-13'
+    for day in rnd.sample(days[:5], 2):
+        pull(day, (6, 9), 'production', c['releases'][-1]['digest'], c['releases'][-1]['digest'])
+    first = '2026-11-13' if lost_pulls != '2026-11-13' else '2026-11-14'
+    pull(first, (9, 9), 'staging', '1.4.0' if staged and moved else tested, tested)
+    pull(first, (8, 8), 'build-check', good, good)
+    if story == 'pulled':
+        for client in rnd.sample(['demo-host', 'training-host'], rnd.choice([0, 1] if staged else [1, 1, 2])):
+            pull(late, (10, 11), client, '1.4.0' if moved else bad, bad)
+    out = {'note': 'Made-up log of two services. An entry holds the name of a token, never the token. Times are UTC.',
+           'kept': 'seven days; the oldest day is deleted every night', 'download_links': 'work for 7 days without any token',
+           'own_clients': ['portal', 'staging', 'job-runner', 'build-check', 'production', 'demo-host', 'training-host'],
+           'tokens': tokens, 'export_v1_retired': '2026-10-01',
+           'logs': {'export-api': {'first_day': days[0], 'last_day': days[-1], 'no_record_for': [lost_api] if lost_api else []},
+                    'registry-pulls': {'first_day': days[0], 'last_day': days[-1], 'no_record_for': [lost_pulls] if lost_pulls else []}}}
+    for key, label, rows, lost in (('export_api', 'API', api, lost_api), ('registry_pulls', 'PULL', pulls, lost_pulls)):
+        rows = sorted((r for r in rows if r['time'][:10] != lost), key=lambda r: r['time'])
+        out[key] = [dict({'id': '%s-%02d' % (label, i)}, **r) for i, r in enumerate(rows, 1)]
+    return out
+
+
+def rebuilt_and_release(c):
+    """The digests of the build that doesn't match its statement and of the build to release."""
+    found = {}
+    for name, data in c['blobs'].items():
+        s = c['prov'][name.replace('.tar.gz', '.provenance.json')]
+        if 'sha256:' + s['subject'][0]['digest']['sha256'] != sha(data):
+            found['bad'] = sha(data)
+        elif s['predicate']['runDetails']['builder']['id'] == TRUSTED and \
+                s['predicate']['buildDefinition']['externalParameters']['ref'].startswith('refs/tags/v'):
+            found['good'] = sha(data)
+    return found['bad'], found['good']
+
+
 def make(seed, out):
     c = build(seed)
     out = Path(out)
@@ -243,7 +320,7 @@ def make(seed, out):
              'commits.json': c['commits'], 'registry.json': {'tags': c['tags']}, 'releases.json': c['releases'],
              'config-1.3.0.json': {'log_fields': c['old_log']}, 'config-1.4.0.json': {'log_fields': c['new_log']},
              'detections.json': c['detections'], 'change-draft.json': c['draft'], 'inventory.json': c['inv'],
-             'case.json': {'seed': seed}}
+             'case.json': {'seed': seed}, 'audit.json': audit_log(c)}
     for name, data in files.items():
         (out / name).write_text(json.dumps(data, indent=1) + '\n')
     for name, statement in c['prov'].items():
@@ -329,6 +406,151 @@ def expected(state, c):
             'destructive': destructive, 'decommission': decom}
 
 
+# --- after you close it: start ---
+AFTER_KEYS = ('used', 'exposed', 'replace', 'not_known')
+
+def after_read(path):
+    """Read after.json. Returns (the object, None) or (None, what is wrong with the file)."""
+    if not os.path.isfile(path):
+        return None, 'after.json is missing: the four answers of "After you close it" are not there yet'
+    try:
+        with open(path, encoding='utf-8') as f:
+            got = json.load(f)
+    except (OSError, ValueError, RecursionError) as e:
+        return None, 'after.json cannot be read as JSON: %s' % e
+    if not isinstance(got, dict):
+        return None, 'after.json must hold one JSON object with an entry for each case'
+    return got, None
+
+def after_grade(want, got):
+    """want: {case: {'used': word, 'shown': [groups], 'known': names that exist, 'exposed': (must, may),
+    'replace': (must, may), 'order': [groups], 'not_known': (must, may)}}. Returns one line for each problem."""
+    bad = []
+    def texts(x):
+        return isinstance(x, list) and all(isinstance(v, (str, int)) and not isinstance(v, bool) for v in x)
+    for case in sorted(got):
+        if case not in want:
+            bad.append('%s: this case does not need the four answers' % case)
+    for case, w in want.items():
+        g = got.get(case)
+        if not isinstance(g, dict):
+            bad.append('%s: the four answers are missing' % case)
+            continue
+        for key in AFTER_KEYS:
+            if key not in g:
+                bad.append('%s, %s: no answer' % (case, key))
+        if 'used' in g:
+            u = g['used'] if isinstance(g['used'], dict) else {}
+            shown = u.get('shown_by')
+            if u.get('answer') != w['used']:
+                bad.append('%s, used: "%s" is not what the case shows (yes, no or not-known)' % (case, u.get('answer')))
+            elif not texts(shown) or not shown or len(shown) > 8:
+                bad.append('%s, used: shown_by must be a list of 1 to 8 entries' % case)
+            elif [x for x in shown if x not in w['known']]:
+                bad.append('%s, used: shown_by names something that does not exist here, or that holds no record of a use' % case)
+            elif not all(set(shown) & set(group) for group in w['shown']):
+                bad.append('%s, used: shown_by does not name everything that shows it' % case)
+        for key, what in (('exposed', 'something was exposed that you do not name'), ('replace', 'an action is missing')):
+            if key not in g:
+                continue
+            must, may = w[key]
+            if not texts(g[key]) or len(set(g[key])) != len(g[key]):
+                bad.append('%s, %s: must be a list of codes, each once' % (case, key))
+                continue
+            if set(must) - set(g[key]):
+                bad.append('%s, %s: %s' % (case, key, what))
+            extra = [x for x in g[key] if x not in must and x not in may]
+            if extra:
+                bad.append('%s, %s: nothing in the case supports %s' % (case, key, ', '.join(map(str, extra))))
+            if key == 'replace' and not extra:
+                place = [next(i for i, group in enumerate(w['order']) if x in group) for x in g[key]]
+                if place != sorted(place):
+                    bad.append('%s, replace: the order lets the attacker back in or loses evidence' % case)
+        if 'not_known' in g:
+            must, may = w['not_known']
+            rows = g['not_known'] if isinstance(g['not_known'], list) else []
+            if not rows or not all(isinstance(r, dict) and len(str(r.get('question', '')).split()) >= 4 and r.get('ask') for r in rows):
+                bad.append('%s, not_known: must be a list of {"question": a whole question, "ask": a code}' % case)
+            else:
+                ask = [str(r['ask']) for r in rows]
+                if set(must) - set(ask):
+                    bad.append('%s, not_known: a question these files cannot answer is missing' % case)
+                if [x for x in ask if x not in must and x not in may]:
+                    bad.append('%s, not_known: %s cannot answer it, or you already have it' % (
+                        case, ', '.join(x for x in ask if x not in must and x not in may)))
+    return bad
+
+def after_report(want, path):
+    """Grade the file at path, print the result, and return True when all four questions are answered for every case."""
+    got, wrong = after_read(path)
+    bad = [wrong] if wrong else after_grade(want, got)
+    for line in bad:
+        print('FAIL after: ' + line)
+    print('After you close it: %s' % ('the four answers hold for %d case%s' % (len(want), '' if len(want) == 1 else 's')
+                                     if not bad else 'not finished'))
+    return not bad
+# --- after you close it: end ---
+
+
+AFTER_ORDER = [('save-logs',), ('revoke-leaked-token', 'revoke-v1-token', 'stop-job', 'withdraw-build', 'move-tag'),
+               ('cancel-links', 'redeploy'), ('remove-dns', 'block-address'), ('search-logs',)]
+
+
+def after_want(c):
+    """The four answers for each case, worked out from audit.json, the inventory and the registry tags."""
+    log = audit_log(c)
+    bad = rebuilt_and_release(c)[0]
+    states = {x['item']: x['state'] for x in c['inv']}
+    known = set(log['logs']) | {r['id'] for r in log['export_api'] + log['registry_pulls']}
+    lost = {name: log['logs'][name]['no_record_for'] for name in log['logs']}
+    want = {}
+
+    def token_case(name, since):
+        hits = [r for r in log['export_api'] if r['token'] == name and r['result'] == 'accepted'
+                and r['client'] not in log['own_clients'] and r['time'][:10] >= since]
+        gap = since < log['logs']['export-api']['first_day'] or any(d >= since for d in lost['export-api'])
+        links = any(r['call'] == 'make download link' for r in hits)
+        allows = log['tokens'][name]['allows']
+        return {'used': 'yes' if hits else 'not-known' if gap else 'no',
+                'shown': [(r['id'],) for r in hits] or [('export-api',)], 'known': known, 'order': AFTER_ORDER,
+                'exposed': ([code for code, what in (('export-data', 'read exports'), ('export-settings', 'change export settings'))
+                             if what in allows], []),
+                'replace': (['save-logs', 'search-logs'] + ['cancel-links'] * links,
+                            ['block-address'] * bool(hits) + ['cancel-links'] * (gap and not links)),
+                'not_known': (['export-api-admin'] * gap, ['data-owner'] + ['export-api-admin'] * (not gap and bool(hits)))}
+    w = want['leaked-token'] = token_case('portal-export', min(x['date'] for x in c['commits'] if any(
+        c['token'] in line for lines in x['added'].values() for line in lines)))
+    w['replace'][0].append('revoke-leaked-token')
+    w['not_known'][0].append('git-admin')
+    w['not_known'][1].append('build-admin')
+    # No build of 1.4.0 is older than its last commit.
+    since = max(x['date'] for x in c['commits'])
+    hits = [r for r in log['registry_pulls'] if r['delivered'] == bad]
+    gap, moved = any(d >= since for d in lost['registry-pulls']), c['tags']['1.4.0'] == bad
+    want['wrong-build'] = {
+        'used': 'yes' if hits else 'not-known' if gap else 'no',
+        'shown': [(r['id'],) for r in hits] or [('registry-pulls',)], 'known': known, 'order': AFTER_ORDER,
+        'exposed': ([r['client'] for r in hits], ['export-data'] * any(r['client'] == 'staging' for r in hits)),
+        'replace': (['save-logs', 'withdraw-build', 'search-logs'] + ['move-tag'] * moved + ['redeploy'] * bool(hits),
+                    ['redeploy'] * (gap and not hits)),
+        'not_known': (['build-admin'] + ['registry-admin'] * (moved or gap), ['registry-admin'] + ['system-owner'] * (gap or bool(hits))
+                      + ['data-owner'] * any(r['client'] == 'staging' for r in hits))}
+    if states['export-v1 API token'] == 'active':
+        w = want['v1-token'] = token_case('export-v1', log['export_v1_retired'])
+        w['replace'][0].extend(['revoke-v1-token', 'remove-dns'] + ['stop-job'] * (states['nightly-export-v1 job'] == 'active'))
+    return want
+
+
+def after_check(c, state, sub):
+    """The second half of the check: after.json. Returns True when it is done."""
+    if not (state / 'audit.json').is_file():
+        print('FAIL after: this case has no audit.json, because an earlier mission20.py made it: make the same seed again '
+              'in a new folder and check against that one; your other files stay as they are')
+        print('After you close it: not finished')
+        return False
+    return after_report(after_want(c), str(sub / 'after.json'))
+
+
 def test_counts(path, seed):
     rnd = random.Random(seed * 7919)
     cases = ['1', '100', '0', '101', '-1', '1.5', '', ' 1', '1 ', '\u0661', '\u0967\u0966', '007', '0100',
@@ -408,10 +630,14 @@ def check(state, sub):
     fails += test_counts(sub / 'counts.py', c['seed'])
     if fails:
         print('FAIL: ' + '; '.join(fails))
+    else:
+        print('PASS: pipeline, environments, secret commits, artifact verdicts, release, change record, '
+              'decommissioning, export_count on %d hidden cases' % 19)
+        print('Manual review still required: review.md, release notes, your tests, and the rotation and decommissioning plan')
+    after = after_check(c, state, sub)
+    if fails or not after:
+        print('Still open: ' + ' and '.join(['answer.json or counts.py'] * bool(fails) + ['after.json'] * (not after)))
         return 1
-    print('PASS: pipeline, environments, secret commits, artifact verdicts, release, change record, '
-          'decommissioning, export_count on %d hidden cases' % 19)
-    print('Manual review still required: review.md, release notes, your tests, and the rotation and decommissioning plan')
     return 0
 
 
@@ -435,7 +661,7 @@ def main():
         # A missing folder or file, or an answer.json of the wrong shape, gives one FAIL line, not a traceback.
         try:
             status = check(args.state, args.submission)
-        except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError) as e:
             print('FAIL: could not check (%s: %s); both folders must exist, the case must be unchanged, '
                   'and answer.json must be one JSON object shaped like the schema' % (type(e).__name__, e))
             status = 1
@@ -457,10 +683,12 @@ cd ~/m20lab/mission
 sha256sum mission20.py
 ```
 ```text
-aabbd66243fc151e4cb9d363117fe745294288de99fa8999f2e0f42d751393cc  mission20.py
+bdab8e83381b9415812ab4df161bdf9ba1c4023a1f547315167a39449c260d14  mission20.py
 ```
 
 If your digest differs, copy the whole block again, from the first line to the last, and save it over the old file.
+
+**If you did this Mission before it had a task 9:** the script has grown by one file, `state/audit.json`, and by task 9. Your `answer.json` and `counts.py` still hold: the same seed makes the same other files, and the old script still checks the old answers. To add task 9, save the new script, make your seed again in a new folder, and write only `after.json`.
 
 ## Your tasks
 
@@ -472,6 +700,7 @@ If your digest differs, copy the whole block again, from the first line to the l
 6. **Write the change record.** Start from `change-draft.json`. Set the artifact and `rollback_to` as `sha256:` digests, an approver from `policy.json` who isn't the author, `tested_in` (the environment where the final test must run), a `schema_plan` (`expand-contract` is required if `migration.sql` renames or drops anything), `detections_to_update` (sorted IDs of rules in `detections.json` that read a log field renamed between the two configs and don't already read the new name), and a `window` dated from the policy's `as_of` date to `patch_due`, inclusive. Then fill `before_release`, the list of what must still happen before this record can be approved. Use `new-build` when the migration must change: `migration.sql` ships with the release, so a changed one means a new commit, a new build and a new digest, as in [Releasing safely](20-07_safe-releases.md) (Lesson 20.7), and that code includes the new build's own staging test. Use `staging-test` when the migration can stay but staging tested another build than the one you release. Use an empty list when neither applies. `artifact` names the candidate you checked; after a new build passes staging, its digest replaces this one.
 7. **List what the retired service left behind.** For each item in `inventory.json` with a problem, list `no-owner` and, for a system in `retired_systems` whose item is still `active`, `active-after-retirement`. Each of these is something nobody will turn off, patch or answer for.
 8. **Fix the code and test it.** `src/counts.py` is the copy from before Jordan's change was reviewed, kept here for practice; the build that passes your checks holds the reviewed version, so your fix doesn't change any digest. Don't open a build's `counts.py` until your own is finished. The old copy passes the supplied `tests/test_counts.py`. Read `count_rule` in `policy.json`, write a corrected `counts.py` with the same function name, and write tests that would have caught the bug.
+9. **Say what the finds mean.** You found a credential, a wrong build and the leftovers of a retired service. Finding them doesn't tell you whether anyone used them. Answer four questions for each in the block **After you close it**, described below the seed 8 examples. The purpose is that Northstar knows what still has to be replaced, and what nobody knows yet.
 
 Every example below uses seed 8. The first blocks generate the case, check the manifest, summarize the pipeline, and print the draft change and the migration:
 
@@ -509,7 +738,7 @@ print('migration:', (s / 'migration.sql').read_text().strip())
 PY
 ```
 ```text
-manifest: 21 files, all OK
+manifest: 22 files, all OK
   test     pull_request               granted=read-source,publish-registry credential=job-token secrets=True runner=hosted-ephemeral uses=checkout@7bc4612476c0efe
   lint     pull_request               granted=read-source credential=job-token secrets=False runner=hosted-ephemeral uses=lint-action@421f64ee9bd4
   build    push main                  granted=read-source,write-artifacts credential=job-token secrets=False runner=self-hosted-persistent uses=setup-python@5065930ca5d
@@ -537,6 +766,136 @@ PASS 'abc' None
 
 Every supplied test passes. That's the point of task 8: three cases say almost nothing about a requirement with a character-set rule, a length limit and two boundaries.
 
+**After you close it**
+
+This is task 9. `state/audit.json` holds seven days of two logs: `export-api`, the calls to the export service, and `registry-pulls`, which system fetched which build. Write `submission/after.json` with four answers for each of these cases:
+
+| Case | It is about | It counts as used when | Look from |
+| --- | --- | --- | --- |
+| `leaked-token` | The credential in the commit history | The export service accepted a call with this token from a client that isn't in `own_clients` | The date of the first commit that added it |
+| `wrong-build` | The build whose bytes don't match its statement | Any system was given this digest, whatever it asked for | November 13, the day of the last commit: no build of 1.4.0 is older |
+| `v1-token` | The API token of the retired service. Leave this case out if the inventory says the token is revoked | The same as for `leaked-token` | `export_v1_retired` in `audit.json` |
+
+The questions are the same in every case you close, here and at work:
+
+- **Was it used?** Answer `yes`, `no` or `not-known`, and say what shows it. For `yes`, name the `id` of every entry that shows a use. For `no` and `not-known`, name the log: `export-api` or `registry-pulls`. Say `no` only when that log covers every day from the date in the last column. If a day is missing and no entry shows a use, `not-known` is the right and honest answer.
+- **What was exposed?** For a token, everything it allows, used or not. For the build, only the systems that the log shows received it. An empty list is an answer too.
+- **What must be replaced or ended?** The actions, in order: save the evidence the next step would destroy; disable what is wrong (a token, a job, a build, a tag); end what was already handed out with it (links, copies of the build); close other ways in (a DNS name, an address); then search the logs for past use. Ending links or sessions before the token is revoked doesn't help, because the token makes new ones. Actions of the same step can be in any order.
+- **What can't be known?** Each question that these files leave open, and who holds the record that would answer it. A day without a record, or from before the log starts, is such a question, also when other entries already show a use. For `leaked-token`, ask at least who could have copied the token from the repository. For `wrong-build`, ask at least how its bytes came to differ from its statement, and if a registry tag points to it, who pointed the tag there.
+
+The codes for `exposed`:
+
+| Code | Meaning |
+| --- | --- |
+| `export-data` | Everything the exports hold (`read exports`) |
+| `export-settings` | The limits and settings of the export service (`change export settings`) |
+| `staging`, `demo-host`, `training-host`, `build-check`, `production` | That system received bytes nobody reviewed |
+| `build-system` | Someone had control of the build system |
+| `user-passwords` | The passwords of the portal's users |
+
+The codes for `replace`. Not every one fits your case, and some are bad ideas in any case:
+
+| Code | Action |
+| --- | --- |
+| `save-logs` | Copy `audit.json`, the build and its statement to the evidence folder. The service deletes its oldest day every night |
+| `revoke-leaked-token` | Revoke the token from the commit history and give the portal a new one |
+| `revoke-v1-token` | Revoke the token of export-v1. Nothing needs a new one |
+| `stop-job` | Disable the nightly job of export-v1, if the inventory says it is still active |
+| `withdraw-build` | Block the wrong build in the registry, so that no system can pull it. The file stays as evidence |
+| `move-tag` | Point registry tag 1.4.0 back to the build you release |
+| `cancel-links` | End the download links that an outside client made. They work without the token |
+| `redeploy` | Put the reviewed build on each system that received the wrong one |
+| `remove-dns` | Delete the DNS record of export-v1 |
+| `block-address` | Block the outside address that used the token of this case, at the export service |
+| `search-logs` | Search again for past use, in older logs and in the records you ask for |
+| `rewrite-history` | Remove the token from the Git history and keep it in use |
+| `new-statement` | Write a new provenance statement that fits the bytes of the wrong build |
+| `rebuild-build-system` | Set up the whole build system again |
+| `delete-build` | Delete the wrong build and its statement now |
+
+The codes for `ask` in `not_known`:
+
+| Code | Who it is, and what they have |
+| --- | --- |
+| `git-admin` | Runs the Git server: who read or copied the repository |
+| `export-api-admin` | Runs the export service: a copy of its log for other days, and the rows each call returned |
+| `registry-admin` | Runs the registry: who uploaded a build or moved a tag, and a copy of the pull log |
+| `build-admin` | Runs the build system: what each build job did, and with which files |
+| `system-owner` | Runs a system that pulled a build: whether the program was started there |
+| `data-owner` | Dana: what the exports hold and whom it concerns |
+| `provenance` | The statements in `state/provenance` |
+| `release-history` | The list in `releases.json` |
+| `outside-caller` | Whoever used the outside address |
+
+The shape of `after.json`, with placeholders. Leave out `v1-token` if your inventory says it is revoked:
+
+```json
+{
+  "leaked-token": {"used": {"answer": "yes, no or not-known", "shown_by": ["API-xx, or the name of a log"]},
+                   "exposed": ["codes, or an empty list"],
+                   "replace": ["codes in the order you would do them"],
+                   "not_known": [{"question": "One whole question?", "ask": "code"}]},
+  "wrong-build": {"used": {}, "exposed": [], "replace": [], "not_known": []},
+  "v1-token": {"used": {}, "exposed": [], "replace": [], "not_known": []}
+}
+```
+
+The log doesn't hold a token itself, only its name and its SHA-256. So first make sure which name the token from the commit history has. With seed 8:
+
+**Linux**
+
+```bash
+# Work in the Mission folder
+cd ~/m20lab/mission
+# Run the Python below (reads only): find the token in the commits, compare its SHA-256 with audit.json, then print both logs
+python3 - <<'PY'
+import hashlib, json, re
+log = json.load(open('state/audit.json'))
+token = re.search('NSFAKE-LAB-ONLY-[A-Z0-9]{12}', open('state/commits.json').read()).group()
+digest = hashlib.sha256(token.encode()).hexdigest()
+for name, t in log['tokens'].items():
+    print(name, 'allows', t['allows'], '<- from the commits' if t['sha256'] == digest else '<- another token')
+print('own clients:', ', '.join(log['own_clients']))
+for name, l in log['logs'].items():
+    print(name, l['first_day'], 'to', l['last_day'], 'no record for', l['no_record_for'])
+for r in log['export_api']:
+    print(r['id'], r['time'], r['token'], r['client'], r['call'], r['result'])
+for r in log['registry_pulls']:
+    print(r['id'], r['time'], r['client'], 'asked', r['asked'][:15], 'got', r['delivered'][:15])
+PY
+```
+```text
+portal-export allows ['read exports', 'change export settings'] <- from the commits
+export-v1 allows ['read exports', 'change export settings'] <- another token
+own clients: portal, staging, job-runner, build-check, production, demo-host, training-host
+export-api 2026-11-08 to 2026-11-14 no record for ['2026-11-12']
+registry-pulls 2026-11-08 to 2026-11-14 no record for ['2026-11-09']
+API-01 2026-11-08T02:09:11Z export-v1 job-runner read exports refused
+API-02 2026-11-08T10:14:58Z portal-export staging read exports accepted
+API-03 2026-11-09T02:55:12Z export-v1 job-runner read exports refused
+API-04 2026-11-09T11:41:45Z portal-export portal read exports accepted
+API-05 2026-11-10T02:34:54Z export-v1 job-runner read exports refused
+API-06 2026-11-10T09:08:32Z portal-export portal read exports accepted
+API-07 2026-11-11T02:35:26Z export-v1 job-runner read exports refused
+API-08 2026-11-11T07:58:35Z portal-export portal read exports accepted
+API-09 2026-11-13T02:27:13Z export-v1 job-runner read exports refused
+API-10 2026-11-13T05:59:48Z not recognized 192.0.2.103 read exports refused
+API-11 2026-11-13T11:16:07Z portal-export staging read exports accepted
+API-12 2026-11-13T20:46:26Z portal-export portal make download link accepted
+API-13 2026-11-14T02:35:26Z export-v1 job-runner read exports refused
+API-14 2026-11-14T11:14:22Z portal-export portal read exports accepted
+PULL-01 2026-11-08T06:25:11Z production asked sha256:efa823c2 got sha256:efa823c2
+PULL-02 2026-11-11T06:43:50Z production asked sha256:efa823c2 got sha256:efa823c2
+PULL-03 2026-11-13T08:42:08Z build-check asked sha256:872acdab got sha256:872acdab
+PULL-04 2026-11-13T09:49:20Z staging asked sha256:872acdab got sha256:872acdab
+PULL-05 2026-11-14T10:00:55Z training-host asked 1.4.0 got sha256:d2745163
+PULL-06 2026-11-14T10:45:03Z demo-host asked 1.4.0 got sha256:d2745163
+```
+
+`asked` is what the system asked the registry for, a tag or a digest. `delivered` is what it got, cut to eight characters here. Compare the full digests with those from task 5. A call with the result `refused` gave the caller nothing. The addresses in this log are made up and have nothing to do with the portal incident.
+
+Write the same answers in words in `review.md`, with who does each action and the check that proves it worked. The checker can't judge those words, your questions, or whether an extra entry in `shown_by` belongs there: it looks at the codes, their order and the entries you name.
+
 ## What to hand in
 
 Submit a `submission` directory containing:
@@ -544,6 +903,7 @@ Submit a `submission` directory containing:
 - `answer.json`, using the schema below.
 - `counts.py`, your corrected function, and `test_counts.py`, your tests, with the cases you chose and why.
 - `review.md`, with each pipeline and environment finding and its fix, the commits that added the credential and your rotation plan, the digest of every build and why it is or isn't released, what the registry tags point to and why you didn't trust them, release notes for operators and the SOC, your rollback plan, and the decommissioning actions with an owner for each.
+- `after.json`, the four answers of **After you close it** for each case (task 9), and the same answers in words at the end of `review.md`.
 
 The answer structure, with placeholders rather than values:
 
@@ -577,6 +937,8 @@ The app writes it for you: on the Portfolio page, open this Mission's write-up a
 
 After your independent attempt, run `python3 mission20.py check state submission`. The checker verifies the supplied files first, then compares your pipeline, environment, commit, artifact, release and decommissioning answers with what the case contains. The codes in a pipeline, environment or inventory list can be in any order; the commits must follow `commits.json` (task 4). It checks the change record field by field and reports which fields are wrong. Finally it runs your `export_count` on 19 hidden inputs, including boundaries, whitespace, signs, underscores, leading zeros and non-ASCII digits, and compares each result with the rule. It can't judge your tests, your review, your release notes, your rotation plan or your rollback plan.
 
+Then it grades `after.json`. Every problem there has a line that starts with `FAIL after:`, and the line `After you close it:` says whether the four answers hold. If one half isn't done, the last line starts with `Still open:` and names the files. You're finished when the first line starts with `PASS` and the last line says `the four answers hold`.
+
 If the checker prints `FAIL:`, the line names the parts that differ, for example `FAIL: secret_commits; change (window)`. Go back to that task, reread its rule, and fix only that part. If it can't read the case or your answer (a missing folder, a changed file in `state`, or an `answer.json` that isn't one JSON object), it prints one `FAIL: could not check` line that names what went wrong.
 
 For comparison, here is the course's reference examiner on the same seed-8 case. You don't have `reference-solve.py`: it's the course's own script, kept outside the lesson, so its commands are shown with their real output for comparison, not as a block to run. It reads only the generated files and doesn't import the setup code or read an answer key; its `counts.py` is written from `count_rule`.
@@ -599,6 +961,7 @@ cat submission/review-notes.txt
 Reference examination completed; inspect answer.json, counts.py and review-notes.txt
 PASS: pipeline, environments, secret commits, artifact verdicts, release, change record, decommissioning, export_count on 19 hidden cases
 Manual review still required: review.md, release notes, your tests, and the rotation and decommissioning plan
+After you close it: the four answers hold for 2 cases
 pipeline: {'test': ['extra-permission', 'untrusted-code-with-secrets'], 'lint': [], 'build': ['reused-runner'], 'publish': [], 'deploy': ['extra-permission']}
 environments: {'dev': [], 'staging': ['production-data']}
 secret_commits: ['f4c33e4', '00bd267']
@@ -623,9 +986,62 @@ Only `build-a9b9.tar.gz` passes all three checks, and in this seed it's also the
 
 The change record now has Joe Doe (`jdoe`) as approver, both digests, a window on November 17, and DET-07 and DET-11 to update, because both read `export_count`. DET-11 is the rule that watches exports from flagged addresses such as 203.0.113.77; shipping 1.4.0 without updating it would quietly blind it. This seed's migration only adds a column, so either schema plan passes. It can ship as it is, in the build staging tested, so `before_release` is empty. Three inventory items need action: the staging bucket has no owner, and the export-v1 nightly job and DNS record have no owner and are still active. A DNS name left pointing at a retired service is a risk of its own: if the address or hosting it points to is given up, someone else may be able to claim it and serve content under Northstar's name.
 
+**After you close it, for seed 8.** Compare this with your own after you've written it. In words:
+
+| Question | `leaked-token` | `wrong-build` |
+| --- | --- | --- |
+| Was it used? | Not known. No outside client used it on the days the log covers, but November 12 has no record, and the token was in the history from November 11 | Yes. `training-host` and `demo-host` asked for tag 1.4.0 on November 14 and got the wrong bytes (`PULL-05`, `PULL-06`) |
+| What was exposed? | The export data and the export settings, because the token allows both, used or not | The two hosts that received it. Production and staging got other builds |
+| What must be replaced or ended? | Save the log, revoke the token, search again | Save the log and the build, block the build and move the tag back, put the reviewed build on both hosts, search again |
+| What can't be known? | Who copied the repository (Git server), and who used the token on November 12 (export service) | Why the bytes differ (build system), and who moved the tag (registry) |
+
+As `after.json`, which the checker accepts:
+
+```json
+{
+  "leaked-token": {"used": {"answer": "not-known", "shown_by": ["export-api"]},
+                   "exposed": ["export-data", "export-settings"],
+                   "replace": ["save-logs", "revoke-leaked-token", "search-logs"],
+                   "not_known": [{"question": "Who has read or copied the repository since the commit?", "ask": "git-admin"},
+                                 {"question": "Who used the token on each day the log does not cover?", "ask": "export-api-admin"}]},
+  "wrong-build": {"used": {"answer": "yes", "shown_by": ["PULL-05", "PULL-06"]},
+                  "exposed": ["training-host", "demo-host"],
+                  "replace": ["save-logs", "withdraw-build", "move-tag", "redeploy", "search-logs"],
+                  "not_known": [{"question": "Why do the bytes differ from the statement?", "ask": "build-admin"},
+                                {"question": "Who pointed tag 1.4.0 at the wrong build, and when?", "ask": "registry-admin"}]}
+}
+```
+
+Four points decide this case. The refused call from 192.0.2.103 carried a token the service doesn't know, so it says nothing about the leaked one. The day without a record in the pull log, November 9, is before any 1.4.0 build, so it doesn't matter; the one in the export log does. The nightly job of export-v1 still calls with its old token and is refused, but that token is revoked in the inventory, so there is no third case: task 7 already lists the job. And `build-system` isn't exposed: nothing here shows how the bytes came to differ. An honest report asks for the build log and doesn't name a culprit.
+
+In other seeds the token and the build can each be used, not used or not known, and about half of the seeds have the third case. The export log starts on November 8 and export-v1 was retired on October 1, so keep that in mind before you write `no`.
+
+Two real failed runs with seed 8. In the first, `after.json` isn't there yet:
+
+```text
+PASS: pipeline, environments, secret commits, artifact verdicts, release, change record, decommissioning, export_count on 19 hidden cases
+Manual review still required: review.md, release notes, your tests, and the rotation and decommissioning plan
+FAIL after: after.json is missing: the four answers of "After you close it" are not there yet
+After you close it: not finished
+Still open: after.json
+```
+
+In the second, the token is called unused, and the Git history is rewritten instead of revoking the token. For the build, the past is searched before anything is saved:
+
+```text
+PASS: pipeline, environments, secret commits, artifact verdicts, release, change record, decommissioning, export_count on 19 hidden cases
+Manual review still required: review.md, release notes, your tests, and the rotation and decommissioning plan
+FAIL after: leaked-token, used: "no" is not what the case shows (yes, no or not-known)
+FAIL after: leaked-token, replace: an action is missing
+FAIL after: leaked-token, replace: nothing in the case supports rewrite-history
+FAIL after: wrong-build, replace: the order lets the attacker back in or loses evidence
+After you close it: not finished
+Still open: after.json
+```
+
 Other seeds differ. In seeds divisible by three, a fourth build comes from a feature branch (`untagged-ref`) and the migration renames a column, so `expand-contract` and `new-build` are required. Seeds with a remainder of 1 when divided by three drop a column instead, with the same two consequences. In seeds with a remainder of 1 or 2 when divided by five, staging tested the laptop build or the build whose digest doesn't match. If such a seed's migration can stay as it is, `before_release` needs `staging-test`; seed 2 is the first. In odd seeds the registry tags haven't moved and there's no Base64 copy, but a second log field is renamed. Seeds with a remainder of 1 when divided by four add a plain-text copy in debugging notes. The supplied code has four different bugs across seeds. Generate a few seeds and confirm your process handles each.
 
-The five shortcuts below were actually tried against the same seed-8 answer. Each gets a nonzero checker exit, and each matches a mistake Module 20 warned about: deploying by tag, trusting the registry for rollback, approving your own change, scanning for the plain token only, and trusting the tests that shipped with the code. This block is shown for comparison too. Once your own seed-8 submission passes, you can run it from `~/m20lab/mission`: it reads `submission/answer.json` and `submission/counts.py` and writes copies under `shortcuts`. On other seeds some shortcuts pass, and that's the point, not a checker fault: in odd seeds tag 1.4.0 still points to the good build, tag 1.3.0 moves only in seeds divisible by four, and in seeds with a remainder of 3 when divided by four only one commit added the token. A tag that happens to be right this time still isn't evidence.
+The five shortcuts below were actually tried against the same seed-8 answer. Each gets a nonzero checker exit, and each matches a mistake Module 20 warned about: deploying by tag, trusting the registry for rollback, approving your own change, scanning for the plain token only, and trusting the tests that shipped with the code. This block is shown for comparison too. Once your own seed-8 submission passes, you can run it from `~/m20lab/mission`: it reads `submission/answer.json`, `submission/counts.py` and `submission/after.json`, writes copies under `shortcuts`, and prints the first line of each check. On other seeds some shortcuts pass, and that's the point, not a checker fault: in odd seeds tag 1.4.0 still points to the good build, tag 1.3.0 moves only in seeds divisible by four, and in seeds with a remainder of 3 when divided by four only one commit added the token. A tag that happens to be right this time still isn't evidence.
 
 **Linux**
 ```
@@ -642,6 +1058,7 @@ for shortcut in ('release-by-tag', 'rollback-to-tag', 'self-approved', 'plain-te
     d = Path('shortcuts') / shortcut
     d.mkdir(parents=True, exist_ok=True)
     shutil.copy('submission/counts.py', d / 'counts.py')
+    shutil.copy('submission/after.json', d / 'after.json')
     if shortcut == 'release-by-tag':
         a['release'] = a['change']['artifact'] = tags['1.4.0']
     elif shortcut == 'rollback-to-tag':
@@ -654,7 +1071,7 @@ for shortcut in ('release-by-tag', 'rollback-to-tag', 'self-approved', 'plain-te
         shutil.copy('state/src/counts.py', d / 'counts.py')
     (d / 'answer.json').write_text(json.dumps(a))
     r = subprocess.run(['python3', 'mission20.py', 'check', 'state', str(d)], capture_output=True, text=True)
-    print(shortcut, 'exit', r.returncode, '|', (r.stdout + r.stderr).strip())
+    print(shortcut, 'exit', r.returncode, '|', (r.stdout + r.stderr).splitlines()[0])
 PY
 ```
 ```text
@@ -667,7 +1084,7 @@ supplied-code exit 1 | FAIL: code (wrong result for ' 1', '1 ', '\u0661', '\u096
 
 The supplied code is the instructive one. It converts with `int()` before checking anything, so it accepts surrounding spaces, a plus sign, an underscore separator and non-ASCII digits, all of which Python's `int()` allows, and it accepts `0100` because it never checks length. Every one of those passed the three supplied tests.
 
-The reference passed seeds 1 to 300 on Ubuntu 24.04 (Python 3.12.3). In the same run, a submission that copied both digests from `environments.json` got the rollback target wrong in every seed and the release wrong in 120 of the 300.
+The reference, `after.json` included, passed seeds 1 to 300 on Ubuntu 24.04 (Python 3.12.3). In the same run, a submission that copied both digests from `environments.json` got the rollback target wrong in every seed and the release wrong in 120 of the 300.
 
 ## If your computer can't run a VM
 

@@ -687,7 +687,7 @@ T-108  P2  closed  NOT DONE: unknown evidence ID EV-281-O3
 exit code 1
 ```
 
-Expected: eight tickets. T-101 to T-107 read as in the worked example, the new T-108 line says NOT DONE with an unknown evidence ID, and the totals line counts 3 with problems. Look closely at the ID: its second-to-last character is a capital letter O, not a zero.
+Expected: eight tickets. T-101 to T-107 read as in the worked example, the new T-108 line says NOT DONE with an unknown evidence ID, and the totals line counts 3 with problems. The new ID's second-to-last character is a capital letter O, not a zero. Look closely at the ID in the T-108 line.
 
 If it differs: if T-108 appears twice and the totals count 9 tickets, you ran this block twice and `>>` added the line again. Rerun the first worked example's block (it rewrites `tickets-FAKE.csv` from scratch), then this block once. Do the same if the T-101 to T-107 lines differ from the worked example.
 

@@ -44,4 +44,5 @@ PHASE-C2 SIGN-OFF 2026-12-18: Owner's yes for Module 14 (decision card in the Ph
 PHASE-C2 SIGN-OFF 2 2026-12-18: Owner's yes for Modules 14 and 16 (decision card), covering FIX 2 (Splunk wait step).
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 THREE TRACKS 2027-01-01 (audit R-15, MF-4): every lesson this page needs is named and, for a role track, in the track; lessons that are only recalled or helpful are marked so, with a short reminder where one is needed. Second reader, two rounds. Owner's yes for the changed lessons on a card, 2027-01-01. Not in a release yet.
+FOLDED OUTPUTS 2027-01-01 (audit MF-147): the app folds printed results in Try it; on this page a task, guess or warning that stood inside the fold moved outside it. Commands and outputs unchanged. Second reader in two fresh rounds, points repaired. Owner's yes on a card, 2027-01-02. Not in a release yet.
 OWNER: yes 2027-01-02

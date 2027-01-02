@@ -238,6 +238,35 @@
         "expected": "Run its own forwarder from its shell; take the shell away to close it.",
         "explanation": "`sshd_config(5)`: forwarding limits mean little while users have shell access."
       }
+    ],
+    "Part 4: Write it from blank: a scope guard": [
+      {
+        "type": "fill",
+        "prompt": "How many of the five requests in engagement.json does your program allow?",
+        "accepted": [
+          "3",
+          "three"
+        ],
+        "explanation": "A1, A4 and A5. A2 is in another network and A3 in the part that the rules take out."
+      },
+      {
+        "type": "choice",
+        "prompt": "A guard compares the start of the address as text: it allows everything that begins with 10.66.50. Which request does it let through against the rules?",
+        "options": [
+          "10.66.5.20, which is in another network",
+          "10.66.50.130, which the rules exclude",
+          "10.66.60.8, which the rules name by itself",
+          "db01, which is a name and not an address"
+        ],
+        "answer": 1,
+        "explanation": "The text begins the right way, but 10.66.50.128/25 is taken out. Addresses are numbers; compare them as networks."
+      },
+      {
+        "type": "self",
+        "prompt": "Which kind of fault did your guard show first, TOO OPEN or TOO CLOSED? Say what it would have meant in a real test.",
+        "expected": "Per learner. TOO OPEN: a request to a system, a port or a time that nobody allowed, which has to be reported to the owner at once. TOO CLOSED: a part of the test that silently never ran, so the report must not call it tested.",
+        "explanation": "Both faults matter. The first breaks the agreement, the second makes the report say too much."
+      }
     ]
   }
 }

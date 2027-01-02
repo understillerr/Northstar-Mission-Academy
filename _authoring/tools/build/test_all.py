@@ -5,7 +5,7 @@
   3. render     the build runs in memory: no lesson: link survives, every in-app link resolves; Lessons\\ holds exactly
                 what that build writes, byte for byte (Dec 31, 2026)
   4. package    the installed course verifies (phase1/verify.py: links, app data, hashes, manifest)
-  5. content    the checks of facts and wording across the whole course (test_content.py, test_facts.py)
+  5. content    the checks of facts and wording across the whole course (test_content.py, test_facts.py, test_own_work.py)
   6. app        App/course-v3.js is current, matches the map and the app docs, and loads in node (test_app.py)
   7. release    build.py --release (S6): refuses with exit 3 while no lesson is reviewed; with one lesson marked reviewed
                 in a scratch copy, the release in a scratch folder under ~ ships only that lesson and verifies (test_release.py)
@@ -125,7 +125,7 @@ if 'package' in selected:
 # 5. content
 if 'content' in selected:
     ok = True
-    for name in ('test_content', 'test_facts'):
+    for name in ('test_content', 'test_facts', 'test_own_work'):
         if importlib.util.find_spec(name) is None:
             print('%s.py is missing from %s' % (name, HERE))
             ok = False

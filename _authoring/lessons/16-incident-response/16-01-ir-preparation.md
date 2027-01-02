@@ -168,7 +168,7 @@ NIST's guidance uses two definitions that most organizations adopt or adapt:
 
 Every incident starts as events, but most events never become incidents. An alert is an event; [Alert triage and the SOC workflow](lesson:alert-triage)'s triage decides whether it's part of an incident. Two parts of the definition are easy to miss: a policy violation can be an incident with no attacker at all (a researcher copying restricted data to a personal drive), and an imminent threat counts before anything has happened.
 
-**Incident severity** is a rating that sets how urgently and at what level an incident is handled, based on its actual or potential impact, such as SEV1 to SEV3. In this course SEV1 is the most severe. That's a common industry convention, not a NIST rule: Revision 3 asks responders to estimate each incident's severity and how urgently to respond, but it doesn't prescribe a scale, and organizations choose their own labels and number of levels. Severity decides who is woken up, how fast, who must be informed, and how often updates go out. The criteria must be written down in advance, because during an incident everyone's sense of severity is distorted, in both directions.
+**Incident severity** is a rating that sets how urgently and at what level an incident is handled, based on its actual or potential impact, such as SEV1 to SEV3. In this course SEV1 is the most severe. That's a common industry convention, not a NIST rule: Revision 3 asks responders to estimate each incident's severity and how urgently to respond, but it doesn't prescribe a scale, and organizations choose their own labels and number of levels. Severity decides who is woken up, how fast, who must be informed, and how often updates go out. The criteria must be written down in advance, because during an incident everyone's sense of severity is distorted, in both directions. Write the level down together with its reason: the course's [incident briefing template](../../My_Work/templates/incident.md) starts with a line for both.
 
 ### Worked example: classifying events
 
@@ -287,7 +287,7 @@ Here are Northstar activities from this and earlier modules, placed in both view
 | A detection firing on failures then success (Mission 15) | Detection and analysis | Detect |
 | Building the timeline and deciding the scope (16.2) | Detection and analysis | Respond |
 | Isolating ws21 and revoking sessions (16.3) | Containment | Respond |
-| Removing the attacker's scheduled task (16.5) | Eradication | Respond |
+| Removing the attacker's scheduled task (16.5). The purpose decides: taking away a way back in now is containment (16.3); finding and cleaning everything is eradication. Save a copy first | Eradication | Respond |
 | Restoring the portal from a trusted backup (16.5) | Recovery | Recover |
 | A note to the detection team, during the incident, that a rule missed a variant | Post-incident activity | Identify (Improvement) |
 | The post-incident review and its corrective actions (16.6) | Post-incident activity | Identify (Improvement) |
@@ -331,7 +331,7 @@ VERIS doesn't replace the severity model or the plan. It's the record kept at th
 
 ## Try it
 
-This exercise takes about 45 minutes. Work in `~/m16lab/preparation`. Parts 1 to 4 need the files from the worked examples: `roster.json`, `rostercheck.py`, `events.jsonl` and `classify.py`. If any is missing (`ls` shows what's there), rerun the worked examples' two Linux blocks first. Every part writes new files with `>` and never changes the originals, so you can repeat any part safely.
+This exercise takes about 55 minutes. Work in `~/m16lab/preparation`. Parts 1 to 4 need the files from the worked examples: `roster.json`, `rostercheck.py`, `events.jsonl` and `classify.py`. If any is missing (`ls` shows what's there), rerun the worked examples' two Linux blocks first. Every part writes new files with `>` and never changes the originals, so you can repeat any part safely.
 
 **Part 1: Fix two roster gaps**
 
@@ -528,9 +528,35 @@ Expected: Six IDs, with three addresses under them, one of them printed twice. Y
 
 If it differs: `203.0.113.77` printed only once means your `events.jsonl` is from an earlier version of this lesson: rerun the worked example's block.
 
+**Part 8: Check a one-page plan**
+
+Purpose: The roster says who decides. A plan must also work at 05:10, when those people are asleep, and when the attacker may be reading the team's mail.
+
+Do: Read this made-up draft. It uses the roster as you left it in Part 1.
+
+> **Northstar incident response plan, draft, one page**
+>
+> 1. **Reaching people.** Call the incident commander at their desk phone. Office hours are 08:00 to 17:00. All other numbers are on the intranet.
+> 2. **Talking to each other.** The team uses a new email thread for each incident.
+> 3. **Who decides.** The technical lead isolates workstations and disables accounts. The executive sponsor, the CFO, shuts down the portal. Nobody else may do that. The executive sponsor also approves messages to partners.
+> 4. **Severity.** SEV1 to SEV3, by the written criteria from Part 5.
+> 5. **Playbooks.** Phishing, stolen account, ransomware. The technical lead keeps them on the file server.
+
+Ask five questions of it. For each, write "holds" or "fails", the words that show it, and a repaired sentence if it fails:
+
+- **Night contact:** can the analyst on call reach the commander and the deputy at 05:10, with the intranet down?
+- **Separate channel:** can the team talk if the attacker reads its mail?
+- **Decision owners:** does every decision in `roster-v2.json` have an owner in the plan?
+- **Deputies:** who can shut down the portal if the sponsor is on a plane?
+- **Criteria and playbooks:** are they named, and can the team open them during an incident that hits the file server?
+
+Expected: Five answers, each with words quoted from the draft. Each repair names a role, a place or a number to call that exists before the incident. No command is needed.
+
+If it differs: If a question holds for you, test it with one sentence: "It's 05:10, the intranet and the mail are off, and the first person I call doesn't answer." What does the page tell you to do next?
+
 ## Summary
 
-- An incident response plan, written and approved in advance, names roles, decision authority, classification, communication and playbooks.
+- An incident response plan, written and approved in advance, names roles with deputies, decision authority, classification, night contacts, a channel the attacker can't read, and playbooks the team can open when its systems are down.
 - The incident commander coordinates and decides; every role needs a backup, and every high-impact decision needs an owner.
 - A security event is any observable occurrence; a security incident jeopardizes confidentiality, integrity or availability, or violates policy, actually or imminently.
 - Incident severity sets urgency, escalation and update frequency, from written criteria that analysts can override with a reason. A fact nobody has checked is unknown, not "no", and makes the severity a lower limit.
@@ -568,6 +594,15 @@ If it differs: `203.0.113.77` printed only once means your `events.jsonl` is fro
 5. Answers vary. A good table names the criteria (critical systems, restricted data, confirmed account takeover, number of systems), who is informed (for example, SEV1: executive sponsor and legal within an hour; SEV3: SOC lead), the update cadence (for example, SEV1 every two hours, SEV3 daily), and who may override the model (for example, the incident commander, with the reason recorded).
 6. Answers vary; the note is the deliverable. Strong notes tie each gap to this lesson: a question such as "How would you be able to distinguish between normal and abnormal traffic?" exposes a missing baseline; a question about who decides to take systems offline exposes unclear authority in the plan. A gap with no owner and date isn't a finding yet.
 7. (a) E2 and E6 both name `203.0.113.77`; E3's `198.51.100.40` appears once. (b) **A shared address is a strong lead, not proof.** It's enough to treat both events as one case until something shows otherwise, so that the evidence is kept together and the scope of one includes the other. It doesn't prove one attacker: an address can be a VPN exit or a rented server that several people use. (c) **Dana is the communications lead, and the account the attacker used is Dana's.** Until that account has been cleaned up and what was read is known, someone else has to speak for the team, and Part 1's result shows that nobody is named: the role has no backup. Name a deputy today. (d) Pat, the incident commander: everything about the case passes through Pat's mailbox, so check that mailbox and its sign-ins next. Until then the team coordinates **out of band**, by phone or in a channel that doesn't depend on Northstar's accounts, because an attacker who reads the team's mail reads the plan. *Incident communication* covers how. This isn't suspicion of Dana or Pat: they're possible victims.
+8. **All five fail, at least in part.** For example:
+
+    - **Night contact:** "The analyst on call phones the commander's mobile, then the deputy's after ten minutes without an answer. The numbers are on a printed card and in each team member's phone." A desk phone and an intranet page both fail at 05:10.
+    - **Separate channel:** "The team talks on a phone bridge, or in a messaging service that doesn't use Northstar's accounts. It's set up and tested every quarter." An email thread is readable by anyone who holds a team member's mailbox.
+    - **Decision owners:** The plan leaves out who declares an incident (the incident commander) and who contacts law enforcement (the legal contact). For partners, it names who approves, but not who sends the message.
+    - **Deputies:** "If the CFO can't be reached within 15 minutes, a second executive, named here, may shut down the portal. If neither answers, the incident commander may, and reports it at once." The first draft leaves the portal running until one person lands. The CFO has to agree to this in writing beforehand, and the other roles need deputies too.
+    - **Criteria and playbooks:** Both are named. But the playbooks are only on the file server, so ransomware locks them too: "A printed copy and an offline copy are kept with the contact card."
+
+    The minutes are examples. Leadership sets them, and a rehearsal such as Part 6 shows whether they hold.
 
 ## Sources and further reading
 

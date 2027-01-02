@@ -1,5 +1,6 @@
 // Renders every app view in node (no DOM) and checks every link the app draws. Prints one JSON line.
 const fs = require('fs'), vm = require('vm'), path = require('path');
+// Started by test_app.py and test_release.py through FROM_FILE (node -e); it does not run as node app_render_check.js.
 const root = process.argv[1];
 const ctx = { console: console, TextDecoder: TextDecoder }; vm.createContext(ctx);
 for (const f of ['App/academy-data.js', 'App/course-v3.js', 'App/app.js'])
@@ -394,8 +395,8 @@ ok('pc report rejects junk', App.validPcReport({ schema: 2 }, C.lab.tools) === n
     ok('R17 a Mission of a module set aside is passed over', App.nextStep(idx, aside(d0, '0')).main[0] === 'lesson/' + m1.lessons[0].slug && !App.nextStep(idx, aside(d0, '0')).also);
     const five = idx.byModule['5'], opt = five.lessons.map(l => idx.bySlug[l.slug]).filter(l => l.optional), need = five.lessons.map(l => idx.bySlug[l.slug]).filter(l => !l.optional), before = idx.modules.slice(0, 5).reduce((q, m) => handIn(readAll(q, m.lessons), m.number), App.setTestScore(E, '5', 80, T('20'))), o5 = App.nextStep(idx, readAll(before, need));
     ok('R17 an unread optional lesson does not hold up the Mission, and is named', opt.length === 1 && o5.main[0] === 'mission/5' && o5.optional.map(l => l.slug).join() === opt[0].slug && at(readAll(before, need), 'home').indexOf('Optional and still unread: <a href="#lesson/' + opt[0].slug + '"') > 0);
-    const end = idx.modules.reduce((q, m) => handIn(readAll(q, m.lessons), m.number), E), six = [1, 2, 3, 4, 5, 6].reduce((q, c) => ready(q, 'c' + c), end);
-    ok('R17 after the last Mission come the portfolio and the capstones, Capstone 7 with the release ZIP named', App.nextStep(idx, end).main[0] === 'portfolio' && /Capstone 1/.test(App.nextStep(idx, end).also[1]) && /^The Northstar range: (?!The Northstar range)/.test(App.nextStep(idx, six).also[1]) && /only from the release ZIP/.test(at(six, 'home')) && App.nextStep(idx, ready(six, 'c7')).kind === 'done');
+    const end = idx.modules.reduce((q, m) => handIn(readAll(q, m.lessons), m.number), E), rest = idx.capstones.filter(c => !c.pack && c.cap !== 7), six = rest.reduce((q, c) => ready(q, c.number), end);
+    ok('R17 after the last Mission come the portfolio and the capstones, Capstone 7 with the release ZIP named', App.nextStep(idx, end).main[0] === 'portfolio' && /^Capstone 2: /.test(App.nextStep(idx, end).also[1]) && rest.map(c => c.cap).join() === '2,8,9' && /^The Northstar range: (?!The Northstar range)/.test(App.nextStep(idx, six).also[1]) && /only from the release ZIP/.test(at(six, 'home')) && App.nextStep(idx, ready(six, 'c7')).kind === 'done');
   }
   // after the second reader: a project set aside is not "marked ready"; Module 0 by a name that reads in a sentence; the seed box
   // R-23: unguided cases. The key is sealed in the data, it is on the page only after every box has an answer, and a case never scores.
@@ -670,7 +671,7 @@ ok('search finds phishing', sr2.total > 0 && sr2.docs.every(d => d.route));
   const lh = App.renderRoute(mk(p), '#lesson/' + s1).html, mh = App.renderRoute(mk(p), '#mission/' + mSeeded).html, ph = App.renderRoute(mk(p), '#portfolio').html;
   ok('S3 lesson shows saved notes', /data-notes="[^"]+"[^>]*>my note on lesson 2<\/textarea>/.test(lh));
   ok('S3 lesson notes box is not counted as a section card', !/<section class="card mynotes/.test(lh));
-  ok('S3 Mission page shows attempts, seed and hand-in folder', /seed <code>4242<\/code>/.test(mh) && /data-action="mission-handin"/.test(mh) && mh.indexOf('My_Work\\' + App.handInFolder(idx.byModule[mSeeded]) + '\\') >= 0);
+  ok('S3 Mission page shows attempts, seed and hand-in folder', /seed <code>4242<\/code>/.test(mh) && /data-action="mission-handin"/.test(mh) && mh.replace(/<wbr>/g, '').indexOf('My_Work\\' + App.handInFolder(idx.byModule[mSeeded]) + '\\') >= 0);
   ok('S3 portfolio shows per-module status', /1 of 32 handed in/.test(ph) && /handed in 2026-11-15/.test(ph) && /in progress 2026-11-15/.test(ph) && (ph.match(/My_Work\\/g) || []).length === 32);
   ok('S3 hand-in folders are the 32 lesson folders', new Set(idx.modules.map(App.handInFolder)).size === 32 && idx.modules.every(m => m.overview === 'Lessons/' + App.handInFolder(m) + '/00_Module_overview.html'));
 })();
@@ -785,6 +786,61 @@ async function folderTests() {
     chTotal < 500 || firstIsAns / chTotal <= 0.35);
   out.counts.answerShownFirst = chTotal ? Math.round(1000 * firstIsAns / chTotal) / 10 : null;
   out.counts.quizItems = items.length;
+  // MF-147 (January 1, 2027): what a command printed in a Try it part waits under "Compare your output" (foldOutputs)
+  const FO = h => (App.foldOutputs ? App.foldOutputs(h) : h), P = (...x) => x.map(y => '<p>' + y + '</p>').join('\n') + '\n', CODE = (l, t) => '<pre><code class="language-' + l + '">' + t + '\n</code></pre>\n';
+  const shut = h => (h.match(/<details class="output">[\s\S]*?<\/details>/g) || []), seen = h => h.replace(/<details class="output">[\s\S]*?<\/details>/g, '[fold]').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+  const PT = '<strong>Part 1: Count</strong>', LX = '<strong>Linux</strong>', BASH = CODE('bash', '# Count\nwc -l a'), OUT7 = CODE('text', '7 a');
+  let fo = FO(P(PT, 'Do: run it.', LX) + BASH + OUT7 + P('Expected: seven lines.', 'If it differs: run it again.'));
+  ok('MF-147 output, Expected and If it differs fold together, closed, the command stays', seen(fo) === 'Part 1: Count Do: run it. Linux # Count wc -l a [fold]' && shut(fo).length === 1 && /7 a[\s\S]*seven lines[\s\S]*run it again/.test(shut(fo)[0]));
+  ok('MF-147 the summary says what is inside', /<summary>Compare your output <span class="hint">Part 1: the printed result, what to expect, what to do if yours differs<\/span><\/summary>/.test(fo));
+  ok('MF-147 a marked block stays open, its Expected folds', seen(FO(P(PT, LX) + BASH + CODE('text keep-open', '7 a') + P('Expected: seven lines.'))) === 'Part 1: Count Linux # Count wc -l a 7 a [fold]');
+  ok('MF-147 an input file, a log to read and a command for the test machine stay open', [P('Do: read this log.') + OUT7 + P(LX) + BASH, P(LX) + BASH + P('Save these lines as b.txt:') + OUT7, P(LX) + BASH + P(LX) + CODE('text', '# Install\nsudo apt install jq')].every(h => FO(h) === h));
+  ok('MF-147 a line that says it is output folds with its block', ['Expected (your numbers differ):', 'Output:', 'On a clean Windows 11 test VM, the last command printed this:', 'From the lab VM\'s run:'].every(x => seen(FO(P(LX) + BASH + P(x) + OUT7)) === 'Linux # Count wc -l a [fold]'));
+  fo = FO(P(LX) + BASH + OUT7 + P('Expected: <code>a?. b</code> has seven lines. Which line is new? Then write it down.', 'If it differs: run it again.'));
+  ok('MF-147 a question inside Expected stays in view below the fold', /\[fold\] Which line is new\? Then write it down\.$/.test(seen(fo)) && /a\?\. b<\/code> has seven lines\.<\/p>\s*<p>If it differs/.test(shut(fo)[0] || ''));
+  ok('MF-147 an Expected that only asks stays whole', FO(P(LX) + BASH + P('Expected: which line is new, and why?')) === P(LX) + BASH + P('Expected: which line is new, and why?'));
+  ok('MF-147 a part without a command stays as it is', FO(P(PT, 'Do: write a note.', 'Expected: three sentences.', 'If it differs: shorten it.')) === P(PT, 'Do: write a note.', 'Expected: three sentences.', 'If it differs: shorten it.'));
+  fo = FO(P(PT, 'Do: predict the count, then run it.', LX) + BASH + OUT7 + P('Now add a line.', LX) + BASH + OUT7 + P('<strong>Part 2: Again</strong>', LX) + BASH + P('Expected: eight.'));
+  ok('MF-147 several folds have names of their own, and the guess is asked for once', JSON.stringify([...fo.matchAll(/<summary>([\s\S]*?) <span class="hint">([^:]*):/g)].map(m => m[1] + '|' + m[2])) ===
+    JSON.stringify(['Compare your output (write your guess first)|Part 1, 1 of 2', 'Compare your output|Part 1, 2 of 2', 'Compare your output|Part 2']) && /data-action="outputs-all"/.test(fo));
+  const TBL = '<div class="tbl" data-tbl="x|0"><table><tbody><tr><td contenteditable="true"></td></tr></tbody></table></div>\n';
+  ok('MF-147 a table never folds', FO(P(LX) + BASH + OUT7 + TBL + P('Expected: a full table.')).indexOf('</details>\n' + TBL) > 0);
+  ok('MF-147 steps in a list fold inside their own step', /<li>\s*<p>Run:<\/p>[\s\S]*<details class="output">[\s\S]*Step 1[\s\S]*<\/details>\n?<\/li>\n<li>Stop\.<\/li>/.test(FO('<ol>\n<li>\n' + P('Run:', LX) + BASH + OUT7 + '</li>\n<li>Stop.</li>\n</ol>')));
+  // January 2, 2027, the second reader's findings
+  const DO = P(LX) + BASH + OUT7, REPAIR = CODE('bash', '# Install\nsudo apt install jq');
+  for (const x of ['If it differs: if jq is missing, install it. This changes your system:', 'If it differs: rerun Part 1, then use the next command to repair the file.'])
+    ok('MF-147 a paragraph that leads in the command below it stays in view with it: ' + x, seen(FO(DO + P(x, LX) + REPAIR)) === 'Linux # Count wc -l a [fold] ' + x + ' Linux # Install sudo apt install jq');
+  for (const x of ['For each domain, decide: allow or block.', 'Put them in the order you would triage them.', 'Work out why line 2 fails.', 'Count the waiting packages.', 'Mark the odd one.', 'Match each line to a rule.', 'In your note, also say why.', 'Undo it with git revert.'])
+    ok('MF-147 a task inside Expected stays in view: ' + x, seen(FO(DO + P('Expected: seven lines. ' + x))).endsWith('[fold] ' + x));
+  ok('MF-147 a result that only sounds like a task folds', /\[fold\]$/.test(seen(FO(DO + P('Expected: seven lines. Match for match, they equal the worked example.')))));
+  const WARN = (x, y) => { const f = FO(DO + P(x)); return seen(f) === 'Linux # Count wc -l a [fold] ' + y; };
+  ok('MF-147 a warning under If it differs stays in view, the rest folds', WARN('If it differs: the count can be 8. On a work PC, don\'t run it: it raises a real alert. Rerun the block.', 'On a work PC, don\'t run it: it raises a real alert.'));
+  ok('MF-147 a warning right after the label gets a capital letter', WARN('If it differs: don&#39;t paste the paths into shared notes. An empty list is fine.', 'Don&#39;t paste the paths into shared notes.'));
+  ok('MF-147 a warning inside Expected stays in view, before the next step', WARN('Expected: seven lines. Keep the image on your own disk and never publish it. Which line is new?', 'Keep the image on your own disk and never publish it. Which line is new?'));
+  ok('MF-147 a warning that leans on the sentence before it brings it along', WARN('If it differs: the count can be 8. The report names real hosts. Don\'t share it.', 'The report names real hosts. Don\'t share it.'));
+  ok('MF-147 a message in code that ends with a full stop ends the sentence', WARN('If it differs: look for <code>File read.</code> If your antivirus blocks it, don\'t add an exclusion.', 'If your antivirus blocks it, don\'t add an exclusion.'));
+  ok('MF-147 a warning in a list under If it differs stays in view', WARN('If it differs:</p>\n<ul>\n<li>An empty list is fine.</li>\n<li>On a managed PC, don\'t change the setting.</li>\n</ul>\n<p>Done.', 'On a managed PC, don\'t change the setting. Done.'));
+  ok('MF-147 a "don\'t" that describes a result is no warning', /\[fold\]$/.test(seen(FO(DO + P('If it differs: the numbers don\'t match when the file changed.')))));
+  for (const x of ['Do: write what you expect each of the three to print, then run it.', 'Do: write down what you expect if the rule is gone.'])
+    ok('MF-147 the title asks for the guess: ' + x, /write your guess first/.test(FO(P(x) + DO)));
+  // every lesson: nothing lost, and no printed result in view unless it is marked
+  out.counts.outputFolds = 0;
+  const letters = h => h.replace(/<summary>[\s\S]*?<\/summary>|<[^>]*>/g, ' ').toLowerCase().split(/\s+/).sort().join(' '); // a warning that leaves its sentence gets a capital
+  const plain = h => h.replace(/<[^>]*>/g, '').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
+  const DONT = /(?:^|[.:;,(] |\b(?:and|then|but|so) )(?:don't|do not|never) (?:run|publish|paste|delete|change|add|copy|stop|kill|install|loosen|use|load|point|test|write|replace|remove|leave|share|post|upload|commit|scan|try|open)\b|\b(?:lab guest|lab VM) only\b|\bchanges the system\b/i;
+  for (const l of idx.lessons.filter(x => x.doc)) {
+    const t = App.splitSections(A.docs[l.doc].html).sections.find(s => s.heading === 'Try it'); if (!t) continue;
+    const f = FO(t.body), card = App.renderRoute(mk(App.emptyProgress()), '#lesson/' + l.slug).html.split('<section class="card ').find(c => c.startsWith('try"')) || '', folds = shut(card);
+    out.counts.outputFolds += folds.length;
+    ok('MF-147 ' + l.slug + ': no word lost', letters(f.replace(/<p class="actions"><button[^>]*data-action="outputs-all">[^<]*<\/button><\/p>/, '')) === letters(t.body));
+    ok('MF-147 ' + l.slug + ': no output in view, apart from marked input', !/<pre><code class="language-(?:bash|powershell)">[^<]*<\/code><\/pre>\s*<pre><code class="language-text">/.test(card.replace(/<details class="output">[\s\S]*?<\/details>/g, '')));
+    ok('MF-147 ' + l.slug + ': answer boxes, tables and commands stand outside the folds', folds.every(x => !/<form|<table|contenteditable|language-(?:bash|powershell)|<summary>[\s\S]*<summary>/.test(x)));
+    const last = [...f.matchAll(/<p>((?:(?!<\/?p>)[\s\S])*)<\/p>\s*<\/details>\s*<p><strong>(?:Linux|Windows)/g)].map(m => plain(m[1])).filter(x => /^If /.test(x) && /:$|\b(?:the next (?:command|block)|with this block|the block below)\b/i.test(x));
+    ok('MF-147 ' + l.slug + ': no command stands in view without the folded line that leads it in ' + last, !last.length);
+    const hidden = shut(f).flatMap(x => x.replace(/<pre>[\s\S]*?<\/pre>|<summary>[\s\S]*?<\/summary>/g, '').match(/<(p|li)>[\s\S]*?<\/\1>/g) || []).map(plain).filter(x => DONT.test(x));
+    ok('MF-147 ' + l.slug + ': no warning waits under a fold ' + hidden, !hidden.length);
+  }
+  ok('MF-147 Missions keep their text in view', idx.modules.every(m => !m.mission.doc || App.renderRoute(mk(App.emptyProgress()), '#mission/' + m.number).html.indexOf('<details class="output">') < 0));
   // the pilot lesson: checks in place, scores into progress
   const correctResp = b => { const r = {}; b.items.forEach((it, i) => { r[i] = it.type === 'choice' ? String(it.answer) : it.type === 'fill' ? it.accepted[0] : it.type === 'format' ? it.example : 'my notes'; }); return r; };
   for (const slug of Object.keys(qz)) {
@@ -980,18 +1036,27 @@ const wuM = idx.byModule['3'] && idx.byModule['3'].mission.doc ? idx.byModule['3
       /id="wu-preview"/.test(wv.html) && /data-action="wu-addfiles"/.test(wv.html) && wv.html.indexOf('href="#doc/') >= 0) editors++;
     const md = App.writeupMarkdown(idx, E, c);
     if (wuHasFive(c)) five++;
-    if (/course capstone, FAKE data/.test(md.split('\n')[0]) && md.indexOf('northstar-export:') > 0 && md.indexOf('\u2014') < 0 && wv.html.indexOf('\u2014') < 0) fake++;
+    if (md.split('\n')[0].indexOf('(course ' + (c.pack ? 'portfolio package' : 'capstone') + ', FAKE data)') > 0 && md.indexOf('northstar-export:') > 0 && md.indexOf('\u2014') < 0 && wv.html.indexOf('\u2014') < 0) fake++;
     const n = (c.parts.length || c.sections.length);
     if (n >= 2 && App.writeupFields(idx, c)[2].fields.length === n) steps++;
   }
   ok('WC every capstone page has a publish card that opens its write-up', cards === caps.length);
   ok('WC every capstone write-up renders its editor, preview, Add files and a link back', editors === caps.length);
   ok('WC every capstone README has the five portfolio-check sections', five === caps.length);
-  ok('WC every capstone README title says course capstone, FAKE data, carries the export mark, no em dash', fake === caps.length);
+  ok('WC every capstone README title says course capstone or course portfolio package, FAKE data, carries the export mark, no em dash', fake === caps.length);
   ok('WC every capstone gives its parts or report sections as steps', steps === caps.length);
   ok('WC capstones built on Missions go in the Mission folder their brief names', byNum[1].folder === 'module-11' && byNum[1].file === 'CAPSTONE.md' &&
     byNum[3].folder === 'module-15' && byNum[4].folder === 'module-16' && byNum[5].folder === 'module-23' && byNum[6].folder === 'module-21' &&
     byNum[2].folder === 'capstone-02' && byNum[2].file === 'README.md' && byNum[7].folder === 'capstone-07' && byNum[7].sections.length === 7);
+  // MF-8 (January 2, 2027): a page that collects finished work is a package, and a page called capstone never says that it is no new work.
+  ok('WC packages and capstones are told apart by title and text', [1, 3, 4, 5, 6].every(n => byNum[n].pack && /^Portfolio package \d$/.test(byNum[n].label) && byNum[n].brief) &&
+    caps.every(c => c.pack === /not new work/.test(A.docs[c.doc].text)) && [2, 7, 8, 9].every(n => !byNum[n].pack));
+  const pageOf = App.renderRoute(mk(E), '#portfolio').html, split = pageOf.indexOf('<h2>Portfolio packages');
+  ok('WC the Portfolio page lists capstones first and packages apart', split > pageOf.indexOf('<h2>Capstones: ') && caps.every(c => (pageOf.indexOf('href="#writeup/' + c.number + '"') > split) === c.pack));
+  // the starting texts of Release 13 must stay word for word: a stored one counts as untouched
+  ok('WC the old starting texts are kept after the new names', App.oldStartingText(idx, byNum[1], 'summary').indexOf('A capstone project from my cybersecurity training: Mission 10\'s leaver offboarding') === 0 &&
+    App.oldStartingText(idx, byNum[1], 'reproduce').indexOf('The project comes from Capstone 1 of the course, which packages ') === 0 &&
+    App.oldStartingText(idx, byNum[2], 'summary').indexOf('training: the capture I recorded in Lesson 4.6, Try it, Part C, and the two detection tools I ran on that same file') > 0);
   ok('WC rubric lines become self-score boxes', byNum[1].rubric.length === 5 && byNum[1].rubric.reduce((s, r) => s + r.points, 0) === 100 &&
     App.writeupKeys(idx, byNum[1]).indexOf('rubric4') >= 0 && App.writeupKeys(idx, byNum[1]).indexOf('wrong') < 0);
   const c1 = byNum[1], n = c1.number, m11 = idx.byModule['11'];
@@ -1014,9 +1079,9 @@ const wuM = idx.byModule['3'] && idx.byModule['3'].mission.doc ? idx.byModule['3
     App.writeupMarkdown(idx, p, m11).indexOf('see [CAPSTONE.md](CAPSTONE.md).\n') > 0 &&
     App.writeupMarkdown(idx, E, m11).indexOf('CAPSTONE.md') < 0);
   const front = App.portfolioMarkdown(idx, p);
-  ok('WC front page lists ready capstones apart from labs', front.indexOf('## Capstone projects') > 0 && front.indexOf('](module-11/CAPSTONE.md)') > 0 && front.indexOf('## Lab write-ups') < 0 &&
+  ok('WC front page lists ready capstones apart from labs', front.indexOf('## Portfolio packages') > 0 && front.indexOf('## Capstone projects') < 0 && front.indexOf('](module-11/CAPSTONE.md)') > 0 && front.indexOf('## Lab write-ups') < 0 &&
     App.readyWriteups(idx, p).length === 1);
-  ok('WC titles and the Portfolio page', App.titleFor(idx, App.parseRoute(idx, '#writeup/' + n)) === 'Capstone 1 write-up' &&
+  ok('WC titles and the Portfolio page', App.titleFor(idx, App.parseRoute(idx, '#writeup/' + n)) === 'Portfolio package 1 write-up' &&
     caps.every(c => App.renderRoute(mk(p), '#portfolio').html.indexOf('href="#writeup/' + c.number + '"') >= 0));
   const p2 = App.setWriteupField(p, n, 'learned', 'I used password = Winter2026! here'), f2 = App.exportFindings(idx, p2);
   const p3 = App.fixWriteupFinding(idx, p2, App.wuSubject(idx, f2[0] && f2[0].module), f2[0] && f2[0].key, f2[0] && f2[0].match, f2[0] && f2[0].fix);

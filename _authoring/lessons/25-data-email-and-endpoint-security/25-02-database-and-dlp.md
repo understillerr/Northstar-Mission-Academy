@@ -8,7 +8,7 @@ concepts:
   - Database roles and auditing
   - Exports and tenant isolation
   - DLP and movement
-minutes: 95
+minutes: 130
 status: reviewed
 verified: 2026-11-07
 ---
@@ -27,7 +27,7 @@ On January 5, 2027, portal-export runs its nightly export from the research data
 
 - Complete [The data lifecycle](lesson:data-lifecycle); its inventory, labels and owner decisions are the starting point here.
 - Recall SQL from [Working with data: CSV, JSON, regex and SQL](lesson:data-formats), Least privilege from [Controls and how defenders think](lesson:security-controls), Tenant isolation from [Broken access control](lesson:broken-access-control) and Data exfiltration from [From foothold to impact](lesson:attack-progression).
-- Work in WSL2 Ubuntu 24.04 (or another Ubuntu 24.04 system) as an ordinary user, with the PostgreSQL 16 server and client and the pgAudit extension, installed with the command after this list. The labs create a throwaway server in your lab folder that listens only on a private Unix socket and is stopped at the end of every block; no system database is used. Tested on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1) on November 13, 2026, where every output in this lesson was confirmed, with postgresql-16 and postgresql-client-16 16.15-0ubuntu0.24.04.1, postgresql-16-pgaudit 16.0-1 and Python 3.12.3. Ubuntu's 16.15 trails the newest 16.x minor release on PostgreSQL's versioning page, 16.16; PostgreSQL 16 gets fixes until November 9, 2028.
+- Work in WSL2 Ubuntu 24.04 (or another Ubuntu 24.04 system) as an ordinary user, with the PostgreSQL 16 server and client and the pgAudit extension, installed with the command after this list. The labs create a throwaway server in your lab folder that listens only on a private Unix socket and is stopped at the end of every block; no system database is used. Tested on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1) on November 13, 2026, where every output in this lesson was confirmed, with postgresql-16 and postgresql-client-16 16.15-0ubuntu0.24.04.1, postgresql-16-pgaudit 16.0-1 and Python 3.12.3. Ubuntu's 16.15 trails the newest 16.x minor release on PostgreSQL's versioning page, 16.16; PostgreSQL 16 gets fixes until November 9, 2028. Part 5 of Try it was run on January 1, 2027 on Ubuntu 24.04 with 16.16-0ubuntu0.24.04.1 and Python 3.12.3.
 
 This command changes the system, needs internet and your sudo password, and is for WSL2 or the lab guest only (on the test system every package was already installed):
 
@@ -66,7 +66,7 @@ The block first writes `pg.sh`, a small helper that later blocks load with `. ./
 
 pg.sh uses trust authentication, a teaching shortcut. The PostgreSQL documentation says that with trust the server assumes anyone who can connect may use whatever database user name they specify, even a superuser name. Here only your own account can reach the socket folder. On a shared machine the same setting would let any local user act as any role, so real servers use scram-sha-256 passwords or peer authentication.
 
-The SQL creates a group `research_read` (`NOLOGIN`), puts Jordan and the S2 analyst in it (`IN ROLE`), gives portal_export three columns only, and makes Dana the owner of the `study` schema and the table. A schema here is a named namespace inside one database, so `study.responses` is the table `responses` in schema `study` (not the Active Directory schema from Module 11). `USAGE` on a schema lets a role look up objects in it; the table grants decide what it may read. A superuser, like root, skips every permission check. This block runs once: a second run stops with an error that the database research already exists. To start over, use the last block under **Only if something went wrong**, at the end of Try it.
+The SQL creates a group `research_read` (`NOLOGIN`), puts Jordan and the S2 analyst in it (`IN ROLE`), gives portal_export three columns only, and makes Dana the owner of the `study` schema and the table. A schema here is a named namespace inside one database, so `study.responses` is the table `responses` in schema `study` (not the Active Directory schema from Module 11). `USAGE` on a schema lets a role look up objects in it; the table grants decide what it may read. A superuser, like root, skips every permission check. This block runs once: a second run stops with an error that the database research already exists. To start over, use the last block under **Only if something went wrong**, after Part 4.
 
 **Linux**
 
@@ -545,7 +545,7 @@ The picture lines up the controls from this lesson's worked examples, from the d
 
 ## Try it
 
-This exercise takes about 20 minutes: about 15 for Parts 1 to 3 and 5 for the written Part 4. Work in `~/m25lab/db`, the folder the worked examples used, after running all of their blocks in order. Parts 1 to 3 reuse what those blocks left there: the server data folder `pg` and `pg.sh` (first block), the row security policies (row security block), `s1-export.csv`, its manifest and `manifest.py` (export block), and `edm.txt` and `dlp.py` (DLP block). If a file or role is missing, rerun the worked examples' blocks in order from the first. Without PostgreSQL, read the captured outputs, answer Parts 1 to 3 from them and do Part 4.
+This exercise takes about an hour: about 15 minutes for Parts 1 to 3, 5 for the written Part 4 and 30 to 45 for Part 5, which has a folder of its own. For Parts 1 to 4, work in `~/m25lab/db`, the folder the worked examples used, after running all of their blocks in order. Parts 1 to 3 reuse what those blocks left there: the server data folder `pg` and `pg.sh` (first block), the row security policies (row security block), `s1-export.csv`, its manifest and `manifest.py` (export block), and `edm.txt` and `dlp.py` (DLP block). If a file or role is missing, rerun the worked examples' blocks in order from the first. Without PostgreSQL, read the captured outputs, answer Parts 1 to 3 from them, do Part 4 and write Part 5 without the checker.
 
 **Part 1: See what row security hides**
 
@@ -587,7 +587,7 @@ portal_export: FAKE-P-0001 FAKE-P-0002 FAKE-P-0003
 
 Expected: the `s2_analyst` line lists FAKE-P-0101 and FAKE-P-0102, the `jlee` and `portal_export` lines list the three S1 IDs, and the S1 query as the S2 analyst prints an empty table with `(0 rows)`, not an error.
 
-If it differs: an error that a role does not exist means the first worked example did not run in this folder; a role that lists both studies, or none, means the row security block did not run or ran twice. In either case start over with the last block under **Only if something went wrong**, at the end of Try it. A "No such file or directory" error naming initdb or pg_ctl means PostgreSQL is not installed: read the captured output.
+If it differs: an error that a role does not exist means the first worked example did not run in this folder; a role that lists both studies, or none, means the row security block did not run or ran twice. In either case start over with the last block under **Only if something went wrong**, after Part 4. A "No such file or directory" error naming initdb or pg_ctl means PostgreSQL is not installed: read the captured output.
 
 **Part 2: Verify an export against its manifest**
 
@@ -717,6 +717,223 @@ test ! -e db && echo 'removed ~/m25lab/db'
 removed ~/m25lab/db
 ```
 
+**Part 5: Write it from blank: grants and policies for a visit list**
+
+Purpose: write the access rules for a table from a request, and let real queries show who can read and change what.
+
+Do: write the SQL in `~/m25own/access.sql`, starting from an empty file. You may look at this lesson's worked examples and at PostgreSQL's own pages on GRANT and CREATE POLICY (linked in Sources). Don't paste from them, and don't ask an AI assistant to write the SQL, because the point is to find out what you can produce alone. Plan 30 to 45 minutes.
+
+This is a practice database of its own, with FAKE rows. It changes nothing in `~/m25lab`. Dana owns the schema `study` and the table `study.visits`, which has one row for each visit: `visit` (a number), `study`, `participant`, `phone`, `day` and `status` (`planned`, `done` or `missed`). The roles exist, but so far only Dana can reach the table. This is her request:
+
+| Role | Which rows | What it may read | What it may change |
+|---|---|---|---|
+| `s1_desk`, the reception desk of study S1 | visits of study S1 | `visit`, `study`, `participant`, `day`, `status` | `status`, and nothing else |
+| `visit_report`, a service that counts finished visits | visits with the status `done`, of every study | `visit`, `study`, `day`, `status` | nothing |
+| `dana`, the owner | every visit | everything | everything: she can also add and delete visits |
+
+No other role gets anything. No role holds a right it doesn't need, even when a policy would stop it from using that right. Row security holds for the owner too, as in this lesson's row security example, so Dana's access must come from a policy. The checker runs your file as `dana`, and it adds visits and a third study afterward. Your policies must hold for rows you haven't seen.
+
+Three things this lesson hasn't used yet. `UPDATE` can be granted on single columns, in the same way as `SELECT`. A policy written `FOR UPDATE` decides which existing rows a role can change. As soon as the update reads a column, for example in a `WHERE`, the role also needs a policy that lets it see those rows. And a policy without `FOR` holds for every kind of command, while a policy without `TO` holds for every role.
+
+This block makes the folder and writes two files: `setup.sql`, the table with its first five rows, and the checker. Read `setup.sql` and the texts of the cases in the checker before you write anything.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Make the folder ~/m25own if it is not there yet and work in it
+mkdir -p ~/m25own && cd ~/m25own
+# Write setup.sql: the roles, the schema, the table and five FAKE visits
+cat > setup.sql <<'EOF'
+-- FAKE practice data for Lesson 25.2, Part 5. check_grants.py runs this file before yours.
+CREATE ROLE dana LOGIN;
+CREATE ROLE s1_desk LOGIN;
+CREATE ROLE visit_report LOGIN;
+CREATE ROLE other_role LOGIN;
+CREATE SCHEMA study AUTHORIZATION dana;
+SET ROLE dana;
+CREATE TABLE study.visits (visit int, study text, participant text, phone text, day date, status text);
+INSERT INTO study.visits VALUES
+  (1, 'S1', 'FAKE-P-0001', 'FAKE-555-0001', '2027-01-04', 'done'),
+  (2, 'S1', 'FAKE-P-0002', 'FAKE-555-0002', '2027-01-12', 'planned'),
+  (3, 'S1', 'FAKE-P-0003', 'FAKE-555-0003', '2027-01-13', 'planned'),
+  (4, 'S2', 'FAKE-P-0101', 'FAKE-555-0101', '2027-01-04', 'done'),
+  (5, 'S2', 'FAKE-P-0102', 'FAKE-555-0102', '2027-01-14', 'planned');
+EOF
+# Write check_grants.py: it starts a throwaway server, runs setup.sql and your file, and asks questions as each role
+cat > check_grants.py <<'EOF'
+#!/usr/bin/env python3
+"""Lesson 25.2, Part 5. check_grants.py: run access.sql as dana in a new throwaway PostgreSQL 16,
+then ask real questions as each role. The server listens on a Unix socket in a private temporary folder,
+with trust authentication as in pg.sh. It is stopped and deleted at the end, and ~/m25lab is never touched."""
+import os, pwd, random, shutil, subprocess, sys, tempfile
+
+ANSWER, SETUP, BIN = 'access.sql', 'setup.sql', '/usr/lib/postgresql/16/bin/'
+SEE_ALL = "SELECT string_agg(visit::text, ' ' ORDER BY visit) FROM study.visits"
+# Every right in the schema that someone other than its owner holds. "-" stands for every role (PUBLIC)
+RIGHTS = """SELECT x.what || ' ' || a.privilege_type || ' ' || a.grantee::regrole || CASE WHEN a.is_grantable THEN ' pass on' ELSE '' END
+FROM (SELECT 'schema' AS what, nspacl AS acl, nspowner AS owner FROM pg_namespace WHERE nspname = 'study'
+  UNION ALL SELECT relname, relacl, relowner FROM pg_class WHERE relnamespace = 'study'::regnamespace
+  UNION ALL SELECT relname || '.' || attname, attacl, relowner FROM pg_attribute JOIN pg_class c ON c.oid = attrelid
+    WHERE relnamespace = 'study'::regnamespace
+  UNION ALL SELECT proname, coalesce(proacl, acldefault('f', proowner)), proowner FROM pg_proc
+    WHERE pronamespace = 'study'::regnamespace) x, aclexplode(x.acl) a WHERE a.grantee <> x.owner"""
+WANTED = {'schema USAGE s1_desk', 'schema USAGE visit_report', 'visits.status UPDATE s1_desk'}
+WANTED |= {'visits.%s SELECT s1_desk' % c for c in ('visit', 'study', 'participant', 'day', 'status')}
+WANTED |= {'visits.%s SELECT visit_report' % c for c in ('visit', 'study', 'day', 'status')}
+ROWS = {1: ('S1', 'done'), 2: ('S1', 'planned'), 3: ('S1', 'planned'), 4: ('S2', 'done'), 5: ('S2', 'planned')}
+
+
+def stop(line):
+    sys.exit('FAIL  ' + line)
+
+
+def run(cmd, seconds=20, **more):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, errors='replace', timeout=seconds, **more)
+    except subprocess.TimeoutExpired:
+        stop('still running after %d seconds: %s' % (seconds, os.path.basename(cmd[0])))
+
+
+def read(name):
+    try:
+        with open(name, encoding='utf-8') as f:
+            return f.read()
+    except FileNotFoundError:
+        stop('there is no %s in this folder yet' % name)
+    except (OSError, UnicodeDecodeError):
+        stop('%s cannot be read as text' % name)
+
+
+def main():
+    answer, setup = read(ANSWER), read(SETUP)
+    if not answer.strip():
+        stop(ANSWER + ' is empty')
+    if not os.path.exists(BIN + 'initdb') or not shutil.which('psql'):
+        stop('PostgreSQL 16 is not installed here: see Before you start')
+    tmp = tempfile.mkdtemp(prefix='m25own-', dir='/tmp')      # a short path: a socket path has a length limit
+    who = {}
+    if os.geteuid() == 0:                                     # the server refuses to run as root
+        account = pwd.getpwnam('postgres')
+        who = {'user': account.pw_uid, 'group': account.pw_gid, 'extra_groups': [], 'cwd': '/'}
+        os.chown(tmp, account.pw_uid, account.pw_gid)
+    data, server = tmp + '/pg', ['-D', tmp + '/pg', '-w']
+
+    def sql(role, text, *options, db='research'):
+        """Run SQL as a role. Returns (worked, output or the first error line)."""
+        r = run(['psql', '-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-h', tmp, '-d', db, '-U', role, *options], input=text)
+        return r.returncode == 0, (r.stdout if r.returncode == 0 else r.stderr).strip()
+
+    results = []
+
+    def case(text, ok):
+        results.append(ok)
+        print('%s  %s' % ('PASS' if ok else 'FAIL', text))
+
+    def sees(role, visits):
+        worked, out = sql(role, SEE_ALL)
+        return worked and out.split() == [str(v) for v in sorted(visits)]
+
+    def refused(role, text):
+        worked, out = sql(role, text)
+        return not worked and 'permission denied' in out
+
+    try:
+        r = run([BIN + 'initdb', '-D', data, '-U', 'labadmin', '--auth=trust', '-E', 'UTF8', '--locale=C', '--no-sync'], **who)
+        if r.returncode == 0:
+            r = run([BIN + 'pg_ctl', *server, '-l', tmp + '/log', '-o', "-c listen_addresses='' -c fsync=off -k " + tmp, 'start'],
+                    **{**who, 'env': {**os.environ, 'LC_ALL': 'C'}})
+        if r.returncode:
+            stop('the throwaway server did not start: ' + (r.stderr.strip().splitlines() or ['no message'])[-1])
+        worked, out = sql('labadmin', 'CREATE DATABASE research', db='postgres')
+        worked, out = sql('labadmin', setup) if worked else (worked, out)
+        if not worked:
+            stop('setup.sql does not run: make this part\'s files again with its first block')
+        worked, out = sql('dana', answer)
+        if not worked:
+            stop('%s stops with an error: %s' % (ANSWER, out.splitlines()[0][:200] if out else 'no message'))
+        rows, rng = dict(ROWS), random.Random()                 # new rows on every run, one new study among them
+        third = 'S%d' % rng.randint(10, 19)
+        for visit in range(6, 18):                              # each study gets visits of every status
+            state = ('planned', 'done', 'missed')[visit // 3 - 2] if visit < 15 else rng.choice(('planned', 'done', 'missed'))
+            rows[visit] = ('S1', 'S2', third)[visit % 3], state
+        values = ', '.join("(%d, '%s', 'FAKE-P-%04d', 'FAKE-555-%04d', '%d-01-20', '%s')" % (v, s, 2000 + v, v, 2018 + v, t)
+                           for v, (s, t) in rows.items() if v > 5)
+        sql('labadmin', 'INSERT INTO study.visits VALUES ' + values)
+        s1 = [v for v, (s, _) in rows.items() if s == 'S1']
+        done = [v for v, (_, t) in rows.items() if t == 'done']
+
+        case('s1_desk sees every S1 visit and no other', sees('s1_desk', s1))
+        case('s1_desk reads its five columns', sql('s1_desk', 'SELECT visit, study, participant, day, status FROM study.visits')[0])
+        case('s1_desk is refused on phone', refused('s1_desk', 'SELECT phone FROM study.visits'))
+        case('visit_report sees every visit that is done and no other', sees('visit_report', done))
+        case('visit_report reads its four columns', sql('visit_report', 'SELECT visit, study, day, status FROM study.visits')[0])
+        case('visit_report is refused on participant and on phone',
+             all(refused('visit_report', 'SELECT %s FROM study.visits' % c) for c in ('participant', 'phone')))
+        case('a role nobody named is refused', refused('other_role', 'SELECT visit FROM study.visits'))
+        case('visit_report can change nothing', all(refused('visit_report', t) for t in (
+            "UPDATE study.visits SET status = 'done'", 'DELETE FROM study.visits')))
+        case('s1_desk can change only the column status', all(refused('s1_desk', "UPDATE study.visits SET " + c) for c in (
+            "study = 'S2'", "participant = 'x'", "phone = 'x'", "day = '2027-02-01'", 'visit = 99')))
+        case('s1_desk can add and delete nothing', refused('s1_desk', 'DELETE FROM study.visits') and refused(
+            's1_desk', "INSERT INTO study.visits VALUES (98, 'S1', 'x', 'x', '2027-02-01', 'planned')"))
+        changed = []
+        for state in ('planned', 'done', 'missed'):
+            _, before = sql('labadmin', "SELECT visit FROM study.visits WHERE status = '%s'" % state)
+            sql('s1_desk', "UPDATE study.visits SET status = '%s'" % state)
+            _, after = sql('labadmin', "SELECT visit FROM study.visits WHERE status = '%s'" % state)
+            changed.append({int(v) for v in after.split()} == {int(v) for v in before.split()} | set(s1))
+        case('an update without WHERE by s1_desk changes every S1 visit and no other', all(changed))
+        case('dana sees every visit', sees('dana', rows))
+        worked, _ = sql('dana', "UPDATE study.visits SET day = '2027-03-01' WHERE visit = 5; DELETE FROM study.visits WHERE visit = 4; "
+                        "INSERT INTO study.visits VALUES (99, 'S3', 'FAKE-P-0999', 'FAKE-555-0999', '2027-03-02', 'planned')")
+        _, out = sql('labadmin', "SELECT count(*) FILTER (WHERE visit = 5 AND day = '2027-03-01'), count(*) FILTER (WHERE visit = 4), "
+                     "count(*) FILTER (WHERE visit = 99) FROM study.visits")
+        case('dana can change, delete and add visits', worked and out == '1|0|1')
+        worked, out = sql('labadmin', RIGHTS)
+        case('no role holds a right that the request does not give it', worked and set(out.splitlines()) <= WANTED)
+        _, out = sql('labadmin', "SELECT relrowsecurity, relforcerowsecurity FROM pg_class WHERE oid = 'study.visits'::regclass")
+        case('row security is on, for the owner too', out == 't|t')
+    finally:
+        if os.path.exists(data + '/postmaster.pid'):
+            run([BIN + 'pg_ctl', *server, '-m', 'immediate', 'stop'], **who)
+        shutil.rmtree(tmp, ignore_errors=True)
+    print('%d of %d passed' % (sum(results), len(results)))
+    sys.exit(sum(results) != len(results))
+
+
+main()
+EOF
+# List the two files
+ls
+)
+```
+
+```text
+check_grants.py
+setup.sql
+```
+
+Run the checker once before you have written a line. Then write `access.sql` and run it again until everything passes. Every run starts a new server in a temporary folder and deletes it at the end, so you can't break anything, and your file always meets a fresh table:
+
+**Linux**
+
+```bash
+# Go to the folder of this part
+cd ~/m25own
+# Run your SQL on a fresh throwaway server and check who can read and change what
+python3 check_grants.py
+```
+
+Expected: the first run ends with `FAIL  there is no access.sql in this folder yet`. When your SQL is right, the last line is `15 of 15 passed`. Write down which case held out longest; that case is what to practice. Then compare with Check your answers.
+
+If it differs: `access.sql stops with an error` comes with PostgreSQL's own message, and nothing after that statement ran. If a role fails even the case `reads its ... columns`, it was refused: check its columns, and ask whether it can reach the schema that holds the table. If that case passes but the role doesn't see its visits, it got no error and the wrong rows: think back to default deny. If a role sees more rows than it should, list every policy that holds for it, because permissive policies add up. If only the update case fails, check two things: the right to change the column, and a policy that lets the role change those rows. If only the case about rights fails, go through your `GRANT` lines: does each one name only roles, columns and rights that the request names? Without PostgreSQL 16, write the SQL anyway, go through the request table cell by cell, and compare with Check your answers.
+
+Mission 25 builds on this: its evidence holds exports by several roles, each with its own list of columns, and you follow one of them out of the company.
+
 ## Summary
 
 - A database role is the unit of identity and privilege; give each person and service its own, through groups.
@@ -752,6 +969,30 @@ removed ~/m25lab/db
 3. The run printed `BLOCK  m7 jdoe -> partner@example.net  edm=3`. **Normalization turned `fake p 0001`, `Fake_P_0002` and `FAKE P 0101` into the canonical form before hashing, so exact data match found all three.** No keyword appears anywhere in the message, so the pattern detector stayed silent; without normalization, exact data match would have missed them too.
 4. **No, and the grant would not even fix the dump.** A sample reply: "No. A table-wide SELECT would add the email column, and a later column revoke could not take it back, because a column-level revoke leaves a table-level grant in place. It would not fix pg_dump either: portal_export does not bypass row security, and pg_dump turns row security off by default, so it would still stop with the row-level security error Dana got. Keep the three-column grant and export with the approved `\copy` query and its manifest, as the S1 export did." Any reply that refuses, names the email column and the row security error, and offers the controlled export is right.
 
+5. The checker's last line is `15 of 15 passed` for this file:
+
+    ```text
+    -- Without USAGE on the schema, no grant on the table helps
+    GRANT USAGE ON SCHEMA study TO s1_desk, visit_report;
+    -- Columns: what each role may read, and the one column the desk may change
+    GRANT SELECT (visit, study, participant, day, status), UPDATE (status) ON study.visits TO s1_desk;
+    GRANT SELECT (visit, study, day, status) ON study.visits TO visit_report;
+    -- Rows: switch row security on, for the owner too
+    ALTER TABLE study.visits ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE study.visits FORCE ROW LEVEL SECURITY;
+    -- One policy for each role and each thing it does
+    CREATE POLICY owner_all ON study.visits TO dana USING (true);
+    CREATE POLICY desk_reads ON study.visits FOR SELECT TO s1_desk USING (study = 'S1');
+    CREATE POLICY desk_updates ON study.visits FOR UPDATE TO s1_desk USING (study = 'S1');
+    CREATE POLICY report_reads ON study.visits FOR SELECT TO visit_report USING (status = 'done');
+    ```
+
+    **Grants choose the columns, policies choose the rows, and a role needs both.** The desk has one column to change, so `UPDATE` names that column. It needs two policies: one to see S1 visits and one to change them. Its `UPDATE` without a `WHERE` still changes S1 visits only. After `FORCE`, Dana is a role like the others, and `USING (true)` gives her every row.
+
+    Another good solution gives the desk one policy without `FOR`, `CREATE POLICY desk ON study.visits TO s1_desk USING (study = 'S1')`. It would also hold for adding and deleting, but the desk has no grant for those. The common wrong one grants `SELECT` on the whole table and revokes `phone` afterward: the revoke runs without an error, and the desk still reads every phone number. Another is a policy without `TO`: `USING (status = 'done')` then holds for the desk as well, and the desk sees finished visits of other studies.
+
+    Pass or not, the checker shows what these roles can do on this server. It can't say whether the desk should have this access; that is Dana's decision.
+
 ## Sources and further reading
 
 Sources checked as of November 19, 2026 (Module 25 review; first checked November 13, 2026). The roles, rows, messages and DLP engine are made-up teaching data and models.
@@ -760,6 +1001,7 @@ Sources checked as of November 19, 2026 (Module 25 review; first checked Novembe
 - PostgreSQL, [Versioning Policy](https://www.postgresql.org/support/versioning/) (read December 21, 2026): 16.16 is the current 16.x release, and PostgreSQL 16 gets its last one on November 9, 2028.
 - PostgreSQL 16 documentation, [GRANT](https://www.postgresql.org/docs/16/sql-grant.html): column privileges, a column revoke not narrowing a table grant, PUBLIC and role membership.
 - PostgreSQL 16 documentation, [Row Security Policies](https://www.postgresql.org/docs/16/ddl-rowsecurity.html): default deny, superuser, BYPASSRLS and owner bypass, FORCE ROW LEVEL SECURITY, permissive policies and USING.
+- PostgreSQL 16 documentation, [CREATE POLICY](https://www.postgresql.org/docs/16/sql-createpolicy.html) (read January 1, 2027 as the 16.16 source of the page): ALL and PUBLIC as the defaults of FOR and TO, and an UPDATE that reads columns also needing a SELECT or ALL policy.
 - PostgreSQL 16 documentation, [pg_dump](https://www.postgresql.org/docs/16/app-pgdump.html): row_security off by default and the error when the user cannot bypass row security.
 - PostgreSQL 16 documentation, [Error Reporting and Logging](https://www.postgresql.org/docs/16/runtime-config-logging.html): log_statement values, log_connections, log_line_prefix escapes and the warning that logged statements can contain plaintext passwords.
 - pgAudit project, [pgAudit README](https://github.com/pgaudit/pgaudit): why basic statement logging is not enough for an audit, session and object audit logging and the AUDIT line format.

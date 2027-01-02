@@ -667,6 +667,29 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         self.assertLess(c['noMarks'], 20, 'key-term highlighting stopped working: %s' % out['noMarks'])
         self.assertGreater(c['searchPhishing'], 0)
 
+    def test_14e_outputs_wait(self):
+        """January 1, 2027 (MF-147): the app folds what Try it commands print (app_render_check.js tests the rule). Here: the
+        folding still happens all over the course, and a mark that keeps a block open is spelled so that the app reads it."""
+        js = os.path.join(HERE, 'app_render_check.js')
+        r = subprocess.run([shutil.which('node'), '-e', FROM_FILE, js, L.COURSE], capture_output=True, text=True, timeout=170)
+        self.assertEqual(r.returncode, 0, r.stderr[-2000:])
+        self.assertGreater(json.loads(r.stdout)['counts']['outputFolds'], 4 * EXPECT_LESSONS)
+        css = open(os.path.join(L.COURSE, 'App', 'app.css'), encoding='utf-8').read()
+        hides = [x for x in re.findall(r'(?m)^.*details\.output[^{\n]*summary[^{\n]*\{[^}\n]*display:\s*none.*$', css)]
+        self.assertEqual(len(hides), 1, hides)
+        self.assertIn('@supports selector(::details-content)', hides[0], 'a browser that cannot open a fold on paper must print its title')
+        marked = []
+        for folder, _dirs, files in os.walk(os.path.join(L.COURSE, 'Lessons')):
+            for name in files:
+                if name.endswith('.md'):
+                    with open(os.path.join(folder, name), encoding='utf-8') as f:
+                        text = f.read()
+                    for m in re.finditer(r'(?m)^ *```(\w* +\S[^\n]*?)\s*$', text):
+                        self.assertEqual(m.group(1), 'text keep-open', '%s: the app does not know this mark' % name)
+                        self.assertGreater(m.start(), text.index('\n## Try it'), '%s: only Try it parts fold, so the mark does nothing here' % name)
+                        marked.append(name)
+        self.assertLess(len(marked), 30, 'marks are for input the learner reads first: %s' % marked)
+
     def test_14b_saving_and_importing(self):
         """December 31, 2026: a folder save or an import never loses a text or brings a deleted one back unsaid
         (app_save_check.js, on a folder faked in memory). The buttons themselves are tested in app_dom_smoke.js."""
@@ -1756,8 +1779,10 @@ class Abilities(unittest.TestCase):
         self.missions[a['proof']['id']] = text
         self.assertEqual(self.check()[0], [])
         c = self.proof_of('capstone')
-        self.capstones.pop(c['proof']['id'])
+        rel, title = self.capstones.pop(c['proof']['id'])
         self.assertNames(c['id'], 'Capstone ' + c['proof']['id'])
+        self.capstones[c['proof']['id']] = (rel, build.AB.PACKAGE + c['proof']['id'] + ': ' + title)   # MF-8: a package proves nothing
+        self.assertNames(c['id'], 'is a portfolio package')
 
     def test_a_proof_set_to_none_is_a_warning(self):
         a = self.proof_of('mission')
@@ -1811,7 +1836,7 @@ class Abilities(unittest.TestCase):
                 (m, 'proof.tasks', [3, 3], 'task 3 twice'), (m, 'proof.tasks', [], 'no task'),
                 (m, 'proof.limits', ' ', 'what it does not show'), (m, 'proof.without_steps', '', 'what has no printed steps'),
                 (m, 'proof.id', 3, 'id of the proof'), (m, 'proof.kind', ['mission'], 'proof needs a kind'),
-                (n, 'proof.why', ' ', 'says why'), (c, 'proof.id', '1', 'packs finished work'), (c, 'proof.id', '6', 'packs finished work'),
+                (n, 'proof.why', ' ', 'says why'), (c, 'proof.id', '1', 'is a portfolio package'), (c, 'proof.id', '6', 'is a portfolio package'),
                 (c, 'proof.tasks', [1], 'no task numbers')):
             with self.subTest(field=field, bad=bad):
                 self.data = json.loads(clean)

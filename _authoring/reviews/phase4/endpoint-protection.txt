@@ -48,4 +48,5 @@ VERIFY LATER: none
 HOW: as powershell.txt.
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
+FOLDED OUTPUTS 2027-01-01 (audit MF-147): the app folds printed results in Try it; on this page a task, guess or warning that stood inside the fold moved outside it. Commands and outputs unchanged. Second reader in two fresh rounds, points repaired. Owner's yes on a card, 2027-01-02. Not in a release yet.
 OWNER: yes 2026-12-22
