@@ -29,4 +29,5 @@ EDITORIAL REVIEW WAVE 3 SIGN-OFF 2026-12-22: Owner's yes for Modules 0 to 28, A,
 VERIFY LATER: none
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 TIMES AND MARKS 2027-01-01 (audit R-16): a line that says the lesson shows Python. Times come from the model in tools/build/minutes.py; nobody was timed. Second reader, two rounds. Owner's yes for all modules on a card, 2027-01-01. Not in a release yet.
-OWNER: yes 2027-01-01
+AUDIT LEFTOVERS, January 1, 2027 (SC-I7): built-in Administrator, SID ending in 500: set the sensitive flag too; source SensePost, March 31, 2023, read January 2, 2027, not tested here. rowcheck.py has a line for it, run again on January 2, 2027; delegsweep.ps1 is unchanged. Owner's yes on a card, January 2, 2027. Not in a release yet.
+OWNER: yes 2027-01-02

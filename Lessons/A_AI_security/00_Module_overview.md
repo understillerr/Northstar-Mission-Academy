@@ -15,6 +15,8 @@ Part: Electives · Level: Intermediate
 
 Stop a document from granting an assistant new permissions. The Mission comes after the last lesson and uses only what the lessons taught.
 
+The Mission builds mostly on Lessons A.2 and A.4, with a part of A.3 and A.5. Lesson A.6 isn't part of it. Read A.6 all the same if you use an AI tool at work: it says which data you may give one.
+
 [Open Mission A](99_Mission.md)
 
 [Back to the course map](../00_Course_map.md)

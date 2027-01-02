@@ -302,6 +302,19 @@ The picture puts the two routes side by side: what the policy stopped, what it n
 
 That's the shape of most real pairs: the **control** shrinks the attack surface and generates its own evidence, and the **detection** on the thing the attack must produce (here, a registered task) covers the routes the control missed. The `Updater` task was removed with `Unregister-ScheduledTask`, which the policy doesn't block, and the VM was reverted to its pre-run snapshot, which also removed the audit setting and the AppLocker policy.
 
+### After you close it: what a real alert sets off
+
+In the lab, undoing the test was the end. If this alert came from a real workstation, removing the task would close very little: somebody is running commands in `jlee`'s session, and the task was only their way back. This lab didn't run the response. In a real case, do it in this order:
+
+1. **Isolate the workstation and leave it on.** That cuts the intruder off while you look, and powering off would lose what's in memory. Do this before the slow work below.
+2. **Save the evidence.** Copy the memory, the running processes and connections, the Security and Sysmon logs, the task's XML and the program or script it starts. Copying memory takes time, and the account still works from other machines. So let a second person do step 3 now. If you're alone, disable the account first, then copy. That changes nothing on this machine.
+3. **Disable the task and the account.** Disable the task first instead of deleting it. Disable `jlee`, then set a new password, which Jordan gets by phone or in person.
+4. **End the sessions.** A new password doesn't end a session that is already open, on this machine, on a file server or in the cloud.
+5. **Close the other ways in.** Look for a second task, a new service, a Run key or an added account.
+6. **Search for past use.** Look for the same task name, program and creator on every other machine, and for `jlee`'s sign-ins since the task's first day. Then ask how the intruder got the session: a stolen password, an attachment, or someone at the unlocked screen. Until you know, they can do it again.
+
+[Containment decisions](../16_Incident_response/16-03_containment.md) (Lesson 16.3) teaches steps 1 to 5 and when to take them all at once. [Eradication and recovery](../16_Incident_response/16-05_eradication.md) (Lesson 16.5) teaches the rest, including when to rebuild the machine.
+
 ### Check your understanding
 
 4. Why does the detection read event 4698 instead of Sysmon's process creation for `schtasks.exe`?
@@ -407,6 +420,7 @@ If it differs: if `Invoke-AtomicTest` isn't found, the execution policy line fro
 - An AppLocker path exception on the Windows-folder allow rule blocks both `schtasks.exe` copies for ordinary users and leaves them to administrators; test the policy first and keep the Application Identity service running. On the domain-joined lab VM it enforced within 15 seconds, survived two restarts, and would not change while the domain controller was off.
 - The same policy blocked every packaged app (event 8027) and programs in the user's profile. Test an allowlist for what it breaks, not only for what it stops.
 - Blocking one program stops one procedure: `Register-ScheduledTask` still worked, and only the detection caught it.
+- A real alert starts a response: isolate the workstation, save the evidence, disable the task and the account, end the sessions, look for other ways in, and search the other machines.
 
 ### Key terms
 

@@ -5,6 +5,7 @@ asks for are present and agree with each other. It cannot check that what you wr
 evidence and a reviewer can do that, with the rubric in Check your work.
   missionC.py pairs              list the pairs and what each one's hand-in must hold
   missionC.py check PAIR FOLDER  check the hand-in in FOLDER for PAIR (C.1 to C.17)
+  missionC.py check PAIR FOLDER --without-task-8   for a hand-in finished before task 8 was added in January 2027
 """
 import argparse
 import csv
@@ -57,7 +58,7 @@ COLUMNS = ['time', 'event_id', 'user', 'integrity', 'detail', 'source', 'run']
 RUNS = {'attack', 'blocked', 'task6', 'quiet', 'recorded'}
 LIMITS = {'report.md': 60000, 'evidence.csv': 200000}
 DETECTION_LIMIT = 20000
-# What the report must cover (Mission tasks 2 to 7), each as words any one of which will do
+# What the report must cover (Mission tasks 2 to 7; after_close checks task 8), each as words any one of which will do
 TOPICS = [('the attack and its effect', ['attack']),
           ('the trail', ['trail', 'event']),
           ('the detection', ['detection', 'detect']),
@@ -65,6 +66,11 @@ TOPICS = [('the attack and its effect', ['attack']),
           ('task 6, a procedure the lesson did not run', ['task 6', 'second procedure', 'another procedure']),
           ('what the control does not cover', ["doesn't cover", 'does not cover', 'not cover', 'limit', 'gap']),
           ('the cleanup and revert', ['revert', 'restored', 'snapshot'])]
+# Task 8: the answers under the heading 'After you close it', each starting with its word and a colon
+AFTER = [('Used', 'what the intruder did with it, and which log shows it'), ('Exposed', 'everything the intruder could reach or may still hold'),
+         ('Replace', 'what is replaced or ended, in order'), ('Tell', 'who is told'), ('Unknown', 'what you cannot know, and why')]
+AFTER_WORDS = 8   # fewer different words than this say nothing a reader could check
+REPORT_WORDS = (250, 1900)
 ABSENT = ['missing', 'absent', 'not logged', 'no event', 'not recorded', 'none', 'was off', 'no auditing']
 PLACEHOLDER = re.compile(r'^[<\[(*{]|redacted|password|example|\*\*\*', re.I)
 SECRET = [re.compile(r'net\s+use\s+\S+\s+(\S+)\s+/u(?:ser)?:', re.I),
@@ -90,7 +96,40 @@ def read(folder, name, limit):
         raise Problem('%s is not UTF-8 text' % name)
 
 
-def check(pair, folder):
+def after_close(report):
+    """Task 8: the problems with the part 'After you close it', or an empty list when all five answers are there."""
+    text = re.sub(r'<!--.*?-->', '', report, flags=re.S)
+    labels = '|'.join(label for label, _what in AFTER)
+    head = re.search(r'^[#*\s]*after you close it[*:.\s]*$', text, re.I | re.M)
+    if not head:
+        return ['report.md has no part headed "After you close it" (task 8)']
+    level = head.group().strip().count('#')             # a heading of this level or above ends the part
+    answers, now = {}, None
+    for line in text[head.end():].splitlines():
+        m = re.match(r'[\s>*#\-\d.]*(%s)[*\s]*:[*\s]*(.*)' % labels, line, re.I) or \
+            re.match(r'\s*#+[\s\d.*]*(%s)[*\s]*()$' % labels, line, re.I)
+        if m:
+            now = m.group(1).capitalize()
+            answers[now] = answers.get(now, '') + ' ' + m.group(2)
+        elif re.match(r'\s*#{1,%d}\s' % (level or 6), line):
+            break
+        elif now:
+            answers[now] += ' ' + line
+    bad, seen = [], {}
+    for label, what in AFTER:
+        if label not in answers:
+            bad.append('"After you close it" has no answer that starts "%s:" (%s)' % (label, what))
+            continue
+        words = tuple(re.findall(r"[^\W_][\w'.$-]*", answers[label].lower()))
+        if len(set(words)) < AFTER_WORDS:
+            bad.append('"After you close it", %s: too short to check; say %s' % (label, what))
+        elif words in seen:
+            bad.append('"After you close it", %s repeats %s word for word' % (label, seen[words]))
+        seen.setdefault(words, label)
+    return bad
+
+
+def check(pair, folder, task8=True):
     spec, out, bad = PAIRS[pair], [], []
 
     def ok(msg):
@@ -157,13 +196,13 @@ def check(pair, folder):
                 for need, why in (('attack', 'task 2'), ('blocked', 'task 5'), ('task6', 'task 6')):
                     if need not in runs:
                         fail('no evidence row with run "%s" (%s)' % (need, why))
-    # 4. report.md: length, technique, the seven things it must cover
+    # 4. report.md: length, technique, the seven things it must cover, and task 8
     if report:
         words = len(report.split())
-        if 250 <= words <= 1500:
+        if REPORT_WORDS[0] <= words <= REPORT_WORDS[1]:
             ok('report.md is %d words' % words)
         else:
-            fail('report.md is %d words; one to two pages is about 250 to 1500' % words)
+            fail('report.md is %d words; two to three pages is about %d to %d' % ((words,) + REPORT_WORDS))
         for t in spec['techniques']:
             if t.lower() not in low:
                 fail('report.md never names %s' % t)
@@ -171,7 +210,13 @@ def check(pair, folder):
         if missing:
             fail('report.md does not cover: ' + '; '.join(missing))
         else:
-            ok('report.md names %s and covers all seven parts' % ' and '.join(spec['techniques']))
+            ok('report.md names %s and covers the seven parts of tasks 2 to 7' % ' and '.join(spec['techniques']))
+        if task8:
+            problems = after_close(report)
+            for msg in problems:
+                fail(msg)
+            if not problems:
+                ok('"After you close it" answers %s (task 8)' % ', '.join(label for label, _what in AFTER))
         # 5. Every expected event is in the evidence, or the report says why it is not
         have = {r['event_id'] for r in rows}
         for ev in spec['events']:
@@ -217,6 +262,7 @@ def main():
     c = sub.add_parser('check')
     c.add_argument('pair')
     c.add_argument('folder')
+    c.add_argument('--without-task-8', action='store_true', help='for a hand-in finished before January 2027')
     a = ap.parse_args()
     if a.cmd == 'pairs':
         for k, s in PAIRS.items():
@@ -229,12 +275,14 @@ def main():
     folder = Path(a.folder)
     if not folder.is_dir():
         sys.exit('%s is not a folder' % a.folder)
-    out, bad = check(a.pair, folder)
+    out, bad = check(a.pair, folder, not a.without_task_8)
     print('Mission C check, pair %s (%s)' % (a.pair, PAIRS[a.pair]['title']))
     print('\n'.join(out))
     if bad:
         print('NOT YET: %d thing(s) to fix. Nothing of yours was run.' % len(bad))
         sys.exit(1)
+    if a.without_task_8:
+        print('note  task 8 (After you close it) was not checked; a new hand-in needs it')
     print('PASS: the hand-in is complete and consistent. This does not say it is true: now score the rubric.')
 
 

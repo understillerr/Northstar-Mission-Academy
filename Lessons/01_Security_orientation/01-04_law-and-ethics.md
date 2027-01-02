@@ -102,6 +102,8 @@ Permission also ends the moment the owner withdraws it. If the owner or their co
 
 An **out-of-scope** asset or action remains off limits even when it is accessible from an approved asset. For example, authorization for a test web application does not automatically cover the control panel of the cloud provider (the company that rents out the computers the application runs on), all of the organization's employees, or other customer accounts. A technically successful step can still be outside the agreement. If something unexpected appears, stop and ask for written clarification before proceeding.
 
+Permission covers data too. An AI tool from another company is one more place where data can go without its owner's permission. Never paste passwords or other secrets into an AI tool. Don't paste customer data, evidence or personal data either, unless your organization has approved that tool for that data. Even then, take out names and addresses that the question doesn't need.
+
 The simplest learning environment is one you own and control. In this course that will be a virtual machine (VM): a simulated computer that runs as a program inside your real one, which you will build in [Building a safe practice lab](01-07_practice-lab.md) (Lesson 1.7). It will hold practice software that is vulnerable on purpose, or files supplied for a Northstar assignment. Even on your own computer, treat shared accounts, software your employer installed to manage the machine, and online services run by someone else as distinct systems with their own owners and rules. Northstar's instruction to use your own lab or supplied data is a baseline for every exercise, not a loophole for testing unrelated resources.
 
 In professional engagements, permission is formalized through a document called the rules of engagement, which sets out operational constraints and reporting procedures. You will study this more fully in [Rules of engagement and safety](../22_Authorized_security_testing/22-01_rules-of-engagement.md) (Lesson 22.1).
@@ -215,6 +217,7 @@ If your answers differ from the model answers, check whether you reasoned from d
 - Arizona Revised Statutes section 13-2316 separately addresses computer tampering, including knowing access without authority.
 - DOJ's good-faith research charging policy is not a general legal exemption or permission to conduct tests.
 - Obtain written approval from someone with authority and record targets, methods, dates, limits, and reporting expectations.
+- Permission covers data too: no secrets, customer data, evidence or personal data in an AI tool your organization hasn't approved for it.
 - When a discovery crosses the stated scope, stop and seek clarification rather than exploring further.
 
 ### Key terms

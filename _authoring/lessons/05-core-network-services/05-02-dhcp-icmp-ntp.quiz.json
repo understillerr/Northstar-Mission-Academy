@@ -303,7 +303,7 @@
       },
       {
         "type": "choice",
-        "prompt": "5. If a domain controller used this server while workstations used a correct source, would Kerberos logins still work?",
+        "prompt": "5. If a domain controller used this server while workstations used a correct source, would the workstations' requests pass Kerberos' clock check?",
         "options": [
           "No: 400 seconds is more than the 5-minute (300 s) default skew",
           "Yes: 400 seconds is inside the 10-minute default skew",
@@ -311,7 +311,7 @@
           "No: any skew above 60 seconds always fails Kerberos"
         ],
         "answer": 0,
-        "explanation": "The fix is to point the domain controller at a correct, trusted time source, not to widen the allowed skew."
+        "explanation": "Windows clients normally correct for the error; other software fails. The fix is to point the domain controller at a correct, trusted time source, not to widen the allowed skew."
       }
     ]
   }

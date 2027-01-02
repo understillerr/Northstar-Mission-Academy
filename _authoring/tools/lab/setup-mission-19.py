@@ -192,6 +192,8 @@ def expected(c):
         age = (as_of - datetime.strptime(i['last_seen'], '%Y-%m-%d')).days
         if age > p['lifetime_days'][i['type']]:
             ind[i['id']] = 'retire'
+        elif i['type'] == 'ipv4' and i['value'] not in c['pdns']:
+            ind[i['id']] = 'alert'   # no passive DNS record: sharing unknown, so don't block
         elif c['pdns'].get(i['value'], {}).get('domains', 0) > p['shared_domains_over']:
             ind[i['id']] = 'alert'
         else:

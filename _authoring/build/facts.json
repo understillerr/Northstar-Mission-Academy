@@ -34,8 +34,7 @@
     "_authoring/lessons/15-detection-engineering/15-05-adversary-emulation.md",
     "_authoring/lessons/19-threat-intelligence-and-hunting/19-02-iocs-and-osint.md",
     "_authoring/lessons/19-threat-intelligence-and-hunting/19-04-hunt-to-detection.md",
-    "_authoring/lessons/19-threat-intelligence-and-hunting/mission.md",
-    "_authoring/lessons/B-specialist-environments/B-06-fab-security.md"
+    "_authoring/lessons/19-threat-intelligence-and-hunting/mission.md"
    ],
    "mentions": "(?:ATT&CK|enterprise-attack)[^|]{0,60}?(?<![0-9.])v?2[0-9]\\.[0-9]\\b"
   },
@@ -828,6 +827,16 @@
      "file": "Reference_Library/Lab_Setup/56_atlas.md",
      "text": "(release 2026.11 on December 14, 2026)",
      "reason": "the release that was read, with its day"
+    },
+    {
+     "file": "Reference_Library/Lab_Setup/56_atlas.md",
+     "text": "ATLAS-2026.11.yaml",
+     "reason": "the file the exercise and its answer use"
+    },
+    {
+     "file": "_authoring/build/lab_tools.json",
+     "text": "ATLAS-2026.11.yaml",
+     "reason": "the file the exercise and its answer use"
     }
    ]
   },
@@ -1297,12 +1306,11 @@
    "name": "MISP and misp-modules (misp-docker), newest release",
    "value": "3.0.2; modules 3.1.10",
    "source": "https://raw.githubusercontent.com/MISP/misp-docker/master/template.env",
-   "read": "2027-01-01",
-   "successor_looked": "2027-01-01",
+   "read": "2027-01-02",
+   "successor_looked": "2027-01-02",
    "successor": "none found",
    "every_days": 14,
-   "behind": "The course pins MISP 3.0.0 and modules 3.1.7. 3.0.2 has a security fix (unconfirmed: from an earlier check, not read again). Raising it needs both the tag and the commit of the compose project.",
-   "why": "Does the lab still work with the newer version? A newer number alone is no reason to change the pin.",
+   "why": "Does the lab still work with the newer version? The course pins 3.0.2 and 3.1.10 at commit 666eac1 of misp-docker, run on January 2, 2027. Raising it needs both the tags and the commit of the compose project. A newer number alone is no reason to change the pin.",
    "watch_only": "The course names the version it ran, as a pin or a record of a run, and states no newest one.",
    "mentions": "(?:MISP|misp-modules)[^|.]{0,30}?[0-9]+\\.[0-9]+"
   },

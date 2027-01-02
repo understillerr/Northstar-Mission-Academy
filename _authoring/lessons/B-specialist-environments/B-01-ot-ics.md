@@ -687,7 +687,7 @@ cat > constraints-FAKE.json <<'EOF'
   {"id": "LC-05", "asset": "chiller-plc1", "constraint": "Modbus/TCP has no authentication: any host that reaches port 15020 can write",
    "office_control": "rely on device logins", "decision": "replace",
    "compensating": "relay-1 passes fc 1-4 only on the office conduit; firewall blocks office to control",
-   "owner": "jdoe", "verify": "new capture: no office-zone write reaches port 15020"}
+   "owner": "jdoe", "verify": "from an office address, a connection attempt to port 15020 fails; the firewall rule is shown"}
  ]}
 EOF
 # Write check.py: prints the constraint list as a table and refuses any row missing a decision, compensating control, owner or verification step
@@ -729,12 +729,12 @@ LC-04 polar-vendor adapt   office control: named accounts with MFA
 LC-05 chiller-plc1 replace office control: rely on device logins
       constraint:   Modbus/TCP has no authentication: any host that reaches port 15020 can write
       compensating: relay-1 passes fc 1-4 only on the office conduit; firewall blocks office to control
-      owner jdoe; verify: new capture: no office-zone write reaches port 15020
+      owner jdoe; verify: from an office address, a connection attempt to port 15020 fails; the firewall rule is shown
 decisions: adapt 2, replace 3
 rows that cannot be checked: LC-04 verify
 ```
 
-Four rows are complete. LC-03 protects more than a machine: a forced trip stops the chillers and can thaw the samples, so Kofi plans the alarm, the time limit and the backup freezers next to it. LC-04 is the vendor's way in from the map, C10 and C11. It has an owner but no way to check it; you fix that in Try it Part 2. LC-05's constraint comes from the office write in the earlier worked example: the protocol cannot authenticate, so the control lives on the network path. Its verification step is the next block.
+Four rows are complete. LC-03 protects more than a machine: a forced trip stops the chillers and can thaw the samples, so Kofi plans the alarm, the time limit and the backup freezers next to it. LC-04 is the vendor's way in from the map, C10 and C11. It has an owner but no way to check it; you fix that in Try it Part 2. LC-05's constraint comes from the office write in the earlier worked example: the protocol cannot authenticate, so the control lives on the network path. It has two halves, the relay and the firewall rule. The next block builds the relay. Nobody has built the firewall rule yet, so keep an eye on what that means for the check.
 
 ### Worked example: a conduit that only reads
 
@@ -831,7 +831,7 @@ Modbus requests to chiller-plc1 (zone control, port 15020):
 lab processes still running: 0
 ```
 
-On the relay's port the monitor still alerts on office-ws's write, because the attempt happened, and shows the matching exception response. On the PLC's port the office never appears: relay-1 sends one read, allowed by C5, and freezer F1 stays at -80.0 C. LC-05's verification passed on evidence from a capture made after the change, the habit from [Change control and control validation](lesson:change-control). One mismatch remains: relay-1 passes all four read codes, 1 to 4, while C4 and C5 list only code 3, so a coil read from the office would pass the relay and still raise an ALERT in the monitor. Try it Part 4 asks you to settle it.
+On the relay's port the monitor still alerts on office-ws's write, because the attempt happened, and shows the matching exception response. On the PLC's port the office never appears: relay-1 sends one read, allowed by C5, and freezer F1 stays at -80.0 C. That is evidence for the relay, from a capture made after the change, the habit from [Change control and control validation](lesson:change-control). It isn't LC-05's check. In this capture nobody in the office tried port 15020 directly, and silence isn't a closed door: the same quiet capture would appear with the path wide open. LC-05 asks for an attempt that fails and for the firewall rule, and there is no rule yet. So **LC-05 stays open**. Try it Part 3 makes the attempt. One mismatch remains: relay-1 passes all four read codes, 1 to 4, while C4 and C5 list only code 3, so a coil read from the office would pass the relay and still raise an ALERT in the monitor. Try it Part 4 asks you to settle it.
 
 ### What this lab cannot show
 
@@ -909,7 +909,7 @@ python3 check.py | tail -4
 ```
 ```text
       compensating: relay-1 passes fc 1-4 only on the office conduit; firewall blocks office to control
-      owner jdoe; verify: new capture: no office-zone write reaches port 15020
+      owner jdoe; verify: from an office address, a connection attempt to port 15020 fails; the firewall rule is shown
 decisions: adapt 2, replace 3
 rows that cannot be checked: none
 ```
@@ -1050,7 +1050,7 @@ removed ~/mBlab/ot: rerun the worked examples in order
 
 1. The `tshark` run printed two writes, both function code 6: one from 127.0.2.20 to register 1 and one from 127.0.4.21 to register 0. **Only the first is allowed.** 127.0.2.20 is ews-1, which may write over C2 in a maintenance window; 127.0.4.21 is office-ws, and no conduit runs from office to control. The raw tool gives you addresses; the asset list turns them into names and zones.
 2. `check.py` printed `rows that cannot be checked: none`. **Every row now has a verification step.** The new one, a monthly review of the session record against change tickets, is concrete enough that someone can do it and someone else can see it was done.
-3. **Compressor F1 is off, so start there.** Tell Kofi, take the laptop off the network and leave it switched on, close the port it used, let Kofi write down the values as found, make sure that nobody is working on the compressor, decide when to start it and read it back on hmi-1, and check how warm F1 became. No conduit carries code 5, so he starts it at the chiller itself, not over the network. Then ask who brought the laptop and what else it sent. Now the controls. The relay printed `BLOCK fc 16` and `BLOCK fc 5` for office-ws, and its port showed exceptions for both, so the office could not stop the compressor. But the PLC's report lists vendor-laptop, zone office, function code 5 (Write Single Coil) with `ALERT: no conduit allows this`, and hmi-1 then read `OFF ON ON ON`: compressor F1 was stopped. **The proxy protects only traffic that goes through it.** The laptop went around it because the office-to-control path is still open on the network; passive monitoring caught it, but the fix is the zone boundary itself (a firewall that drops office to control), plus a vendor-access process that does not involve plugging a laptop into the office network.
+3. **Compressor F1 is off, so start there.** Tell Kofi, take the laptop off the network and leave it switched on, close the port it used, let Kofi write down the values as found, make sure that nobody is working on the compressor, decide when to start it and read it back on hmi-1, and check how warm F1 became. No conduit carries code 5, so he starts it at the chiller itself, not over the network. Then ask who brought the laptop and what else it sent. Now the controls. The relay printed `BLOCK fc 16` and `BLOCK fc 5` for office-ws, and its port showed exceptions for both, so the office could not stop the compressor. But the PLC's report lists vendor-laptop, zone office, function code 5 (Write Single Coil) with `ALERT: no conduit allows this`, and hmi-1 then read `OFF ON ON ON`: compressor F1 was stopped. **The proxy protects only traffic that goes through it, and LC-05 fails.** This was the attempt that LC-05's check asks for, and it got through. The laptop went around it because the office-to-control path is still open on the network; passive monitoring caught it, but the fix is the zone boundary itself (a firewall that drops office to control), plus a vendor-access process that does not involve plugging a laptop into the office network.
 4. **The plant first; then C4 and C5 carry function code 3 only, and relay-1 must enforce exactly that.**
 
     A model answer:
@@ -1060,7 +1060,7 @@ removed ~/mBlab/ot: rerun the worked examples in order
     - (3) Change relay-1's ALLOWED set from 1, 2, 3 and 4 to 3 alone, under a change ticket; if the office later needs compressor status, add code 1 to C4 and C5 first, then to the relay, so the list and the proxy always say the same thing.
     - (4) Finding: in cap3.pcapng, vendor-laptop (127.0.4.66, zone office) sent function code 5 straight to the PLC on port 15020, the PLC accepted it, and hmi-1 then read compressor F1 OFF; the office-to-control path is open, and the fix is a rule at the zone boundary that drops office traffic to control, plus vendor access only through C10 and C11, never with a laptop on the office network.
     - (5) Joe owns both changes, as owner of LC-05; Kofi approves them as operations lead, because they touch the site.
-    - (6) Verify with a new capture after the change: monitor.py on port 15021 shows ok only for function code 3, and on port 15020 relay-1 appears only with function code 3 and no office-zone source appears at all.
+    - (6) Verify with a new capture after the change: monitor.py on port 15021 shows ok only for function code 3, and on port 15020 relay-1 appears only with function code 3 and no office-zone source appears at all. Silence isn't proof, so also make the attempt: agreed with Kofi beforehand, somebody at an office address tries to open a connection to port 15020 and sends no Modbus request. If it opens, close it at once: the check has failed. It must fail, and the firewall rule that stops it is shown.
 
 ## Sources and further reading
 

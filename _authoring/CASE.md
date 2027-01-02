@@ -124,6 +124,8 @@ The names `update.northstar-cdn.example` and `login-northstar.example` pointed a
 
 Sign-in with a security key (16.5, 16.6, 27.1, 27.4): the portal's sign-in page has asked every user for one since it reopened on November 6, 2026; people without a key wait for one. Email and VPN don't ask for a key yet; that is planned for the second quarter of 2027 (27.4). The admin accounts that log in to the server portal01 are a separate sign-in: a password and a code by SMS, from the IT VLAN only, as a dated exception (27.1).
 
+Mission 19 draws the maker of a planted task at random. The page says for `svc-backup2` that it is the intruder's, and that the Mission is not a later chapter.
+
 ## Open questions
 
 1. How did the intruder get in to write the web shell? 16.5 (Try it) names the upload feature as the likely way, with no record that shows it; 27.1 says the entry path is not established. Both agree. The step to administrator is open too.
@@ -132,4 +134,3 @@ Sign-in with a security key (16.5, 16.6, 27.1, 27.4): the portal's sign-in page 
 4. How was the password of `bcole` taken? 16.3 resets the account and ends its sessions; 17.1 adds its mailbox to the scope, but no lesson has the result.
 5. Was `svc-report-old` disabled? 16.5 asks Joe to do it that day.
 6. The firewall block of 203.0.113.77 didn't cover the new server until Nov 9 (16.6). A request from it reached it on Nov 7, 08:15:03 (16.5). 19.2 uses that request as the address's last sighting; the sharing group's report last saw it on November 6.
-7. Mission 19 draws the maker of a planted task at random, `svc-backup2` among the choices, and doesn't say whose account it is.
