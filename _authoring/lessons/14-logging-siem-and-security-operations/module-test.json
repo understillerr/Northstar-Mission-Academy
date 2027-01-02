@@ -1,377 +1,408 @@
 {
   "module": "14",
+  "revised": "2027-01-02",
+  "evidence": {
+    "clinic-arrivals": {
+      "title": "What a clinic's log collector received on December 10, shortened (FAKE). pc-17 has the address 10.8.3.17",
+      "text": "arrived (UTC)  line\n14:01:20  <85>Dec 10 09:01:18 vpn01 vpnd: id=5507 login=fail user=ncole src=203.0.113.61\n14:01:41  <85>Dec 10 09:01:39 vpn01 vpnd: id=5508 login=fail user=ncole src=203.0.113.61\n14:02:05  <85>Dec 10 09:02:03 vpn01 vpnd: id=5509 login=fail user=ncole src=203.0.113.61\n14:02:20  <85>Dec 10 09:01:39 vpn01 vpnd: id=5508 login=fail user=ncole src=203.0.113.61\n14:02:20  <85>Dec 10 09:02:03 vpn01 vpnd: id=5509 login=fail user=ncole src=203.0.113.61\n14:02:33  <85>Dec 10 09:02:31 vpn01 vpnd: id=5510 login=fail user=ncole src=203.0.113.61\n14:02:54  <86>Dec 10 09:02:52 vpn01 vpnd: id=5511 login=ok user=ncole src=203.0.113.61\n14:04:16  {\"time\":\"14:10:14Z\",\"host\":\"pc-17\",\"sysmon\":1,\"image\":\"powershell.exe\"}\n14:04:42  <134>1 2026-12-10T14:04:41Z fw01 nft - - - src=10.8.3.17 dst=198.51.100.24 dport=443 allow\n14:04:43  {\"time\":\"14:10:41Z\",\"host\":\"pc-17\",\"sysmon\":3,\"image\":\"powershell.exe\",\n           \"dst\":\"198.51.100.24:443\"}"
+    },
+    "town-queue": {
+      "title": "A town office, December 14: a change record, some events around three alerts, and the queue (FAKE)",
+      "text": "Change 418, approved (times in this record: local time, UTC-6)\n  who: sking    from: 10.7.1.5    on: dc02    when: 12:00 to 14:00\n  what: add svc-scan to the group Backup Operators\n\nEvents (UTC)\n18:41:07  dc02     sking signed in from 10.7.1.5\n18:42:30  dc02     sking added svc-scan to the group Backup Operators    alert T-71\n18:44:58  dc02     sking added lhart to the group Backup Operators       alert T-72\n18:51:10  files01  svc-scan signed in from 10.7.3.40\n18:57:02  files01  svc-scan has read 6,212 files in five minutes         alert T-73\n\nQueue at 19:30 UTC (time allowed until someone takes it: P1 15 min, P2 60 min)\nT-71  P2  created 18:42:31  taken 19:20:05 by mbell\nT-72  P2  created 18:44:59  not taken\nT-73  P1  created 18:57:03  taken 19:14:40 by mbell"
+    },
+    "shop-rules": {
+      "title": "A parts shop: Wazuh rules (shortened) and the web server's log, which the agent on loghub reads (FAKE)",
+      "text": "<rule id=\"100401\" level=\"5\">  <status>^fail$</status>\n<rule id=\"100402\" level=\"10\" frequency=\"4\" timeframe=\"60\">\n    <if_matched_sid>100401</if_matched_sid>  <same_srcip />\n<rule id=\"100403\" level=\"2\">  <status>^ok$</status>\n<active-response>  <command>firewall-drop</command>  <location>local</location>\n    <rules_id>100402</rules_id>  <timeout>600</timeout>\n\n 1  Dec 11 07:15:02 shop01 shopweb[611]: auth result=fail user=orders src=203.0.113.9\n 2  Dec 11 07:15:10 shop01 shopweb[611]: auth result=fail user=orders src=198.51.100.40\n 3  Dec 11 07:15:14 shop01 shopweb[611]: auth result=fail user=orders src=203.0.113.9\n 4  Dec 11 07:15:21 shop01 shopweb[611]: auth result=fail user=orders src=198.51.100.40\n 5  Dec 11 07:15:36 shop01 shopweb[611]: auth result=fail user=orders src=203.0.113.9\n 6  Dec 11 07:15:40 shop01 shopweb[611]: auth result=fail user=orders src=198.51.100.40\n 7  Dec 11 07:16:20 shop01 shopweb[611]: auth result=fail user=orders src=203.0.113.9\n 8  Dec 11 07:16:24 shop01 shopweb[611]: auth result=fail user=orders src=203.0.113.9\n 9  Dec 11 07:16:28 shop01 shopweb[611]: auth result=fail user=orders src=203.0.113.9\n10  Dec 11 07:16:39 shop01 shopweb[611]: auth result=ok user=orders src=198.51.100.40"
+    }
+  },
   "questions": [
     {
       "type": "choice",
-      "prompt": "A host's PowerShell log holds only 3 days. What's the real fix so last Monday's script can still be investigated?",
+      "prompt": "A school's analyst links Sysmon process events by process ID. The result says that a calculator was started by an installer that had ended two hours before. What most likely went wrong?",
       "options": [
-        "Forward its events to a central log store within minutes",
-        "Clear the log every Friday so it never fills",
-        "Read it only from an administrator window",
-        "Turn on the log's overwrite-when-full setting"
+        "The installer's event was written two hours late",
+        "The calculator hid the name of its real parent",
+        "Windows gave the old ID to another process",
+        "Sysmon records the parent only for some programs"
       ],
-      "answer": 0,
-      "explanation": "Forwarding copies each event off the PC within minutes, so the local file's size no longer matters.",
+      "answer": 2,
+      "explanation": "Windows uses process IDs again after a program ends. ProcessGuid and ParentProcessGuid are unique, so link the events by those.",
       "lesson": "log-sources"
     },
     {
       "type": "choice",
-      "prompt": "Why doesn't redundancy between firewall and proxy logs remove the need for DNS query logs?",
+      "prompt": "A message to a parts shop has this link: https://parts-shop.example@pay.orders.example:8443/parts-shop.example/login. To which host does a browser connect?",
       "options": [
-        "DNS logs record the full content of web pages",
-        "DNS logs are the only ones with accurate times",
-        "DNS logs show lookups that never became a connection",
-        "DNS logs replace the proxy when traffic is encrypted"
-      ],
-      "answer": 2,
-      "explanation": "Such as malware checking whether its command server's name resolves.",
-      "lesson": "log-sources"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why must the pseudonymization key be held by someone other than the analysts who search the logs?",
-      "options": [
-        "So the key can be rotated every week",
-        "So unmasking needs a recorded request with a reason",
-        "So analysts can't run the HMAC function",
-        "So only one copy of each log exists"
+        "parts-shop.example",
+        "pay.orders.example",
+        "orders.example",
+        "login.parts-shop.example"
       ],
       "answer": 1,
-      "explanation": "If analysts held it, the pseudonyms would be a formality.",
-      "lesson": "log-sources"
-    },
-    {
-      "type": "choice",
-      "prompt": "A syslog message starts with <86>. What does that encode?",
-      "options": [
-        "Facility 8, severity 6 (informational)",
-        "Facility 6, severity 10",
-        "Facility 10 (authpriv), severity 6 (informational)",
-        "Facility 10 (authpriv), severity 8"
-      ],
-      "answer": 2,
-      "explanation": "86 = 10 x 8 + 6.",
-      "lesson": "log-pipeline"
-    },
-    {
-      "type": "choice",
-      "prompt": "A source's events consistently arrive with a delay of minus 30 seconds. What's wrong?",
-      "options": [
-        "Its clock is about 30 seconds fast",
-        "Its clock is about 30 seconds slow",
-        "The collector buffers for 30 seconds",
-        "The network adds 30 seconds of delay"
-      ],
-      "answer": 0,
-      "explanation": "Fix its time synchronization; correct its times before correlation until then.",
-      "lesson": "log-pipeline"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why does the duplicate check leave the ingestion time out of the hash?",
-      "options": [
-        "Ingestion time is identical for every event",
-        "The hash function can't read timestamps",
-        "Ingestion time must be kept private",
-        "A retry of the same event arrives at a different ingestion time"
-      ],
-      "answer": 3,
-      "explanation": "Including it would make every retry look unique.",
-      "lesson": "log-pipeline"
-    },
-    {
-      "type": "choice",
-      "prompt": "Which sensor would still have recorded the 1.9 GB upload after the attacker gained administrator rights on ws07?",
-      "options": [
-        "EDR on ws07, because it records every connection",
-        "NDR, because it watches the network, not the host",
-        "The identity provider's sign-in log",
-        "The Office audit log on ws07"
-      ],
-      "answer": 1,
-      "explanation": "EDR on ws07 is the sensor the attacker could most easily stop.",
-      "lesson": "siem-and-edr"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why wasn't the successful sign-in at 09:14:40 alerted, and what would catch it?",
-      "options": [
-        "No single-event rule matches; a correlation rule across several events would",
-        "Its level was 0; raising the level would",
-        "It came from inside; an outside-only rule would",
-        "It was a duplicate; deduplication would"
-      ],
-      "answer": 0,
-      "explanation": "Failures, then a success, from the same outside address in a short window.",
-      "lesson": "siem-and-edr"
-    },
-    {
-      "type": "choice",
-      "prompt": "In Wazuh, which component receives agent data, decodes it and applies rules?",
-      "options": [
-        "The indexer",
-        "The dashboard",
-        "The server",
-        "The agent"
-      ],
-      "answer": 2,
-      "explanation": "The indexer stores and searches; the dashboard is the web interface.",
-      "lesson": "siem-and-edr"
-    },
-    {
-      "type": "choice",
-      "prompt": "A rule alerts every night on the approved backup account reading every file. Which disposition is it?",
-      "options": [
-        "False positive",
-        "True positive, malicious",
-        "Duplicate",
-        "Benign true positive"
-      ],
-      "answer": 3,
-      "explanation": "Fix it with a narrow, documented exception, not by disabling the rule.",
-      "lesson": "alert-triage"
-    },
-    {
-      "type": "choice",
-      "prompt": "What's the difference between escalating and forwarding an alert?",
-      "options": [
-        "Escalating transfers ownership, with evidence, to someone who acknowledges it",
-        "Forwarding is for P1s; escalating is for P3s",
-        "Escalating sends email; forwarding opens a ticket",
-        "There's no difference once both are logged"
-      ],
-      "answer": 0,
-      "explanation": "After a forward, both people may assume the other is handling it.",
-      "lesson": "alert-triage"
-    },
-    {
-      "type": "choice",
-      "prompt": "Okta's triage on January 20, 2022 was fast. Which step was weak?",
-      "options": [
-        "Acknowledgment of the alert",
-        "Initial triage and ranking",
-        "Follow-up after escalation",
-        "Detection of the session"
-      ],
-      "answer": 2,
-      "explanation": "No Okta owner drove the case to closure; the full picture arrived two months later.",
-      "lesson": "alert-triage"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why get the original .eml rather than a forwarded copy?",
-      "options": [
-        "A forward replaces the sender, path, results and Message-ID",
-        "A forward would run the macro on the reporter's PC",
-        "The analyzer can't open forwarded mail",
-        "The .eml is smaller and faster to search"
-      ],
-      "answer": 0,
-      "explanation": "The original keeps them all.",
+      "explanation": "Everything before the @ is only a user name, and everything after the first slash is a path. The host stands between them, and it belongs to orders.example.",
       "lesson": "phishing-analysis"
     },
     {
       "type": "choice",
-      "prompt": "Which host does https://account-verify.example/portal.lab.test/mfa go to?",
+      "prompt": "A library's change record gives the hash of a new Sysmon configuration. That night 40 PCs write event 16. On 39 of them the event shows the recorded hash, and on PC-22 it shows another one. What do you do?",
       "options": [
-        "portal.lab.test",
-        "login.lab.test",
-        "account-verify.example",
-        "portal.lab.test.account-verify.example"
-      ],
-      "answer": 2,
-      "explanation": "The host `portal.lab.test` there is just part of the path.",
-      "lesson": "phishing-analysis"
-    },
-    {
-      "type": "choice",
-      "prompt": "A vendor invoice passes SPF, DKIM and DMARC. What does that prove?",
-      "options": [
-        "The attachment contains no macro",
-        "The vendor's mailbox hasn't been compromised",
-        "The request for payment is legitimate",
-        "It came from systems authorized to send for that domain, nothing more"
+        "Close all 40, as the change was approved for that night",
+        "Look into all 40, as an approved change writes no event 16",
+        "Close all 40, as event 16 only says that Sysmon restarted",
+        "Look into PC-22, which loaded something not in the record"
       ],
       "answer": 3,
-      "explanation": "Check that the invoice is expected through a known contact.",
-      "lesson": "phishing-analysis"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why do most SOCs automate enrichment long before response?",
-      "options": [
-        "Enrichment needs no extra license",
-        "Response can't be scripted on most platforms",
-        "Response is too slow to be worth automating",
-        "Enrichment reads and changes nothing"
-      ],
-      "answer": 3,
-      "explanation": "A wrong lookup wastes seconds; a wrong response can lock people out.",
-      "lesson": "soar"
-    },
-    {
-      "type": "choice",
-      "prompt": "Disabling the CFO's account after one impossible-travel alert should be:",
-      "options": [
-        "Automatic: impossible travel means compromise",
-        "Behind approval: one alert is weak evidence",
-        "Automatic, but only in business hours",
-        "Never done for an executive's account"
-      ],
-      "answer": 1,
-      "explanation": "A person should check first; perhaps the CFO is using a VPN.",
-      "lesson": "soar"
-    },
-    {
-      "type": "choice",
-      "prompt": "In the bad-intelligence run, which guardrail closes the gap?",
-      "options": [
-        "Refuse any action, purges included, whose target is in a protected domain",
-        "Raise the cap to 10 actions per run",
-        "Remove lab.test from the protected list",
-        "Run every playbook with --execute"
-      ],
-      "answer": 0,
-      "explanation": "Test it dry with the bad intelligence file and keep that run in the playbook's tests.",
-      "lesson": "soar"
-    },
-    {
-      "type": "choice",
-      "prompt": "In Wazuh, what does a frequency rule with <same_srcip /> count?",
-      "options": [
-        "Another rule's matches per source address",
-        "Alerts raised per agent in a day",
-        "Decoders tried on each log line",
-        "Rules loaded in each rule group"
-      ],
-      "answer": 0,
-      "explanation": "`frequency`, timeframe and if_matched_sid count another rule's matches; same_srcip makes the count per address.",
-      "lesson": "wazuh-depth"
-    },
-    {
-      "type": "fill",
-      "prompt": "Which Wazuh FIM option adds the changed lines of a text file to the alert?",
-      "accepted": [
-        "report_changes",
-        "report_changes=\"yes\"",
-        "report changes"
-      ],
-      "explanation": "The diff appears in the alert's syscheck.diff field.",
-      "lesson": "wazuh-depth"
-    },
-    {
-      "type": "choice",
-      "prompt": "In Wazuh, what makes an active response stateful?",
-      "options": [
-        "A timeout that reverses the action",
-        "A rule level above 12",
-        "An agent restart",
-        "A second integration"
-      ],
-      "answer": 0,
-      "explanation": "With a timeout the script runs with add and later with delete; without one it runs once and stays done.",
-      "lesson": "wazuh-response"
-    },
-    {
-      "type": "fill",
-      "prompt": "Which Wazuh daemon runs integration scripts such as virustotal and shuffle?",
-      "accepted": [
-        "wazuh-integratord",
-        "integratord"
-      ],
-      "explanation": "It starts only when an <integration> block is configured.",
-      "lesson": "wazuh-response"
-    },
-    {
-      "type": "choice",
-      "prompt": "Blocking a phishing sender's domain did not stop a second lure from another domain. Which message trace search finds both?",
-      "options": [
-        "The first message's Message-ID",
-        "The sending server's IP address",
-        "The first lure's subject line",
-        "The reporter's own mailbox"
-      ],
-      "answer": 1,
-      "explanation": "Both lures left the same server, so its address finds them; the Message-ID, subject and domain all differed.",
-      "lesson": "phishing-analysis"
-    },
-    {
-      "type": "choice",
-      "prompt": "An EDR uses only user-mode hooks in each process. Why is that weak?",
-      "options": [
-        "Code in the process can undo or skip them",
-        "Hooks slow the kernel's scheduler",
-        "Hooks can't see PowerShell",
-        "Hooks need a reboot to load"
-      ],
-      "answer": 0,
-      "explanation": "The hook lives in memory the monitored program owns; kernel callbacks and filters don't.",
-      "lesson": "how-an-edr-sees-windows"
-    },
-    {
-      "type": "choice",
-      "prompt": "A Sysmon sensor was attached where it could see an action, yet nothing was logged. What is the most likely reason?",
-      "options": [
-        "Sysmon only logs at boot",
-        "Its configuration rules discarded it",
-        "The kernel did not report it",
-        "The event log was full"
-      ],
-      "answer": 1,
-      "explanation": "Include and exclude groups decide what is kept; seen is not the same as logged.",
-      "lesson": "how-an-edr-sees-windows"
-    },
-    {
-      "type": "choice",
-      "prompt": "An administrator runs Set-MpPreference to switch off real-time protection and sees no error. Tamper protection is on. What happened?",
-      "options": [
-        "Defender restarted without protection",
-        "Nothing was recorded anywhere",
-        "It was blocked and event 5013 logged",
-        "Protection is off until the next boot"
-      ],
-      "answer": 2,
-      "explanation": "Microsoft warns such changes may appear to succeed; the setting keeps its old value and Defender writes 5013.",
+      "explanation": "Event 16 looks the same for an approved update and for an attacker's empty configuration. The hash tells them apart, so 39 events match the record and one doesn't.",
       "lesson": "protecting-the-sensor"
     },
     {
       "type": "choice",
-      "prompt": "Which alert still works if an attacker stops every sensor on a host before acting?",
+      "prompt": "A shop's playbook blocks any mail host that an alert names, unless the name is on the protected list. The list holds parts.example, and the playbook compares whole names exactly. A faulty alert names Mail.Parts.example, the shop's own mail host. What happens?",
       "options": [
-        "Defender event 5001 on that host",
-        "Sysmon event 4 on that host",
-        "Security event 1102 on that host",
-        "A host gone quiet past its usual gap"
+        "It blocks the host, as the two names aren't equal",
+        "It refuses, as the host lies in a protected domain",
+        "It refuses, as capital letters make the name invalid",
+        "It asks a person, as the two names are nearly equal"
+      ],
+      "answer": 0,
+      "explanation": "An exact comparison sees two different strings. A protected list has to cover subdomains and ignore upper and lower case, and a dry run with a bad alert would show the gap.",
+      "lesson": "soar"
+    },
+    {
+      "type": "fill",
+      "prompt": "A door controller's syslog messages begin with <43>. Which severity number do they carry?",
+      "accepted": [
+        "3",
+        "three",
+        "severity 3"
+      ],
+      "explanation": "The number in the brackets is facility times 8 plus severity. 43 is 5 times 8 with 3 left over, so the severity is 3, an error.",
+      "lesson": "log-pipeline"
+    },
+    {
+      "type": "choice",
+      "prompt": "You want to catch programs that steal passwords from the memory of LSASS. Attackers rename their tools and build them anew. Which rule keeps working longest?",
+      "options": [
+        "A process starts whose file name is that of a known tool",
+        "A file appears whose hash is that of a known stealing tool",
+        "A process opens LSASS with the right to read its memory",
+        "A command line holds the words that a known tool expects"
+      ],
+      "answer": 2,
+      "explanation": "The theft can't happen without reading that memory, so the rule is built on the act itself. A name, a hash and a command line change with the next version of the tool.",
+      "lesson": "how-an-edr-sees-windows"
+    },
+    {
+      "type": "choice",
+      "prompt": "At a clinic one rule alerts 400 times a night. All of these alerts come from the backup server, where the same program in the same folder does its planned work. How do you quiet them with the least loss?",
+      "options": [
+        "A child rule at level 0 for everything from that server",
+        "A child rule at level 0 for that server, program and folder",
+        "The rule itself at level 0 for as long as backups run",
+        "A higher alert limit, so that the rule stays below it"
+      ],
+      "answer": 1,
+      "explanation": "The narrow child rule drops only the harmless pattern. The others also hide the same behavior from another program on that server, from other hosts or from other rules.",
+      "lesson": "siem-and-edr"
+    },
+    {
+      "type": "choice",
+      "prompt": "A rule fires at five failed sign-ins of one user within ten minutes. This collector doesn't drop repeats, and the rule has fired for ncole. Was the limit really reached?",
+      "options": [
+        "No: there were four failures, and two of them came twice",
+        "Yes: six failures reached the collector within two minutes",
+        "Yes: there were four failures, and the sign-in makes five",
+        "No: there were three failures, and three came a second time"
+      ],
+      "answer": 0,
+      "explanation": "The IDs 5508 and 5509 each stand in two lines with the same event time: the sender sent them again. Counted once each, 5507 to 5510 are four failures.",
+      "lesson": "log-pipeline",
+      "evidence": "clinic-arrivals"
+    },
+    {
+      "type": "choice",
+      "prompt": "At what time in UTC did PowerShell really start on pc-17?",
+      "options": [
+        "14:10:14",
+        "14:16:14",
+        "09:04:14",
+        "14:04:14"
       ],
       "answer": 3,
-      "explanation": "The silence rule runs in the SIEM on what didn't arrive, so it needs nothing from the host.",
+      "explanation": "Its connection is stamped 14:10:41 by pc-17 and 14:04:41 by fw01, so the clock of pc-17 is six minutes fast. Take six minutes off 14:10:14. That also fits the arrival two seconds later.",
+      "lesson": "log-pipeline",
+      "evidence": "clinic-arrivals"
+    },
+    {
+      "type": "choice",
+      "prompt": "The collector reads every time without a zone as UTC. What will its delay check say about vpn01?",
+      "options": [
+        "Its clock runs about five hours fast",
+        "Its events arrive about five hours late",
+        "Its events arrive about two seconds late",
+        "Its lines have no time, so no delay either"
+      ],
+      "answer": 1,
+      "explanation": "09:01:18 read as UTC lies five hours before the arrival at 14:01:20. The server really writes local time, UTC-5, and its lines need two seconds. Fix the zone, or the sign-in will seem to come hours before PowerShell.",
+      "lesson": "log-pipeline",
+      "evidence": "clinic-arrivals"
+    },
+    {
+      "type": "choice",
+      "prompt": "The clinic's manager asks how much data pc-17 sent to 198.51.100.24. What do you answer?",
+      "options": [
+        "Very little, as the firewall logged only one connection",
+        "Nothing, as Sysmon would have listed each file it sent",
+        "We need flow records, as these lines hold no byte counts",
+        "A lot, as PowerShell opened the connection by itself"
+      ],
+      "answer": 2,
+      "explanation": "The firewall line and Sysmon's event say that a connection was made, not how many bytes went each way. One connection can carry any amount. A flow record from a network sensor has the bytes.",
+      "lesson": "siem-and-edr",
+      "evidence": "clinic-arrivals"
+    },
+    {
+      "type": "choice",
+      "prompt": "A school's gateway is mx.school.example. A reported message has two Received headers. Top: from mail.bank.example (unknown [203.0.113.77]) by mx.school.example. Below: from pc4.bank.example ([192.0.2.10]) by mail.bank.example. Which fact can you vouch for?",
+      "options": [
+        "203.0.113.77 handed the message to the gateway",
+        "192.0.2.10 is the computer that wrote the message",
+        "mail.bank.example handed the message to the gateway",
+        "pc4.bank.example sent the message to the bank's server"
+      ],
+      "answer": 0,
+      "explanation": "Your gateway saw that address on the connection. The name beside it is only what the other server called itself, and the lower header was written before the message reached you, so it may be made up.",
+      "lesson": "phishing-analysis"
+    },
+    {
+      "type": "choice",
+      "prompt": "A response deletes any file that at least one VirusTotal engine flags. Last night it deleted the shop's own stock program, flagged by 1 of 68 engines. What is the best change?",
+      "options": [
+        "Give the response a timeout, so the file comes back",
+        "Start the response at a higher rule level than before",
+        "Send VirusTotal the whole file in place of its hash",
+        "Let a person decide, or move the file to a safe place"
+      ],
+      "answer": 3,
+      "explanation": "One engine is weak evidence, and deleting can't be undone: a timeout has no file to bring back. Moving the file keeps the way back open.",
+      "lesson": "wazuh-response"
+    },
+    {
+      "type": "choice",
+      "prompt": "Sysmon runs on all 40 PCs of a town office, and its log file there holds two weeks. The central collector gets \"access denied\" when it reads that log. What do you enter for \"what ran?\" in the coverage matrix?",
+      "options": [
+        "Covered, as Sysmon is installed on all the PCs",
+        "Covered, as the log goes back a full two weeks",
+        "A gap, as the collector can't read the log yet",
+        "A gap, as Sysmon doesn't record which programs ran"
+      ],
+      "answer": 2,
+      "explanation": "A source counts only if it is enabled, readable by the collector and long enough. Here the second part is missing. Give the collector's account the right to read the log, then check that events arrive.",
+      "lesson": "log-sources"
+    },
+    {
+      "type": "choice",
+      "prompt": "Someone wants to close T-72 with change 418. Which detail speaks against it?",
+      "options": [
+        "The account: the record names svc-scan and not lhart",
+        "The time: the change was made after the window had ended",
+        "The place: the record names a server other than dc02",
+        "The address: sking worked from one that isn't in the record"
+      ],
+      "answer": 0,
+      "explanation": "12:00 to 14:00 at UTC-6 is 18:00 to 20:00 UTC, so the time fits, and so do the person, the address and the server. A second account was never approved, so T-72 stays open.",
+      "lesson": "alert-triage",
+      "evidence": "town-queue"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which alert has already missed its time target at 19:30?",
+      "options": [
+        "T-71, which waited more than 37 minutes",
+        "T-72, which has waited for 45 minutes",
+        "None, as no alert has waited an hour",
+        "T-73, which waited more than 17 minutes"
+      ],
+      "answer": 3,
+      "explanation": "T-73 is a P1 with 15 minutes, and it was taken after 17 minutes and 37 seconds. T-71 and T-72 have 60 minutes. T-72 runs out at 19:44:59, so someone should take it now.",
+      "lesson": "alert-triage",
+      "evidence": "town-queue"
+    },
+    {
+      "type": "choice",
+      "prompt": "The head of the office asks whether lhart has used the new rights. What do you say?",
+      "options": [
+        "No: lhart didn't sign in anywhere after the change at 18:44",
+        "Open: lhart's sign-ins and file access aren't in these lines",
+        "Yes: many files on files01 were read soon after the change",
+        "No: the rights start only when the change record is approved"
+      ],
+      "answer": 1,
+      "explanation": "These are some events around three alerts, not everything that happened. The files were read by svc-scan. Search for lhart's sign-ins and file access on all servers since 18:44:58.",
+      "lesson": "alert-triage",
+      "evidence": "town-queue"
+    },
+    {
+      "type": "choice",
+      "prompt": "Device groups in Defender for Endpoint, by rank: 1 Test room (name starts with LAB and tag is test), 2 Servers (name starts with SRV), 3 Trials (tag is test). The server SRV-9 gets the tag test. Which group is it in?",
+      "options": [
+        "Test room, as its tag matches the highest rank",
+        "Trials, as a tag counts for more than a name",
+        "Servers, the first group that it matches fully",
+        "Ungrouped devices, as it matches two groups"
+      ],
+      "answer": 2,
+      "explanation": "A device must match all conditions of a group, and SRV-9 has only one of the two for Test room. Of Servers and Trials, which both match, the higher rank wins.",
+      "lesson": "how-an-edr-sees-windows"
+    },
+    {
+      "type": "choice",
+      "prompt": "A playbook opens a ticket and then texts the analyst on call. The text service answers too slowly, so the platform starts the whole playbook again, three times. Now there are four tickets for one alert. What was missing?",
+      "options": [
+        "A check whether the step was already done",
+        "An approval gate before the ticket is opened",
+        "A protected list with the analysts' names",
+        "A dry run each time before the real run"
+      ],
+      "answer": 0,
+      "explanation": "Retries are normal, so each step should be idempotent: running it again changes nothing more. Look for a ticket with this alert's number before you open one.",
+      "lesson": "soar"
+    },
+    {
+      "type": "choice",
+      "prompt": "A parent reports the school's newsletter. The header says: spf=pass smtp.mailfrom=bulkmail.example; dkim=none; dmarc=fail header.from=school.example. What does this tell you?",
+      "options": [
+        "It is spoofed: real mail from the school can't fail DMARC",
+        "Not enough: ask the office if it sends mail through bulkmail",
+        "It is real: the SPF pass shows that the school sent the mail",
+        "It was changed: DMARC fails when someone edits the text"
+      ],
+      "answer": 1,
+      "explanation": "Nothing proved that the mail comes from school.example. That fits a forger, and also a real mail service that nobody set up for DMARC. SPF passed only for bulkmail.example.",
+      "lesson": "phishing-analysis"
+    },
+    {
+      "type": "choice",
+      "prompt": "At 16:02 Sysmon records that Start was set to 0 under the key Autologger\\EventLog-Security on a clinic's server. At 16:30 Security events still arrive. What do you make of it?",
+      "options": [
+        "The change failed: the events would have stopped at 16:02",
+        "The change is harmless: 0 is the value for a normal start",
+        "The change is undone: Windows resets this key by itself",
+        "The change is waiting: it takes effect at the next restart"
+      ],
+      "answer": 3,
+      "explanation": "These sessions read their settings when Windows starts, so nothing shows until then. Put the value back before a restart, and find out which account and program set it.",
       "lesson": "protecting-the-sensor"
     },
     {
       "type": "choice",
-      "prompt": "Which three subcategories that Defender for Identity asks for wrote nothing on the lab domain controller?",
+      "prompt": "Which line of the log raises rule 100402?",
       "options": [
-        "Credential Validation, User Account Management, Directory Service Access",
-        "Computer Account Management, Security Group Management, Logon",
-        "Kerberos Authentication Service, Special Logon, Logoff",
-        "Distribution Group Management, Directory Service Changes, Security System Extension"
+        "Line 4",
+        "Line 7",
+        "Line 9",
+        "Line 8"
       ],
-      "answer": 3,
-      "explanation": "The script `mdicheck.ps1` printed GAP for those three; the others were OK or PART.",
-      "lesson": "siem-and-edr"
+      "answer": 2,
+      "explanation": "The rule needs four failures from one address within 60 seconds. Line 7 is the fourth from 203.0.113.9, but the first two are already too old. At line 9 the four are 07:15:36, 07:16:20, 07:16:24 and 07:16:28.",
+      "lesson": "wazuh-depth",
+      "evidence": "shop-rules"
     },
     {
       "type": "choice",
-      "prompt": "Why can't the course lab run Microsoft Defender for Identity itself?",
+      "prompt": "Rule 100402 has just fired, and the response has run. What is the state now?",
       "options": [
-        "It needs a Windows Server 2025 domain controller",
-        "It needs a Microsoft license and a Microsoft cloud tenant",
-        "It only works with a standalone sensor and port mirroring",
-        "It was retired with Advanced Threat Analytics in 2026"
+        "loghub drops packets from 203.0.113.9, and shop01 doesn't",
+        "shop01 drops packets from 203.0.113.9, and loghub doesn't",
+        "shop01 and loghub both drop packets from 203.0.113.9",
+        "loghub drops packets from both of the addresses in the log"
+      ],
+      "answer": 0,
+      "explanation": "The location `local` means the agent that reported the event, and that is loghub. The web server stays open to the address. Name its own agent with `defined-agent`, or let shop01 report its log itself.",
+      "lesson": "wazuh-response",
+      "evidence": "shop-rules"
+    },
+    {
+      "type": "choice",
+      "prompt": "The server keeps its default alert level. What does an analyst who reads only the alerts learn about line 10?",
+      "options": [
+        "Its time and address, in an alert at level 2",
+        "Nothing, as its rule stays below level 3",
+        "Its user only, as a part of the level 10 alert",
+        "Nothing, as no rule here matches this line"
       ],
       "answer": 1,
-      "explanation": "It needs E5-level or standalone licensing and its analysis runs in Microsoft's cloud; ATA is the product that was retired.",
-      "lesson": "siem-and-edr"
+      "explanation": "Rule 100403 matches, but at level 2, and only level 3 and higher becomes an alert. A sign-in after several failures is worth seeing, so the rule's level should go up.",
+      "lesson": "wazuh-depth",
+      "evidence": "shop-rules"
+    },
+    {
+      "type": "choice",
+      "prompt": "Is line 10 a break-in?",
+      "options": [
+        "Yes: a success after three failures means a guessed password",
+        "No: an attacker's address would have been blocked before it",
+        "No: three failures are too few for someone who guesses",
+        "The lines fit both: ask the user about the sign-in"
+      ],
+      "answer": 3,
+      "explanation": "A person who mistypes three times leaves the same lines as someone who guesses right. 198.51.100.40 was never blocked, as it stayed under the rule's limit. The user and the address's history can settle it.",
+      "lesson": "alert-triage",
+      "evidence": "shop-rules"
+    }
+  ],
+  "review": [
+    {
+      "type": "choice",
+      "prompt": "A scan finds a loader on a receptionist's PC on Monday and removes it. It had been running since Friday. What is the next question?",
+      "options": [
+        "Which file on the PC did it attach itself to",
+        "What did it bring in and start since Friday",
+        "How many files on the PC did it encrypt",
+        "Which of the scanner's updates came too late"
+      ],
+      "answer": 1,
+      "explanation": "A loader's job is to fetch and run other malware, so removing it may leave the real problem in place. Attaching to files is what a virus does, and encrypting is what ransomware does.",
+      "lesson": "malware-types"
+    },
+    {
+      "type": "choice",
+      "prompt": "A clinic uses single sign-on. At noon it disables a leaver's identity at the identity provider. At 12:30 the leaver still reads the staff calendar that they opened that morning. Why?",
+      "options": [
+        "The calendar keeps its own session until that ends",
+        "The calendar checks the old password by itself",
+        "The provider passes on changes only once a day",
+        "The provider can't disable someone who is signed in"
+      ],
+      "answer": 0,
+      "explanation": "Disabling the identity stops new sign-ins. An app that has already let the person in keeps its own session, so end the sessions and tokens too.",
+      "lesson": "sso"
+    },
+    {
+      "type": "choice",
+      "prompt": "A staff site asks a directory which group a person is in. If the directory doesn't answer, the site treats the person as a member of \"staff\". What is the better design?",
+      "options": [
+        "Keep the group \"staff\", but write each case to a log",
+        "Treat the person as \"staff\" for ten minutes at most",
+        "Refuse access, raise an alert and run a second directory",
+        "Use the group that the person chose at the sign-in page"
+      ],
+      "answer": 2,
+      "explanation": "A missing answer must mean no access, because an attacker can cause the failure. The second directory and the alert keep the site usable.",
+      "lesson": "control-design"
+    },
+    {
+      "type": "choice",
+      "prompt": "A firm's lunch app is broken into, and the attackers copy the sign-in tokens that the identity provider issued for it. They send them to the payroll service. Which check at payroll stops them?",
+      "options": [
+        "The token must come from the firm's own provider",
+        "The token must carry a signature that is valid",
+        "The token must still be within its time limit",
+        "The token must name payroll as its audience"
+      ],
+      "answer": 3,
+      "explanation": "The stolen tokens are real: right issuer, good signature, not yet expired. Only the audience shows that they were meant for the lunch app.",
+      "lesson": "tokens"
     }
   ]
 }

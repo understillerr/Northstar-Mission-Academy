@@ -1,187 +1,312 @@
 {
   "module": "19",
+  "revised": "2027-01-02",
+  "evidence": {
+    "clinic-misp": {
+      "title": "A clinic's rule and two events from its MISP server, read on December 14, 2026 (FAKE)",
+      "text": "Rule: block an address for 30 days after it was last seen, a domain for 90 days.\n      More than 50 names on one address: shared, so alert only.\n\nEvent 41 | our own incident, values from our own logs | tlp:green | published True\n  type    value                  last_seen   names  to_ids  tag\n  ip-dst  198.51.100.18          2026-11-08      2  True    action:block\n  ip-dst  198.51.100.73          2026-12-09   2860  True    -\n  ip-dst  203.0.113.140          2026-11-10      1  True    action:block\n  domain  results-login.example  2026-09-28      -  True    action:block\n\nEvent 44 | report from our sharing group | tlp:amber | published False\n  type    value                  last_seen   names  to_ids  tag\n  ip-dst  198.51.100.18          2026-12-08      2  True    action:block\n  ip-dst  203.0.113.52           2026-12-10      4  True    action:block\n  domain  scan-portal.example    2026-12-10      -  True    action:block"
+    },
+    "school-hunt": {
+      "title": "A school's hunt on its 62 Windows PCs, December 1 to 7, 2026 (FAKE)",
+      "text": "Hypothesis: a scheduled task runs a program from C:\\Users to keep access to a PC.\nKnown case: the task HuntTest on pc-01, made by IT on December 2 to test the queries.\n\nQuery 1: programs in C:\\Users started by Task Scheduler (Sysmon event 1)\nhosts  runs  first              last               command\n51     1428  2026-12-01T03:00Z  2026-12-07T21:49Z  C:\\Users\\*\\...\\MeetApp\\update.exe --check\n1      336   2026-12-01T00:14Z  2026-12-07T23:44Z  C:\\Users\\rdiaz\\...\\Temp\\wsync.exe -q\n1      6     2026-12-02T09:00Z  2026-12-07T09:00Z  C:\\Users\\Public\\hunttest.exe\n\nQuery 2: tasks created that run a program from C:\\Users (event 4698)\ntime               host   user      task\n2026-12-02T08:55Z  pc-01  it-admin  \\HuntTest\n\nQuery 3: days with events, and whether task creation is audited\nhosts                     sysmon_days  security_days  audit4698\npc-01, pc-33, 53 others   7            7              yes\n4 others                  7            7              no\n2 others                  0            7              yes\n1 other                   0            0              yes"
+    }
+  },
   "questions": [
     {
       "type": "choice",
-      "prompt": "Why does a requirement's answer date sit before the decision date?",
+      "prompt": "A parts shop's owner decides on March 1 whether suppliers keep their remote access. Which intelligence requirement serves that best?",
       "options": [
-        "Reports always arrive two days late",
-        "The decider is away on the decision date",
-        "Sources only publish on weekdays",
-        "The decision needs time to carry out"
-      ],
-      "answer": 3,
-      "explanation": "An answer on the decision day leaves no time to act on it.",
-      "lesson": "threat-intelligence"
-    },
-    {
-      "type": "choice",
-      "prompt": "A requirement shows GAP. What does that mean?",
-      "options": [
-        "Its sources had nothing in this report",
-        "Its answer date has already passed",
-        "No collection source was ever chosen for it",
-        "Its decider hasn't read the report yet"
+        "By February 20, for the owner: what are the main threats to shops like ours? Sources: trade group, news",
+        "By March 1, for the owner: do attackers enter shops through supplier access? Sources: trade group, our logs",
+        "By February 20, for the owner: do attackers enter shops through supplier access? Sources: trade group, our logs",
+        "By February 20, for the owner: do attackers enter shops through supplier access? Sources: to be chosen later"
       ],
       "answer": 2,
-      "explanation": "GAP is a planning failure; \"nothing in this report\" is normal.",
+      "explanation": "The question is narrow, it feeds a named person's decision, sources are planned, and the answer comes in time to act on it. An answer on March 1 itself leaves no time, and a question without sources is only a hope.",
       "lesson": "threat-intelligence"
     },
     {
       "type": "choice",
-      "prompt": "A report cites three sources that all derive from one vendor blog. How many independent origins?",
+      "prompt": "A gang sends false delivery mails to shops. It changes its file every day, its address every week and its domain twice a month. Each time, its program makes a scheduled task that starts it again every hour. Which detection would cost the gang the most?",
       "options": [
-        "One",
-        "Two",
-        "Three",
-        "Four"
-      ],
-      "answer": 0,
-      "explanation": "All three repeat the same blog, so nothing independent confirms it.",
-      "lesson": "threat-intelligence"
-    },
-    {
-      "type": "choice",
-      "prompt": "An address is shared by thousands of unrelated domains. What should the policy do with it?",
-      "options": [
-        "Block it, since it's in a threat report",
-        "Ignore it, since it can't be attributed",
-        "Alert, with an analyst reviewing each hit",
-        "Share it publicly as TLP:CLEAR"
-      ],
-      "answer": 2,
-      "explanation": "A block would break unrelated sites for Northstar's users.",
-      "lesson": "iocs-and-osint"
-    },
-    {
-      "type": "choice",
-      "prompt": "Under TLP:AMBER, may Northstar pass the report to its managed SOC vendor?",
-      "options": [
-        "No: AMBER allows the organization and its clients, not providers",
-        "Yes: AMBER allows anyone who helps defend the organization",
-        "Yes, if the vendor agrees to keep it need-to-know",
-        "No: AMBER limits the report to named people only"
-      ],
-      "answer": 0,
-      "explanation": "Ask the source for permission, or share only Northstar's own detections.",
-      "lesson": "iocs-and-osint"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why is a hash near the bottom of the Pyramid of Pain?",
-      "options": [
-        "Hash matches are often false positives in practice",
-        "Hashes can only be computed after an incident is over",
-        "Hashes identify the attacker's tools but not the files",
-        "Any edit to the file changes it, so evading it is cheap"
+        "One for the hash of each new file, as a match is almost certain",
+        "One for the domains, as each new one has to be registered",
+        "One for the addresses, as no mail can arrive without one",
+        "One for the hourly task, as they'd have to work in a new way"
       ],
       "answer": 3,
-      "explanation": "Precision is high, but evasion is cheap.",
+      "explanation": "Behavior is at the top of the Pyramid of Pain. The gang already replaces files, addresses and domains as a matter of routine. A hash match is precise, but the next file has another hash.",
       "lesson": "iocs-and-osint"
     },
     {
       "type": "choice",
-      "prompt": "Why run a hunt against a case you already know is in the data?",
+      "prompt": "A rule alerts on PowerShell started by Task Scheduler. A change approved one script, count.ps1, on stock-01 and stock-02. The exception that was written names these two servers and nothing else. What does it hide that nobody approved?",
       "options": [
-        "It adds evidence to the original incident report",
-        "It tests whether the queries can find anything at all",
-        "It checks whether the known case has spread",
-        "It's needed to set the hunt's time window"
+        "Any other script that a task starts on the two servers",
+        "The same script when a task starts it on a third server",
+        "Any script that a person starts by hand on the two servers",
+        "Any other program than PowerShell that a task starts there"
+      ],
+      "answer": 0,
+      "explanation": "The exception needs the exact command line as well as the hosts. On a third server the rule would still alert. A script started by hand and a program other than PowerShell aren't what this rule looks for, so the exception hides nothing there.",
+      "lesson": "hunt-to-detection"
+    },
+    {
+      "type": "choice",
+      "prompt": "A vendor's blog describes a new trick with false invoices. A newspaper writes about it and names the blog. A bank's fraud team reports the same trick from its own mail logs. Is the trick confirmed by other sources?",
+      "options": [
+        "Yes: three reports agree, so there are three origins",
+        "Yes: the blog and the bank are two separate origins",
+        "No: all three reports go back to the vendor's blog",
+        "No: a bank and a blog can't confirm one another"
       ],
       "answer": 1,
-      "explanation": "If the queries miss a known case, empty results mean nothing.",
-      "lesson": "threat-hunting"
+      "explanation": "Trace each report to its origin. The newspaper only repeats the blog, but the bank saw the trick itself. That makes two independent origins, which is enough to call it confirmed.",
+      "lesson": "threat-intelligence"
     },
     {
       "type": "choice",
-      "prompt": "Which negative result is trustworthy?",
+      "prompt": "The firewall asks MISP for the values with the tag action:block. Drafts don't count. Which values does it get?",
       "options": [
-        "Not found on ws14 from Nov 2 to 9, with the needed telemetry on all 8 days",
-        "Not found on ws14, which shows the host is clean",
-        "Not found anywhere, so the behavior isn't present at Northstar",
-        "Not found on ws14 by a query that ran without errors"
-      ],
-      "answer": 0,
-      "explanation": "The coverage clause makes it trustworthy.",
-      "lesson": "threat-hunting"
-    },
-    {
-      "type": "choice",
-      "prompt": "The host `db01` has Sysmon on all 8 days but no task-creation auditing. What can't it show?",
-      "options": [
-        "A task that ran PowerShell",
-        "A task run by SYSTEM",
-        "A task run every 30 minutes",
-        "A task created but never run"
-      ],
-      "answer": 3,
-      "explanation": "Without auditing there's no event 4698 (task created), and a task that never ran leaves no process event either.",
-      "lesson": "threat-hunting"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why must a detection exception name both the hosts and the exact command line?",
-      "options": [
-        "So analysts can see who approved it",
-        "So the backend can compile the filter",
-        "So the rule fires less often per host",
-        "So it stays the size of the approval"
-      ],
-      "answer": 3,
-      "explanation": "Hosts alone would hide anything on those laptops; the command alone would hide it anywhere.",
-      "lesson": "hunt-to-detection"
-    },
-    {
-      "type": "choice",
-      "prompt": "A rule has zero failed samples but fires about 48 times a day for one task. What's missing before paging?",
-      "options": [
-        "Grouping, a triage note, and time running cleanly",
-        "More positive samples, and a YARA rule beside it",
-        "A higher Sigma level, and a second backend",
-        "Nothing: zero failures means it's ready to page"
-      ],
-      "answer": 0,
-      "explanation": "Status stable comes only after it has run cleanly for a while.",
-      "lesson": "hunt-to-detection"
-    },
-    {
-      "type": "choice",
-      "prompt": "4698 auditing is on. Is the M1047 mitigation for T1053.005 done?",
-      "options": [
-        "Yes: auditing task creation is the mitigation",
-        "Yes, once db01 also has 4698 auditing",
-        "No: M1047 is about reviewing task permissions",
-        "No: M1047 needs Sysmon on every host"
+        "198.51.100.18, 203.0.113.52 and scan-portal.example",
+        "198.51.100.18, 198.51.100.73 and 203.0.113.140",
+        "198.51.100.18, 203.0.113.140 and results-login.example",
+        "198.51.100.18, 203.0.113.52 and results-login.example"
       ],
       "answer": 2,
-      "explanation": "Auditing task creation helps you detect a new task; it doesn't remove a weak permission.",
+      "explanation": "Only event 41 is published, and three of its values carry the tag. 198.51.100.73 has the flag to_ids, which feeds alerts and not blocks. Event 44 is still a draft, so nothing leaves it.",
+      "lesson": "iocs-and-osint",
+      "evidence": "clinic-misp"
+    },
+    {
+      "type": "choice",
+      "prompt": "The analyst compares both events with the clinic's rule. Which block has to end today?",
+      "options": [
+        "198.51.100.18, as event 41 last saw it 36 days ago",
+        "203.0.113.140, as it was last seen 34 days ago",
+        "results-login.example, as it was last seen 77 days ago",
+        "203.0.113.52, as its event is still only a draft"
+      ],
+      "answer": 1,
+      "explanation": "34 days is past the limit of 30, and the new report doesn't name this address. The same report saw 198.51.100.18 six days ago, which starts its time again. A domain has 90 days. Keep the retired address for searches of older logs.",
+      "lesson": "iocs-and-osint",
+      "evidence": "clinic-misp"
+    },
+    {
+      "type": "choice",
+      "prompt": "The analyst wants to look up one value on a public reputation service and doesn't want to wait for an answer from the sharing group. Which one may it be?",
+      "options": [
+        "203.0.113.52, as its event hasn't been published",
+        "scan-portal.example, as it holds nothing private",
+        "Any of them, as a lookup doesn't count as sharing",
+        "198.51.100.73, as the clinic's own logs show it"
+      ],
+      "answer": 3,
+      "explanation": "A lookup tells the service what you are looking at. A value known only from a report may go there only if the report is TLP:CLEAR or its source agrees, and event 44 is TLP:AMBER. The clinic's own sightings are its own decision.",
+      "lesson": "iocs-and-osint",
+      "evidence": "clinic-misp"
+    },
+    {
+      "type": "choice",
+      "prompt": "The clinic's director asks whether any of its computers has ever connected to 203.0.113.52. What is the answer?",
+      "options": [
+        "Open until the clinic's firewall log is searched for it",
+        "No, as event 41 would list it with the clinic's other finds",
+        "Yes, as an address gets action:block after a connection",
+        "No, as to_ids is True and it has raised no alert so far"
+      ],
+      "answer": 0,
+      "explanation": "The events say what was reported, not what the clinic's network did. Event 41 holds one past incident, and the value came later. It can't have raised an alert, because its event is a draft. A search of the log answers it, for the days that the log covers.",
+      "lesson": "iocs-and-osint",
+      "evidence": "clinic-misp"
+    },
+    {
+      "type": "choice",
+      "prompt": "A library draws a graph from its sign-in logs and its list of groups. It shows no path from the front desk's account to the backup server. What may the report say?",
+      "options": [
+        "The front desk's account can't reach the backup server",
+        "The backup server is safe if that account is stolen",
+        "The graph has an error, as each account has some path",
+        "The data collected so far shows no path between the two"
+      ],
+      "answer": 3,
+      "explanation": "A graph is only as good as its edges. A sign-in that wasn't logged, or a right that was given outside the groups, is a path that isn't drawn.",
+      "lesson": "threat-hunting"
+    },
+    {
+      "type": "choice",
+      "prompt": "A town office gets a report with four items. Which one goes to the person who plans hunts and writes detections?",
+      "options": [
+        "More gangs are expected to turn to small towns next year",
+        "After the sign-in, they add a mail rule that hides replies",
+        "A gang has named this town as its target for next weekend",
+        "The false mails came from 192.0.2.44 and 198.51.100.9"
+      ],
+      "answer": 1,
+      "explanation": "A description of what attackers do is tactical: it can become a hunt or a detection. The forecast is for leaders, the warning is for the security manager, and the two addresses go to tools that match them.",
+      "lesson": "threat-intelligence"
+    },
+    {
+      "type": "choice",
+      "prompt": "You search the sign-in log for an attacker's address and find one successful sign-in, to the account of a travel agent. The agent can't explain it. In which order do you act?",
+      "options": [
+        "End its sessions, save its sessions and sign-ins, reset its password",
+        "Save its sessions and sign-ins, end its sessions, reset its password",
+        "Save its sessions and sign-ins, reset its password, end its sessions",
+        "Reset its password, end its sessions, save its sessions and sign-ins"
+      ],
+      "answer": 2,
+      "explanation": "Save first what your own steps will change. Then close the way in before you end the sessions: while the old password still works, the attacker simply signs in again. After that, remove unknown sign-in factors and search for what the account did.",
+      "lesson": "iocs-and-osint"
+    },
+    {
+      "type": "choice",
+      "prompt": "A new rule reads process events. It passes its samples, and a backtest over November gives no alert at all. The ten cash desks sent no process events after November 3. What does the backtest say about them?",
+      "options": [
+        "Nothing about the time after November 3",
+        "That the rule stays quiet on cash desks",
+        "That the rule needs more samples first",
+        "That nothing bad ran there in November"
+      ],
+      "answer": 0,
+      "explanation": "A rule can't fire on events that were never collected, so a backtest takes over each gap in its data. Report the gap with the result, and get the events back.",
       "lesson": "hunt-to-detection"
     },
     {
       "type": "choice",
-      "prompt": "Before sending an indicator to a public reputation service, what must you check about it?",
+      "prompt": "Which program do you look into first, and why?",
       "options": [
-        "That it holds nothing private and its label allows it",
-        "That its score is already above 50",
-        "That it was first seen within 30 days",
-        "That at least two other reputation services list it too"
+        "update.exe, as it has by far the most runs in the table",
+        "hunttest.exe, as it is in a folder that all users can open",
+        "update.exe, as it is missing on 11 of the school's PCs",
+        "wsync.exe, as one PC has it and nothing here explains it"
       ],
-      "answer": 0,
-      "explanation": "A lookup tells the service what you are looking at, and VirusTotal adds queried indicators to its dataset. Check the sharing label too: a value known only from a report with any label except TLP:CLEAR needs its source's yes.",
-      "lesson": "iocs-and-osint"
+      "answer": 3,
+      "explanation": "What runs nearly everywhere is usually part of the normal setup, so many runs on 51 PCs are no alarm. What runs on a single PC stands out. hunttest.exe does too, but it is the hunt's own test.",
+      "lesson": "threat-hunting",
+      "evidence": "school-hunt"
     },
     {
       "type": "choice",
-      "prompt": "A passive DNS service has no record for a name. What can you conclude?",
+      "prompt": "Query 2 shows no event for the task that starts wsync.exe. What explains that best?",
       "options": [
-        "Its sensors saw no answer for the name",
-        "The name has never existed",
-        "The name is safe to allow",
-        "The attacker deleted the record"
+        "A person started wsync.exe by hand, so no task exists",
+        "The task was created before the week that was searched",
+        "The Security log of pc-33 was silent in that week",
+        "Event 4698 is written when a task runs, not before"
+      ],
+      "answer": 1,
+      "explanation": "Event 4698 records the moment a task is created. Query 1 shows runs from the first half hour of the week, and pc-33 had all its logs and the audit setting. So the task is older. Search further back.",
+      "lesson": "threat-hunting",
+      "evidence": "school-hunt"
+    },
+    {
+      "type": "choice",
+      "prompt": "The draft report says: \"wsync.exe runs as a task on pc-33 and on none of the other 61 PCs.\" What do you change?",
+      "options": [
+        "Say that it holds for 58 PCs, as four of them don't audit new tasks",
+        "Say that it holds for 51 PCs, as only those had other hits",
+        "Say that it holds for 59 PCs, as three sent no Sysmon events",
+        "Nothing, as the test task shows that the query finds runs"
+      ],
+      "answer": 2,
+      "explanation": "Runs come from Sysmon, and 2 + 1 PCs sent none. The four PCs without the audit setting still report runs, so query 1 covers them. The test task proves that the query works, not that each PC could answer it.",
+      "lesson": "threat-hunting",
+      "evidence": "school-hunt"
+    },
+    {
+      "type": "choice",
+      "prompt": "The principal asks whether rdiaz set up the task for wsync.exe. What do you say?",
+      "options": [
+        "Not known yet: read the task's definition and the sign-ins on pc-33",
+        "Yes: the program lies in the folder of rdiaz, so rdiaz put it there",
+        "No: query 2 would show rdiaz as the user who created the task",
+        "No: a program that starts every 30 minutes isn't set up by a person"
       ],
       "answer": 0,
-      "explanation": "Each service sees only part of the internet's DNS traffic; no record means no data.",
-      "lesson": "iocs-and-osint"
+      "explanation": "A path shows where a file lies, not who put it there. Someone who uses the account of rdiaz could have done it too. Query 2 covers only tasks created in that week. It is a lead, not a verdict.",
+      "lesson": "threat-hunting",
+      "evidence": "school-hunt"
+    },
+    {
+      "type": "choice",
+      "prompt": "A rule alerts within a minute when someone creates a new administrator account. In the list of mitigations, a colleague marks \"Limit who can create accounts\" as done and names this rule. What do you say?",
+      "options": [
+        "Right, as an alert within a minute stops the attacker in time",
+        "Right, once the rule has run for a month without a false alert",
+        "Wrong, as the rule also has to cover ordinary user accounts",
+        "Wrong, as the rule reports the act and takes no right away"
+      ],
+      "answer": 3,
+      "explanation": "A mitigation keeps the technique from working. A detection tells you that someone used it. Both are worth having, but the list must still show that too many people can create accounts.",
+      "lesson": "hunt-to-detection"
+    },
+    {
+      "type": "choice",
+      "prompt": "Two analysts judge that a second attack is \"likely\". One has low confidence in that judgment, the other has high confidence. What is the difference?",
+      "options": [
+        "The second one believes that the attack is more probable",
+        "The second one has a better basis for the same estimate",
+        "The second one expects the attack to do more damage",
+        "The second one has named an earlier date for the attack"
+      ],
+      "answer": 1,
+      "explanation": "\"Likely\" stands for the same range of probability in both. Confidence says how far the sources and the reasoning can be trusted. That is why the two belong in separate sentences.",
+      "lesson": "threat-intelligence"
+    }
+  ],
+  "review": [
+    {
+      "type": "choice",
+      "prompt": "A school's log shows that the secretary's account copied 300 files at 02:10. The team thinks that someone stole the password. How does this go into the situation report?",
+      "options": [
+        "Known: the secretary copied 300 files. Unknown: the reason for it",
+        "Known: a thief copied 300 files. Unknown: how they got the password",
+        "Known: the account copied 300 files. Inferred: a stolen password",
+        "Known: a stolen password. Inferred: 300 files copied with it"
+      ],
+      "answer": 2,
+      "explanation": "The log proves what the account did, not who used it. The stolen password is the team's best explanation so far, so it is marked as an inference that can still change.",
+      "lesson": "incident-communication"
+    },
+    {
+      "type": "choice",
+      "prompt": "A bakery paid a false invoice after a mail gave a new bank account. Which corrective action is the strongest?",
+      "options": [
+        "By May 4, the office lead asks all staff to read invoices with more care",
+        "By May 4, the office lead blocks bank changes until a call confirms them",
+        "By May 4, the office lead speaks to the clerk who paid the false invoice",
+        "By May 4, the office lead looks into how invoices could be made safer"
+      ],
+      "answer": 1,
+      "explanation": "It changes how the work is done, so the same mail would fail next time even if someone is fooled. A reminder or a talk changes nothing in the process, and \"looks into\" has no result that you could check.",
+      "lesson": "post-incident"
+    },
+    {
+      "type": "choice",
+      "prompt": "You get the image of a USB stick as evidence, with its SHA-256 on the form. Your tool may write to the files that it opens. What do you do?",
+      "options": [
+        "Use the tool on the image, then write its new hash on the form",
+        "Copy the image, keep the copy locked away, use the tool on the image",
+        "Use the tool on the image, then compare its hash with the form",
+        "Copy the image, check the copy against the form, use the tool on it"
+      ],
+      "answer": 3,
+      "explanation": "The original stays untouched, and the matching hash shows that your copy is the same. If the tool changes the copy, you can make a new one. A changed original can't be put right with a new hash.",
+      "lesson": "evidence-handling"
+    },
+    {
+      "type": "choice",
+      "prompt": "A connection log has this entry: originator 10.8.0.5, responder 203.0.113.20 port 443, 1,900 bytes from the originator, 48,000,000 bytes from the responder. A colleague says that 48 MB left the PC 10.8.0.5. What do you answer?",
+      "options": [
+        "The 48 MB came in to the PC, and 1,900 bytes went out",
+        "The 48 MB went out, as the PC opened the connection",
+        "The direction stays open, as port 443 is encrypted",
+        "The 48 MB is the sum of what went out and came in"
+      ],
+      "answer": 0,
+      "explanation": "Look at the roles before you read a direction. The originator only opened the connection, and the responder sent the large part. Encryption hides the content, not the number of bytes on each side.",
+      "lesson": "network-forensics"
     }
   ]
 }
