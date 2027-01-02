@@ -30,6 +30,7 @@ EDITORIAL REVIEW WAVE 3 FIXES 2026-12-21: wording and clarity edits from the edi
 EDITORIAL REVIEW WAVE 3 SIGN-OFF 2026-12-21: Owner's yes for all 32 modules (decision card in the editorial review thread); status reviewed until a release ships it.
 EDITORIAL REVIEW WAVE 3 FIXES 2026-12-22: facts, steps, clarity and quiz fixes from the editorial review; captured results unchanged.
 EDITORIAL REVIEW WAVE 3 SIGN-OFF 2026-12-22: Owner's yes for Modules 0 to 28, A, B and C (decision card in the editorial review thread); status reviewed until a release ships it.
+AUDIT LEFTOVERS, January 2, 2027: MF-147, finding 5: the questions of Parts 1 and 2 name their subject, because the app folds the result. Wording only: no fact, command or output changed.
 VERIFY LATER: none
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 CONTAINMENT REPAIR 2027-01-01, group 4 (audit MF-10, 17, 18, 39 to 42, 1002, 1004, 1005, 1024, 1036, 1037): the fixed service no longer sends the API key; new part on replacing the key that was read and searching the log; Parts 2 and 3, answers and quiz follow. All attack blocks rerun January 1, 2027 in Firefox 153.9.0esr; the firewall block was not rerun (unchanged). Changed blocks rerun for real. Second reader in two fresh rounds on this group of lessons, points repaired. Owner's yes for Lessons 10.3, 20.6, 21.15, 23.7, 24.3, 24.4 on a card, 2027-01-01. Not in a release yet.

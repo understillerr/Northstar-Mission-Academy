@@ -460,7 +460,7 @@ report.csv               join -> uploads/report.csv           inside uploads: Tr
 /etc/hostname            join -> /etc/hostname                inside uploads: False
 ```
 
-Expected: three lines, as shown. Read the last column: only `report.csv` is `True`. `../config/settings.ini` joins to a path that still contains `..`, and `/etc/hostname` makes `os.path.join` throw `uploads` away.
+Expected: three lines, as shown; only `report.csv` is `True`. Read the `join ->` column and say for each of the other two why it ends outside `uploads`.
 
 If it differs: an `AttributeError` that mentions `is_relative_to` means a Python older than 3.9; check `python3 --version` (the lab uses 3.12). `No such file or directory` from `cd` means the folder is missing: rerun the first worked example block.
 
@@ -650,7 +650,7 @@ If it differs: if your replacement is "sign the pickle" or "restrict the classes
 
 **Try it answers.**
 
-1. The real run printed `uploads/report.csv` inside, `uploads/../config/settings.ini` not inside, and `/etc/hostname` not inside. **Joining isn't containing.** `os.path.join` builds a path that still escapes; the resolved check catches both escapes.
+1. The real run printed `uploads/report.csv` inside, `uploads/../config/settings.ini` not inside, and `/etc/hostname` not inside. **Joining isn't containing.** The first bad name keeps its `..`, and a name that starts with `/` makes `os.path.join` throw `uploads` away. The resolved check catches both escapes.
 2. The real run printed the fake token from version 1 and `not found` from version 2. **The query parser decodes before the handler sees it.** `%2e%2e%2f` became `../` by the time either version read the parameter, so string filters on the raw URL would miss it; version 2's check on the resolved path doesn't care how it was spelled.
 3. **The extension is a name, not a content check.** The real run stored the first upload as `uploads/741682ffaed3.txt` and refused `notes.HTML` with `refused: only .csv and .txt uploads`, because version 2 lowercases the suffix before checking it. The HTML is now on disk, but it's served as `text/plain` with `attachment` and `nosniff`, so a browser offers it as a download instead of rendering it. The serving rules, not the allowlist, are what stop stored XSS here.
 4. The real run printed `'builtins'`, `'print'`, `STACK_GLOBAL`, the marker string and `REDUCE`. **The pickle names the function it will call.** `STACK_GLOBAL` loads `builtins.print` and `REDUCE` calls it with the string. A malicious pickle has the same shape with another module and function name in place of `builtins` and `print`. Pickle records the module a function really lives in, so `os.system` shows up as `posix` and `system` on Linux. That's why you read pickles with `pickletools`, treat any function you don't expect as a finding, and never load them.

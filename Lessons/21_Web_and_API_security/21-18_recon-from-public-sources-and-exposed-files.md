@@ -728,7 +728,7 @@ Expected: one changed line, `/index.html.bak` going from 404 to 200. What would 
 
 Purpose: stop the exposure before it reaches a server.
 
-Do: write the check a deploy pipeline would run on the folder it's about to publish, and run it on both folders.
+Do: run the check a deploy pipeline would use on the folder it's about to publish, on both folders.
 
 **Linux**
 
