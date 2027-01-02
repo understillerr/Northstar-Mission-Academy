@@ -535,7 +535,7 @@ The hunt found the behavior on ws14 with a command no change explains. Only ws22
 3. **Look for other ways in:** added sign-in factors, more tasks, services and accounts.
 4. **Search for past use:** every log for what the account did since November 3. Find out what brought it back and what the script did.
 
-In other seeds the creator can be `tgray` or `mpatel`: real staff whose passwords were stolen on November 3. Treat the account as stolen again: save its sessions and sign-ins, then in one go reset the password, end the sessions, remove unknown sign-in factors and isolate the host. Ask the owner by phone, but a yes isn't enough: the task also needs a change record.
+In other seeds the creator can be `tgray` or `mpatel`: real staff whose passwords were stolen on November 3. Treat the account as stolen again: save its sessions and sign-ins, then in one go reset the password, end the sessions, remove unknown sign-in factors and isolate the host. Ask the owner by phone, but a yes isn't enough: the task also needs a change record. Then do steps 3 and 4 for this account too.
 
 This Mission is practice, not a later chapter of Northstar's case.
 
