@@ -290,7 +290,7 @@
       {
         "type": "self",
         "prompt": "Check your first-year plan against the five tests. Paste or summarize your plan, then tick each test.",
-        "expected": "1. The route starts from something true about you now. 2. The target is a family beginners can enter (SOC or GRC, or IT on the way to engineering), or you wrote why your case differs. 3. Every gap is a specific item you could tick off, and the hours of each block fit the hours a week you have. 4. The certification is in the vendor's intended order. 5. Evidence is built during the certification block, and the plan ends with applying.",
+        "expected": "1. The route starts from something true about you now. 2. The target is a family beginners can enter (SOC or GRC, or IT support on the way to a security or administrator job), or you wrote why your case differs. 3. Every gap is a specific item you could tick off, and the hours of each block fit the hours a week you have. 4. The certification is in the vendor's intended order. 5. Evidence is built during the certification block, and the plan ends with applying.",
         "explanation": "Plans differ, so this is not scored. Fix any test your plan fails."
       }
     ]

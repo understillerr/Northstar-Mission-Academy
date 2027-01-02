@@ -144,6 +144,8 @@ Before you tick the boxes, run these read-only checks on the system you did the 
 systemctl show -p User northstar-report.service
 # List anything under /opt/northstar that every user can write to (no output is good)
 find /opt/northstar -perm -0002
+# Show the new account's line in the account list; put your account's name in place of NAME
+getent passwd NAME
 # Show the owner, group and mode of each folder and file
 stat -c '%U %G %a %n' /opt/northstar /opt/northstar/report.sh /var/lib/northstar-report /var/lib/northstar-report/report.log
 # Show the newest line of the report log
@@ -158,6 +160,7 @@ What a correct fix prints, in order:
 
 - `User=` followed by the name of your new account.
 - Nothing at all from `find`.
+- One line for your new account that ends in `/usr/sbin/nologin`. Any shell, such as `/bin/bash`, at the end means the account can log in: go back to task 5.
 - Four lines from `stat`, each giving owner, group, permission bits as a number, and path. The two `/opt/northstar` lines show root as owner and no write bit for the group or for others. The two `/var/lib/northstar-report` lines show your new account as owner.
 - A log line that names your new account, with a UTC time from the last few minutes.
 - The word `enabled`.
@@ -179,7 +182,7 @@ If your fix made the data folder private to the new account (mode 750, for examp
 
 ## If your computer can't run a VM
 
-Use WSL2, as the next paragraphs say. If you can't use that either, try a GitHub Codespace, as in Mission 1: it needs a free GitHub account and no payment card. First check that it runs systemd and gives you administrator rights: `systemctl is-system-running` must print `running` or `degraded`, and `sudo -v` must succeed. Nobody has run this Mission in a Codespace. If the check fails, do the Mission on paper from the outputs printed in its tasks: for each one, write what it shows and the command you would run next, and say in your evidence notes that you analyzed a recorded run. Keep your notes and outputs outside the environment as you go.
+Use WSL2, as the next paragraphs say. If you can't use that either, try a GitHub Codespace, as in Mission 1: it needs a free GitHub account and no payment card. First check that it runs systemd and gives you administrator rights: `systemctl is-system-running` must print `running` or `degraded`, and `sudo -v` must succeed. Nobody has run this Mission in a Codespace. The standard Codespace is a container that probably doesn't start systemd, so expect this check to fail. Then work on paper from the recorded run at the end of this page. Keep your notes and outputs outside the environment as you go.
 
 **WSL2 Ubuntu works for every task.** The whole Mission was run in WSL2 Ubuntu 24.04 with systemd 255 on November 12, 2026: the setup script, the checks and the fix that tasks 1 to 8 ask for, and the cleanup below. `sudo` asks for your WSL password. Three things differ from a lab guest:
 
@@ -206,3 +209,76 @@ sudo userdel ACCOUNT
 If you changed the service with `systemctl edit` without `--full`, also remove the folder `/etc/systemd/system/northstar-report.service.d`. In the test run, the lists of unit files, timers, accounts and groups were the same after this cleanup as before the setup script. The journal keeps its lines about the service; that's expected.
 
 If you're using a GitHub Codespace, systemd usually isn't available there. Do tasks 3 to 5 against the files the setup script creates. Run the script with `sudo`: it writes all its files, then stops with an error at the first `systemctl` line, because `set -e` ends a script at the first command that fails. Record that error. The service never runs there, so `report.log` doesn't exist yet; your plan should say which account will own it when the first run creates it. Write your service fix as a changed unit file, and state in "What you don't know" that you couldn't run the service to prove it still works.
+
+### The recorded run, for work on paper
+
+Use this only if you have no Linux machine with systemd. How to do each part:
+
+- **Tasks 1 to 4:** take your evidence from the outputs below.
+- **Task 5:** write the plan in full.
+- **Tasks 6 to 8:** for each command in your plan, write what you expect it to print and why. Mark it "expected, not run".
+- **Hand-in:** label the "before" evidence "recorded run" and the "after" evidence "expected, not run". Skip the checks in Check your work that need the fixed system.
+
+This is real output. This Mission's own setup script ran on January 2, 2027 in an Ubuntu 24.04 container with systemd 255, named `ns-lab`. An ordinary user in the `adm` group ran the commands about eight minutes later. The machine's clock is set to UTC, so the journal and the log show the same times.
+
+```text
+$ systemctl list-timers northstar-report.timer --no-pager
+NEXT                            LEFT LAST                         PASSED UNIT                   ACTIVATES
+Sat 2027-01-02 05:52:18 UTC 1min 28s Sat 2027-01-02 05:50:18 UTC 31s ago northstar-report.timer northstar-report.service
+
+1 timers listed.
+Pass --all to see loaded but inactive timers, too.
+
+$ systemctl cat --no-pager northstar-report.timer northstar-report.service
+# /etc/systemd/system/northstar-report.timer
+[Unit]
+Description=Run the Northstar report every two minutes
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=2min
+
+[Install]
+WantedBy=timers.target
+
+# /etc/systemd/system/northstar-report.service
+[Unit]
+Description=Northstar research report
+
+[Service]
+Type=oneshot
+ExecStart=/opt/northstar/report.sh
+
+$ systemctl show -p User northstar-report.service
+User=
+
+$ tail -n 3 /var/lib/northstar-report/report.log
+2027-01-02T05:44:18Z report generated by root
+2027-01-02T05:47:18Z report generated by root
+2027-01-02T05:50:18Z report generated by root
+
+$ ls -l /var/lib/northstar-report/
+total 4
+-rw-r--r-- 1 root root 138 Jan  2 05:50 report.log
+
+$ journalctl -u northstar-report.service -n 9 --no-pager
+Jan 02 05:44:18 ns-lab systemd[1]: Starting northstar-report.service - Northstar research report...
+Jan 02 05:44:18 ns-lab systemd[1]: northstar-report.service: Deactivated successfully.
+Jan 02 05:44:18 ns-lab systemd[1]: Finished northstar-report.service - Northstar research report.
+Jan 02 05:47:18 ns-lab systemd[1]: Starting northstar-report.service - Northstar research report...
+Jan 02 05:47:18 ns-lab systemd[1]: northstar-report.service: Deactivated successfully.
+Jan 02 05:47:18 ns-lab systemd[1]: Finished northstar-report.service - Northstar research report.
+Jan 02 05:50:18 ns-lab systemd[1]: Starting northstar-report.service - Northstar research report...
+Jan 02 05:50:18 ns-lab systemd[1]: northstar-report.service: Deactivated successfully.
+Jan 02 05:50:18 ns-lab systemd[1]: Finished northstar-report.service - Northstar research report.
+
+$ ls -l /opt/northstar/report.sh
+-rwxrwxrwx 1 root root 128 Jan  2 05:42 /opt/northstar/report.sh
+
+$ ls -ld /opt/northstar
+drwxrwxrwx 2 root root 4096 Jan  2 05:42 /opt/northstar
+
+$ find /opt -perm -0002
+/opt/northstar
+/opt/northstar/report.sh
+```
