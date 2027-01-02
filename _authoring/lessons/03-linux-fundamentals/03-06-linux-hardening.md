@@ -753,7 +753,7 @@ Then write a five-line rollback plan for updating Northstar Research's portal se
 4. How you'd confirm the portal still works afterward.
 5. What you'd do if it breaks, including who owns any package hold and the date it ends.
 
-The next commands need `sudo` and change package state, so they're for the lab guest only. Take a named snapshot first, as you did in [Building a safe practice lab](lesson:practice-lab):
+The next commands need `sudo` and change package state, so they're for the lab guest only. If you work only in WSL2, run `apt-mark showhold` on its own, which needs no `sudo`, and write the exact hold and unhold commands into line 5 of your plan. On the lab guest, take a named snapshot first, as you did in [Building a safe practice lab](lesson:practice-lab):
 
 **Linux**
 ```
@@ -767,7 +767,7 @@ sudo apt-mark unhold nano
 apt-mark showhold
 ```
 
-Expected: the first `apt-mark showhold` prints `nano`, and the second prints nothing. If you work only in WSL2, run `apt-mark showhold` on its own, which needs no `sudo`, and write the exact hold and unhold commands into line 5 of your plan.
+Expected: the first `apt-mark showhold` prints `nano`, and the second prints nothing.
 
 If it differs: if `nano` isn't installed on your guest, use any installed package name instead. If the package is still listed after the unhold, check the spelling and run the unhold again. Don't leave the hold in place.
 

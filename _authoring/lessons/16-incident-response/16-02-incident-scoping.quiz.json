@@ -239,6 +239,12 @@
           "the api role"
         ],
         "explanation": "The administrator role doesn't include api; labapi gets investigator and api only."
+      },
+      {
+        "type": "self",
+        "prompt": "Which hunt would you run next on all three hosts, and for which period?",
+        "expected": "The programs, network connections and startup entries present now, and the endpoint logs of program starts from the start of November 3 until now, and earlier if the logs reach back, because the way in is not known yet.",
+        "explanation": "The lab placed the saved pages, so this hunt shows that hunting works. It doesn't prove the scope."
       }
     ],
     "Part 8: Ask the same two questions in KQL and SPL": [
@@ -275,6 +281,35 @@
           "dedup"
         ],
         "explanation": "Splunk indexes a file again each time you add it; dedup _raw keeps one event per identical raw line."
+      }
+    ],
+    "Part 9: Write it from blank: where an address or account was, and when": [
+      {
+        "type": "fill",
+        "prompt": "What is the last line when your program is right?",
+        "accepted": [
+          "8 of 8 passed",
+          "8 of 8"
+        ],
+        "explanation": "Two lines for errors, three for the day on the page and three for the further days."
+      },
+      {
+        "type": "choice",
+        "prompt": "Your program ignores the release records. What goes wrong?",
+        "options": [
+          "Portal records are sorted seven hours too early",
+          "Every address outside 10.20. is called unknown",
+          "A record between two leases is put on the machine that had left",
+          "An account finds records of a longer account name"
+        ],
+        "answer": 2,
+        "explanation": "After a release and before the next assign nobody held the address as far as the file shows, so the host is unknown."
+      },
+      {
+        "type": "self",
+        "prompt": "Your program sorts the times as text, before converting them. Say why the checker refuses it, with one record of the day as an example.",
+        "expected": "The portal writes local time with -07:00, so P-02 reads 02:19:02 and would sort before the sign-ins of 07:50 to 09:12. In UTC it is 09:19:02, the last of that account's records. Convert first, then sort.",
+        "explanation": "Text sorts character by character and doesn't know about offsets."
       }
     ]
   }

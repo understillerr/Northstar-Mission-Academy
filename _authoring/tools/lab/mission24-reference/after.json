@@ -1,0 +1,29 @@
+{
+ "secret-in-layer": {
+  "used": {"answer": "yes", "shown_by": ["registry-pull-log"]},
+  "exposed": ["image-secret"],
+  "replace": ["save-logs", "new-secret", "end-sessions", "rebuild-image", "fix-files", "search-logs"],
+  "not_known": [{"question": "Did anybody sign in with the key from the layer?", "ask": "target-log"}]
+ },
+ "plaintext-secret": {
+  "used": {"answer": "not-known", "shown_by": ["repo-read-log"]},
+  "exposed": ["manifest-secret"],
+  "replace": ["save-logs", "new-secret", "end-sessions", "clean-manifest", "fix-files", "search-logs"],
+  "not_known": [
+   {"question": "Who cloned the repository in its first days?", "ask": "log-archive"},
+   {"question": "Did anybody call the API with this token?", "ask": "target-log"}
+  ]
+ },
+ "group-binding": {
+  "used": {"answer": "no", "shown_by": ["audit-log"]},
+  "exposed": ["pod-list"],
+  "replace": ["save-logs", "remove-binding", "fix-files", "search-logs"],
+  "not_known": [{"question": "Why was the binding still there after the pilot week?", "ask": "jdoe"}]
+ },
+ "broad-rbac-rule": {
+  "used": {"answer": "no", "shown_by": ["exists"]},
+  "exposed": [],
+  "replace": ["fix-files"],
+  "not_known": [{"question": "Which requests does the export really make to the API?", "ask": "jdoe"}]
+ }
+}

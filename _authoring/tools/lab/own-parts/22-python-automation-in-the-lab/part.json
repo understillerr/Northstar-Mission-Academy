@@ -1,0 +1,24 @@
+{
+ "module": "22",
+ "lesson": "python-automation-in-the-lab",
+ "part": "Part 4: Write it from blank: a scope guard",
+ "workdir": "~/m22own",
+ "answer": "scope_guard.py",
+ "check": "python3 check_guard.py",
+ "wrong": [
+  "wrong-signed-by-missing.py",
+  "wrong-scope-before-excluded.py",
+  "wrong-sorted-by-id.py",
+  "wrong-offset-hours-only.py",
+  "wrong-hosts-only.py",
+  "wrong-text-prefix.py",
+  "wrong-no-exclusions.py",
+  "wrong-offset-dropped.py",
+  "wrong-assumes-utc.py",
+  "wrong-end-included.py",
+  "wrong-signature-ignored.py",
+  "wrong-number-as-address.py",
+  "wrong-first-window-only.py"
+ ],
+ "needs": []
+}

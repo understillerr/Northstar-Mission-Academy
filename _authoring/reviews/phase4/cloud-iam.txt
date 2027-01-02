@@ -41,4 +41,8 @@ RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop
 AUDIT-FIX 2026-12-18: changed after release 6 (see AUDIT-FIX FIXES line); status back to reviewed until a release ships it.
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 TIMES AND MARKS 2027-01-01 (audit R-16): a line that says the lesson shows Python. Times come from the model in tools/build/minutes.py; nobody was timed. Second reader, two rounds. Owner's yes for all modules on a card, 2027-01-01. Not in a release yet.
-OWNER: yes 2027-01-01
+OWN WORK 2027-01-01 (audit R-26 step 3, MF-9): new last part "Write it from blank" with a checker, stored right and wrong solutions in _authoring/tools/lab/own-parts; the solution stands only under "Check your answers". Times raised with tools/build/minutes.py; nobody was timed. Second reader in two fresh rounds, points repaired. Owner's yes on a card, 2027-01-02. Not in a release yet.
+JUDGMENT 1: Fix the policy with its owner, and check the cloud log for deletes without MFA and for access to the outside bucket while the policy was active. (answered by second reader)
+JUDGMENT 2: A checker that accepts BoolIfExists on an Allow that deletes; it fails at 16 of 18 with MISSED. (answered by second reader)
+JUDGMENT 3: Mission 23 wants BoolIfExists on an MFA Deny and this part wants Bool on an Allow; both are right and the page explains it. (answered by second reader)
+OWNER: yes 2027-01-02

@@ -8,7 +8,7 @@ A portfolio package collects work you have already finished and shows it to a re
 
 This package is not new work. It is Mission 21's access-control assessment and Mission 20's release review, packaged as one application security project: find which routes of a record API break the written sharing rule, prove it from your own tests and the access log, fix the service so every route enforces the rule and nothing more, then fix a function that passes its own tests but not its requirement, and decide whether the release around it may ship. If both Missions are finished, the build is finished and only the evidence list below is left. If either is unfinished, finish it there, not here.
 
-Build estimate: Mission 21 says to allow 60 to 90 minutes. Mission 20 says 75 to 120 minutes. Packaging is extra and comes out of the time for writing up that the playbook plans.
+Build estimate: Mission 21 says to allow 60 to 90 minutes. Mission 20 says 95 to 145 minutes. Packaging is extra and comes out of the time for writing up that the playbook plans.
 
 Part A, the assessment ([Mission 21](../Lessons/21_Web_and_API_security/99_Mission.md), tasks 1 to 6):
 
@@ -19,11 +19,12 @@ Part A, the assessment ([Mission 21](../Lessons/21_Web_and_API_security/99_Missi
 5. Task 5: write `submission/app.py` so every route enforces the rule in one place, refused reads return 404 (the version 1 route may return 410 to everyone), requests without a session get 401 and every allowed read still works. Run `python3 mission21.py check state submission` until it prints `RESULT: PASS`.
 6. Task 6: write `submission/review.md`: root cause, how you tested, what you did not test, what the service should log and alert on, and a re-test request for the developers.
 
-Part B, the patch and the release ([Mission 20](../Lessons/20_Secure_development_and_supply_chain/99_Mission.md), tasks 1 to 8):
+Part B, the patch and the release ([Mission 20](../Lessons/20_Secure_development_and_supply_chain/99_Mission.md), tasks 1 to 9):
 
 1. Tasks 1 to 4: make and verify the case, review each pipeline job and the two non-production environments against `policy.json`, and find every commit that added the fake credential, in plain text or Base64.
 2. Tasks 5 to 7: decide which build may be released from its digest and provenance, write a change record an approver other than the author can sign, and list what the retired service left behind.
-3. Task 8: `src/counts.py` passes its supplied tests but not `count_rule`. Write a corrected `counts.py` and your own `test_counts.py` with tests that would have caught the bug, then run `python3 mission20.py check state submission` until it prints `PASS`.
+3. Task 8: `src/counts.py` passes its supplied tests but not `count_rule`. Write a corrected `counts.py` and your own `test_counts.py` with tests that would have caught the bug, then run `python3 mission20.py check state submission` until its first line starts with `PASS`.
+4. Task 9: answer the four questions of "After you close it" in `submission/after.json` and run the same check until its last line says that the four answers hold.
 
 Label each part for what it is. Both Missions are seed-generated training cases with made-up users, records, sessions, commits and builds. Mission 21's service listens only on `127.0.0.1` on your own computer; testing anyone else's application needs written authorization first. Mission 20 touches no network and no real CI service.
 
@@ -33,7 +34,7 @@ No VM is needed. Both Missions need Python 3.10 or later and the standard librar
 
 From Part A: the items Mission 21 lists under "What to hand in": `findings.json` (`flawed_routes` and `unauthorized_reads`), the fixed `app.py` and `review.md`. Add your authorization matrix from task 2, the seed you used and the `RESULT: PASS` output of the check.
 
-From Part B: the items Mission 20 lists under "What to hand in": `answer.json`, your corrected `counts.py` with your `test_counts.py` and why you chose its cases, and `review.md`. Add the seed and the `PASS` output of the check.
+From Part B: the items Mission 20 lists under "What to hand in": `answer.json`, your corrected `counts.py` with your `test_counts.py` and why you chose its cases, `review.md` and `after.json`, the four answers of "After you close it". Add the seed and the whole output of the check, from `PASS` to its last line. If you finished Mission 20 before that section existed, `after.json` is the only new file, and it needs the newly made case.
 
 Both Missions already have you build a `module-21` and a `module-20` portfolio folder. Do not make a second copy. In `module-21`'s README, add one line under "What it is" that names `module-20` as the second half of this package.
 
@@ -56,7 +57,7 @@ Use this with the rubric above. Score each line at the level its evidence reache
 | Line (points) | Full: 90% of the line or more | Partial: 50 to 89% | Low: under 50% |
 |---|---|---|---|
 | Scope and architecture (20) | Names both halves (`module-21`, the access-control assessment, and `module-20`, the patch and release), labels both as seed-generated training cases with made-up users, records, sessions, commits and builds, says the service listened only on `127.0.0.1`, and that testing anyone else's application needs written authorization. | Both halves described, but the authorization or localhost-only statement is missing. | A claim of testing an application you were not authorized to test, or no scope. |
-| Working implementation or accurately labeled simulation (25) | `findings.json`, the fixed `app.py`, `review.md`, your authorization matrix and `RESULT: PASS` with the seed; `answer.json`, your corrected `counts.py` with `test_counts.py`, and `PASS` with the seed; system and Python version; a classmate got `RESULT: PASS` from a seed you named using the README alone. | Passing outputs present but a seed or the matrix missing. | Outputs with no way to repeat them. |
+| Working implementation or accurately labeled simulation (25) | `findings.json`, the fixed `app.py`, `review.md`, your authorization matrix and `RESULT: PASS` with the seed; `answer.json`, your corrected `counts.py` with `test_counts.py`, `after.json`, and the check's output from `PASS` to the line about the four answers, with the seed; system and Python version; a classmate got `RESULT: PASS` from a seed you named using the README alone. | Passing outputs present but a seed or the matrix missing. | Outputs with no way to repeat them. |
 | Meaningful tests (25) | Positive: every allowed matrix cell still returns its record. Negative: every refused cell returns 404, no session returns 401, the shortcuts under Mission 21's "Check your work" fail. Boundary: the record ID with a leading zero, the administrator's empty row, and the boundaries, whitespace, signs and non-ASCII digits in `count_rule`. Failure: the supplied tests that pass on broken code, and why your `test_counts.py` does not repeat them. | The passing checks plus some negative cases, but no boundary cases in `test_counts.py`. | Only the checkers' word. |
 | Security reasoning (20) | `review.md` gives the root cause, how you tested, what you did not test, what to log and alert on, and a re-test request; the release decision rests on digest and provenance; every commit with the fake credential found, plain or Base64. | A root cause, but untested areas or the release reasoning left out. | Fixes with no root cause. |
 | Communication (10) | `module-21`'s README names `module-20` as the second half; a reader can follow both reviews; a three-minute demonstration; generated cases left out. | Usable, but no demonstration or no link line. | A reader can't tell what was found or fixed. |

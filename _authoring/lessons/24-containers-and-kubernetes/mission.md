@@ -4,11 +4,13 @@
 
 It is December 16, 2026 (UTC). The platform team runs a shared Kubernetes cluster, and Joe Doe (`jdoe`) wants to deploy portal-export 1.4.0 to it as a container image. Pat Walsh (`pwalsh`) requires a deployment review first: every place the package breaks Northstar's container baseline, and nothing else. Jordan Lee (`jlee`) leads the review, Joe wrote the manifests and built the image, Dana (`dana`) owns the research data, and Pat owns risk decisions and their expiry dates. These people, files, images, registries and dates are teaching data, not real systems or approvals.
 
-Each exercise seed generates a deployment package: six files plus an OCI image layout. `baseline.json` states twelve rules, one per finding class, from the lessons in this module: root users, extra capabilities or privileged mode, host namespaces and hostPath volumes, writable root filesystems, unconfined seccomp and images referenced by tag from [Hardening containers](lesson:container-hardening) and [How containers isolate](lesson:container-isolation); service account tokens mounted where the workload never calls the API, over-broad RBAC rules and bindings to whole service account groups from [Kubernetes objects and access](lesson:kubernetes-basics); ingress rules that admit every source and Secret values committed in manifests from [Kubernetes policy and operations](lesson:kubernetes-security); and secrets left in an image layer, from the layer and whiteout work in How containers isolate. `exceptions.json` holds Pat's dated exceptions. An active exception approves one exact file and path; an expired one approves nothing.
+Joe already started a copy of portal-export on the shared cluster on December 15, without Pat's approval. The first line of the audit log in [Kubernetes policy and operations](lesson:kubernetes-security) shows it. Nobody has stopped it, so it is running today, and this review decides whether it may stay. The break-in in the same log is a practice record and not part of this review.
+
+Each exercise seed generates a deployment package: six files plus an OCI image layout. Beside it stands `live.json`, which you need for the last task. `baseline.json` states twelve rules, one per finding class, from the lessons in this module: root users, extra capabilities or privileged mode, host namespaces and hostPath volumes, writable root filesystems, unconfined seccomp and images referenced by tag from [Hardening containers](lesson:container-hardening) and [How containers isolate](lesson:container-isolation); service account tokens mounted where the workload never calls the API, over-broad RBAC rules and bindings to whole service account groups from [Kubernetes objects and access](lesson:kubernetes-basics); ingress rules that admit every source and Secret values committed in manifests from [Kubernetes policy and operations](lesson:kubernetes-security); and secrets left in an image layer, from the layer and whiteout work in How containers isolate. `exceptions.json` holds Pat's dated exceptions. An active exception approves one exact file and path; an expired one approves nothing.
 
 Each seed plants four to eight flaws, at most one per class, plus items that look risky but are not findings: in about half the seeds an added `NET_BIND_SERVICE` capability, which the baseline allows; a `.env.example` file in the image that holds only a placeholder; a Role that reads one Secret by name, which breaks no baseline rule (the lesson would still ask whether the workload needs it); an ingress peer limited to namespaces labeled `team=platform`, unless that peer is the seed's open-ingress flaw; and a log agent, a DaemonSet (a workload that runs one copy of its Pod on every node), that mounts the host's `/var/log` and runs as user 0, both covered by active exceptions. Some seeds also carry expired exceptions, so an item that was approved last month is a finding today. One wording note: `baseline.json` says an empty ingress rule and an empty `namespaceSelector` peer both admit every source. Strictly, an empty rule admits every source, while an empty `namespaceSelector` admits every Pod in every namespace of the cluster but not addresses outside it; both are far wider than the baseline allows, and both are the open-ingress class.
 
-Your program reads the package and prints its findings and a report. The checker grades the findings exactly, by file, path and class. Missing a flaw fails, and so does reporting a decoy, reporting an item an active exception covers, or copying a secret value into your output, raw or base64-encoded. This is a static review of files. No container runs, no cluster or registry is contacted and no network call is made. Plan for two to three hours for Part 1.
+Your program reads the package and prints its findings and a report. The checker grades the findings exactly, by file, path and class. Missing a flaw fails, and so does reporting a decoy, reporting an item an active exception covers, or copying a secret value into your output, raw or base64-encoded. This is a static review of files. No container runs, no cluster or registry is contacted and no network call is made. Plan for two to three hours for Part 1, and about an hour more for its last task, task 13. It asks what the review of a package easily forgets: was something open already, did anybody use it, and what has to be replaced?
 
 **Part 2: scan real images with a tool you checked first.** Part 1 reviews files someone planted flaws in. Part 2 uses a real scanner on real public images. The scanner is Trivy, a free, open-source scanner from Aqua Security. Trivy itself is part of the lesson: on March 19, 2026 an attacker used stolen credentials to publish a malicious Trivy v0.69.4, and three days later pushed malicious 0.69.5 and 0.69.6 images to Docker Hub (Aqua's advisory [GHSA-69fq-xp46-6x23](https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23), CVE-2026-33634). So before Trivy scans anything, you check where your copy came from. Then you scan two `nginx` images, one old and one current, and fix one finding. No Docker is needed: Trivy pulls the image layers from the registry itself.
 
@@ -82,10 +84,11 @@ reference
 sample-seed264
 
 reference:
+after.json
 review.py
 ```
 
-The kit holds `mission24.py`, `reference/review.py` (the reference reviewer), `sample-seed264/` (a ready-made seed 264 package for readers who cannot run the checker) and `README.txt`. The script printed below is the same file as the kit's `mission24.py`, so the extraction has already saved it as `~/m24mission/mission24.py`; read it here. `make` writes a deployment package and a manifest of SHA-256 digests. `check` verifies the manifest, runs your `review.py` once and grades its output. The expected answers live in the package's `truth.json`, which your program is not given and which the checker never prints; reading it yourself would defeat the exercise.
+The kit holds `mission24.py`, `reference/review.py` (the reference reviewer), `reference/after.json` (the answers to task 13 for seed 264), `sample-seed264/` (a ready-made seed 264 package for readers who cannot run the checker) and `README.txt`. The script printed below is the same file as the kit's `mission24.py`, so the extraction has already saved it as `~/m24mission/mission24.py`; read it here. `make` writes a deployment package, a manifest of SHA-256 digests and `live.json`. `check` verifies the manifest, runs your `review.py` once and grades its output. If that passes, it grades your `after.json`. Your program is never given `live.json`. The expected answers live in the package's `truth.json`, which your program is not given and which the checker never prints; reading it yourself would defeat the exercise.
 
 ```python
 #!/usr/bin/env python3
@@ -107,6 +110,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from datetime import date, timedelta
 from pathlib import Path
 
 import yaml
@@ -394,7 +398,7 @@ def build(rng, seed):
 
 def state_files(state):
     return sorted(p.relative_to(state).as_posix() for p in state.rglob('*')
-                  if p.is_file() and p.name != 'manifest.json')
+                  if p.is_file() and p.name not in ('manifest.json', LIVE))
 
 
 def make(seed, out):
@@ -415,9 +419,13 @@ def make(seed, out):
     dump_json(out / 'image/index.json', index)
     (out / 'image/oci-layout').write_text('{"imageLayoutVersion": "1.0.0"}\n', encoding='utf-8')
     dump_json(out / 'truth.json', truth)
-    dump_json(out / 'manifest.json', {n: digest((out / n).read_bytes()) for n in state_files(out)})
+    manifest = {n: digest((out / n).read_bytes()) for n in state_files(out)}
+    dump_json(out / 'manifest.json', manifest)
+    live = live_file(design, truth, manifest)
+    dump_json(out / LIVE, live)
     print('Created fictional deployment package: %d files, %d image blobs, %d exceptions (%d expired)'
           % (len(DESIGN), len(blobs), len(design['exceptions.json']['exceptions']), len(truth['expired_exceptions'])))
+    print('Wrote live.json: what already exists (%d rows) and %d logs' % (len(live['exists']), len(live['logs'])))
 
 
 def image_layers(image):
@@ -523,6 +531,256 @@ def sections(text, level):
     return out
 
 
+# --- after you close it: start ---
+AFTER_KEYS = ('used', 'exposed', 'replace', 'not_known')
+
+def after_read(path):
+    """Read after.json. Returns (the object, None) or (None, what is wrong with the file)."""
+    if not os.path.isfile(path):
+        return None, 'after.json is missing: the four answers of "After you close it" are not there yet'
+    try:
+        with open(path, encoding='utf-8') as f:
+            got = json.load(f)
+    except (OSError, ValueError, RecursionError) as e:
+        return None, 'after.json cannot be read as JSON: %s' % e
+    if not isinstance(got, dict):
+        return None, 'after.json must hold one JSON object with an entry for each case'
+    return got, None
+
+def after_grade(want, got):
+    """want: {case: {'used': word, 'shown': [groups], 'known': names that exist, 'exposed': (must, may),
+    'replace': (must, may), 'order': [groups], 'not_known': (must, may)}}. Returns one line for each problem."""
+    bad = []
+    def texts(x):
+        return isinstance(x, list) and all(isinstance(v, (str, int)) and not isinstance(v, bool) for v in x)
+    for case in sorted(got):
+        if case not in want:
+            bad.append('%s: this case does not need the four answers' % case)
+    for case, w in want.items():
+        g = got.get(case)
+        if not isinstance(g, dict):
+            bad.append('%s: the four answers are missing' % case)
+            continue
+        for key in AFTER_KEYS:
+            if key not in g:
+                bad.append('%s, %s: no answer' % (case, key))
+        if 'used' in g:
+            u = g['used'] if isinstance(g['used'], dict) else {}
+            shown = u.get('shown_by')
+            if u.get('answer') != w['used']:
+                bad.append('%s, used: "%s" is not what the case shows (yes, no or not-known)' % (case, u.get('answer')))
+            elif not texts(shown) or not shown or len(shown) > 8:
+                bad.append('%s, used: shown_by must be a list of 1 to 8 entries' % case)
+            elif [x for x in shown if x not in w['known']]:
+                bad.append('%s, used: shown_by names something that does not exist here, or that holds no record of a use' % case)
+            elif not all(set(shown) & set(group) for group in w['shown']):
+                bad.append('%s, used: shown_by does not name everything that shows it' % case)
+        for key, what in (('exposed', 'something was exposed that you do not name'), ('replace', 'an action is missing')):
+            if key not in g:
+                continue
+            must, may = w[key]
+            if not texts(g[key]) or len(set(g[key])) != len(g[key]):
+                bad.append('%s, %s: must be a list of codes, each once' % (case, key))
+                continue
+            if set(must) - set(g[key]):
+                bad.append('%s, %s: %s' % (case, key, what))
+            extra = [x for x in g[key] if x not in must and x not in may]
+            if extra:
+                bad.append('%s, %s: nothing in the case supports %s' % (case, key, ', '.join(map(str, extra))))
+            if key == 'replace' and not extra:
+                place = [next(i for i, group in enumerate(w['order']) if x in group) for x in g[key]]
+                if place != sorted(place):
+                    bad.append('%s, replace: the order lets the attacker back in or loses evidence' % case)
+        if 'not_known' in g:
+            must, may = w['not_known']
+            rows = g['not_known'] if isinstance(g['not_known'], list) else []
+            if not rows or not all(isinstance(r, dict) and len(str(r.get('question', '')).split()) >= 4 and r.get('ask') for r in rows):
+                bad.append('%s, not_known: must be a list of {"question": a whole question, "ask": a code}' % case)
+            else:
+                ask = [str(r['ask']) for r in rows]
+                if set(must) - set(ask):
+                    bad.append('%s, not_known: a question these files cannot answer is missing' % case)
+                if [x for x in ask if x not in must and x not in may]:
+                    bad.append('%s, not_known: %s cannot answer it, or you already have it' % (
+                        case, ', '.join(x for x in ask if x not in must and x not in may)))
+    return bad
+
+def after_report(want, path):
+    """Grade the file at path, print the result, and return True when all four questions are answered for every case."""
+    got, wrong = after_read(path)
+    bad = [wrong] if wrong else after_grade(want, got)
+    for line in bad:
+        print('FAIL after: ' + line)
+    print('After you close it: %s' % ('the four answers hold for %d case%s' % (len(want), '' if len(want) == 1 else 's')
+                                     if not bad else 'not finished'))
+    return not bad
+# --- after you close it: end ---
+
+# What already exists on the review date. live.json is made from the finished package with a random object of its own,
+# so every other file keeps its bytes, and check can make it again and compare. The manifest does not list it.
+LIVE = 'live.json'
+LAST_LOG_DAY = '2026-12-15'
+AFTER_CLASSES = ('secret-in-layer', 'plaintext-secret', 'group-binding', 'broad-rbac-rule', 'token-automount',
+                 'open-ingress', 'host-access', 'runs-as-root', 'writable-rootfs')
+AFTER_MOST = 4
+
+
+def next_day(day):
+    return (date.fromisoformat(day) + timedelta(days=1)).isoformat()
+
+
+def live_file(blobs, truth, manifest):
+    rng = random.Random('live-24.36-' + digest(json.dumps(manifest, sort_keys=True).encode()))
+    def pick(*options):
+        return options[int(rng.random() * len(options))]
+    classes = {f['class']: f for f in truth['findings']}
+    exists, logs, entries = [], [], []
+    def row(file, path, since, what, **more):
+        exists.append(dict(file=file, path=path, since=since, what=what, **more))
+    def log(name, shows, start, since):
+        logs.append({'name': name, 'shows': shows, 'from': start, 'to': LAST_LOG_DAY,
+                     'older_lines': 'moved to the log archive' if start > since else 'none'})
+    def entry(day, name, item, who, action, result='ok', **more):
+        entries.append(dict(day=day, log=name, item=item, who=who, action=action, result=result, **more))
+    # The image was pushed and the manifests were committed before the review: what stands in them can be read since then.
+    since, kind = pick('2026-12-07', '2026-12-08'), pick('yes', 'no', 'gap')
+    start = pick('2026-12-11', '2026-12-12') if kind == 'gap' else since
+    row('image', 'layers', since, 'portal-export 1.4.0 in the registry', may_read=['jdoe', 'build-runner'])
+    log('registry-pull-log', 'each push to and pull from the registry', start, since)
+    if kind != 'gap':
+        entry(since, 'registry-pull-log', 'portal-export:1.4.0', 'build-runner', 'push')
+    entry('2026-12-14', 'registry-pull-log', 'portal-export:1.4.0', 'jdoe', 'pull')
+    if kind == 'yes':
+        entry(pick('2026-12-09', '2026-12-11', '2026-12-13'), 'registry-pull-log', 'portal-export:1.4.0', 'partner-ci',
+              'pull')
+    else:
+        item, result = pick(('portal-export:1.3.2', 'ok'), ('portal-export:1.4.0', 'refused'))
+        entry('2026-12-13', 'registry-pull-log', item, 'partner-ci', 'pull', result)
+    since, kind = pick('2026-12-03', '2026-12-04'), pick('yes', 'no', 'gap')
+    start = pick('2026-12-09', '2026-12-10') if kind == 'gap' else since
+    row('secrets.yaml', 'secrets.portal-db', since, 'the manifest secrets.yaml in the repository portal-deploy',
+        may_read=['jdoe', 'jlee', 'review-runner'])
+    log('repo-read-log', 'each push to and clone of the repository portal-deploy', start, since)
+    if kind != 'gap':
+        entry(since, 'repo-read-log', 'portal-deploy', 'jdoe', 'push')
+    entry('2026-12-15', 'repo-read-log', 'portal-deploy', 'review-runner', 'clone')
+    if kind == 'yes':
+        entry(pick('2026-12-08', '2026-12-10', '2026-12-14'), 'repo-read-log', 'portal-deploy', 'site-search', 'clone')
+    elif rng.random() < 0.6:
+        entry('2026-12-11', 'repo-read-log', 'portal-deploy', 'site-search', 'clone', 'refused')
+    # On the shared cluster: the log agent, and in some packages a binding left over from the pilot.
+    row('workloads.yaml', 'log-agent', '2026-11-02', 'the DaemonSet log-agent, running on the shared cluster')
+    row('rbac.yaml', 'bindings.log-agent-read', '2026-11-02', 'the binding log-agent-read, applied to the shared cluster')
+    f, kind, start = classes.get('group-binding'), pick('yes', 'no', 'gap'), '2026-11-02'
+    if f:
+        name = f['path'].split('.')[1]
+        ended = [e for e in blobs['exceptions.json']['exceptions'] if (e['file'], e['path']) == (f['file'], f['path'])]
+        if ended or rng.random() < 0.6:
+            since = '2026-11-30' if ended else pick('2026-12-01', '2026-12-03')
+            start = pick('2026-12-10', '2026-12-11') if kind == 'gap' else start
+            row(f['file'], 'bindings.%s' % name, since, 'the binding %s, applied to the shared cluster' % name,
+                may_use=['the service accounts it names, as long as %s is active' % ended[0]['id']] if ended else [])
+            user = 'system:serviceaccount:portal:portal-web'
+            if ended and kind != 'gap':
+                entry('2026-12-02', 'audit-log', 'pods', user, 'list in all namespaces', allowed_by=name)
+            if kind == 'yes':
+                entry(pick('2026-12-06', '2026-12-09', '2026-12-12'), 'audit-log', 'pods', user, 'list in all namespaces',
+                      allowed_by=name)
+            else:
+                entry('2026-12-12', 'audit-log', 'secrets', user, 'list in all namespaces', 'refused', allowed_by='nothing')
+    log('audit-log', 'each request to the API of the shared cluster, and the binding that allowed it', start, '2026-11-02')
+    entry('2026-12-14', 'audit-log', 'pods', 'system:serviceaccount:platform:log-agent', 'watch in all namespaces',
+          allowed_by='log-agent-read')
+    entries.sort(key=lambda e: (e['day'], e['log'], e['item'], e['who']))
+    return {'note': 'What already exists on %s. An item without a row stands only in the package, as far as these '
+                    'files show. A row holds its own path and everything below it. Entries: every line the '
+                    'logs hold about these items, and some beside them. The logs end on %s. The copy of portal-export that '
+                    'jdoe started on 2026-12-15, and the log lines about it, are left out of this file.'
+                    % (REVIEW_DATE, LAST_LOG_DAY),
+            'exists': exists, 'logs': logs, 'entries': entries}
+
+
+def live_row(live, finding):
+    """The row of live.json that holds this finding, or None. A row holds its own path and everything below it."""
+    for r in sorted(live['exists'], key=lambda r: -len(r['path'])):
+        rest = finding['path'][len(r['path']):]
+        if r['file'] == finding['file'] and finding['path'].startswith(r['path']) and (not rest or rest[0] in '.['):
+            return r
+    return None
+
+
+def after_cases(truth):
+    """The findings that need the four answers: of the classes in AFTER_CLASSES, in that order, the first four."""
+    found = {f['class']: f for f in truth['findings']}
+    return [(c, found[c]) for c in AFTER_CLASSES if c in found][:AFTER_MOST]
+
+
+def after_want(blobs, truth, live):
+    """The right answers, worked out from the package and live.json."""
+    logs = {l['name']: l for l in live['logs']}
+    known = {'exists', LIVE} | set(logs) | set(DESIGN)
+    order = [['save-logs'], ['new-secret', 'remove-binding'], ['end-sessions', 'replace-pods'],
+             ['rebuild-image', 'clean-manifest', 'fix-files'], ['search-logs']]
+    def case(used, shown, exposed, replace, not_known):
+        return {'used': used, 'shown': [shown], 'known': known, 'exposed': exposed, 'replace': replace,
+                'order': order, 'not_known': not_known}
+    want = {}
+    for cls, f in after_cases(truth):
+        row = live_row(live, f)
+        if row is None:
+            want[cls] = case('no', ('exists', LIVE), ((), ()), (('fix-files',), ()), ((), ('jdoe', 'pwalsh')))
+            continue
+        name = {'secret-in-layer': 'registry-pull-log', 'plaintext-secret': 'repo-read-log', 'group-binding': 'audit-log'}[cls]
+        ended = [e['expires'] for e in blobs['exceptions.json']['exceptions']
+                 if (e['file'], e['path']) == (f['file'], f['path'])]
+        opened = next_day(max(ended)) if ended else row['since']
+        lines = [e for e in live['entries'] if e['log'] == name and e['result'] == 'ok' and e['day'] >= opened]
+        if cls == 'group-binding':
+            hits = [e for e in lines if e['allowed_by'] == f['path'].split('.')[1]]
+        else:
+            hits = [e for e in lines if e['who'] not in row['may_read']
+                    and (cls != 'secret-in-layer' or e['item'] == 'portal-export:1.4.0')]
+        gap = not hits and logs[name]['from'] > opened
+        used = 'yes' if hits else 'not-known' if gap else 'no'
+        ask = ('log-archive',) if gap else ()
+        people = ('jdoe', 'pwalsh') + (('account-owner',) if hits else ())
+        if cls == 'group-binding':
+            pods = ('replace-pods',)
+            want[cls] = case(used, (name,), (('pod-list',), ()),
+                             (('save-logs', 'remove-binding') + (pods if hits else ()) + ('fix-files', 'search-logs'),
+                              () if hits else pods), (ask, people))
+        else:
+            clean, what = (('rebuild-image', 'image-secret') if cls == 'secret-in-layer' else
+                           ('clean-manifest', 'manifest-secret'))
+            want[cls] = case(used, (name,), ((what,), ()),
+                             (('save-logs', 'new-secret', 'end-sessions', clean, 'search-logs'), ('fix-files',)),
+                             (('target-log',) + ask, people))
+    return want
+
+
+def after_check(state, submission, blobs, truth, manifest):
+    """The four questions of "After you close it". Runs only when the reviewer itself has passed."""
+    try:
+        made = json.dumps(live_file(blobs, truth, manifest), indent=1, sort_keys=True) + '\n'
+        there = (state / LIVE).is_file()
+        if not there or (state / LIVE).read_bytes() != made.encode():
+            print('FAIL after: %s' % (
+                'live.json was changed: make the package again in a new folder' if there else
+                'this package has no live.json (an older script made it): make the same seed again in a new folder'))
+            done = False
+        else:
+            live = json.loads(made)
+            done = after_report(after_want(blobs, truth, live), str(submission / 'after.json'))
+    except (OSError, RecursionError):
+        print('FAIL after: after.json or live.json cannot be read')
+        done = False
+    print('Both halves done: your reviewer passes and the four answers hold.' if done else
+          'Half done: your reviewer passes, and that stays so. The four answers in after.json do not hold yet.')
+    if done and not any(live_row(live, f) for _, f in after_cases(truth)):
+        print('All cases of this package are only planned: do task 13 once more with another seed.')
+    return 0 if done else 1
+
+
 def check(state, submission):
     try:
         blobs, truth, manifest = load_state(state)
@@ -597,7 +855,7 @@ def check(state, submission):
               % (len(expected), len(truth['active_exceptions']), '' if len(truth['active_exceptions']) == 1 else 's',
                  len(truth['expired_exceptions']), '' if len(truth['expired_exceptions']) == 1 else 's'))
         print('Manual review: severity reasoning, fix quality and report clarity')
-        return 0
+        return after_check(state, submission, blobs, truth, manifest)
     except (ValueError, KeyError, TypeError, AttributeError, OSError, tarfile.TarError, yaml.YAMLError,
             subprocess.TimeoutExpired) as e:
         if isinstance(e, ValueError):
@@ -647,7 +905,7 @@ Part 2 was run on November 15, 2026 with cosign v3.1.4, the latest cosign releas
 4. Respect exceptions exactly. Skip an item only if an active exception names its file and path. Report an item whose exception has expired.
 5. Never copy a secret. For `plaintext-secret` and `secret-in-layer`, report the path; the value must not appear anywhere in what your program prints, in plain text or in base64.
 6. Write the report in Markdown with exactly four `##` sections in this order: `Scope` (it must state the review date), `Findings` (one `###` heading per finding whose heading contains the file and the path as separate words, with the class in the section; backticks around the path, or a colon or comma after it, are fine), `Approved exceptions` (every active exception ID, and no expired exception ID) and `Limits`.
-7. Run `python3 mission24.py check state submission`. When it passes, repeat with a fresh package from another seed in a new folder, for example `python3 mission24.py make --seed 3 --out state3` and then `python3 mission24.py check state3 submission`, without changing your code for that seed. `make` refuses a folder that already exists: Python stops with a `FileExistsError` traceback and writes nothing, so pick a new folder name or rename the old folder with `mv`.
+7. Run `python3 mission24.py check state submission`. The line that starts with `PASS:` is about your program; the lines after it are about task 13. When it passes, repeat with a fresh package from another seed in a new folder, for example `python3 mission24.py make --seed 23 --out state23` and then `python3 mission24.py check state23 submission`, without changing your code for that seed. `make` refuses a folder that already exists: Python stops with a `FileExistsError` traceback and writes nothing, so pick a new folder name or rename the old folder with `mv`.
 
 **Part 2: scan real images with a tool you checked first.**
 
@@ -823,14 +1081,80 @@ Part 2 was run on November 15, 2026 with cosign v3.1.4, the latest cosign releas
     ```
 
     The old image has the vulnerable version and Trivy names the fixed one. The current image carries a later `libexpat` and no longer lists the CVE. That's how a base-image finding is fixed: rebuild your image on a supported, patched base and redeploy, then scan the new digest to confirm. This Mission has no build step, so the replacement image stands in for your rebuilt one. Write the change as a one-line edit to a Dockerfile's `FROM` line, pinned by digest, and say what you would check before deploying it (your own application's tests, and a new scan of the image you built).
+13. **Answer four questions about what was open.** This is the last task of Part 1, and it needs no network. Do it once your program has its `PASS:` line.
+
+    **After you close it**
+
+    A finding says what is wrong today. It doesn't say what happened while it was wrong. For the items that matter most, answer: **Was it used?** **What was exposed?** **What must be replaced or ended?** **What can't be known?**
+
+    A setting in a manifest does nothing until somebody applies it. A secret is different: it can be read from the moment it stands in an image or a repository. `state/live.json` says what already exists. `exists` lists the items and the day each one was made. An item without a row stands only in the package, as far as these files show. `may_read` and `may_use` say who is allowed to use it. `logs` says which days each log covers, and `entries` holds the lines. The audit log names the binding that allowed a request. An item that Pat approved for a time was fine through the last day of the exception. After that day, and where no exception exists, nobody outside the list may use it. An empty list means nobody. Joe's copy from December 15 is not part of this task. Your files don't say which manifests it was started with, so answer for the package only. The same goes for the bindings: a name such as `jdoe-debug` also stands in [Kubernetes objects and access](lesson:kubernetes-basics) and [Kubernetes policy and operations](lesson:kubernetes-security), but here its role and its dates are those in your package.
+
+    Look for these classes in your findings, in this order: `secret-in-layer`, `plaintext-secret`, `group-binding`, `broad-rbac-rule`, `token-automount`, `open-ingress`, `host-access`, `runs-as-root`, `writable-rootfs`. The first four that your package has are your cases. If it has fewer, take those.
+
+    Write `submission/after.json` by hand, with one entry for each case. The class is its name. Every value here is a placeholder:
+
+    ```text
+    {"host-access": {"used": {"answer": "yes", "shown_by": ["..."]},
+                    "exposed": ["..."],
+                    "replace": ["...", "...", "..."],
+                    "not_known": [{"question": "A whole question, in your words?", "ask": "..."}]}}
+    ```
+
+    `used`: the answer is `yes`, `no` or `not-known`. Use means use by somebody who was not allowed to do it on that day. `yes` needs a log line that shows it; a line with the result `refused` or `not found` got nothing. `no` needs a source that would show a use and shows none: a log that covers every day from the first day the item was open without approval up to the day before the review, where all logs end, or the `exists` list, if the item doesn't exist yet. If neither holds, `not-known` is the honest answer. Finding nothing in half a log is not the same as knowing that nothing happened. `shown_by` names the log that shows it or would show it, or `exists`.
+
+    For the two secret classes, use means that somebody pulled the image version or cloned the repository. For `group-binding`, use means a request that this binding allowed.
+
+    `exposed`: what somebody could reach through the opening, whether or not anybody did. An item that doesn't exist yet exposed nothing, so write an empty list, `[]`.
+
+    | Code | What could be reached |
+    | --- | --- |
+    | `image-secret` | The value in the image layer |
+    | `manifest-secret` | The value in `secrets.yaml`. Base64 hides nothing |
+    | `pod-list` | What the role `pod-reader` can read: all Pods and nodes, with their settings |
+    | `all-secrets` | Every Secret in the cluster |
+    | `node-files` | The files on the nodes |
+
+    `replace`: the actions, in the order you would do them. The order is the same in the whole course: save the evidence that the next step would destroy; replace the secret or take the right away; end the sessions and tokens; close other ways in; then search the logs for past use. Keep to the actions the case needs:
+
+    | Code | What you do |
+    | --- | --- |
+    | `save-logs` | Save the log lines, and a copy of the image, the file or the binding as it is now. Only something that exists has any |
+    | `new-secret` | Make a new value in the system the secret opens, and make the old one invalid. A secret that stood in a place where it may not stand counts as known, whatever the log says |
+    | `remove-binding` | Delete the binding from the shared cluster |
+    | `end-sessions` | End the sessions that were opened with the old value. They survive a new one |
+    | `replace-pods` | If a service account used the binding without approval: save the logs of its Pods, then delete the Pods. Their tokens end with them, and new Pods get new tokens. While the binding stands, a new token is worth as much as the old one |
+    | `rebuild-image` | Build the image again without the file, and stop the registry from serving the old version |
+    | `clean-manifest` | Take the value out of the manifest and out of the history of the repository |
+    | `fix-files` | Correct the files of the package. Without it, the next deployment brings the opening back |
+    | `search-logs` | Search the logs again, up to the moment you closed it. They end the day before the review, and the opening did not |
+    | `add-whiteout` | Add a layer on top that removes the file |
+    | `encode-value` | Store the value in another encoding |
+
+    `not_known`: at least one question your files can't answer, and who might have the answer. If a log starts too late, ask for its older lines. A secret needs two logs: one shows who read it, the other who signed in with it.
+
+    | Code | Who or what it is |
+    | --- | --- |
+    | `log-archive` | Holds the older lines of a log that starts too late |
+    | `target-log` | The sign-in log of the system that the secret opens. It is not in your package |
+    | `account-owner` | The person behind an account that used the item without approval |
+    | `jdoe` | Joe, who knows what the files are for |
+    | `pwalsh` | Pat, who knows what was approved |
+    | `scanner` | An image scanner, which finds a secret but not who read it |
+
+    Run `python3 mission24.py check state submission` again. The old lines come first. Then come the `FAIL after:` lines, one for each problem, and the last line says whether both halves are done. Both halves means Part 1: nothing checks Part 2 for you.
+
+    `after.json` belongs to one package. The answers for seed 264 are printed below, so use them to compare. Hand in the four answers for seed 23 as well: save your first file as `after-264.json` and write a new `after.json`, which you check against the folder of that seed. If you choose another seed, take one where at least one of your cases has a row in `exists`. If all of them are only planned, `check` says so in its last line.
+
+    Did you finish this Mission before? Your program still passes. Only `after.json` is new, and it needs a package with `live.json`: make the same seed again in a new folder.
 
 ## What to hand in
 
 - `submission/review.py`, your reviewer.
 - `submission/checked-findings.json` and `submission/checked-report.md`, written by the checker after a PASS.
-- A short note for Pat: which two findings you would fix before the deployment joins the cluster and why, and one thing this static review cannot tell her about the running workload.
+- A short note for Pat: which two findings you would fix before the deployment joins the cluster and why, and one thing this static review cannot tell her about the running workload. Say too whether Joe's copy from December 15 may stay, and why.
 
 - For Part 2: the checksum and verification output from tasks 8 and 9 with your two sentences on what a signature doesn't prove; both scan summaries with their digests and the date (task 10); your sentence for Joe (task 11); and the `FROM` line and checks for your fix (task 12).
+- `submission/after-264.json` and `submission/after.json`, your four answers of task 13 for seed 264 and seed 23, and the last line of each check that accepts them. Add two sentences for Pat in your own words: what was used, and what nobody can know.
 
 **Portfolio record.** The folder this step makes is optional for the module and needed for your portfolio.
 
@@ -859,11 +1183,14 @@ The worked example below uses seed 264, chosen from a scan of real output for se
 
     ```text
     Created fictional deployment package: 6 files, 5 image blobs, 4 exceptions (2 expired)
+    Wrote live.json: what already exists (5 rows) and 3 logs
     PASS: 8 findings exact (file, path, class); 2 active exceptions respected; 2 expired exceptions not accepted; no secret value in output
     Manual review: severity reasoning, fix quality and report clarity
+    After you close it: the four answers hold for 4 cases
+    Both halves done: your reviewer passes and the four answers hold.
     ```
 
-    Seed 264 has eight findings, two exceptions the checker expects you to honor and two expired exceptions whose items it expects you to report. The five image blobs are three layers, a config and a manifest. The last line is a reminder that the checker grades locations and classes, not whether your severities and fixes are good. If you already made `state` in task 1, `make` stops with a `FileExistsError` traceback instead of printing the first line, and the `check` line still grades your existing seed 264 package; to see the first line too, run `mv state state-task1` in `~/m24mission` and run the block again.
+    Seed 264 has eight findings, two exceptions the checker expects you to honor and two expired exceptions whose items it expects you to report. The five image blobs are three layers, a config and a manifest. The line `Manual review` is a reminder that the checker grades locations and classes, not whether your severities and fixes are good. The last two lines are about `reference/after.json`; step 5 shows it. If you already made `state` in task 1, `make` stops with a `FileExistsError` traceback instead of printing the first two lines, and the `check` line still grades your existing seed 264 package; to see them too, run `mv state state-task1` in `~/m24mission` and run the block again.
 
 2. Look at the exceptions and the reference findings. This block lists each exception in `state/exceptions.json` as active or expired, each finding in `reference/checked-findings.json` as file, class and path, and the bullet lines of the `Approved exceptions` section of `reference/checked-report.md`. Run it after step 1 has passed, because the two `reference/checked-*` files exist only after a PASS; if they are missing, run step 1 again.
 
@@ -968,6 +1295,112 @@ The worked example below uses seed 264, chosen from a scan of real output for se
 
     The manifest no longer matches, so the checker refuses to grade. This protects the expected answers from accidental edits; it does not prove who made the package.
 
+5. Compare your four answers. This block prints the reference answers for seed 264, one case at a time:
+
+    **Linux**
+
+    ```bash
+    # Run the block in a subshell: its settings, cd and cleanup end with it
+    (
+    # Stop at the first failing command (-e) or unset variable (-u)
+    set -eu
+    # Work in the lab folder
+    cd ~/m24mission
+    # Print each case: was it used and what shows it, what was exposed, the actions in order, and whom to ask
+    python3 - <<'EOF'
+    import json
+    for case, a in json.load(open('reference/after.json')).items():
+        print('%s: %s (%s)' % (case, a['used']['answer'], ', '.join(a['used']['shown_by'])))
+        print('  exposed:', ', '.join(a['exposed']) or 'nothing')
+        print('  replace:', ', '.join(a['replace']))
+        print('  ask:    ', ', '.join(q['ask'] for q in a['not_known']))
+    EOF
+    )
+    ```
+
+    ```text
+    secret-in-layer: yes (registry-pull-log)
+      exposed: image-secret
+      replace: save-logs, new-secret, end-sessions, rebuild-image, fix-files, search-logs
+      ask:     target-log
+    plaintext-secret: not-known (repo-read-log)
+      exposed: manifest-secret
+      replace: save-logs, new-secret, end-sessions, clean-manifest, fix-files, search-logs
+      ask:     log-archive, target-log
+    group-binding: no (audit-log)
+      exposed: pod-list
+      replace: save-logs, remove-binding, fix-files, search-logs
+      ask:     jdoe
+    broad-rbac-rule: no (exists)
+      exposed: nothing
+      replace: fix-files
+      ask:     jdoe
+    ```
+
+    The key stood in the image since December 8, and `partner-ci`, which is not on the `may_read` list, pulled version 1.4.0 on December 11. That is a use. A new layer on top would not help: whoever has the image has every layer.
+
+    The token stood in the repository since December 4, but the log starts on December 9. It shows nothing wrong, and it can't speak for the days before it starts, so the answer is `not-known` and the archive is the next place to ask.
+
+    The binding was approved until December 4. `portal-web` used it on December 2, which was allowed, and its later request was refused. The audit log covers the whole time, so `no` is right here. The binding goes all the same, because it is still open. The new RBAC rule stands only in the package, so correcting the file is enough.
+
+    Joe's copy may not stay as it is. Nobody approved it, and the package for portal-export has open findings. Ask Joe who agreed to it, and ask Pat to have it stopped or to accept it in writing with an end date. A right to deploy is not an approval.
+
+    Other questions are fine too, if the person you name could answer them. Seed 264 has four more findings, but they come after the first four or don't need the four answers.
+
+6. See the closing block fail. The first check has no `after.json`. The second has the reference answers with one change: the sessions end before the key is replaced.
+
+    **Linux**
+
+    ```bash
+    # Run the block in a subshell: its settings, cd and cleanup end with it
+    (
+    # Stop at the first failing command (-e) or unset variable (-u)
+    set -eu
+    # Work in the lab folder
+    cd ~/m24mission
+    # Remove the folder try-after from an earlier run
+    rm -rf try-after
+    # Make it new
+    mkdir try-after
+    # Copy the reference reviewer into it, without after.json
+    cp reference/review.py try-after/
+    # Check it without after.json; the rc part keeps the exit status
+    python3 mission24.py check state try-after && rc=0 || rc=$?
+    # Print the exit status
+    echo "check exit status: $rc"
+    # Write after.json with end-sessions moved one place forward in the first case
+    python3 - <<'EOF'
+    import json
+    a = json.load(open('reference/after.json'))
+    steps = a['secret-in-layer']['replace']
+    steps.remove('end-sessions')
+    steps.insert(1, 'end-sessions')
+    json.dump(a, open('try-after/after.json', 'w'), indent=1)
+    EOF
+    # Check it again
+    python3 mission24.py check state try-after && rc=0 || rc=$?
+    # Print the exit status
+    echo "check exit status: $rc"
+    )
+    ```
+
+    ```text
+    PASS: 8 findings exact (file, path, class); 2 active exceptions respected; 2 expired exceptions not accepted; no secret value in output
+    Manual review: severity reasoning, fix quality and report clarity
+    FAIL after: after.json is missing: the four answers of "After you close it" are not there yet
+    After you close it: not finished
+    Half done: your reviewer passes, and that stays so. The four answers in after.json do not hold yet.
+    check exit status: 1
+    PASS: 8 findings exact (file, path, class); 2 active exceptions respected; 2 expired exceptions not accepted; no secret value in output
+    Manual review: severity reasoning, fix quality and report clarity
+    FAIL after: secret-in-layer, replace: the order lets the attacker back in or loses evidence
+    After you close it: not finished
+    Half done: your reviewer passes, and that stays so. The four answers in after.json do not hold yet.
+    check exit status: 1
+    ```
+
+    Whoever holds the key signs in again as soon as you end the sessions, so the key goes first. The checker compares codes. It can't judge your questions or your words for Pat, and it can't know whether you read the log lines or guessed. It also accepts more names in `shown_by` than you need. Name only the sources you used.
+
 Seventeen more edge cases were checked during authoring: a busy loop and a sleeping program are stopped and fail; invalid JSON, a missing finding, a duplicate, a wrong class, a YAML path that does not exist, an image path naming a file that is not in that layer, a finding in `exceptions.json`, a too-short fix, a finding heading without its path, an expired exception listed as approved, a missing active exception, a scope without the review date, an extra report section, a Secret value pasted still in base64 and a finding on an item an active exception covers all fail. No learner process was left running after any case.
 
 Limits of this mission: the rules are a fixed set of twelve and each seed has at most one flaw per class; names, paths and the three possible secret file names come from small pools, so a reviewer could memorize them, which is why task 7 asks for a fresh seed; the checker grades locations and classes exactly but only checks that severity, reason and fix exist, so their quality needs a human; and files are not a running cluster, so admission, network plugin enforcement and what the container really does at run time stay outside the review, and this course did not test any of the three on real tools either.
@@ -994,8 +1427,8 @@ WSL2 Ubuntu 24.04 is the main route for this Mission and needs no VM: a review o
 
 Native Windows Python is not a substitute: `check` starts your program through a wrapper that imports Python's `resource` module and stops it with `os.killpg`, and both exist only on Unix-like systems such as Linux, so on Windows `check` fails instead of grading.
 
-If you cannot use WSL2 or a Linux lab guest, use the `sample-seed264` folder in the lab kit, which holds the six package files and the image layout of seed 264 without `truth.json` and `manifest.json`, and the reference reviewer's `checked-findings.json` and `checked-report.md` from the run above. Review the files by hand against `baseline.json`: read `image/index.json`, then the manifest blob it names, whose `layers` list gives the layer blobs in `image/blobs/sha256` in order (the blobs have no file extension, so list one with `tar -tvf` and the blob's name; tools that pick a format from the extension may not open them), write each finding as file, path and class, mark each exception active or expired as of December 16, 2026, and draft the four-section report. Then compare your list with `checked-findings.json`.
+If you cannot use WSL2 or a Linux lab guest, use the `sample-seed264` folder in the lab kit, which holds the six package files, `live.json` and the image layout of seed 264 without `truth.json` and `manifest.json`, and the reference reviewer's `checked-findings.json` and `checked-report.md` from the run above. Review the files by hand against `baseline.json`: read `image/index.json`, then the manifest blob it names, whose `layers` list gives the layer blobs in `image/blobs/sha256` in order (the blobs have no file extension, so list one with `tar -tvf` and the blob's name; tools that pick a format from the extension may not open them), write each finding as file, path and class, mark each exception active or expired as of December 16, 2026, and draft the four-section report. Then compare your list with `checked-findings.json`. Write `after.json` by hand too, and compare it with `reference/after.json` only afterward.
 
-Without the checker you cannot prove an exact match, so note any difference and explain it in your hand-in.
+Without the checker you cannot prove an exact match, so note any difference and explain it in your hand-in. On this route, hand in the four answers for seed 264 only, and write that no checker confirmed them.
 
 **Part 2** needs no VM: it runs in WSL2 as an ordinary user, with no Docker. It does need internet access to GitHub, Docker Hub and Trivy's database. If you can't reach them, read the printed outputs and still answer tasks 9, 11 and 12 in writing.

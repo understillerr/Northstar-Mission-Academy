@@ -1,0 +1,24 @@
+{
+ "module": "19",
+ "lesson": "hunt-to-detection",
+ "part": "Part 5: Write it from blank: a rule for the moment the task is created.",
+ "workdir": "~/m19own",
+ "answer": "task-created.yml",
+ "check": "python3 ruletest.py",
+ "wrong": [
+  "wrong-account-starts-with.yml",
+  "wrong-any-number-of-minutes.yml",
+  "wrong-every-lab-laptop.yml",
+  "wrong-exception-without-account.yml",
+  "wrong-fits-only-the-samples.yml",
+  "wrong-id-of-rule-v2.yml",
+  "wrong-interval-anywhere.yml",
+  "wrong-key-twice.yml",
+  "wrong-name-in-exception.yml",
+  "wrong-part-of-a-program-name.yml",
+  "wrong-wildcards.yml"
+ ],
+ "needs": [
+  "module:yaml"
+ ]
+}

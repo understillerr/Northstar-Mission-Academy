@@ -71,7 +71,7 @@ cat > deprovision.py <<'EOF'
 """Leaver (deprovisioning) run for Lesson 10.8. Lab data, lab clock; ids are fixed labels."""
 import json
 
-NOW = 1793360000
+NOW = 1794500000
 DIRECTORY = {"jlee":  {"enabled": True, "roles": ["analyst"]},
              "jdoe":  {"enabled": True, "roles": ["admin"]},
              "mchen": {"enabled": True, "roles": ["contractor"]}}
@@ -111,16 +111,16 @@ python3 deprovision.py
 ```
 
 ```text
-{"event": "offboard", "user": "mchen", "step": "disabled account and removed roles", "ts": 1793360000}
-{"event": "offboard", "user": "mchen", "step": "revoked 2 active session(s)", "ts": 1793360000}
-{"event": "offboard", "user": "mchen", "step": "revoked 1 refresh token(s)", "ts": 1793360000}
-{"event": "offboard", "user": "mchen", "step": "rotate 2 shared secret(s) the user knew: ['lab-wifi-psk', 'deploy-key']", "ts": 1793360000}
+{"event": "offboard", "user": "mchen", "step": "disabled account and removed roles", "ts": 1794500000}
+{"event": "offboard", "user": "mchen", "step": "revoked 2 active session(s)", "ts": 1794500000}
+{"event": "offboard", "user": "mchen", "step": "revoked 1 refresh token(s)", "ts": 1794500000}
+{"event": "offboard", "user": "mchen", "step": "rotate 2 shared secret(s) the user knew: ['lab-wifi-psk', 'deploy-key']", "ts": 1794500000}
 mchen enabled? False | mchen sessions left: 0 | mchen tokens left: 0
 ```
 
 How the script works, in case some of the Python is new.
 
-- `DIRECTORY`, `SESSIONS`, `TOKENS` and `SHARED_SECRETS` are dictionaries standing in for the real stores, and `NOW` is a fixed lab clock: a Unix timestamp (seconds since 1 January 1970 UTC) that falls on October 30, 2026.
+- `DIRECTORY`, `SESSIONS`, `TOKENS` and `SHARED_SECRETS` are dictionaries standing in for the real stores, and `NOW` is a fixed lab clock: a Unix timestamp (seconds since 1 January 1970 UTC) that falls on November 12, 2026.
 - `SESSIONS.items()` gives each key together with its value, so `[s for s, u in SESSIONS.items() if u == user]` is a list comprehension: a one-line loop that builds a list of every session id owned by `user`. The script collects that list first and only then deletes each entry with `del SESSIONS[s]`, because deleting from a dictionary while you loop over that same dictionary stops Python with `RuntimeError: dictionary changed size during iteration`.
 - The `log()` helper turns a small dictionary into one line of JSON ([Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3)) with `json.dumps`, and in `"revoked %d active session(s)" % len(killed)` the `%` operator puts the number where `%d` stands (`%s` takes any value as text).
 - At the bottom, `sum(1 for u in SESSIONS.values() if u == "mchen")` counts Mei's remaining sessions by adding 1 for each match.
@@ -174,7 +174,7 @@ cd ~/m10lab/identity-lifecycle
 # Write workload.py: compares a leaked static API key with a leaked short-lived workload token
 cat > workload.py <<'EOF'
 """Static API key versus short-lived workload token, same leak (lab clock)."""
-now = 1793360000
+now = 1794500000
 static     = {"kind": "static api key",  "created": now - 400*86400, "expires": None}
 shortlived = {"kind": "workload token",  "created": now,             "expires": now + 3600}
 
@@ -265,7 +265,7 @@ cd ~/m10lab/identity-lifecycle
 cat > review.py <<'EOF'
 """Access review pass for Lesson 10.8: flag stale and overdue temporary grants (lab data)."""
 DAY = 86400
-now = 1793360000
+now = 1794500000
 GRANTS = [
     {"user": "jlee",       "role": "analyst",       "granted": now - 700*DAY, "last_used": now - 2*DAY},
     {"user": "jdoe",       "role": "admin",         "granted": now - 900*DAY, "last_used": now - 1*DAY},
@@ -337,10 +337,6 @@ Purpose: see why disabling the account alone leaves a way in.
 
 Do: save and run `disable_only.py` below. It imports the lab data from `deprovision.py`, sets Mei to disabled and changes nothing else, then asks the app whose session `sess-02` is.
 
-Expected: two lines: `mchen enabled? False`, then the request on `sess-02` still served as `mchen`.
-
-If it differs: `ModuleNotFoundError: No module named 'deprovision'` means you're in the wrong folder or `deprovision.py` is missing; `cd ~/m10lab/identity-lifecycle` or rerun the first worked example. `None` on the second line means `sess-02` isn't in `SESSIONS`; check you didn't edit the data in `deprovision.py`.
-
 **Linux**
 
 ```bash
@@ -366,15 +362,15 @@ mchen enabled? False
 request with mchen's old session sess-02 is served as: mchen
 ```
 
+Expected: two lines: `mchen enabled? False`, then the request on `sess-02` still served as `mchen`.
+
+If it differs: `ModuleNotFoundError: No module named 'deprovision'` means you're in the wrong folder or `deprovision.py` is missing; `cd ~/m10lab/identity-lifecycle` or rerun the first worked example. `None` on the second line means `sess-02` isn't in `SESSIONS`; check you didn't edit the data in `deprovision.py`.
+
 **Part 2: a secret the leaver never knew.**
 
 Purpose: confirm the leaver run flags only the secrets the departing person knew, so you rotate what you must and nothing more.
 
 Do: save and run `secrets2.py`. It adds `db-admin-pass`, known only to Joe Doe (`jdoe`), then runs `offboard("mchen")`. The data is fresh because each `python3` run imports `deprovision.py` from scratch, so Part 1's change is gone, and the `if __name__ == "__main__":` line stops the worked example's own leaver run from happening on import.
-
-Expected: the same four offboard lines as the worked example, still `rotate 2 shared secret(s)`, then `db-admin-pass flagged? False`.
-
-If it differs: `True`, or a count of 3, means the new secret's list includes Mei; check the list. A missing-module error has the same fix as Part 1.
 
 **Linux**
 
@@ -394,22 +390,22 @@ python3 secrets2.py
 ```
 
 ```text
-{"event": "offboard", "user": "mchen", "step": "disabled account and removed roles", "ts": 1793360000}
-{"event": "offboard", "user": "mchen", "step": "revoked 2 active session(s)", "ts": 1793360000}
-{"event": "offboard", "user": "mchen", "step": "revoked 1 refresh token(s)", "ts": 1793360000}
-{"event": "offboard", "user": "mchen", "step": "rotate 2 shared secret(s) the user knew: ['lab-wifi-psk', 'deploy-key']", "ts": 1793360000}
+{"event": "offboard", "user": "mchen", "step": "disabled account and removed roles", "ts": 1794500000}
+{"event": "offboard", "user": "mchen", "step": "revoked 2 active session(s)", "ts": 1794500000}
+{"event": "offboard", "user": "mchen", "step": "revoked 1 refresh token(s)", "ts": 1794500000}
+{"event": "offboard", "user": "mchen", "step": "rotate 2 shared secret(s) the user knew: ['lab-wifi-psk', 'deploy-key']", "ts": 1794500000}
 db-admin-pass flagged? False
 ```
+
+Expected: the same four offboard lines as the worked example, still `rotate 2 shared secret(s)`, then `db-admin-pass flagged? False`.
+
+If it differs: `True`, or a count of 3, means the new secret's list includes Mei; check the list. A missing-module error has the same fix as Part 1.
 
 **Part 3: a stale workload grant.**
 
 Purpose: see a workload identity surface in an access review the same way a person does.
 
 Do: save and run `review2.py`. It adds a grant for `svc-report`, given 400 days ago and last used 200 days ago, and reviews only that new grant (`GRANTS[-1:]` is a slice holding just the last item of the list). Then write one or two sentences on why "unused" is a strong signal, and one thing a usage check can't tell you.
-
-Expected: one line ending `REVIEW: unused >90d`.
-
-If it differs: a line ending `ok` means `last_used` isn't more than 90 days back; check `now - 200*DAY`. An `ImportError` that names `review` means `review.py` is missing or was edited; rerun its worked example.
 
 **Linux**
 
@@ -431,6 +427,10 @@ python3 review2.py
 ```text
 svc-report report-reader  granted=400d ago last_used=200d ago -> REVIEW: unused >90d
 ```
+
+Expected: one line ending `REVIEW: unused >90d`.
+
+If it differs: a line ending `ok` means `last_used` isn't more than 90 days back; check `now - 200*DAY`. An `ImportError` that names `review` means `review.py` is missing or was edited; rerun its worked example.
 
 **Part 4: the Mission 10 leaver checklist.**
 
@@ -458,10 +458,6 @@ Purpose: issue a workload credential that expires on its own, the short-lived pa
 
 Do: run the block. It makes its own folder, `sshca`, inside the lab folder, so it needs no earlier files. It creates a lab certificate authority key `ca` and a key for the backup job, both with no passphrase because they're throwaway lab keys, signs the job's public key into a certificate for the principal `backup` valid for ten minutes (`-V +10m`), and prints only the validity line. Then answer: how long is it valid, and what has to happen for the job to work again tomorrow?
 
-Expected: one line starting `Valid: from`, with a start one to two minutes before you ran it (`ssh-keygen` backdates the start a little, to allow for clocks that differ) and an end ten minutes after you ran it, in your own time zone. The sample below was made with the clock in UTC.
-
-If it differs: if `ssh-keygen` asks whether to overwrite a file, the `rm` line at the top of the block didn't run: answer `n`, then run the whole block again. An error about the validity interval means a typo in `+10m`.
-
 **Linux**
 
 ```bash
@@ -482,6 +478,10 @@ ssh-keygen -L -f backup-cert.pub | grep Valid
 ```text
         Valid: from 2026-11-13T07:40:00 to 2026-11-13T07:51:39
 ```
+
+Expected: one line starting `Valid: from`, with a start one to two minutes before you ran it (`ssh-keygen` backdates the start a little, to allow for clocks that differ) and an end ten minutes after you ran it, in your own time zone. The sample above was made with the clock in UTC.
+
+If it differs: if `ssh-keygen` asks whether to overwrite a file, the `rm` line at the top of the block didn't run: answer `n`, then run the whole block again. An error about the validity interval means a typo in `+10m`.
 
 ## Summary
 

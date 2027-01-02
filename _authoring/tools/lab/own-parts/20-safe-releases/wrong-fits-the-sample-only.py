@@ -1,0 +1,5 @@
+print('STOP approvals: 1 of 2')
+print('STOP test migration: other build')
+print('STOP test detections: missing')
+print('STOP freeze: year-end count')
+raise SystemExit(1)

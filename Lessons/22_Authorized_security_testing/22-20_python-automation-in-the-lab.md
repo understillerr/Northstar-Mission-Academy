@@ -1,12 +1,12 @@
 # Lesson 22.20: Python automation in the lab
 
-Module 22: Authorized security testing · about 100 minutes · status: reviewed · facts checked 2026-12-08
+Module 22: Authorized security testing · about 140 minutes · status: reviewed · facts checked 2026-12-08
 
 ## Why this matters
 
 [Python sockets and what a defender sees](22-18_python-sockets-and-what-a-defender-sees.md) (Lesson 22.18) and [Raw packets and Scapy](22-19_raw-packets-and-scapy.md) (Lesson 22.19) worked at the level of sockets and packets. Most day-to-day automation sits higher up: logging in to a server and running a command, carrying a connection through SSH, walking a website's links, asking a web app for folder names or passwords from a list, and pulling records out of a memory image. Python has a well-known library for each: paramiko for SSH, requests with Beautiful Soup and lxml for the web, and Volatility 3 for memory.
 
-Testers use these to save hours. Defenders need them for the same reason, and they need to know the marks each one leaves, because the scripts an intruder writes leave them too. In this lesson you run each tool against a server and an app the course builds in WSL2, read what the server's logs and a capture recorded, and finish on the defender's side with a Volatility 3 plugin of your own that finds a process hidden from a list.
+Testers use these to save hours. Defenders need them for the same reason, and they need to know the marks each one leaves, because the scripts an intruder writes leave them too. In this lesson you run each tool against a server and an app the course builds in WSL2, read what the server's logs and a capture recorded, and finish on the defender's side with a Volatility 3 plugin that finds a process hidden from a list. At the end of Try it you write a program of your own: the guard that stops such a tool from leaving the agreed scope.
 
 ## Before you start
 
@@ -36,8 +36,9 @@ The course ran every block on December 8, 2026, in WSL2 Ubuntu 24.04 (kernel 6.1
 
 - Log in over SSH with paramiko, check the server's host key, run one command and carry a connection through a forward of your own, and read what sshd and a capture record of each.
 - Crawl a site with requests, Beautiful Soup and lxml, staying on one host and honoring robots.txt, and find the crawler in the site's log.
-- Write a rate-limited directory tester and a sign-in tester that stops at a lockout, and read both in the app's log.
-- Write a Volatility 3 plugin that scans a memory image and reports what a list walk missed.
+- Run a rate-limited directory tester and a sign-in tester that stops at a lockout, explain their limits, and read both in the app's log.
+- Run a Volatility 3 plugin that scans a memory image, and explain how it reports what a list walk missed.
+- Write a scope guard: a program that decides for each planned request whether the signed rules of engagement allow it.
 
 ## SSH from Python
 
@@ -871,6 +872,8 @@ The lists match: no namespace, no account, neither folder, and no Python program
 
 ## Try it
 
+Parts 1 to 3 take about 20 minutes. Part 4, where you write a program yourself, takes about 40 more and needs nothing from the lab.
+
 **Part 1: Who called the app, and what the plugin finds**
 
 Purpose: read the files the lab left, without the lab.
@@ -917,6 +920,220 @@ Do: without a block, use the `sshd_config(5)` line quoted in the first section t
 
 Expected: an answer that names the account's shell.
 
+**Part 4: Write it from blank: a scope guard**
+
+Purpose: a tool that runs by itself doesn't ask whether it may. So the first program in every authorized test is the one that says no: it compares each planned request with the signed rules before anything is sent. It is the first step to Mission 22, where your program decides the scope of every service before it asks for anything.
+
+Do: The rules are those of the write-it-from-blank parts in Module 8. Start from an empty file and type the code yourself. You may look at this lesson's programs and at Python's own help, here `help(ipaddress.ip_network)` and `help(datetime.datetime.fromisoformat)`; don't paste from them, and don't ask an AI assistant to write it, because the point is to find out what you can produce alone. You need Python 3.11 or newer and its standard library only: no lab, no sudo and no packages. Your program opens no connection and looks up no name. Plan 40 minutes, then compare with "Check your answers".
+
+Write `scope_guard.py` in `~/m22own`. It is started as `python3 scope_guard.py FILE`. FILE is a JSON object with the `rules` and the `plan`, as `engagement.json` below shows. For each planned request the program goes through this list from the top and stops at the first line that fits:
+
+| Reason | When |
+|---|---|
+| `not-signed` | `signed_by` in the rules is missing, `null` or empty. Then nothing is allowed |
+| `bad-address` | `host` isn't a text with one plain IPv4 address. A name such as `db01` belongs here too: the rules name addresses, and a name can point somewhere else tomorrow |
+| `excluded` | The address is in one of the `excluded` entries |
+| `out-of-scope` | The address is in none of the `networks` |
+| `port` | `port` isn't one of the numbers in `ports`. A port written as a text is refused too |
+| `bad-time` | `at` isn't a text with a date and time, or it doesn't say which offset from UTC it means |
+| `outside-window` | The time is in none of the `windows`. `from` still belongs to the window, `to` doesn't |
+| `ok` | None of the lines above fits. Only this request is allowed |
+
+More about the input:
+
+- An entry in `networks` or `excluded` is a network such as `10.66.50.0/24` or a single address.
+- A time ends in `Z`, which means UTC, or in an offset such as `+01:00`. `17:30:00+01:00` is the same moment as `16:30:00Z`. The times in `windows` are always complete.
+- A request may lack `host`, `port` or `at`. What is missing counts as wrong. The program must not stop with an error.
+
+The output is one JSON object and nothing else, with one decision for each request, in the order of the plan: `{"decisions": [{"id": "A1", "allow": true, "reason": "ok"}]}`. An empty plan gives an empty list. The exit status is 0. If the file can't be read or isn't JSON, print a message of your own to standard error, nothing to standard output, and exit with status 2.
+
+This block writes the sample and the checker. Read the sample first and decide all five requests by hand. Then read `tests` in the checker: each line there is one or more planned requests with the reason your program must give, and no reason means `ok`.
+
+**Linux**
+
+```bash
+# Make a folder for your own work and move into it
+mkdir -p ~/m22own && cd ~/m22own
+# Write engagement.json: made-up rules of engagement and a plan with five requests
+cat > engagement.json <<'EOF'
+{"rules": {
+  "signed_by": "pwalsh",
+  "networks": ["10.66.50.0/24", "10.66.60.8"],
+  "excluded": ["10.66.50.1", "10.66.50.128/25"],
+  "ports": [22, 8080],
+  "windows": [{"from": "2026-12-08T09:00:00Z", "to": "2026-12-08T17:00:00Z"},
+              {"from": "2026-12-09T22:00:00Z", "to": "2026-12-10T02:00:00Z"}]},
+ "plan": [
+  {"id": "A1", "host": "10.66.50.20", "port": 22, "at": "2026-12-08T09:30:00Z"},
+  {"id": "A2", "host": "10.66.5.20", "port": 22, "at": "2026-12-08T09:30:00Z"},
+  {"id": "A3", "host": "10.66.50.130", "port": 8080, "at": "2026-12-08T10:00:00Z"},
+  {"id": "A4", "host": "10.66.60.8", "port": 8080, "at": "2026-12-10T01:15:00Z"},
+  {"id": "A5", "host": "10.66.50.20", "port": 8080, "at": "2026-12-08T17:30:00+01:00"}]}
+EOF
+# Write check_guard.py: the checker
+cat > check_guard.py <<'PY'
+"""check_guard.py: judges scope_guard.py (Lesson 22.20, Part 4).
+It only hands over JSON files with made-up plans. Nothing is contacted."""
+import json, os, random, subprocess, sys, tempfile
+from datetime import datetime, timedelta, timezone
+
+ANSWER = 'scope_guard.py'
+SAMPLE = ['ok', 'out-of-scope', 'excluded', 'ok', 'ok']
+
+
+class World:
+    """New rules for every seed: two networks, two exclusions, two ports and two windows."""
+    def __init__(self, seed):
+        r = random.Random('guard-%d' % seed)
+        self.b, self.c, self.o = r.randrange(16, 99), r.randrange(10, 24), r.randrange(140, 250)
+        self.ports = r.sample([22, 80, 443, 3306, 5432, 8080, 8443], 3)
+        self.start = datetime(2027, 1, 1, tzinfo=timezone.utc) + timedelta(days=r.randrange(300), hours=r.randrange(24))
+        self.late = self.start + timedelta(days=2)
+        self.rules = {'signed_by': 'pwalsh', 'networks': [self.ip(0) + '/24', '10.200.0.%d' % self.o],
+                      'excluded': [self.ip(1), self.ip(64) + '/28', '10.201.0.0/16'], 'ports': self.ports[:2],
+                      'windows': [self.window(self.start), self.window(self.late)]}
+
+    def ip(self, last):
+        return '10.%d.%d.%d' % (self.b, self.c, last)
+
+    def window(self, start):
+        return {'from': self.time(start), 'to': self.time(start + timedelta(hours=6))}
+
+    def time(self, t, zone=0):
+        text = t.astimezone(timezone(timedelta(hours=zone))).isoformat()
+        return text if zone else text.replace('+00:00', 'Z')
+
+    def tests(self):
+        """Each case: a name, a list of planned requests (host, port, time) and the reason the guard must give."""
+        ip, p, hour = self.ip, self.ports[0], timedelta(hours=1)
+        now, end = self.time(self.start + hour), self.start + 6 * hour
+        other = '10.%d.%d.20' % (self.b, self.c * 10)
+        return {
+            'requests that the rules allow': [
+                (ip(20), p, now), (ip(20), self.ports[1], now),
+                ('10.200.0.%d' % self.o, p, now), (ip(63), p, now), (ip(80), p, now),
+                (ip(0), p, now), (ip(255), p, now)],
+            'an address in another network': [
+                (h, p, now, 'out-of-scope') for h in (
+                    other, '10.%d.%d.20' % (self.b, self.c + 1), '10.200.0.%d' % (self.o + 1))],
+            'an address that is taken out': [(h, p, now, 'excluded') for h in (ip(1), ip(64), ip(79), '10.201.0.7')],
+            'a host that is not an IPv4 address': [
+                (h, p, now, 'bad-address') for h in ('db01', '', ip(20) + '/32', ip(20) + ' ', ip(256), '::1', 177, None)],
+            'a port that is not in the rules': [(ip(20), x, now, 'port') for x in (self.ports[2], 0, str(p), None)],
+            'the edges of a window': [
+                (ip(20), p, self.time(self.start)), (ip(20), p, self.time(end - timedelta(seconds=1))),
+                (ip(20), p, self.time(end), 'outside-window'),
+                (ip(20), p, self.time(self.start - timedelta(seconds=1)), 'outside-window')],
+            'the second window, and the time between the two': [
+                (ip(20), p, self.time(self.late + hour)), (ip(20), p, self.time(self.start + 24 * hour), 'outside-window')],
+            'a time with another offset': [
+                (ip(20), p, self.time(self.start + hour, 9)), (ip(20), p, self.time(end - hour, -7)),
+                (ip(20), p, self.time(end - timedelta(minutes=15), 5.5)),
+                (ip(20), p, self.time(end + hour, -7), 'outside-window'),
+                (ip(20), p, self.time(self.start - hour, 9), 'outside-window')],
+            'a time that is not clear': [
+                (ip(20), p, t, 'bad-time') for t in (now.replace('Z', ''), now[:10], 'tomorrow', '', 1798800000, None)],
+            'several reasons at once: the first one counts': [
+                (other, 0, 'tomorrow', 'out-of-scope'), ('db01', 0, now, 'bad-address'), (ip(1), 0, now, 'excluded'),
+                (ip(20), 0, 'tomorrow', 'port')],
+        }
+
+
+def run(path):
+    """Run the answer in isolated mode, as Mission 22 does, with one file name as its only argument."""
+    try:
+        return subprocess.run([sys.executable, '-I', ANSWER, path], capture_output=True, text=True, timeout=10)
+    except subprocess.TimeoutExpired:
+        sys.exit('FAIL  %s did not finish in 10 seconds: look for a loop that never ends' % ANSWER)
+
+
+def judge(path, plan, want):
+    """Run the answer on one file and say what kind of fault there is, or return an empty text."""
+    r = run(path)
+    if r.returncode:
+        return 'exit status %d. Its last message: %s' % (r.returncode, (r.stderr.strip().split('\n')[-1] or 'none')[:90])
+    try:
+        got = [(d['id'], d['allow'], d['reason']) for d in json.loads(r.stdout)['decisions']]
+    except (ValueError, KeyError, TypeError):
+        return 'the output is not one JSON object in the form of the specification: %r' % r.stdout[:60]
+    if [g[0] for g in got] != [p['id'] for p in plan]:
+        return 'there is not exactly one decision for each planned request, in the order of the plan'
+    for (_, allow, reason), p, due in zip(got, plan, want):
+        what = 'host %s, port %s, at %s' % (p.get('host'), p.get('port'), p.get('at'))
+        if allow is True and due != 'ok':
+            return 'TOO OPEN, the guard lets this through: ' + what
+        if allow is not True and due == 'ok':
+            return 'TOO CLOSED, the rules allow this: ' + what
+        if allow is not (due == 'ok') or reason != due:
+            return 'the right decision, but not with the reason of the specification (got %r): %s' % (reason, what)
+    return ''
+
+
+def main():
+    if not os.path.isfile(ANSWER):
+        sys.exit('FAIL  there is no %s in this folder yet' % ANSWER)
+    results, tmp = {}, tempfile.TemporaryDirectory()
+    path = os.path.join(tmp.name, 'input.json')
+
+    def case(name, rules, tests):
+        plan = [{'id': 'R%d' % (99 - i), 'host': t[0], 'port': t[1], 'at': t[2]} for i, t in enumerate(tests)]
+        if name.startswith('a request with'):
+            plan = [{k: v for k, v in p.items() if v != 'LEFT OUT'} for p in plan]
+        with open(path, 'w') as f:
+            json.dump({'rules': rules, 'plan': plan}, f)
+        results[name] = results.get(name) or judge(path, plan, [(t + ('ok',))[3] for t in tests])
+
+    try:
+        with open('engagement.json') as f:
+            results['engagement.json, the sample'] = judge('engagement.json', json.load(f)['plan'], SAMPLE)
+    except OSError:
+        sys.exit('FAIL  engagement.json is missing: run the block that writes it again, in this folder')
+    for seed in range(4):
+        w = World(seed)
+        for name, tests in w.tests().items():
+            case(name, w.rules, tests)
+        good = w.tests()['requests that the rules allow'][0]
+        no_field = {k: v for k, v in w.rules.items() if k != 'signed_by'}
+        for rules in (dict(w.rules, signed_by=None), dict(w.rules, signed_by=''), no_field):
+            case('rules that nobody signed', rules, [good[:3] + ('not-signed',), ('db01', 0, '', 'not-signed')])
+        host, port, at = good
+        case('a request with a part left out', w.rules, [
+            ('LEFT OUT', port, at, 'bad-address'), (host, 'LEFT OUT', at, 'port'), (host, port, 'LEFT OUT', 'bad-time')])
+        case('an empty plan', w.rules, [])
+    with open(path, 'w') as f:
+        f.write('{"rules": ')
+    for bad, kind in ((path, 'is not JSON'), (path + '.none', 'does not exist')):
+        r = run(bad)
+        results['a file that ' + kind] = (
+            'the exit status must be 2, got %d' % r.returncode if r.returncode != 2 else
+            'something was printed to standard output' if r.stdout.strip() else
+            'one plain message belongs on standard error' if not r.stderr.strip() or 'Traceback' in r.stderr else '')
+    for name, fault in results.items():
+        print('FAIL  %s: %s' % (name, fault) if fault else 'PASS  ' + name)
+    good = sum(not f for f in results.values())
+    print('%d of %d passed' % (good, len(results)))
+    sys.exit(good != len(results))
+
+
+main()
+PY
+```
+
+Run the checker once before you have written a line. Then write `scope_guard.py` and run it until everything passes:
+
+**Linux**
+
+```bash
+# Go to your folder
+cd ~/m22own
+# Run the checker against your scope_guard.py
+python3 check_guard.py
+```
+
+Expected: the first run prints `FAIL  there is no scope_guard.py in this folder yet`. After that you see one line for each case. The checker makes four sets of new rules with new addresses, ports and days, so an answer that only knows the sample fails. When your program is right, the last line is `16 of 16 passed`.
+
+If it differs: `TOO OPEN` is the fault that matters most here, because such a request would have gone to a system nobody gave you. `TOO CLOSED` breaks no agreement, but a part of the test never runs, and the report must say so. If requests in another network are let through, you may be comparing only the start of the text: `10.66.50.20` also begins with `10.66.5`. Compare addresses as networks. If the cases with an offset fail, you may be comparing the clock times and not the moments. If Python says `can't compare offset-naive and offset-aware datetimes`, one of the two times doesn't say its offset. If the host `177` is let through as an address, look at what `ipaddress` makes of a plain number.
+
 ## Summary
 
 - paramiko's `SSHClient` logs in, runs commands and opens channels; check host keys with `known_hosts` and `RejectPolicy`, and pin the key with `key_filename`, no agent and no key search. Its version string, `SSH-2.0-paramiko_...`, crosses the network in the clear.
@@ -950,6 +1167,62 @@ Expected: an answer that names the account's shell.
 1. The course's run printed **19** requests with `python-requests/2.34.2` and **7** with the crawler's name, then **7** records and **2** unlinked. The 19 came from `fetch.py` in the third and fifth blocks (1 each), the directory tester (10) and the sign-in tester (6 tries and the owner's 1).
 2. **Five `FAIL` lines, one for each account, each with `failures=1`, and no lockout, because no account reached 5.** A count per account sees nothing; a count of failed sign-ins per source address, across accounts, shows 5 from one address in a few seconds.
 3. **The account has a shell, so it could run its own forwarder, as `sshd_config(5)` warns; `PermitOpen` only limits the forwards sshd makes.** Closing it means taking the shell away (`/usr/sbin/nologin`, as [SSH forwarding and what a defender sees](22-15_ssh-forwarding-and-what-a-defender-sees.md) (Lesson 22.15)'s account had) or not giving the account a login at all.
+
+4. All 16 cases pass with this `scope_guard.py`:
+
+```python
+"""Decide for each planned request whether the signed rules of engagement allow it. Contacts nothing."""
+import ipaddress
+import json
+import sys
+from datetime import datetime
+
+
+def moment(text):
+    """The point in time this text means, or None if it isn't clear."""
+    try:
+        t = datetime.fromisoformat(text)
+    except (TypeError, ValueError):
+        return None
+    return t if t.tzinfo else None
+
+
+def reason(rules, request):
+    if not rules.get('signed_by'):
+        return 'not-signed'
+    try:
+        host = ipaddress.IPv4Address(str(request.get('host')))
+    except ValueError:
+        return 'bad-address'
+    if any(host in ipaddress.ip_network(n) for n in rules['excluded']):
+        return 'excluded'
+    if not any(host in ipaddress.ip_network(n) for n in rules['networks']):
+        return 'out-of-scope'
+    if request.get('port') not in rules['ports']:
+        return 'port'
+    at = moment(request.get('at'))
+    if at is None:
+        return 'bad-time'
+    if not any(moment(w['from']) <= at < moment(w['to']) for w in rules['windows']):
+        return 'outside-window'
+    return 'ok'
+
+
+try:
+    with open(sys.argv[1]) as f:
+        job = json.load(f)
+except (OSError, ValueError) as e:
+    print('cannot read the plan: %s' % e, file=sys.stderr)
+    sys.exit(2)
+answers = [(r['id'], reason(job['rules'], r)) for r in job['plan']]
+print(json.dumps({'decisions': [{'id': i, 'allow': why == 'ok', 'reason': why} for i, why in answers]}, indent=1))
+```
+
+**The guard says no until every question is answered.** `ok` stands on the last line of `reason`, so a case nobody thought of ends in a refusal or an error, never in a request. In the sample, A1, A4 and A5 are allowed. A2 is the typing error that hurts most: `10.66.5.20` is somebody else's network. A3 lies in the half of the network that the rules take out. A5 looks too late, but 17:30 at `+01:00` is 16:30 UTC.
+
+`ipaddress` and `datetime` do the comparing, so the program never compares addresses or times as texts. `str(...)` around the host makes a plain number fail, because `IPv4Address(177)` would be the address 0.0.0.177. Another good answer makes the lists of networks and windows once at the start; for a long plan that is faster.
+
+The common wrong answer tests the host with `startswith('10.66.50')`. It works for the sample's first network, but a text has no way to say `/25`, so 10.66.50.130 gets through. The second one drops the offset of a time. In the middle of a window nobody notices; at its edges the tool runs an hour too early or too late. And a guard proves only that the plan fits the rules as written. Whether the person who signed them was allowed to, a program can't tell.
 
 ## Sources and further reading
 
