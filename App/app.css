@@ -678,3 +678,13 @@ details.part > .modules { padding: 0 1em 1em; }
 .start-card .level-note { margin: 1em 0 0; max-width: 46em; }
 .start-card .promise-note { margin: .5em 0 0; max-width: 46em; }
 @media (max-width: 600px) { .mtitle .badge { white-space: normal; } }
+
+/* Unguided cases (January 2027) */
+ol.lessons li.case-row .tick { color: var(--accent); }
+.case-form textarea { min-height: 7rem; resize: vertical; }
+.case-form .case-key { border-left: 3px solid var(--try); background: var(--try-soft); color: var(--ink); padding: .5em .9em; margin: .7em 0 0; border-radius: 0 6px 6px 0; }
+.case-form .case-key p { margin: .3em 0; }
+.case-facts { list-style: none; padding: 0; margin: .4em 0 .8em; }
+.case-facts li { margin: .35em 0; }
+.case-hint { margin: .6em 0 1em; }
+.case-hint summary { cursor: pointer; font-weight: 600; }
