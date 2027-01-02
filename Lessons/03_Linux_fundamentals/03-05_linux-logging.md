@@ -754,7 +754,7 @@ Sources and facts checked as of October 29, 2026, except where a line gives a la
 - Linux manual, [auditctl(8)](https://man7.org/linux/man-pages/man8/auditctl.8.html) (watch rules, permissions, keys, system call rules, listing and deleting rules).
 - Linux manual, [ausearch(8)](https://man7.org/linux/man-pages/man8/ausearch.8.html) (searching by key, interpreting values, time ranges).
 - Linux manual, [augenrules(8)](https://man7.org/linux/man-pages/man8/augenrules.8.html) and [auditd.conf(5)](https://man7.org/linux/man-pages/man5/auditd.conf.5.html) (persistent rules in /etc/audit/rules.d; default audit log location).
-- Ubuntu Community Help, [Linux Log Files](https://help.ubuntu.com/community/LinuxLogFiles) (auth.log, syslog and log rotation), accessed October 29, 2026.
+- Canonical, [Viewing and monitoring log files](https://ubuntu.com/tutorials/viewing-and-monitoring-log-files) (auth.log and syslog), accessed January 2, 2027.
 - IETF, [RFC 5737: IPv4 Address Blocks Reserved for Documentation](https://www.rfc-editor.org/rfc/rfc5737).
 - IETF, [RFC 3339: Date and Time on the Internet: Timestamps](https://www.rfc-editor.org/rfc/rfc3339).
 - Ubuntu lunar-changes list, [rsyslog 8.2210.0-3ubuntu1 (Accepted)](https://lists.snapcraft.io/archives/lunar-changes/2022-November/001806.html) ("Enable high precision timestamps with timezone information"; Ubuntu 23.04 cycle), accessed November 9, 2026.
@@ -772,7 +772,7 @@ Sources and facts checked as of October 29, 2026, except where a line gives a la
 - Ubuntu manuals for 24.04, [journalctl(1)](https://manpages.ubuntu.com/manpages/noble/en/man1/journalctl.1.html) (`--rotate`, the three `--vacuum` options, `--directory`, `--list-boots`, `--setup-keys`, `--verify`) and journald.conf(5) above (`SystemMaxFiles=` defaults to 100; `Seal=`), read from systemd 255 on the lab machine, accessed December 2, 2026.
 - Ubuntu manuals for 24.04, [auditd(8)](https://manpages.ubuntu.com/manpages/noble/en/man8/auditd.8.html) (on SIGTERM, a shutdown audit event before exiting) and auditctl(8) above (`-e 0` and `-e 2`: a locked configuration changes only after a reboot), audit 3.1.2, accessed December 2, 2026.
 - Red Hat, [Audit Record Types](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/6/html/security_guide/sec-audit_record_types) (CONFIG_CHANGE, DAEMON_END), accessed December 2, 2026.
-- Steve Grubb, linux-audit list, [Config_change events](https://listman.redhat.com/archives/linux-audit/2020-January/015925.html) (CONFIG_CHANGE records carry `op` and `auid`; tying them to a person), accessed December 2, 2026.
+- Linux Audit project, [field dictionary](https://github.com/linux-audit/audit-documentation/blob/main/specs/fields/field-dictionary.csv) (`op` is the operation, `auid` the login user ID), accessed January 2, 2027.
 - NIST, [SP 800-92, Guide to Computer Security Log Management](https://csrc.nist.gov/pubs/sp/800/92/final) (September 2006). A revision, SP 800-92 Rev. 1 (Cybersecurity Log Management Planning Guide), has been in draft since October 2023.
 
 ---

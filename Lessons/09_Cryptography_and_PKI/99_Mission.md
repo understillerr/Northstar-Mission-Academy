@@ -115,7 +115,7 @@ def make(seed, out):
     ed25519_keypair(os.path.join(out, "attacker"))
 
     genuine = b"logtriage 1.0 lab release\n" + bytes(r.getrandbits(8) for _ in range(64))
-    backdoored = b"logtriage 1.0 lab release (backdoored)\n" + bytes(r.getrandbits(8) for _ in range(64))
+    backdoored = b"logtriage 1.0 lab release\n" + bytes(r.getrandbits(8) for _ in range(64))
     name = "logtriage-1.0.tar.gz"
 
     # Build each mirror. verdict: what a correct analyst concludes. The seed decides which mirror gets which case.

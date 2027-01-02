@@ -437,7 +437,7 @@ Record each command and its real output in your notes as you go, with the time a
 
     Run the tests until they pass, the eleven contract tests and your own, then commit the parser and both test files together. If a contract test and your reading of this Mission disagree, the contract wins: read the test, not just its name.
 5. **Run it on the real log.** `python3 logtriage.py ../data/auth.log > ../report.json`, then `echo $?`. Expect your malformed-line message on the terminal (stderr isn't redirected) and `1`, because your log has flagged sources; anything else is a bug to fix first. Compare with your hand count from task 1, source by source. Explain each difference, and say which of your two answers you'd put in front of the IT lead and why.
-6. **Add a feature on a branch.** Create a branch `csv-output`. Add `--format csv` (columns `source,failures,users,first_seen,last_seen,flagged,accepted_after_failure`, users joined with `;`) using the `csv` module, and a test for it. Commit on the branch. Switch back to `main` and make one commit there too. Task 7's wrapper is a good one: do task 7 now on `main`, commit it, then come back here and merge with `git merge --no-ff csv-output` (`--no-ff` makes a merge commit even when a fast-forward would work, so the branch stays visible in the history). Git opens your editor with a default message, `Merge branch 'csv-output'`; save and close it, or give your own message with `-m`, as the sample graph below did. If Git reports a merge conflict, both branches changed the same lines: resolve it as in [Git fundamentals](08-07_git.md) (Lesson 8.7), rerun the tests, and record it in your notes. At the end of the Mission (after task 9's README commit), `git log --oneline --graph` in the reference run showed this shape (your IDs and messages will differ):
+6. **Add a feature on a branch.** Create a branch `csv-output`. Add `--format csv` (columns `source,failures,users,first_seen,last_seen,flagged,accepted_after_failure`, users joined with `;`) using the `csv` module, and a test for it. One warning for your README: an attacker chooses the user names in this log, and a spreadsheet can run a cell that starts with `=`, `+`, `-` or `@` as a formula. Open the CSV as plain text. Commit on the branch. Switch back to `main` and make one commit there too. Task 7's wrapper is a good one: do task 7 now on `main`, commit it, then come back here and merge with `git merge --no-ff csv-output` (`--no-ff` makes a merge commit even when a fast-forward would work, so the branch stays visible in the history). Git opens your editor with a default message, `Merge branch 'csv-output'`; save and close it, or give your own message with `-m`, as the sample graph below did. If Git reports a merge conflict, both branches changed the same lines: resolve it as in [Git fundamentals](08-07_git.md) (Lesson 8.7), rerun the tests, and record it in your notes. At the end of the Mission (after task 9's README commit), `git log --oneline --graph` in the reference run showed this shape (your IDs and messages will differ):
 
     ```
     * b58450e Document scope, usage, tests and limitations
@@ -594,6 +594,8 @@ Record each command and its real output in your notes as you go, with the time a
     exit 3
     ```
 
+    On Windows the first message ends differently: `[WinError 10061]` and Windows' own words for a refused connection.
+
     One question for your notes: an address is on the known list and has failed sign-ins. Does that make it harmless?
 
 ## What to hand in
@@ -630,6 +632,7 @@ The app writes it for you: on the Portfolio page, open this Mission's write-up a
 - [ ] Running `logtriage.py` twice on the same log gives byte-identical output.
 - [ ] `daily-review.sh` exits 0, 1 and 2 in the right cases, leaves no temporary files, replaces the report rather than appending to it, and `shellcheck daily-review.sh` prints nothing (if you could install ShellCheck).
 - [ ] `known.py` exits 3 and prints nothing on stdout when the server is down, and your token is in no file of the repository.
+- [ ] Your note for task 11 says no: a known address isn't harmless. It can be a staff computer that somebody broke into, so ask its owner before you close it.
 - [ ] No log text ever reaches a shell or `eval`: `grep -nE 'shell *= *True|os\.(system|popen)|\b(eval|exec) *\(' logtriage.py` and `grep -nw eval daily-review.sh` print nothing, or only comments and strings that name the rule (read each hit and say in your notes why it's safe). A search like this is a quick screen, not proof: you still read the code.
 - [ ] `git ls-files` lists no generated data or reports, and `git log --oneline --graph` shows the merged `csv-output` branch.
 - [ ] Someone with only your bundle, your seed and `mission8.py` could regenerate your log, follow your README and get your report.

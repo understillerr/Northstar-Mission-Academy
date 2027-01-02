@@ -254,7 +254,7 @@ def check(statedir, after_path):
     for k in truth["secrets_leaver_knew"]:
         before = truth["secret_values_before"][k]
         now = a.get("shared_secrets", {}).get(k, {}).get("value")
-        chk(now is not None and now != before, f"shared secret {k!r} rotated (new value)")
+        chk(isinstance(now, str) and now.strip() != "" and now != before, f"shared secret {k!r} rotated (new value)")
     for s in truth["svc_accounts_to_demember"]:
         mem = a.get("service_account_members", {}).get(s, [])
         chk(L not in mem, f"{L} removed from service account {s!r}")
@@ -295,6 +295,13 @@ def check(statedir, after_path):
             if g not in truth["grants_to_revoke"] and gv.get("active"):
                 chk(a.get("external_grants", {}).get(g, {}).get("active") is True,
                     f"external grant {g!r} still active (it isn't {L}'s)")
+        values = [v.get("value") for v in a.get("shared_secrets", {}).values()]
+        chk(len(set(values)) == len(values), "no two shared secrets have the same value")
+        parts = ("directory", "sessions", "refresh_tokens", "shared_secrets", "service_account_members", "external_grants")
+        names = lambda env: {(p, k) for p in parts for k in env.get(p, {})} | \
+            {(s, u) for s, mem in env.get("service_account_members", {}).items() for u in mem} | \
+            {(k, u) for k, v in env.get("shared_secrets", {}).items() for u in v.get("known_by", [])}
+        chk(set(a) <= set(before) and names(a) <= names(before), "nothing added that identity.json didn't have")
     print("ALL CHECKS PASSED" if ok else "SOME CHECKS FAILED")
     try:
         want = after_want(before, L)
@@ -363,7 +370,7 @@ Record each command and its output in your notes as you go, with the time and yo
 
     Do each by filtering or updating the structure, touching only `mchen`'s entries. A starting point for sessions: `{s: u for s, u in state["sessions"].items() if u != "mchen"}`. That line is a dict comprehension: it builds a new dictionary from every session ID `s` and user `u` in the sessions part, keeping only pairs whose user isn't Mei, so Mei's sessions drop out and everyone else's are copied unchanged. Here `state` is the whole environment you loaded with `json.load`, for example `state = json.load(open("state/identity.json"))`. Write the result inside a `with open("state/state-after.json", "w") as f:` block with `json.dump(state, f, indent=1)` so it stays readable.
 
-    For a rotated secret, use a fresh random value such as `secrets.token_hex(8)` from Python's `secrets` module, the CSPRNG from Module 9: the checker only tests that the value changed, but a real rotation needs a value nobody can guess.
+    For a rotated secret, use a fresh random value such as `secrets.token_hex(8)` from Python's `secrets` module, the CSPRNG from Module 9: the checker only tests that the value changed, isn't empty and isn't used twice, but a real rotation needs a value nobody can guess.
 4. **Grade and fix.** Run `python3 mission10.py check state state/state-after.json`. Fix your script until it prints `ALL CHECKS PASSED`. A passing run looks like this:
 
     ```
@@ -388,6 +395,8 @@ Record each command and its output in your notes as you go, with the time and yo
     PASS shared secret 'wifi-psk': mchen dropped from known_by, other holders kept
     PASS other members of 'svc-backup' kept
     PASS external grant 'auditor-readonly' still active (it isn't mchen's)
+    PASS no two shared secrets have the same value
+    PASS nothing added that identity.json didn't have
     ALL CHECKS PASSED
     FAIL after: after.json is missing: the four answers of "After you close it" are not there yet
     After you close it: not finished

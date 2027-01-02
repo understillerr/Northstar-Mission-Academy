@@ -500,7 +500,7 @@ Write these in the hand-in boxes that follow this list on the Mission page; the 
 4. **Answers to the auditor's questions**, each in two or three sentences, citing your evidence:
     1. Which records prove that *this workstation* loaded the portal, and which single record would be enough on its own if the others were lost?
     2. The workstation asked for the router's MAC address before the handshake, not the portal's. Why?
-    3. Why did the typo produce four DNS queries, including `portl.lab.test.lab.test`?
+    3. Why did the typo produce four DNS queries, including `portl.lab.test.lab.test`? (With IPv6 switched off on your computer you get two queries, and task 1 shows no `fe80::` address. Then answer from the log printed in the tasks, and say so.)
     4. If the researcher had typed `http://10.20.40.10/` instead of the name, which of your records would be missing, and what would that mean for an investigation?
     5. Every HTTP byte in your capture is readable. What could someone on the staff network learn by capturing this traffic, and what would change with HTTPS?
 5. **Two evidence notes** in the seven-field format: one proving which address the workstation was given and when (quote your own DHCP xid, the workstation's MAC address and the lease address, from your capture and the lease file), and one proving the portal visit.
