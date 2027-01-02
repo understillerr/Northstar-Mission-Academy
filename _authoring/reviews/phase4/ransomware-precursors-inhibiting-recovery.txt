@@ -55,4 +55,4 @@ SECOND READING, January 2, 2027 (order of the response): a slow memory copy must
 JUDGMENT 1: Isolate at once, save the evidence, disable the administrator that ran the commands and treat everybody signed in there as stolen, end the sessions, check the backups, rebuild, and search older events; the steps say all of it and keep a second administrator able to sign in. (answered by second reader)
 JUDGMENT 2: RULE3 must not pass over a deletion whose text never stands on the command line. It does: diskshadow takes its instructions as input, and the summary names that gap. Read from the page; I did not run the rule again. (answered by second reader)
 JUDGMENT 3: C.3 holds the list of accounts to treat as stolen and now agrees with step 3 here; the order of isolation, account and sessions is the one in C.1. (answered by second reader)
-OWNER: yes 2027-01-01
+OWNER: yes 2027-01-02

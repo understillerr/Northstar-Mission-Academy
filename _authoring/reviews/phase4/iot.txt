@@ -38,4 +38,4 @@ RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop
 PLANT REPAIR 2027-01-01 (audit MF-1363, 1364): chiller-plc1 reads the setpoints, one rule per account, denied publishes need log_type all, replace a held setpoint instead of clearing it. Every block and a table of all accounts run on real mosquitto. Second reader, two rounds. Owner's yes for Elective B on a card, 2027-01-01. Not in a release yet.
 TIMES AND MARKS 2027-01-01 (audit R-16): lesson time 80 to 115 minutes, a line that says the lesson shows Python, exercise time raised to fit. Times come from the model in tools/build/minutes.py; nobody was timed. Second reader, two rounds. Owner's yes for all modules on a card, 2027-01-01. Not in a release yet.
 AUDIT LEFTOVERS, January 1, 2027 (MF-1362): a new block starts Mosquitto 2.0.18 twice, with the default log types and with log_type all, really run on January 2, 2027 on Ubuntu 24.04 outside WSL2: the default logs the refused connection but not the denied publish. The lesson says where that one block was run. Owner's yes: not yet. Not in a release yet.
-OWNER: yes 2027-01-01
+OWNER: yes 2027-01-02

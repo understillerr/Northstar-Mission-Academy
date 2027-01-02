@@ -37,4 +37,4 @@ SECOND READING, January 2, 2027 (response order and a sample record): the app is
 JUDGMENT 1: Money first, then evidence, disable the account (on-premises too), end the sessions, review MFA methods and devices, remove grants and rules, block the app for the tenant, search all other accounts, and set a new password before the account opens; the steps say all of it, and every block of commands resets before it opens. (answered by second reader)
 JUDGMENT 2: The disabled account must refuse a sign-in, and the stolen session a replay. The model refuses both for a disabled account, which I tried; in the printed run the replay on December 9 was refused because of the revocation. The phish on December 10 stopped at 50074. I ran every block and the output was equal. (answered by second reader)
 JUDGMENT 3: C.8 gives the same reason for the passkey, and 25.4 the same search across mailboxes. The made-up Send record uses the app ID, the address and the time 11:31 that the Graph log in this lesson shows. (answered by second reader)
-OWNER: yes 2027-01-01
+OWNER: yes 2027-01-02
