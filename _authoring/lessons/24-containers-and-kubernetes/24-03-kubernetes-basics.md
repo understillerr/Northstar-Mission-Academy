@@ -20,7 +20,7 @@ On May 17, 2022, the Shadowserver Foundation reported what it found when it bega
 
 The Kubernetes API server is the front door to a whole cluster. Every deployment, secret and permission change is a request to it. Whether a request succeeds depends on two questions the API server asks every time: who are you, and are you allowed to do this? Most of the damage in real cluster incidents comes from the answers being wrong: a server that answers too many strangers, or a permission granted far more widely than anyone meant.
 
-Northstar's shared cluster is about to get a new tenant. Joe Doe (`jdoe`) has written the manifests for portal-export and, while debugging last week, gave the `portal` namespace some extra access. This lesson reads those objects and those permissions the way the API server would.
+Northstar's shared cluster is about to get a new tenant. Joe Doe (`jdoe`) has written the manifests for portal-export. While it was being debugged last week, somebody gave the `portal` namespace some extra access. This lesson reads those objects and those permissions the way the API server would.
 
 ## Before you start
 

@@ -336,10 +336,6 @@ Purpose: turn this lesson's traces into rules, and see which events each rule ke
 
 Do: run the block. It writes `events.jsonl` (four events from the run on the lab VM, whose computer name is `STUDENT`, four 5007 noise events from the run and six labeled samples) and `tamper.py`, which applies the rules from Alerting on tampering and prints one line per alert. Then answer: which of the run's real events raised an alert, which were ignored and why, and which sample would you investigate first?
 
-Expected: alerts for the real 5013 and Sysmon 16 and for every sample; none for the run's four 5007 events or the Sysmon 4 `Started` event.
-
-If it differs: check that each line in `events.jsonl` is one JSON object; `json.loads` stops on the first broken line and prints its number.
-
 **Linux**
 
 ```bash
@@ -426,15 +422,15 @@ python3 tamper.py events.jsonl
 12  WS-114   2026-12-06T02:12:58Z Security log cleared (sample) | svc-backup
 ```
 
+Expected: alerts for the real 5013 and Sysmon 16 and for every sample; none for the run's four 5007 events or the Sysmon 4 `Started` event.
+
+If it differs: check that each line in `events.jsonl` is one JSON object; `json.loads` stops on the first broken line and prints its number.
+
 **Part 2: Notice a host that has gone quiet**
 
 Purpose: write the one rule an attacker can't avoid by being careful.
 
 Do: run the block. It writes `lastseen.txt`, made-up last-event times for four hosts with each host's usual gap between events, and prints every host whose silence is longer than three times its usual gap at 02:30 UTC. Then answer: which host is flagged, why is the threshold per host and not one number for all, and what would you check first on that host?
-
-Expected: `WS-114` is flagged; the server with a long usual gap isn't, although its last event is older than WS-114's.
-
-If it differs: the times must be in the same `YYYY-MM-DDTHH:MM:SSZ` form for Python to read them.
 
 **Linux**
 
@@ -476,6 +472,10 @@ WS-114  quiet  17.0 min, usual gap   5 min: ALERT silent
 WS-120  quiet   2.9 min, usual gap   5 min: ok
 FS-02   quiet  35.0 min, usual gap  60 min: ok
 ```
+
+Expected: `WS-114` is flagged; the server with a long usual gap isn't, although its last event is older than WS-114's.
+
+If it differs: the times must be in the same `YYYY-MM-DDTHH:MM:SSZ` form for Python to read them.
 
 **Part 3: Answer Pat's second question**
 

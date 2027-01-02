@@ -8,14 +8,15 @@ A portfolio package collects work you have already finished and shows it to a re
 
 This package is not new work. It is Mission 10's leaver offboarding and Mission 11's directory work, packaged as one identity project: who can get in, how far a stolen account reaches, and what one real sign-in leaves behind. If both Missions are finished, the build is finished, and only Part C and the evidence list below are left. If either is unfinished, finish it there, not here.
 
-Build estimate: Mission 10 says to plan two to three hours. Mission 11's briefing gives two to three hours, and about three hours for Part 2 on its own, most of it waiting for installs. Part C is new writing: plan about an hour. Packaging is extra and comes out of the time for writing up that the playbook plans.
+Build estimate: Mission 10 says to plan two to three hours, and about half an hour more for its look back, task 7. Mission 11's briefing gives two to three hours, and about three hours for Part 2 on its own, most of it waiting for installs. Part C is new writing: plan about an hour. Packaging is extra and comes out of the time for writing up that the playbook plans.
 
-Part A, the leaver ([Mission 10](../Lessons/10_Identity_and_access/99_Mission.md), tasks 1 to 6):
+Part A, the leaver ([Mission 10](../Lessons/10_Identity_and_access/99_Mission.md), tasks 1 to 7):
 
 1. Tasks 1 and 2: inventory everywhere Mei Chen (`mchen`) appears, and separately everything that must survive.
 2. Task 3: write the offboarding that produces `state-after.json`: account disabled and roles removed, sessions and refresh tokens deleted, every shared secret Mei knew rotated, Mei removed from the service account while the account stays enabled, external grants set inactive.
 3. Task 4: run `python3 mission10.py check state state/state-after.json` until it prints `ALL CHECKS PASSED`.
 4. Tasks 5 and 6: prove that only disabling the account fails the checker, and explain why the secrets Mei knew are rotated and `db-root-pw` is not.
+5. Task 7: look back at the two weeks. Save the four answers of "After you close it" as `state/after.json` and run the same check until its last line says `Result: the offboarding holds, the four answers hold`.
 
 Part B, the directory ([Mission 11](../Lessons/11_Enterprise_directories/99_Mission.md)):
 
@@ -33,13 +34,15 @@ Mei left two weeks before anyone noticed. Closing the access ends the risk from 
 
 For Part B, add two sentences to the same page: which account could have used the shortest path to Tier 0 before you broke it, and which domain controller events you would search for past use of it. In Mission 11 Part 1 the directory is a generated model, so "not known" is the answer there too.
 
+If you finished Mission 10 with its four answers in `after.json`, start from those and write them out for a reader.
+
 Label each part for what it is. Mission 10 and Mission 11 Part 1 run on generated models; nothing in them touches a real directory. Mission 11 Part 2 is a real domain, and it is detection and hardening only: nothing in it attacks the domain, requests tickets to crack or dumps credentials.
 
 No VM: Mission 10 and Mission 11 Part 1 are pure Python and run in WSL2. Mission 11 Part 2 needs at least 16 GB of RAM; without it, its "If your computer can't run a VM" section has you analyze the course's recorded outputs. If you take that route, the project is a model and a reading of someone else's domain, not your own AD lab. Say so in the first line of the README.
 
 ## Required evidence
 
-From Part A: the items Mission 10 lists under "What to hand in": your seed, the two inventories, the offboarding script and its `ALL CHECKS PASSED` output, the naive-approach failures with your explanation, the four answers, two evidence notes and the executive summary.
+From Part A: the items Mission 10 lists under "What to hand in": your seed, the two inventories, the offboarding script and its `ALL CHECKS PASSED` output, the naive-approach failures with your explanation, the four answers of its tasks, two evidence notes, the executive summary and `after.json`, the four answers of "After you close it", with the last line of its check. If you finished Mission 10 before that section existed, `after.json` is the only new file.
 
 From Part B: the items Mission 11 lists under "What to hand in": for Part 1 your seed, map, rounds with the real Active Directory change for each removed edge, `fixes.json` and its `ALL CHECKS PASSED` output, the two shortcut results, the four answers, two evidence notes and the executive summary; for Part 2 the build notes with the three traps from task 8, the task 11 inventory and audit-policy output with your sentence on what the AES change does and does not do, the join output, your own event tables from tasks 13 and 14, and the one-page note for the security lead.
 

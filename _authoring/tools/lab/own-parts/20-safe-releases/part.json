@@ -1,0 +1,21 @@
+{
+  "module": "20",
+  "lesson": "safe-releases",
+  "part": "Part 7: Write it from blank: a release gate",
+  "workdir": "~/m20lab/gate",
+  "answer": "gate.py",
+  "check": "python3 check_gate.py",
+  "wrong": [
+    "wrong-always-exit-0.py",
+    "wrong-approval-of-another-build.py",
+    "wrong-counts-approvals-not-people.py",
+    "wrong-empty-freeze-list-refused.py",
+    "wrong-fits-the-sample-only.py",
+    "wrong-freeze-without-an-end.py",
+    "wrong-last-freeze-day.py",
+    "wrong-policy-field-missing-is-go.py",
+    "wrong-skipped-test-is-go.py",
+    "wrong-too-many-approvals-stop.py"
+  ],
+  "needs": []
+}

@@ -1,6 +1,6 @@
 # Lesson 20.7: Releasing safely
 
-Module 20: Secure development and supply chain · about 100 minutes · status: reviewed · facts checked 2026-11-06
+Module 20: Secure development and supply chain · about 130 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -22,7 +22,7 @@ You read Python in this lesson. [Reading Python and Bash scripts](../03_Linux_fu
 ## What you'll be able to do
 
 - Check that non-production environments don't reach production systems, secrets or data, and that the artifact tested is the one released.
-- Turn a commit list into release notes, and check a change record for the fields an approver needs.
+- Turn a commit list into release notes, check a change record for the fields an approver needs, and write a small gate that refuses a record that breaks the policy.
 - Explain why rolling back code can fail after a schema change, and plan a change that can be rolled back.
 - Find items without owners and items left running after a system is retired.
 - Version detection rules with the application, and catch a detection broken by a log change.
@@ -276,7 +276,7 @@ Release 1.4.0 completes a migration Northstar started in October: the old export
 
 ### Everything needs an owner and an end
 
-Every item in an asset inventory needs an owner: a team accountable for keeping it secure and for retiring it. Items without owners don't get patched, rotated or removed. **Decommissioning** is retiring a system completely: disabling it, then removing or revoking everything that belongs to it, such as DNS records, credentials, scheduled jobs, firewall rules and data, and keeping only what a retention requirement says to keep. Knight's Power Peg code is an example of decommissioning left half done. The function was out of use for nine years, but the code stayed where a single flag could wake it.
+Every item in an asset inventory needs an owner: a person or team accountable for keeping it secure and for retiring it. Items without owners don't get patched, rotated or removed. **Decommissioning** is retiring a system completely: disabling it, then removing or revoking everything that belongs to it, such as DNS records, credentials, scheduled jobs, firewall rules and data, and keeping only what a retention requirement says to keep. Knight's Power Peg code is an example of decommissioning left half done. The function was out of use for nine years, but the code stayed where a single flag could wake it.
 
 ### Worked example: what export-v1 left behind
 
@@ -289,8 +289,8 @@ The block checks a slice of Northstar's inventory for items with no owner and it
 cd ~/m20lab/release
 # Write inventory.json: each item's system, owner and state
 cat > inventory.json <<'EOF'
-[{"item": "PortalWeb (service)",            "system": "portal",    "owner": "portal-ops",   "state": "active"},
- {"item": "PortalWorker (service)",         "system": "portal",    "owner": "portal-ops",   "state": "active"},
+[{"item": "PortalWeb (service)",            "system": "portal",    "owner": "jdoe",         "state": "active"},
+ {"item": "PortalWorker (service)",         "system": "portal",    "owner": "jdoe",         "state": "active"},
  {"item": "/api/v1/export endpoint",        "system": "export-v1", "owner": "research-eng", "state": "disabled"},
  {"item": "export-v1.northstar.example DNS", "system": "export-v1", "owner": "",             "state": "active"},
  {"item": "export-v1 API token",            "system": "export-v1", "owner": "research-eng", "state": "active"},
@@ -413,7 +413,7 @@ A release that ran the detection tests would have failed here, before production
 
 ## Try it
 
-This exercise takes about 40 minutes. Work in `~/m20lab/release` for every part. Parts 1 to 4 reuse files the worked examples made: `envs.json` and `envcheck.py`, `change.json` and `changecheck.py`, `rule-v1.json`, `events.json` and `dettest.py`, and `inventory.json` and `decom.py`. If one is missing (check with `ls`), rerun that worked example's **Linux** blocks from the top; they recreate the files and print the same output. Each command writes a new file with `-fixed`, `-v2` or `-after` in its name and leaves the originals alone, so you can rerun any part; to start a part again, just run it again, because it overwrites only its own new file. Nothing here needs sudo, an install or the network.
+This exercise takes about 80 minutes, and Part 7 is half of it. Work in `~/m20lab/release` for Parts 1 to 6; Part 7 makes a folder of its own. Parts 1 to 4 reuse files the worked examples made: `envs.json` and `envcheck.py`, `change.json` and `changecheck.py`, `rule-v1.json`, `events.json` and `dettest.py`, and `inventory.json` and `decom.py`. If one is missing (check with `ls`), rerun that worked example's **Linux** blocks from the top; they recreate the files and print the same output. Each command writes a new file with `-fixed`, `-v2` or `-after` in its name and leaves the originals alone, so you can rerun any part; to start a part again, just run it again, because it overwrites only its own new file. Nothing here needs sudo, an install or the network.
 
 Each `python3 -c "..."` command runs the quoted Python: it loads a JSON file, `.update(...)` sets or replaces the named keys, and `json.dump` writes the result to a new file.
 
@@ -550,6 +550,225 @@ Expected: a clear decision with reasons tied to this lesson's findings. Compare 
 
 If it differs: if your decision rests only on `ready for approval`, reread Part 2's question and the rollback worked example: the checker confirms the fields exist, not that the release is safe.
 
+**Part 7: Write it from blank: a release gate**
+
+Purpose: write the program that stands between a change record and production. A pipeline runs such a gate before each release and stops when its exit status isn't 0.
+
+Do: start from an empty file and type the code yourself. You may look at this lesson's examples, at Module 8 and at Python's own documentation. Don't paste from them, and don't ask an AI assistant to write it, because the point is to find out what you can produce alone. This is a first step to Mission 20, which starts from the same two kinds of file, a change record and a policy. The rules there are different.
+
+The first block makes the folder `~/m20lab/gate` with a made-up record and policy. The second saves the checker.
+
+**Linux**
+
+```bash
+# Make the folder for this part and move into it
+mkdir -p ~/m20lab/gate && cd ~/m20lab/gate
+# Write record.json: the made-up change record for release 1.4.1
+cat > record.json <<'EOF'
+{"id": "CHG-1050", "summary": "Release portal-export 1.4.1", "author": "jlee", "day": "2026-12-28",
+ "artifact": "sha256:af40b8d5a3544511a5aed865146fdb4161f9d6dbd13151a4b28730e507efbc17",
+ "approvals": [
+  {"by": "jlee",   "digest": "sha256:af40b8d5a3544511a5aed865146fdb4161f9d6dbd13151a4b28730e507efbc17"},
+  {"by": "mkhan",  "digest": "sha256:af40b8d5a3544511a5aed865146fdb4161f9d6dbd13151a4b28730e507efbc17"},
+  {"by": "pwalsh", "digest": "sha256:ee768a146e371b5752d4d13f42089dad7fa2969ff977a32373574dbede117a2a"}],
+ "tests": {
+  "unit":      {"result": "pass", "digest": "sha256:af40b8d5a3544511a5aed865146fdb4161f9d6dbd13151a4b28730e507efbc17"},
+  "migration": {"result": "pass", "digest": "sha256:ee768a146e371b5752d4d13f42089dad7fa2969ff977a32373574dbede117a2a"}}}
+EOF
+# Write policy.json: what a record must have before it may go to production
+cat > policy.json <<'EOF'
+{"min_approvals": 2,
+ "approvers": ["mkhan", "pwalsh", "jlee"],
+ "required_tests": ["unit", "migration", "detections"],
+ "freezes": [{"first": "2026-12-24", "last": "2027-01-03", "why": "year-end count"}]}
+EOF
+```
+
+**Linux**
+
+```bash
+# Work in the folder for this part
+cd ~/m20lab/gate
+# Save the checker as check_gate.py
+cat > check_gate.py <<'PY'
+"""Judges gate.py (Lesson 20.7, Try it, Part 7). Start it from the folder that holds gate.py."""
+import json, os, random, subprocess, sys, tempfile
+
+GATE = os.path.abspath('gate.py')
+rnd = random.Random()
+failed = total = 0
+
+
+def digest():
+    return 'sha256:' + ''.join(rnd.choice('0123456789abcdef') for _ in range(64))
+
+
+def run(*args):
+    """Run gate.py with these arguments. Returns (status, output lines, error text)."""
+    try:
+        r = subprocess.run([sys.executable, GATE, *args], capture_output=True, text=True, timeout=5)
+    except subprocess.TimeoutExpired:
+        sys.exit('FAIL  gate.py was still running after 5 seconds: does it wait for input, or does a loop never end?')
+    return r.returncode, r.stdout.splitlines(), r.stderr
+
+
+def report(name, problem):
+    global failed, total
+    total += 1
+    failed += bool(problem)
+    print('%s  %s%s' % ('FAIL' if problem else 'PASS', name, ': ' + problem if problem else ''))
+
+
+def judge(name, status, lines, *args):
+    """Compare one run with the wanted status and lines. lines=None: a refusal on standard error."""
+    got, out, err = run(*args)
+    if 'Traceback' in err:
+        problem = 'it crashed: ' + err.strip().splitlines()[-1]
+    elif got != status:
+        problem = 'exit status %s, wanted %s' % (got, status)
+    elif lines is None:
+        problem = 'standard output must stay empty' if out else '' if len(err.strip().splitlines()) == 1 else 'standard error must hold one line'
+    else:
+        problem = '' if out == lines else 'these are not the lines the specification asks for: %s' % out
+    report(name, problem)
+
+
+def made_up():
+    """A new record and policy that hold every rule, with names, digests and days that change on each run."""
+    a, b, c, author = rnd.sample(['mkhan', 'pwalsh', 'rsato', 'tgray', 'bcole', 'dana', 'jlee'], 4)
+    tests = rnd.sample(['unit', 'migration', 'detections', 'restore', 'load'], 3)
+    d, month = digest(), rnd.randint(1, 9)
+    policy = {'min_approvals': 2, 'approvers': [a, b, c, author], 'required_tests': tests,
+              'freezes': [{'first': '2027-%02d-10' % month, 'last': '2027-%02d-12' % (month + 1), 'why': 'stock count'}]}
+    record = {'id': 'CHG-%d' % rnd.randint(2000, 9999), 'author': author, 'artifact': d, 'day': '2027-%02d-09' % month,
+              'approvals': [{'by': a, 'digest': d}, {'by': b, 'digest': d}],
+              'tests': {t: {'result': 'pass', 'digest': d} for t in tests}}
+    return record, policy
+
+
+def case(name, change, lines):
+    """Change one thing in a good record, and judge. {id} is the record's id; {a}, {t} and {c} are its tests."""
+    record, policy = made_up()
+    first, second, third = policy['required_tests']
+    change(record, policy, second)
+    with tempfile.TemporaryDirectory() as tmp:
+        paths = [os.path.join(tmp, n) for n in ('record.json', 'policy.json')]
+        for path, data in zip(paths, (record, policy)):
+            with open(path, 'w', encoding='utf-8') as f:
+                json.dump(data, f)
+        wanted = None if lines is None else [x.format(id=record['id'], a=first, t=second, c=third) for x in lines]
+        judge(name, 2 if lines is None else 0 if lines[0].startswith('GO') else 1, wanted, *paths)
+
+
+def rename(r, name):
+    """Give the artifact this name everywhere in the record."""
+    for x in [r, *r['approvals'], *r['tests'].values()]:
+        x['artifact' if x is r else 'digest'] = name
+
+
+if not os.path.isfile(GATE):
+    sys.exit('FAIL  there is no gate.py in this folder yet')
+source = open(GATE, encoding='utf-8', errors='replace').read()
+if not source.strip():
+    sys.exit('FAIL  gate.py is empty')
+try:
+    compile(source, 'gate.py', 'exec')
+except (SyntaxError, ValueError) as e:
+    sys.exit('FAIL  gate.py is not valid Python: %s' % e)
+
+judge('the sample record and policy', 1, ['STOP approvals: 1 of 2', 'STOP test migration: other build',
+      'STOP test detections: missing', 'STOP freeze: year-end count'], 'record.json', 'policy.json')
+case('a record that holds every rule', lambda r, p, t: None, ['GO {id}'])
+case('the artifact is a tag', lambda r, p, t: rename(r, 'portal-export:1.4.1'), ['STOP artifact: not a full digest'])
+case('the digest is cut short', lambda r, p, t: rename(r, r['artifact'][:23]), ['STOP artifact: not a full digest'])
+case('the digest has one character too many', lambda r, p, t: rename(r, r['artifact'] + '0'), ['STOP artifact: not a full digest'])
+case('the digest holds a letter that is not hexadecimal', lambda r, p, t: rename(r, r['artifact'][:-1] + 'g'),
+     ['STOP artifact: not a full digest'])
+case('the digest is in capitals', lambda r, p, t: rename(r, 'sha256:' + 'AB' * 32), ['STOP artifact: not a full digest'])
+case('one person approved twice', lambda r, p, t: r['approvals'].__setitem__(1, r['approvals'][0]), ['STOP approvals: 1 of 2'])
+case('the author is one of the two', lambda r, p, t: r['approvals'][0].update(by=r['author']), ['STOP approvals: 1 of 2'])
+case('an approver who is not on the list', lambda r, p, t: r['approvals'][0].update(by='visitor'), ['STOP approvals: 1 of 2'])
+case('one approval was for another build', lambda r, p, t: r['approvals'][0].update(digest=digest()), ['STOP approvals: 1 of 2'])
+case('an approval that names no build', lambda r, p, t: r['approvals'][0].pop('digest'), ['STOP approvals: 1 of 2'])
+case('an approval that names no person', lambda r, p, t: r['approvals'][0].pop('by'), ['STOP approvals: 1 of 2'])
+case('a policy that wants three people', lambda r, p, t: p.update(min_approvals=3), ['STOP approvals: 2 of 3'])
+case('more people than the policy wants', lambda r, p, t: p.update(min_approvals=1), ['GO {id}'])
+case('a test that failed', lambda r, p, t: r['tests'][t].update(result='fail'), ['STOP test {t}: failed'])
+case('a test that was skipped', lambda r, p, t: r['tests'][t].update(result='skipped'), ['STOP test {t}: failed'])
+case('a test without a result field', lambda r, p, t: r['tests'][t].pop('result'), ['STOP test {t}: failed'])
+case('a test that names no build', lambda r, p, t: r['tests'][t].pop('digest'), ['STOP test {t}: other build'])
+case('a test that failed, on another build', lambda r, p, t: r['tests'][t].update(result='fail', digest=digest()),
+     ['STOP test {t}: other build'])
+case('a required test without a result', lambda r, p, t: r['tests'].pop(t), ['STOP test {t}: missing'])
+case('no test results at all', lambda r, p, t: r.pop('tests'),
+     ['STOP test {a}: missing', 'STOP test {t}: missing', 'STOP test {c}: missing'])
+case('a failed test the policy does not ask for', lambda r, p, t: r['tests'].update(extra={'result': 'fail', 'digest': digest()}),
+     ['GO {id}'])
+case('the first day of a freeze', lambda r, p, t: r.update(day=p['freezes'][0]['first']), ['STOP freeze: stock count'])
+case('the last day of a freeze', lambda r, p, t: r.update(day=p['freezes'][0]['last']), ['STOP freeze: stock count'])
+case('a day after the freeze', lambda r, p, t: r.update(day='2027-12-01'), ['GO {id}'])
+case('a policy with no freeze planned', lambda r, p, t: p.update(freezes=[]), ['GO {id}'])
+case('two freezes on one day', lambda r, p, t: p['freezes'].append({'first': r['day'], 'last': r['day'], 'why': 'audit'})
+     or p['freezes'].append({'first': r['day'], 'last': r['day'], 'why': 'move'}), ['STOP freeze: audit', 'STOP freeze: move'])
+case('a rebuild after approval and tests', lambda r, p, t: r.update(artifact=digest()) or p.update(required_tests=[t]),
+     ['STOP approvals: 0 of 2', 'STOP test {t}: other build'])
+case('a record with only an id and a day', lambda r, p, t: [r.pop(k) for k in ('author', 'artifact', 'approvals', 'tests')]
+     and p.update(required_tests=[t]), ['STOP artifact: not a full digest', 'STOP approvals: 0 of 2', 'STOP test {t}: missing'])
+case('a record without a day', lambda r, p, t: r.pop('day'), ['STOP freeze: no day'])
+for key in ('min_approvals', 'approvers', 'required_tests', 'freezes'):
+    case('a policy without ' + key, lambda r, p, t: p.pop(key), None)
+judge('only one argument', 2, None, 'record.json')
+judge('three arguments', 2, None, 'record.json', 'policy.json', 'policy.json')
+judge('a file that does not exist', 2, None, 'record.json', 'no-such-file.json')
+judge('a file that is not JSON', 2, None, 'check_gate.py', 'policy.json')
+with tempfile.TemporaryDirectory() as tmp:
+    path = os.path.join(tmp, 'list.json')
+    with open(path, 'w') as f:
+        f.write('[]')
+    judge('a record that is a list', 2, None, path, 'policy.json')
+    judge('a policy that is a list', 2, None, 'record.json', path)
+print('%d of %d cases hold' % (total - failed, total))
+sys.exit(1 if failed else 0)
+PY
+```
+
+Write `gate.py`. It is called as `python3 gate.py RECORD POLICY`, with the names of two JSON files. It looks at four rules in this order and prints one line for each reason to stop:
+
+| Rule | When it stops the release | Line |
+| --- | --- | --- |
+| Artifact | `artifact` isn't `sha256:` followed by exactly 64 characters from `0-9a-f` | `STOP artifact: not a full digest` |
+| Approvals | Fewer different people than `min_approvals` count. A person counts who is in `approvers`, isn't the record's `author`, and approved the digest in `artifact` | `STOP approvals: 1 of 2` (those who count, then `min_approvals`) |
+| Tests | For each name in `required_tests`, in that order: the record has no such test; or it tested another digest; or its `result` isn't `pass`. Print only the first of the three that applies | `STOP test NAME: missing`, `STOP test NAME: other build` or `STOP test NAME: failed` |
+| Freeze | `day` is in a period of `freezes`, first and last day included. One line for each such period, in the order of the policy | `STOP freeze: ` and the period's `why` |
+
+- **No reason to stop:** print `GO ` and the record's `id`, and exit with status 0.
+- **One reason or more:** print only the `STOP` lines, and exit with status 1.
+- **A field missing from the record** is a reason to stop, never a crash. Without `approvals`, nobody approved; without `tests`, every required test is missing; without `day`, print `STOP freeze: no day`. Every record has an `id`.
+- **No answer possible:** not exactly two file names, a file that can't be read or isn't JSON, a file that doesn't hold one JSON object, or a policy that lacks one of its four fields. Print one line on standard error and nothing on standard output, and exit with status 2. A gate that can't read its rules must not say `GO`.
+
+Days are written `YYYY-MM-DD`, so Python compares them correctly as text. Run the checker once before you write a line, then again after each rule you add:
+
+**Linux**
+
+```bash
+# Work in the folder for this part
+cd ~/m20lab/gate
+# Judge gate.py
+python3 check_gate.py
+```
+
+The first case uses your two sample files. The other records are made new on each run, with other names, digests and days, so a program that only fits the sample fails.
+
+Expected: the first run prints `FAIL  there is no gate.py in this folder yet`. When your code is right, the last line is `41 of 41 cases hold`. Note which case held out longest.
+
+If it differs:
+
+- "one person approved twice" fails: you count approvals, not people.
+- "a rebuild after approval and tests" or "one approval was for another build" fails: you look at who approved, not at what they approved.
+- "a policy without" one of its fields fails: your program goes on with an empty list, or it crashes.
+- The sample prints the right lines and still fails: look at the exit status with `python3 gate.py record.json policy.json; echo $?`.
+- "these are not the lines" on one case only: compare the order and the wording with the table, character by character.
+
 ## Summary
 
 - Keep development, staging and production apart: no shared databases, secrets or unprotected production data.
@@ -588,6 +807,65 @@ If it differs: if your decision rests only on `ready for approval`, reread Part 
 4. Every line should end in `ok`: the command gives the DNS name and the job the owner research-eng and marks the three active export-v1 items `removed`, so neither check fires. **A clean report reflects the records, not the systems.** Editing the inventory doesn't delete a DNS record, revoke a token or stop a job; each needs its own change, done first and then checked. For the DNS name, remove the record before deleting whatever it points at, as OWASP's cheat sheet advises, so there's no window for a takeover. The disabled endpoint still passes; research-eng owns removing its code in a later release.
 5. **Notes say what to do, not only what changed.** A good answer covers these points. Operators: export requests are capped at 100 rows (NS-412), so larger requests return at most 100. The exports table gets a new `max_rows` column beside `count`; `count` stays until a later contract release. Rollback is redeploying 1.3.0 by digest, with no schema step. SOC: the export log field `export_count` becomes `rows_requested` from 1.4.0; update every rule and dashboard that reads it before the release window, and keep reading both until no 1.3.0 events remain (version 2 of the large-export rule does). "Fix comment" is left out.
 6. **Send it back, then approve the corrected record.** The approver is now separate from the author, but the record still names the build that renames the column. It must name the rebuilt plan B build, tested in the separated staging, and version 2 of the detection rule must be live before the window. Rollback plan: if exports fail or the large-export rule stops matching during the window, redeploy 1.3.0 by digest; no schema rollback is needed because `count` is kept. The contract step gets its own change record later.
+7. This is one solution, and the checker printed `41 of 41 cases hold` for it with Python 3.12.3 and 3.13.18:
+
+```python
+import json, re, sys
+
+def load(path):
+    with open(path, encoding='utf-8') as f:
+        data = json.load(f)
+    if not isinstance(data, dict):
+        raise ValueError('%s does not hold one JSON object' % path)
+    return data
+
+def reasons(record, policy):
+    found = []
+    digest = record.get('artifact')
+    if not re.fullmatch('sha256:[0-9a-f]{64}', str(digest)):
+        found.append('artifact: not a full digest')
+    people = {a.get('by') for a in record.get('approvals', []) if a.get('digest') == digest}
+    valid = (people & set(policy['approvers'])) - {record.get('author')}
+    if len(valid) < policy['min_approvals']:
+        found.append('approvals: %d of %d' % (len(valid), policy['min_approvals']))
+    for name in policy['required_tests']:
+        test = record.get('tests', {}).get(name)
+        if test is None:
+            found.append('test %s: missing' % name)
+        elif test.get('digest') != digest:
+            found.append('test %s: other build' % name)
+        elif test.get('result') != 'pass':
+            found.append('test %s: failed' % name)
+    day = record.get('day')
+    if not day:
+        found.append('freeze: no day')
+    for f in policy['freezes']:
+        if day and f['first'] <= day <= f['last']:
+            found.append('freeze: ' + f['why'])
+    return found
+
+def main():
+    try:
+        if len(sys.argv) != 3:
+            raise ValueError('usage: python3 gate.py RECORD POLICY')
+        record, policy = load(sys.argv[1]), load(sys.argv[2])
+        found = reasons(record, policy)
+    except KeyError as e:
+        print('gate: the policy lacks %s' % e, file=sys.stderr)
+        return 2
+    except (OSError, ValueError) as e:
+        print('gate: %s' % e, file=sys.stderr)
+        return 2
+    for reason in found:
+        print('STOP ' + reason)
+    if not found:
+        print('GO ' + record['id'])
+    return 1 if found else 0
+
+sys.exit(main())
+```
+
+**An approval belongs to a build, not to a release.** Plan B in this lesson gives 1.4.0 a new digest, and everyone who approved or tested the old one has said nothing about the new one. That's why `people` keeps only approvals for the digest in the record. It's a set, so a second approval by the same person adds nothing. The policy is read with square brackets: a missing field raises `KeyError`, and the gate refuses with status 2. The record is read with `.get`, because a gap in a record is an ordinary reason to stop. Another good solution is one function for each rule, each returning a list of reasons. The common wrong one reads the policy with `.get(..., [])` as well: it passes every ordinary case, and prints `GO` when the list of required tests is missing. This gate trusts what the record says: it doesn't hash the artifact or ask who wrote the approvals into the file.
 
 ## Sources and further reading
 

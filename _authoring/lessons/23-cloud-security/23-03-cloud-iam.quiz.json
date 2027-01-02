@@ -174,6 +174,35 @@
         "expected": "Rule: a vendor deployer may act only on the portal bucket (least privilege). Evidence: statement EverythingButIAM in deployer-temp.json (Allow, NotAction iam:*, Resource *); iam_eval.py printed `ALLOW (deployer-temp/EverythingButIAM)` for s3:GetObject on the research bucket's cohort.csv. Risk: anyone holding the deployer's credentials can read, change or delete research data and every other bucket. Fix: replace it with deployer-scoped.json, owned by `jdoe` with the vendor, and confirm with AWS's own tools before go-live. Proof line: the evaluator shows the new policy has no allow for research data under the subset of IAM it models; it does not show what AWS would decide with resource-based policies, SCPs or other layers in place.",
         "explanation": "Rule, quoted evidence, risk, fix with owner and confirmation, and the limit of the proof."
       }
+    ],
+    "Part 5: Write it from blank: a policy checker": [
+      {
+        "type": "fill",
+        "prompt": "How many findings does your program report for the sample policies.json?",
+        "accepted": [
+          "3",
+          "three"
+        ],
+        "explanation": "Two for statement 0 of label-printer and one for statement 2 of portal-ops, the Deny statement without a Sid."
+      },
+      {
+        "type": "choice",
+        "prompt": "A checker accepts BoolIfExists with true on an Allow that deletes. Which request gets through that shouldn't?",
+        "options": [
+          "A console request after a sign-in with MFA",
+          "A delete with a long-term access key, because the MFA key is missing",
+          "A read of an object in the portal bucket",
+          "A delete that a Deny statement covers"
+        ],
+        "answer": 1,
+        "explanation": "The IfExists form counts a missing key as a match. On an Allow that opens the door; on a Deny, as in Part 1, it closes it."
+      },
+      {
+        "type": "self",
+        "prompt": "Write down the checker's last line, and the case that failed longest with its reason.",
+        "expected": "18 of 18 passed. Per learner: often the single statement without a list, NotAction without an Action key, or upper and lower case. Each one is a form that AWS allows and the sample hardly shows.",
+        "explanation": "Real policies come from many hands. The input is never as tidy as the first example."
+      }
     ]
   }
 }

@@ -1,0 +1,26 @@
+{
+ "module": "23",
+ "lesson": "cloud-iam",
+ "part": "Part 5: Write it from blank: a policy checker",
+ "workdir": "~/m23own",
+ "answer": "policy_check.py",
+ "check": "python3 check_policy.py",
+ "wrong": [
+  "wrong-one-delete-only.py",
+  "wrong-any-bool-is-mfa.py",
+  "wrong-mfa-excuses-all.py",
+  "wrong-read-word-anywhere.py",
+  "wrong-prefix-without-dash.py",
+  "wrong-first-action-only.py",
+  "wrong-last-resource-only.py",
+  "wrong-first-wildcard-only.py",
+  "wrong-single-statement.py",
+  "wrong-if-exists-accepted.py",
+  "wrong-case-sensitive.py",
+  "wrong-deny-too.py",
+  "wrong-one-resource-enough.py",
+  "wrong-needs-action.py",
+  "wrong-delete-anywhere-in-name.py"
+ ],
+ "needs": []
+}

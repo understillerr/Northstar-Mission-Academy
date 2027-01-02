@@ -648,7 +648,7 @@ TZ=UTC tcpdump -nn -e -c 1 -r handshake.pcap
 
 Expected: the output below. The file never changes, so yours matches it except for the path in the "reading from file" lines. `TZ=UTC` in front of each command makes tcpdump print the times in UTC. Without it, tcpdump uses your machine's own time zone and doesn't name it, so the hour would differ. `snapshot length 65535` isn't your tcpdump's default of 262144: when tcpdump reads a file, it reports the limit stored in that file by the program that wrote it.
 
-```text
+```text keep-open
 reading from file handshake.pcap, link-type EN10MB (Ethernet), snapshot length 65535
 2026-10-26 07:33:20.000000 IP 10.20.30.70.51000 > 10.20.40.10.443: Flags [S], seq 100, win 64240, length 0
 2026-10-26 07:33:21.000000 IP 10.20.40.10.443 > 10.20.30.70.51000: Flags [S.], seq 200, ack 101, win 64240, length 0

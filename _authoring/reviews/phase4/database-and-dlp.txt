@@ -39,4 +39,8 @@ EDITORIAL REVIEW WAVE 3 SIGN-OFF 2026-12-22: Owner's yes for Modules 0 to 28, A,
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
+OWN WORK 2027-01-01 (audit R-26 step 3, MF-9): new last part "Write it from blank" with a checker, stored right and wrong solutions in _authoring/tools/lab/own-parts; the solution stands only under "Check your answers". Times raised with tools/build/minutes.py; nobody was timed. Second reader in two fresh rounds, points repaired. Owner's yes on a card, 2027-01-02. Not in a release yet.
+JUDGMENT 1: Someone still asks Dana whether the desk and the report service should have this access, applies the rules to the real database, and reviews rights and log later. (answered by second reader)
+JUDGMENT 2: A role nobody named that can read phone numbers, and a report that also counts missed visits; both are refused. (answered by second reader)
+JUDGMENT 3: Lesson 25.1, Mission 25 and CASE.md also have Dana as owner of the research data, and agree. (answered by second reader)
 OWNER: yes 2026-12-22

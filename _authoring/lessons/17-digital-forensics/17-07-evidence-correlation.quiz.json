@@ -248,6 +248,35 @@
         "expected": "The proxy GET (proxy-retimed:P1) and the browser visit (browser:B1) are stamped 0.208 s apart; the proxy logs whole seconds and its measured uncertainty is 1 s, so their order is unresolved. The lims-samples export (portal:A2) is stamped 115 s before the creation of stage-0311.tar (files02:F1); neither clock was measured, so the export came first only if the two clocks' errors total less than 115 s. Request next: time-sync and time-change records for ws21, the proxy, the portal and files02 for November 3 and 4, and an offset measurement for each.",
         "explanation": "Check that the note doesn't call the events simultaneous or treat 10 or 60 seconds as a finding."
       }
+    ],
+    "Part 6: Write it from blank: a timeline that says what it can't place": [
+      {
+        "type": "fill",
+        "prompt": "What is the last line when your program is right?",
+        "accepted": [
+          "8 of 8 passed",
+          "8 of 8"
+        ],
+        "explanation": "Three lines for errors, one for the case on the page and four for the further cases."
+      },
+      {
+        "type": "choice",
+        "prompt": "The door's clock ran 45 seconds behind, so fast_seconds is -45. What is the true time of its record of 08:43:09?",
+        "options": [
+          "08:42:24",
+          "08:43:09",
+          "08:43:54",
+          "08:44:39"
+        ],
+        "answer": 2,
+        "explanation": "True time is the written time minus fast_seconds. Minus a negative number adds 45 seconds."
+      },
+      {
+        "type": "self",
+        "prompt": "Your program gives a source without a measured clock a correction of 0 and an uncertainty of 0. Say why the checker refuses it, and what a reader of the timeline would believe.",
+        "expected": "Nobody measured that clock, so there is no basis for a time or for an uncertainty. With +/-0 the record looks more exact than the measured ones, and its order looks sure. It belongs under NOT PLACED, with the reason.",
+        "explanation": "A missing measurement is a gap to state, not evidence that the clock was right."
+      }
     ]
   }
 }

@@ -407,6 +407,35 @@
         "expected": "sa-secrets-v2 passes its three positives and seven negatives, so its logic is right for these ten events. It is not ready for the shared cluster, because its filter knows one workload; any other service account that reads its own Secret would alert. It also cannot see someone who creates a Pod that mounts a Secret, so few accounts should be able to create Pods, and a second rule should watch who does. Next step: list which workloads need to read a Secret through the API, give each its own tested exception, then backtest on a day of the real audit log. The pass does not prove the rule fits a real cluster's log (field names depend on the pipeline), it tests neither stage nor responseStatus.code, and it does not look for watch.",
         "explanation": "Not ready; ten events pass; one-workload filter; Pod creation, field names, stage, status code and watch untested."
       }
+    ],
+    "Part 7: Write it from blank: a reviewer for network policies": [
+      {
+        "type": "fill",
+        "prompt": "How many findings does your program report for cluster-net.yaml?",
+        "accepted": [
+          "4",
+          "four"
+        ],
+        "explanation": "One for the namespace portal, two for web-in and one for db-from-backup."
+      },
+      {
+        "type": "choice",
+        "prompt": "A reviewer's program counts every policy with an empty podSelector as default deny. What does it miss?",
+        "options": [
+          "A policy that selects every Pod and then lets somebody in",
+          "A policy that names a label no workload has",
+          "A namespace that has no policy at all",
+          "A policy that is written for one Pod only"
+        ],
+        "answer": 0,
+        "explanation": "Default deny means: selects everybody, for ingress, and allows nothing. With a rule in it, the policy opens a path."
+      },
+      {
+        "type": "self",
+        "prompt": "Write one sentence for the owner of web-in: what is wrong and what happens in the cluster because of it.",
+        "expected": "web-in selects app: portal-wbe, and no workload in portal has that label, so the policy protects nothing. Since portal has no default deny either, portal-web accepts traffic from everywhere.",
+        "explanation": "A finding says what it means, not only which rule was broken. The cluster accepts such a policy without a word."
+      }
     ]
   }
 }

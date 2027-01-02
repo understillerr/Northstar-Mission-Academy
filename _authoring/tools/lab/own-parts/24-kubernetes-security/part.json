@@ -1,0 +1,34 @@
+{
+ "module": "24",
+ "lesson": "kubernetes-security",
+ "part": "Part 7: Write it from blank: a reviewer for network policies",
+ "workdir": "~/m24own",
+ "answer": "review_net.py",
+ "check": "python3 check_review.py",
+ "wrong": [
+  "wrong-egress-rules-spoil-deny.py",
+  "wrong-open-to-everyone-is-deny.py",
+  "wrong-deny-for-some-pods.py",
+  "wrong-empty-selector-needs-a-pod.py",
+  "wrong-first-deployment-only.py",
+  "wrong-labels-merged.py",
+  "wrong-deployment-name.py",
+  "wrong-values-without-keys.py",
+  "wrong-empty-selector-missed.py",
+  "wrong-both-in-one-counts.py",
+  "wrong-any-workload-kind.py",
+  "wrong-open-to-all-skipped.py",
+  "wrong-ingress-policies-only.py",
+  "wrong-namespace-objects-only.py",
+  "wrong-open-rule-is-deny.py",
+  "wrong-egress-is-deny.py",
+  "wrong-types-required.py",
+  "wrong-any-label.py",
+  "wrong-any-namespace.py",
+  "wrong-split-over-rules.py",
+  "wrong-yaml-error.py"
+ ],
+ "needs": [
+  "module:yaml"
+ ]
+}

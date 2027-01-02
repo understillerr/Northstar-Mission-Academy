@@ -226,6 +226,29 @@
         "expected": "No. A table-wide SELECT would add the email column, and a later column revoke could not take it back, because a column-level revoke leaves a table-level grant in place. It would not fix pg_dump either: portal_export does not bypass row security, and pg_dump turns row security off by default, so it would still stop with the row-level security error `dana` got. Keep the three-column grant and export with the approved \\copy query and its manifest, as the S1 export did.",
         "explanation": "Refuses, names the email column and the row security error, and offers the controlled export."
       }
+    ],
+    "Part 5: Write it from blank: grants and policies for a visit list": [
+      {
+        "type": "fill",
+        "prompt": "Your SQL is finished. What is the checker's last line?",
+        "accepted": [
+          "15 of 15 passed",
+          "15 of 15"
+        ],
+        "explanation": "Most cases are a question asked as a role: what it can read, what it can change and what it is refused. Two look at the settings: the rights each role holds, and whether row security is on for the owner too."
+      },
+      {
+        "type": "choice",
+        "prompt": "The policy for finished visits is written without TO. What goes wrong?",
+        "options": [
+          "The visit_report role sees no visits at all",
+          "PostgreSQL refuses the policy with a syntax error",
+          "The reception desk also sees finished visits of other studies",
+          "The reception desk can read phone numbers"
+        ],
+        "answer": 2,
+        "explanation": "Without TO a policy holds for every role, and permissive policies add up. The desk sees S1 visits or finished visits. Its columns stay the same, because grants decide those."
+      }
     ]
   }
 }

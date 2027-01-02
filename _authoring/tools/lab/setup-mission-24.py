@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from datetime import date, timedelta
 from pathlib import Path
 
 import yaml
@@ -304,7 +305,7 @@ def build(rng, seed):
 
 def state_files(state):
     return sorted(p.relative_to(state).as_posix() for p in state.rglob('*')
-                  if p.is_file() and p.name != 'manifest.json')
+                  if p.is_file() and p.name not in ('manifest.json', LIVE))
 
 
 def make(seed, out):
@@ -325,9 +326,13 @@ def make(seed, out):
     dump_json(out / 'image/index.json', index)
     (out / 'image/oci-layout').write_text('{"imageLayoutVersion": "1.0.0"}\n', encoding='utf-8')
     dump_json(out / 'truth.json', truth)
-    dump_json(out / 'manifest.json', {n: digest((out / n).read_bytes()) for n in state_files(out)})
+    manifest = {n: digest((out / n).read_bytes()) for n in state_files(out)}
+    dump_json(out / 'manifest.json', manifest)
+    live = live_file(design, truth, manifest)
+    dump_json(out / LIVE, live)
     print('Created fictional deployment package: %d files, %d image blobs, %d exceptions (%d expired)'
           % (len(DESIGN), len(blobs), len(design['exceptions.json']['exceptions']), len(truth['expired_exceptions'])))
+    print('Wrote live.json: what already exists (%d rows) and %d logs' % (len(live['exists']), len(live['logs'])))
 
 
 def image_layers(image):
@@ -433,6 +438,256 @@ def sections(text, level):
     return out
 
 
+# --- after you close it: start ---
+AFTER_KEYS = ('used', 'exposed', 'replace', 'not_known')
+
+def after_read(path):
+    """Read after.json. Returns (the object, None) or (None, what is wrong with the file)."""
+    if not os.path.isfile(path):
+        return None, 'after.json is missing: the four answers of "After you close it" are not there yet'
+    try:
+        with open(path, encoding='utf-8') as f:
+            got = json.load(f)
+    except (OSError, ValueError, RecursionError) as e:
+        return None, 'after.json cannot be read as JSON: %s' % e
+    if not isinstance(got, dict):
+        return None, 'after.json must hold one JSON object with an entry for each case'
+    return got, None
+
+def after_grade(want, got):
+    """want: {case: {'used': word, 'shown': [groups], 'known': names that exist, 'exposed': (must, may),
+    'replace': (must, may), 'order': [groups], 'not_known': (must, may)}}. Returns one line for each problem."""
+    bad = []
+    def texts(x):
+        return isinstance(x, list) and all(isinstance(v, (str, int)) and not isinstance(v, bool) for v in x)
+    for case in sorted(got):
+        if case not in want:
+            bad.append('%s: this case does not need the four answers' % case)
+    for case, w in want.items():
+        g = got.get(case)
+        if not isinstance(g, dict):
+            bad.append('%s: the four answers are missing' % case)
+            continue
+        for key in AFTER_KEYS:
+            if key not in g:
+                bad.append('%s, %s: no answer' % (case, key))
+        if 'used' in g:
+            u = g['used'] if isinstance(g['used'], dict) else {}
+            shown = u.get('shown_by')
+            if u.get('answer') != w['used']:
+                bad.append('%s, used: "%s" is not what the case shows (yes, no or not-known)' % (case, u.get('answer')))
+            elif not texts(shown) or not shown or len(shown) > 8:
+                bad.append('%s, used: shown_by must be a list of 1 to 8 entries' % case)
+            elif [x for x in shown if x not in w['known']]:
+                bad.append('%s, used: shown_by names something that does not exist here, or that holds no record of a use' % case)
+            elif not all(set(shown) & set(group) for group in w['shown']):
+                bad.append('%s, used: shown_by does not name everything that shows it' % case)
+        for key, what in (('exposed', 'something was exposed that you do not name'), ('replace', 'an action is missing')):
+            if key not in g:
+                continue
+            must, may = w[key]
+            if not texts(g[key]) or len(set(g[key])) != len(g[key]):
+                bad.append('%s, %s: must be a list of codes, each once' % (case, key))
+                continue
+            if set(must) - set(g[key]):
+                bad.append('%s, %s: %s' % (case, key, what))
+            extra = [x for x in g[key] if x not in must and x not in may]
+            if extra:
+                bad.append('%s, %s: nothing in the case supports %s' % (case, key, ', '.join(map(str, extra))))
+            if key == 'replace' and not extra:
+                place = [next(i for i, group in enumerate(w['order']) if x in group) for x in g[key]]
+                if place != sorted(place):
+                    bad.append('%s, replace: the order lets the attacker back in or loses evidence' % case)
+        if 'not_known' in g:
+            must, may = w['not_known']
+            rows = g['not_known'] if isinstance(g['not_known'], list) else []
+            if not rows or not all(isinstance(r, dict) and len(str(r.get('question', '')).split()) >= 4 and r.get('ask') for r in rows):
+                bad.append('%s, not_known: must be a list of {"question": a whole question, "ask": a code}' % case)
+            else:
+                ask = [str(r['ask']) for r in rows]
+                if set(must) - set(ask):
+                    bad.append('%s, not_known: a question these files cannot answer is missing' % case)
+                if [x for x in ask if x not in must and x not in may]:
+                    bad.append('%s, not_known: %s cannot answer it, or you already have it' % (
+                        case, ', '.join(x for x in ask if x not in must and x not in may)))
+    return bad
+
+def after_report(want, path):
+    """Grade the file at path, print the result, and return True when all four questions are answered for every case."""
+    got, wrong = after_read(path)
+    bad = [wrong] if wrong else after_grade(want, got)
+    for line in bad:
+        print('FAIL after: ' + line)
+    print('After you close it: %s' % ('the four answers hold for %d case%s' % (len(want), '' if len(want) == 1 else 's')
+                                     if not bad else 'not finished'))
+    return not bad
+# --- after you close it: end ---
+
+# What already exists on the review date. live.json is made from the finished package with a random object of its own,
+# so every other file keeps its bytes, and check can make it again and compare. The manifest does not list it.
+LIVE = 'live.json'
+LAST_LOG_DAY = '2026-12-15'
+AFTER_CLASSES = ('secret-in-layer', 'plaintext-secret', 'group-binding', 'broad-rbac-rule', 'token-automount',
+                 'open-ingress', 'host-access', 'runs-as-root', 'writable-rootfs')
+AFTER_MOST = 4
+
+
+def next_day(day):
+    return (date.fromisoformat(day) + timedelta(days=1)).isoformat()
+
+
+def live_file(blobs, truth, manifest):
+    rng = random.Random('live-24.36-' + digest(json.dumps(manifest, sort_keys=True).encode()))
+    def pick(*options):
+        return options[int(rng.random() * len(options))]
+    classes = {f['class']: f for f in truth['findings']}
+    exists, logs, entries = [], [], []
+    def row(file, path, since, what, **more):
+        exists.append(dict(file=file, path=path, since=since, what=what, **more))
+    def log(name, shows, start, since):
+        logs.append({'name': name, 'shows': shows, 'from': start, 'to': LAST_LOG_DAY,
+                     'older_lines': 'moved to the log archive' if start > since else 'none'})
+    def entry(day, name, item, who, action, result='ok', **more):
+        entries.append(dict(day=day, log=name, item=item, who=who, action=action, result=result, **more))
+    # The image was pushed and the manifests were committed before the review: what stands in them can be read since then.
+    since, kind = pick('2026-12-07', '2026-12-08'), pick('yes', 'no', 'gap')
+    start = pick('2026-12-11', '2026-12-12') if kind == 'gap' else since
+    row('image', 'layers', since, 'portal-export 1.4.0 in the registry', may_read=['jdoe', 'build-runner'])
+    log('registry-pull-log', 'each push to and pull from the registry', start, since)
+    if kind != 'gap':
+        entry(since, 'registry-pull-log', 'portal-export:1.4.0', 'build-runner', 'push')
+    entry('2026-12-14', 'registry-pull-log', 'portal-export:1.4.0', 'jdoe', 'pull')
+    if kind == 'yes':
+        entry(pick('2026-12-09', '2026-12-11', '2026-12-13'), 'registry-pull-log', 'portal-export:1.4.0', 'partner-ci',
+              'pull')
+    else:
+        item, result = pick(('portal-export:1.3.2', 'ok'), ('portal-export:1.4.0', 'refused'))
+        entry('2026-12-13', 'registry-pull-log', item, 'partner-ci', 'pull', result)
+    since, kind = pick('2026-12-03', '2026-12-04'), pick('yes', 'no', 'gap')
+    start = pick('2026-12-09', '2026-12-10') if kind == 'gap' else since
+    row('secrets.yaml', 'secrets.portal-db', since, 'the manifest secrets.yaml in the repository portal-deploy',
+        may_read=['jdoe', 'jlee', 'review-runner'])
+    log('repo-read-log', 'each push to and clone of the repository portal-deploy', start, since)
+    if kind != 'gap':
+        entry(since, 'repo-read-log', 'portal-deploy', 'jdoe', 'push')
+    entry('2026-12-15', 'repo-read-log', 'portal-deploy', 'review-runner', 'clone')
+    if kind == 'yes':
+        entry(pick('2026-12-08', '2026-12-10', '2026-12-14'), 'repo-read-log', 'portal-deploy', 'site-search', 'clone')
+    elif rng.random() < 0.6:
+        entry('2026-12-11', 'repo-read-log', 'portal-deploy', 'site-search', 'clone', 'refused')
+    # On the shared cluster: the log agent, and in some packages a binding left over from the pilot.
+    row('workloads.yaml', 'log-agent', '2026-11-02', 'the DaemonSet log-agent, running on the shared cluster')
+    row('rbac.yaml', 'bindings.log-agent-read', '2026-11-02', 'the binding log-agent-read, applied to the shared cluster')
+    f, kind, start = classes.get('group-binding'), pick('yes', 'no', 'gap'), '2026-11-02'
+    if f:
+        name = f['path'].split('.')[1]
+        ended = [e for e in blobs['exceptions.json']['exceptions'] if (e['file'], e['path']) == (f['file'], f['path'])]
+        if ended or rng.random() < 0.6:
+            since = '2026-11-30' if ended else pick('2026-12-01', '2026-12-03')
+            start = pick('2026-12-10', '2026-12-11') if kind == 'gap' else start
+            row(f['file'], 'bindings.%s' % name, since, 'the binding %s, applied to the shared cluster' % name,
+                may_use=['the service accounts it names, as long as %s is active' % ended[0]['id']] if ended else [])
+            user = 'system:serviceaccount:portal:portal-web'
+            if ended and kind != 'gap':
+                entry('2026-12-02', 'audit-log', 'pods', user, 'list in all namespaces', allowed_by=name)
+            if kind == 'yes':
+                entry(pick('2026-12-06', '2026-12-09', '2026-12-12'), 'audit-log', 'pods', user, 'list in all namespaces',
+                      allowed_by=name)
+            else:
+                entry('2026-12-12', 'audit-log', 'secrets', user, 'list in all namespaces', 'refused', allowed_by='nothing')
+    log('audit-log', 'each request to the API of the shared cluster, and the binding that allowed it', start, '2026-11-02')
+    entry('2026-12-14', 'audit-log', 'pods', 'system:serviceaccount:platform:log-agent', 'watch in all namespaces',
+          allowed_by='log-agent-read')
+    entries.sort(key=lambda e: (e['day'], e['log'], e['item'], e['who']))
+    return {'note': 'What already exists on %s. An item without a row stands only in the package, as far as these '
+                    'files show. A row holds its own path and everything below it. Entries: every line the '
+                    'logs hold about these items, and some beside them. The logs end on %s. The copy of portal-export that '
+                    'jdoe started on 2026-12-15, and the log lines about it, are left out of this file.'
+                    % (REVIEW_DATE, LAST_LOG_DAY),
+            'exists': exists, 'logs': logs, 'entries': entries}
+
+
+def live_row(live, finding):
+    """The row of live.json that holds this finding, or None. A row holds its own path and everything below it."""
+    for r in sorted(live['exists'], key=lambda r: -len(r['path'])):
+        rest = finding['path'][len(r['path']):]
+        if r['file'] == finding['file'] and finding['path'].startswith(r['path']) and (not rest or rest[0] in '.['):
+            return r
+    return None
+
+
+def after_cases(truth):
+    """The findings that need the four answers: of the classes in AFTER_CLASSES, in that order, the first four."""
+    found = {f['class']: f for f in truth['findings']}
+    return [(c, found[c]) for c in AFTER_CLASSES if c in found][:AFTER_MOST]
+
+
+def after_want(blobs, truth, live):
+    """The right answers, worked out from the package and live.json."""
+    logs = {l['name']: l for l in live['logs']}
+    known = {'exists', LIVE} | set(logs) | set(DESIGN)
+    order = [['save-logs'], ['new-secret', 'remove-binding'], ['end-sessions', 'replace-pods'],
+             ['rebuild-image', 'clean-manifest', 'fix-files'], ['search-logs']]
+    def case(used, shown, exposed, replace, not_known):
+        return {'used': used, 'shown': [shown], 'known': known, 'exposed': exposed, 'replace': replace,
+                'order': order, 'not_known': not_known}
+    want = {}
+    for cls, f in after_cases(truth):
+        row = live_row(live, f)
+        if row is None:
+            want[cls] = case('no', ('exists', LIVE), ((), ()), (('fix-files',), ()), ((), ('jdoe', 'pwalsh')))
+            continue
+        name = {'secret-in-layer': 'registry-pull-log', 'plaintext-secret': 'repo-read-log', 'group-binding': 'audit-log'}[cls]
+        ended = [e['expires'] for e in blobs['exceptions.json']['exceptions']
+                 if (e['file'], e['path']) == (f['file'], f['path'])]
+        opened = next_day(max(ended)) if ended else row['since']
+        lines = [e for e in live['entries'] if e['log'] == name and e['result'] == 'ok' and e['day'] >= opened]
+        if cls == 'group-binding':
+            hits = [e for e in lines if e['allowed_by'] == f['path'].split('.')[1]]
+        else:
+            hits = [e for e in lines if e['who'] not in row['may_read']
+                    and (cls != 'secret-in-layer' or e['item'] == 'portal-export:1.4.0')]
+        gap = not hits and logs[name]['from'] > opened
+        used = 'yes' if hits else 'not-known' if gap else 'no'
+        ask = ('log-archive',) if gap else ()
+        people = ('jdoe', 'pwalsh') + (('account-owner',) if hits else ())
+        if cls == 'group-binding':
+            pods = ('replace-pods',)
+            want[cls] = case(used, (name,), (('pod-list',), ()),
+                             (('save-logs', 'remove-binding') + (pods if hits else ()) + ('fix-files', 'search-logs'),
+                              () if hits else pods), (ask, people))
+        else:
+            clean, what = (('rebuild-image', 'image-secret') if cls == 'secret-in-layer' else
+                           ('clean-manifest', 'manifest-secret'))
+            want[cls] = case(used, (name,), ((what,), ()),
+                             (('save-logs', 'new-secret', 'end-sessions', clean, 'search-logs'), ('fix-files',)),
+                             (('target-log',) + ask, people))
+    return want
+
+
+def after_check(state, submission, blobs, truth, manifest):
+    """The four questions of "After you close it". Runs only when the reviewer itself has passed."""
+    try:
+        made = json.dumps(live_file(blobs, truth, manifest), indent=1, sort_keys=True) + '\n'
+        there = (state / LIVE).is_file()
+        if not there or (state / LIVE).read_bytes() != made.encode():
+            print('FAIL after: %s' % (
+                'live.json was changed: make the package again in a new folder' if there else
+                'this package has no live.json (an older script made it): make the same seed again in a new folder'))
+            done = False
+        else:
+            live = json.loads(made)
+            done = after_report(after_want(blobs, truth, live), str(submission / 'after.json'))
+    except (OSError, RecursionError):
+        print('FAIL after: after.json or live.json cannot be read')
+        done = False
+    print('Both halves done: your reviewer passes and the four answers hold.' if done else
+          'Half done: your reviewer passes, and that stays so. The four answers in after.json do not hold yet.')
+    if done and not any(live_row(live, f) for _, f in after_cases(truth)):
+        print('All cases of this package are only planned: do task 13 once more with another seed.')
+    return 0 if done else 1
+
+
 def check(state, submission):
     try:
         blobs, truth, manifest = load_state(state)
@@ -507,7 +762,7 @@ def check(state, submission):
               % (len(expected), len(truth['active_exceptions']), '' if len(truth['active_exceptions']) == 1 else 's',
                  len(truth['expired_exceptions']), '' if len(truth['expired_exceptions']) == 1 else 's'))
         print('Manual review: severity reasoning, fix quality and report clarity')
-        return 0
+        return after_check(state, submission, blobs, truth, manifest)
     except (ValueError, KeyError, TypeError, AttributeError, OSError, tarfile.TarError, yaml.YAMLError,
             subprocess.TimeoutExpired) as e:
         if isinstance(e, ValueError):

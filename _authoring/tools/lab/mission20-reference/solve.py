@@ -117,10 +117,54 @@ code = '''def export_count(text):
         raise ValueError('count outside 1..100')
     return value
 '''
+# 8. After you close it: read audit.json, one answer set for each case.
+log = load('audit.json')
+state_of = {x['item']: x['state'] for x in load('inventory.json')}
+def lost_since(name, day):
+    """Days from `day` on for which this log has no record, days before the log starts included."""
+    l = log['logs'][name]
+    return day < l['first_day'] or [d for d in l['no_record_for'] if d >= day]
+def one(used, shown, exposed, steps, asks):
+    order = ['save-logs', 'revoke-leaked-token', 'revoke-v1-token', 'stop-job', 'withdraw-build', 'move-tag',
+             'cancel-links', 'redeploy', 'remove-dns', 'search-logs']
+    return {'used': {'answer': used, 'shown_by': shown}, 'exposed': exposed, 'replace': [x for x in order if x in steps],
+            'not_known': [{'question': q, 'ask': a} for q, a in asks]}
+def token(name, day, steps, asks):
+    strangers = [r for r in log['export_api'] if r['token'] == name and r['result'] == 'accepted'
+                 and r['client'] not in log['own_clients'] and r['time'][:10] >= day]
+    gap = lost_since('export-api', day)
+    exposed = [{'read exports': 'export-data', 'change export settings': 'export-settings'}[a] for a in log['tokens'][name]['allows']]
+    if any(r['call'] == 'make download link' for r in strangers):
+        steps = steps + ['cancel-links']
+    if gap:
+        asks = asks + [('Who used the token on each day the log does not cover?', 'export-api-admin')]
+    return one('yes' if strangers else 'not-known' if gap else 'no', [r['id'] for r in strangers] or ['export-api'], exposed,
+               ['save-logs', 'search-logs'] + steps, asks)
+commits = load('commits.json')
+leaked = next(m.group() for c in commits for lines in c['added'].values() for l in lines for m in [TOKEN.search(l)] if m)
+name = next(n for n, t in log['tokens'].items() if t['sha256'] == hashlib.sha256(leaked.encode()).hexdigest())
+after = {'leaked-token': token(name, next(c['date'] for c in commits if c['id'] == secret_commits[0]), ['revoke-leaked-token'],
+                               [('Who has read or copied the repository since the commit?', 'git-admin')])}
+wrong = ['sha256:' + hashlib.sha256((state / 'artifacts' / n).read_bytes()).hexdigest() for n, v in artifacts.items() if v == 'digest-mismatch']
+pulls = [r for r in log['registry_pulls'] if r['delivered'] in wrong]
+gap, moved = lost_since('registry-pulls', commits[-1]['date']), tags['1.4.0'] in wrong
+asks = [('Why do the bytes differ from the statement?', 'build-admin')]
+if moved:
+    asks.append(('Who pointed tag 1.4.0 at the wrong build, and when?', 'registry-admin'))
+if gap:
+    asks.append(('Which system pulled the wrong build on the day without a record?', 'registry-admin'))
+after['wrong-build'] = one('yes' if pulls else 'not-known' if gap else 'no', [r['id'] for r in pulls] or ['registry-pulls'],
+                           [r['client'] for r in pulls], ['save-logs', 'withdraw-build', 'search-logs'] + ['move-tag'] * moved
+                           + ['redeploy'] * bool(pulls), asks)
+if state_of['export-v1 API token'] == 'active':
+    after['v1-token'] = token('export-v1', log['export_v1_retired'], ['revoke-v1-token', 'remove-dns']
+                              + ['stop-job'] * (state_of['nightly-export-v1 job'] == 'active'), [])
+
 answer = {'pipeline': pipeline, 'environments': environments, 'secret_commits': secret_commits,
           'artifacts': artifacts, 'release': release, 'change': change, 'decommission': decommission}
 out.mkdir(parents=True, exist_ok=True)
 (out / 'answer.json').write_text(json.dumps(answer, indent=1) + '\n')
 (out / 'counts.py').write_text(code)
+(out / 'after.json').write_text(json.dumps(after, indent=1) + '\n')
 (out / 'review-notes.txt').write_text('\n'.join(notes) + '\n')
 print('Reference examination completed; inspect answer.json, counts.py and review-notes.txt')

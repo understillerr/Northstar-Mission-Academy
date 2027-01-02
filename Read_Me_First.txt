@@ -23,7 +23,7 @@ In PowerShell, in the folder you downloaded to, run Get-FileHash and the name of
 
 HOW THE COURSE IS ORGANIZED
 Part, then Module, then Lesson. Start here (Module 0: IT support fundamentals), Modules 1 to 28 and Electives A, B and C: 32 modules and 264 lessons. Every module ends with its Mission: hands-on work you hand in to your portfolio.
-The whole course is long: about 482 hours of lessons and about 72 to 105 hours of Missions, before capstones. These are estimates: nobody has been timed. A role track is the shorter route: it keeps the 70 to 84 lessons one entry-level job leans on (Pick a track on the Roadmap, or Role tracks in the menu). With under about 10 hours a week, take a track first and single modules afterward. Role tracks also works out the months for your own hours a week.
+The whole course is long: about 489 hours of lessons and about 77 to 111 hours of Missions, before capstones. These are estimates: nobody has been timed. A role track is the shorter route: it keeps the 70 to 84 lessons one entry-level job leans on (Pick a track on the Roadmap, or Role tracks in the menu). With under about 10 hours a week, take a track first and single modules afterward. Role tracks also works out the months for your own hours a week.
 The course prepares for entry-level security work. Some lessons go further, but this is not a specialist course. Lessons marked optional are extra depth: no Mission, capstone or track needs them.
 Start here is the first module. The app shows it as Start here, but its files still use the number 0: Lessons 0.1 to 0.6, Mission 0, and the folders Lessons\00_IT_support_fundamentals and My_Work\00_IT_support_fundamentals.
 Numbering: Module 18 holds Lessons 18.1, 18.2 and so on, and ends with the Module 18 Mission.
