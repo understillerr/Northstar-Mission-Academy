@@ -1,0 +1,8 @@
+{"cases": [
+ {"id": "boatyard", "org": "Marsh Lane Boatyard", "module": "3", "minutes": [50, 75], "needs": ["evidence-reasoning", "technical-writing", "linux-shell", "linux-permissions", "linux-services", "linux-logging", "linux-hardening"], "tracks": {"sysadmin": "linux-hardening"}},
+ {"id": "loom", "org": "Ottery Loom", "module": "5", "minutes": [50, 75], "needs": ["evidence-reasoning", "technical-writing", "data-representation", "ip-addressing", "switching", "tcp-udp", "packet-capture", "dns"], "tracks": {"soc": "dns"}},
+ {"id": "dental", "org": "Hollin Vale Dental", "module": "8", "minutes": [55, 75], "needs": ["evidence-reasoning", "technical-writing", "data-representation", "linux-logging", "ip-addressing", "tcp-udp", "dhcp-icmp-ntp", "firewalls", "powershell", "windows-services", "windows-logging", "git"], "tracks": {"soc": "git"}},
+ {"id": "childcare", "org": "Quayside Childcare", "module": "8", "minutes": [35, 50], "needs": ["evidence-reasoning", "technical-writing", "boot-trust", "windows-logging", "windows-baselines", "data-formats", "git"], "tracks": {"grc": "git"}},
+ {"id": "orchestra", "org": "Tarnbeck Orchestra", "module": "12", "minutes": [50, 75], "needs": ["security-controls", "evidence-reasoning", "technical-writing", "data-formats", "key-management", "authorization", "identity-lifecycle", "insider-threats"], "tracks": {"grc": "insider-threats"}},
+ {"id": "garden", "org": "Tansy Garden Supplies", "module": "13", "minutes": [60, 80], "needs": ["security-controls", "law-and-ethics", "evidence-reasoning", "technical-writing", "ip-addressing", "data-formats", "authentication", "sessions", "credential-attacks", "backups"], "tracks": {"soc": "backups"}}
+]}

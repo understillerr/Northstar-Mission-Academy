@@ -62,6 +62,7 @@ import tracklib as T  # noqa: E402
 import abilitylib as AB  # noqa: E402
 import minutes  # noqa: E402
 import pagemarks as P  # noqa: E402
+import caselib as CL  # noqa: E402
 import mdrender  # noqa: E402
 
 ROOT = L.COURSE
@@ -235,6 +236,8 @@ class Build:
         # Phase 5 step 3: cumulative checkpoints, checked against every lesson quiz and module test before a release drops any
         self.checkpoints, cpp = Q.load_checkpoints(CHECKPOINTS, self.cur['modules'], set(self.sources), self.quizzes, self.tests)
         self.problems += cpp
+        # R-23 (January 2027): unguided cases, checked against every written lesson and track before a release drops any
+        self.cases = self.load_cases()
         # S6: everything above is loaded and validated as in a normal build; a release then drops unreleased lessons.
         self.release = release
         self.status_counts = collections.Counter(fm.get('status') for fm, _b in self.sources.values())
@@ -252,6 +255,7 @@ class Build:
             mods = {m['number']: m for m in self.cur['modules']}
             self.checkpoints = [c for c in self.checkpoints
                                 if all(l['slug'] in self.sources for n in c['covers'] for l in mods[n]['lessons'])]
+            self.cases = [c for c in self.cases if all(s in self.sources for s in c['needs'] + list(c['tracks'].values()))]
 
     def load_phase5(self):
         """tracks.json, prereq_marks.json, abilities.json and secplus_sy0-801.json, validated by tracklib; the build adds each track's lesson count, minutes
@@ -301,6 +305,18 @@ class Build:
         self.optional = set(P.optional_lessons(self.cur['modules'], tracks['tracks'], self.missions, capstones, fm, bodies, marks['marks']))
         built = [dict(t, **T.computed(t, fm, self.cur['modules'], abilities, needs)) for t in tracks['tracks']]
         return built, dict(secplus, summary=T.secplus_summary(secplus)), marks['marks']
+
+    def load_cases(self):
+        """The cases of _authoring/cases, checked by caselib; each gets its title, its page as HTML and its sealed key."""
+        cases, problems = CL.load()
+        if self.tracks and not problems:
+            fm, bodies = {s: v[0] for s, v in self.sources.items()}, {s: v[1] for s, v in self.sources.items()}
+            by_number = {l['number']: l['slug'] for m in self.cur['modules'] for l in m['lessons']}
+            problems += CL.check_places(cases, self.tracks, self.cur['modules'], fm, lambda s: T.needs_of(s, fm, bodies, by_number, self.marks),
+                                        dict(bodies, **{'Mission ' + n: b for n, b in self.missions.items()}))
+        self.problems += problems
+        return [] if problems else [dict({k: c[k] for k in ('id', 'org', 'module', 'minutes', 'needs', 'tracks')}, title=c['text'].split('\n', 1)[0][2:].strip(),
+                                         html=mdrender.render(c['text'], 'cases/%s.md' % c['id']), key=c['sealed']) for c in cases]
 
     def load_exam_maps(self):
         """Phase G: the CySA+ CS0-004 and SC-200 maps, validated by tracklib.check_exam_map; the build adds the
@@ -606,6 +622,7 @@ class Build:
                 'parts': parts, 'quizzes': self.quizzes, 'glossary': self.glossary(), 'lab': self.lab_tools(),
                 'tracks': self.tracks, 'marks': self.marks, 'secplus': self.secplus,   # Phase 5 steps 1 and 2
                 'exammaps': self.exammaps,   # Phase G
+                'cases': self.cases,         # R-23: unguided cases; 'key' is sealed by caselib
                 'checkpoints': self.checkpoints,                   # Phase 5 step 3
                 'release': release_info()}                          # MF-261: shown in the footer, Progress & backup and exports
         return COURSE_JS_PREFIX + json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + ';\r\n'

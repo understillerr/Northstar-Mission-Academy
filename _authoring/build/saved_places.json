@@ -52,6 +52,11 @@
    "changed": [
     "mission B, hand-in box 1: was \"submission/plan.json, submission/allowlist.csv, submission/deps.json and submission/report.md for seed 115...\", now \"submission/plan.json, submission/allowlist.csv, submission/deps.json and submission/report.md for seed 458...\""
    ]
+  },
+  {
+   "date": "2027-01-01",
+   "note": "Six unguided cases added (R-23). Nothing saved before hangs on them.",
+   "changed": []
   }
  ],
  "places": {
@@ -859,6 +864,12 @@
   "capstone 7, write-up step4": "Proof",
   "capstone 7, write-up step5": "What I checked and ruled out",
   "capstone 7, write-up step6": "What I did not check",
+  "case boatyard": "an unguided case",
+  "case loom": "an unguided case",
+  "case dental": "an unguided case",
+  "case childcare": "an unguided case",
+  "case orchestra": "an unguided case",
+  "case garden": "an unguided case",
   "checkpoint 1": "after Module 7",
   "checkpoint 2": "after Module 13",
   "checkpoint 3": "after Module 19",
