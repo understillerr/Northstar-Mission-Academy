@@ -32,4 +32,4 @@ VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 TIMES AND MARKS 2027-01-01 (audit R-16): a line that says the lesson shows Python. Times come from the model in tools/build/minutes.py; nobody was timed. Second reader, two rounds. Owner's yes for all modules on a card, 2027-01-01. Not in a release yet.
 START AND GO ON 2027-01-01 (audit MF-170): links the rebuild list on the Windows 11 VM page for when the 90-day evaluation runs out. One sentence, no command changed, none run. Second reader, two rounds; repairs made and tested. Owner's yes on a card, 2027-01-01. Not in a release yet.
-OWNER: yes 2027-01-01
+OWNER: yes 2027-01-02

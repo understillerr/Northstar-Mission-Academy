@@ -54,4 +54,4 @@ RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 1
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 START AND GO ON 2027-01-01 (audit MF-169): one sentence in Try it Part 6 points learners without the Wazuh VM to the data pack of wazuh-depth and the last section of Mission 14. No block changed; nothing run again. Second reader, two rounds; repairs made and tested. Owner's yes on a card, 2027-01-01. Not in a release yet.
 START AND GO ON 2027-01-01 (audit MF-169, after the second reader): the plan and answer 6 name the memory (24 GB; 16 GB is tight) and the supplied files. No block changed. The last repairs were tested but not read again. Owner's yes on a card, 2027-01-01. Not in a release yet.
-OWNER: yes 2027-01-01
+OWNER: yes 2027-01-02

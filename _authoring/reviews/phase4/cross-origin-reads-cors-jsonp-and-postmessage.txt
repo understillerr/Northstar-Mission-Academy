@@ -35,4 +35,4 @@ VERIFY LATER: none
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 CONTAINMENT REPAIR 2027-01-01, group 4 (audit MF-10, 17, 18, 39 to 42, 1002, 1004, 1005, 1024, 1036, 1037): the fixed service no longer sends the API key; new part on replacing the key that was read and searching the log; Parts 2 and 3, answers and quiz follow. All attack blocks rerun January 1, 2027 in Firefox 153.9.0esr; the firewall block was not rerun (unchanged). Changed blocks rerun for real. Second reader in two fresh rounds on this group of lessons, points repaired. Owner's yes for Lessons 10.3, 20.6, 21.15, 23.7, 24.3, 24.4 on a card, 2027-01-01. Not in a release yet.
 TIMES AND MARKS 2027-01-01 (audit R-16): lesson time 140 to 85 minutes, a line that says the lesson shows Python. Times come from the model in tools/build/minutes.py; nobody was timed. Second reader, two rounds. Owner's yes for all modules on a card, 2027-01-01. Not in a release yet.
-OWNER: yes 2027-01-01
+OWNER: yes 2027-01-02
