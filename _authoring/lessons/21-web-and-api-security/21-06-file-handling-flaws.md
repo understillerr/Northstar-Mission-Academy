@@ -641,7 +641,7 @@ If it differs: if your replacement is "sign the pickle" or "restrict the classes
 - Uploads are dangerous when the user picks the name, the type or how the file is served. Generate names, allowlist extensions, store outside anything that executes, and serve as downloads with `nosniff`.
 - Path traversal turns a filename into a path outside the intended folder. `../`, encoded forms and absolute paths all worked against version 1.
 - `os.path.join` discards earlier parts when given an absolute path. Resolve the final path and check it's inside the base folder.
-- Closing the hole doesn't take back what was read. Save the logs, revoke the secret, end its sessions, close the hole, issue a new secret, then search for past use.
+- Closing the hole doesn't take back what was read. Save the logs, switch the route off, revoke the secret, end its sessions, put the fix live, issue a new secret, then search for past use.
 - Formats like `pickle` can call functions while rebuilding objects. A harmless pickle made the version 1 server print a line during loading.
 - Use data-only formats such as JSON for anything a user can touch, and validate the result.
 - Inspect suspicious pickles with `pickletools`, never by loading them.

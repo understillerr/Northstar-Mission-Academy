@@ -1074,7 +1074,7 @@ This exercise takes about 45 minutes, after the worked examples. Each part says 
 
 Purpose: prove that the white list stops a response, before you rely on it.
 
-Do: add 198.51.100.77 to the white list, then replay the guessing run from that address and from a new one, 203.0.113.99.
+Do: add 198.51.100.77 to the white list, then replay the guessing run from that address and from a new one, 203.0.113.99. If you break off before the end of this part, run its put back block anyway: until then a second copy of the configuration, with your VirusTotal key in it, stays on the server.
 
 **Linux**
 
@@ -1231,7 +1231,7 @@ Expected: three rows that don't all get the same setting.
 
 Purpose: leave no response running that can delete a file, no key in a configuration and no service you've forgotten.
 
-Do: run the three blocks. They take out what this lesson added. They leave what earlier lessons built and later ones use: the agents, `/opt/nslab/replay.log`, and the detection rules of [Wazuh in depth: detection](14-07_wazuh-depth.md) (Lesson 14.7).
+Do: run the three blocks, also when you broke the lab off halfway. They take out what this lesson added. They leave what earlier lessons built and later ones use: the agents, `/opt/nslab/replay.log`, and the detection rules of [Wazuh in depth: detection](14-07_wazuh-depth.md) (Lesson 14.7).
 
 **Linux** (the server, from WSL2)
 
@@ -1240,8 +1240,8 @@ Do: run the three blocks. They take out what this lesson added. They leave what 
 ssh wazuh-user@192.168.56.106 "pkill -f '[h]ookrecv.py' || true"
 # Put back the configuration from before this lesson and remove the copy: the responses, the integrations and the key go with it
 ssh wazuh-user@192.168.56.106 "sudo cp -p /var/ossec/etc/ossec.conf.m14resp /var/ossec/etc/ossec.conf && sudo rm /var/ossec/etc/ossec.conf.m14resp"
-# Remove this lesson's three rule files, the integration and the two files in the home folder
-ssh wazuh-user@192.168.56.106 "sudo rm -f /var/ossec/etc/rules/nsisolate_rules.xml /var/ossec/etc/rules/nsvt_rules.xml /var/ossec/etc/rules/nshunt_rules.xml /var/ossec/integrations/custom-nscase /var/ossec/integrations/custom-nscase.py; rm -f hookrecv.py custom-nscase.py"
+# Remove Part 1's copy if it is still there (it holds the key), the three rule files, the integration and the two files in the home folder
+ssh wazuh-user@192.168.56.106 "sudo rm -f /var/ossec/etc/ossec.conf.part1 /var/ossec/etc/rules/nsisolate_rules.xml /var/ossec/etc/rules/nsvt_rules.xml /var/ossec/etc/rules/nshunt_rules.xml /var/ossec/integrations/custom-nscase /var/ossec/integrations/custom-nscase.py; rm -f hookrecv.py custom-nscase.py"
 # Check that the ruleset loads, then restart the manager
 ssh wazuh-user@192.168.56.106 "sudo /var/ossec/bin/wazuh-analysisd -t && sudo systemctl restart wazuh-manager && echo restarted"
 # Count what is left of the responses, the integrations and the key in the configuration
