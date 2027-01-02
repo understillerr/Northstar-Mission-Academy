@@ -294,6 +294,26 @@ Record each command and its output in your notes as you go, with the time and yo
     - An unattended install writes the password into an answer file. VirtualBox keeps its copy in the VM's folder, and Windows Setup keeps two copies under `C:\Windows\Panther`. On the test server `unattend.xml` there had the password replaced by Setup, but `unattend-original.xml` still held it in plain text. Delete VirtualBox's `Unattended-*` files from the VM folder and that `unattend-original.xml` as soon as Setup finishes. A leftover answer file is a classic place to find a password, and now you know why.
     - The server's clock fell 7 minutes behind the host within an hour (`Get-Date` printed `12:18:05` when the host read `12:25:26`). Kerberos refuses clocks more than 5 minutes apart by default ([Kerberos and NTLM](lesson:kerberos)). Check it before task 12 and after any long pause, and set it with `Set-Date` if needed.
 
+    **Name the server now.** If you clicked through Setup, Windows picked a name for the server. Every later step, and the optional Windows ticket of Capstone 7, expects `DC01`. Do it before task 10: a domain controller's name also stands in DNS records and service principal names, and Microsoft has a separate procedure to rename one (`netdom computername`). In an elevated PowerShell on the server:
+
+    **Windows PowerShell**
+
+    ```powershell
+    # Give this computer the name DC01 and restart it (the new name counts only after the restart)
+    Rename-Computer -NewName DC01 -Restart
+    ```
+
+    When the server is back, sign in and check:
+
+    **Windows PowerShell**
+
+    ```powershell
+    # Print this computer's name; it must say DC01
+    hostname
+    ```
+
+    If your unattended install already set the name, `hostname` says so and you can skip the rename. Don't go on until `hostname` prints `DC01`. These two commands are not from the test run, whose install set the name.
+
     Take a snapshot of the finished, empty server.
 
 9. **Give it a fixed address and the directory role.** Run this in an elevated PowerShell on the server. Pick an address outside VirtualBox's DHCP range; the test network handed out `.101` to `.254`, and the Wazuh VM already had `.106`, so the server got `192.168.56.10`:
@@ -443,7 +463,7 @@ Record each command and its output in your notes as you go, with the time and yo
 
     Two accounts, not one. `krbtgt` always has an SPN (`kadmin/changepw`); it's the domain's own ticket-signing account and belongs in every inventory with a note. `msDS-SupportedEncryptionTypes` was empty for `svc-web` until you set it; `24` is AES128 plus AES256. The audit policy already records successful Kerberos ticket requests and every logon on a new domain controller. Write down what the change to `svc-web` does and doesn't do: it controls which keys the domain controller uses for that account's tickets, and does nothing about a weak password, which is why the account got a long random one.
 
-    Then shut the server down and take a second snapshot, named `domain-ready`. It holds the finished domain before any workstation joins it, and the optional Windows ticket of Capstone 7, the Northstar range, starts from it. If you want to try that ticket one day, first install VirtualBox's Guest Additions in the server: **Devices > Insert Guest Additions CD Image**, run the installer from the CD drive and restart. Start the server again before the next step.
+    Then shut the server down and take a second snapshot, named `domain-ready`. Run `hostname` once more before you shut down: the snapshot keeps whatever name the server has, and it must be `DC01`. It holds the finished domain before any workstation joins it, and the optional Windows ticket of Capstone 7, the Northstar range, starts from it. If you want to try that ticket one day, first install VirtualBox's Guest Additions in the server: **Devices > Insert Guest Additions CD Image**, run the installer from the CD drive and restart. Start the server again before the next step.
 
 12. **Join Win11-Eval.** If you built Win11-Eval with the setup page, shut it down and restore `win11-clean`: that is your snapshot (in `win11-isolated` the NAT cable is out too). Adapter 2, host-only, is already there with its cable unplugged; plug it in, in PowerShell on your PC: `& "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe" modifyvm Win11-Eval --cableconnected2 on`. With another Win11-Eval, take a snapshot first and, while it is powered off, add a second adapter on the host-only network (keep NAT as adapter 1). Start it, and in an elevated PowerShell point the new adapter's DNS at the domain controller, check that the domain's locator record answers, and join. `Add-Computer` asks for the `NSLAB\Administrator` password:
 
@@ -472,7 +492,7 @@ Record each command and its output in your notes as you go, with the time and yo
     The changes will take effect after you restart the computer NSLAB-WIN11.
     ```
 
-    The SRV record is how a Windows client finds a domain controller ([Kerberos and NTLM](lesson:kerberos)); if that query fails, stop and fix DNS, because the join will fail too. On the test run the workstation got `192.168.56.109` from DHCP, and its NAT adapter kept its own public DNS servers. Its computer name is shown as `NSLAB-WIN11` here (the test VM's real name was replaced, as the course does for Windows names), so in the domain it is `NSLAB-WIN11$`. Restart it.
+    The SRV record is how a Windows client finds a domain controller ([Kerberos and NTLM](lesson:kerberos)); if that query fails, stop and fix DNS, because the join will fail too. If `NameTarget` isn't `dc01.ad.lab.test`, the server was not renamed in task 8. Don't rename it now: go back to the snapshot of task 8, rename the server there, and repeat tasks 9 to 11, the `domain-ready` snapshot included. On the test run the workstation got `192.168.56.109` from DHCP, and its NAT adapter kept its own public DNS servers. Its computer name is shown as `NSLAB-WIN11` here (the test VM's real name was replaced, as the course does for Windows names), so in the domain it is `NSLAB-WIN11$`. Restart it.
 
 13. **Sign in once, then find what it left.** Note the time, then at Win11-Eval's sign-in screen choose **Other user** and sign in as `NSLAB\jlee`. When the desktop appears, run this on the domain controller (elevated) to list the Kerberos events for `jlee`:
 
