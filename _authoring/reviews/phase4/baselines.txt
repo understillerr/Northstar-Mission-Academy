@@ -29,9 +29,11 @@ EDITORIAL REVIEW WAVE 3 FIXES 2026-12-21: accuracy, consistency and clarity fixe
 EDITORIAL REVIEW WAVE 3 SIGN-OFF 2026-12-21: Owner's yes for Modules 0 to 28, A, B and C (decision card in the editorial review thread); status reviewed until a release ships it.
 EDITORIAL REVIEW WAVE 3 FIXES 2026-12-22: facts, steps, clarity and quiz fixes from the editorial review; captured results unchanged.
 EDITORIAL REVIEW WAVE 3 SIGN-OFF 2026-12-22: Owner's yes for Modules 0 to 28, A, B and C (decision card in the editorial review thread); status reviewed until a release ships it.
+AUDIT LEFTOVERS, January 1, 2027: MF-637, the 15.2 side: Part 5 names the sign-in and the phone registration of Lesson 15.1 (November 4, 08:31:58 and 08:32:40), has the learner put four events in order and separate shown from possible links, and the model answer names the records that decide. The page says that the mail logs stand apart from the break-in (CASE.md). New self question. Mission 15 (MF-2109): the briefing says that no rule was running yet, and that Dana's case of 15.1 isn't in this log. Nothing was run again; the data didn't change. No new outside fact.
+AUDIT LEFTOVERS, January 1, 2027: SC-C10: Microsoft has been moving these policies to a dynamic model since June 2025 and disabled several legacy ones. Source: Microsoft Learn, anomaly-detection-policy, read January 1, 2027.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 CONTAINMENT REPAIR, GROUP 2, 2026-12-31 (CASE.md, date of the sign-in to dana): mail example marked as its own case; steps for an unknown application added. Changed blocks rerun, outputs match. Second reader (fresh), two rounds over the group: 18 and 10 points, all repaired except one noted on CASE.md (14.5 dates the case's phishing mail November 5); the last repairs were not read again. Owner's yes for Modules 13, 14, 15 and Lesson 16.2 on a card, 2027-01-01 (00:05 UTC). Not in a release yet.
 TIMES AND MARKS 2027-01-01 (audit R-16): a line that says the lesson shows Python. Times come from the model in tools/build/minutes.py; nobody was timed. Second reader, two rounds. Owner's yes for all modules on a card, 2027-01-01. Not in a release yet.
-OWNER: yes 2027-01-01
+OWNER: yes 2027-01-02

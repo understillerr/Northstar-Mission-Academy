@@ -74,6 +74,20 @@ closure = {target: 'closed' if rollout['prod'] == 'pass' and 'not detected' in l
 answer = dict(priorities=priorities, exposure=exposure, order=order, controls_counted=counted,
               bundle={'sha256': digest, 'matches_advisory': digest == advisory['sha256']},
               rollout=rollout, closure=closure)
+if (state / 'exposure.json').exists():
+    from urllib.parse import unquote
+    rec = load(state / 'exposure.json')
+    lines = (state / rec['log']).read_text().splitlines()
+    start = lines[0].split()[0]
+    used = []
+    for line in lines:
+        when, ip, rest = line.split(' ', 2)
+        request, status = rest.rsplit(' ', 1)
+        decoded = unquote(request)
+        if '/render?page=${run:' in decoded.lower() and status == '200' and when >= rec['vulnerable_since']:
+            used.append(when)
+    result = 'used' if used else ('not knowable' if start > rec['vulnerable_since'] else 'no trace found')
+    answer['use_check'] = {'result': result, 'first_use': used[0] if used else None, 'log_from': start}
 (sub / 'answer.json').write_text(json.dumps(answer, indent=2, sort_keys=True) + '\n')
 (sub / 'rollout-log.txt').write_text('\n'.join(log))
 print('Reference examination completed; inspect answer.json and rollout-log.txt')

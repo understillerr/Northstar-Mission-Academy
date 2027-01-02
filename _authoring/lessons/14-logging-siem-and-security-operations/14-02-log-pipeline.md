@@ -230,7 +230,7 @@ parsed 4, failed 1
 
 The errors print first because they go to the terminal immediately, while the normalized events go to a file for `jq` to read. Four events now share one schema, and every time is UTC:
 
-- The sshd and Windows events both describe Jordan's failed sign-in from 203.0.113.50, two seconds apart, from two different systems. Only after normalization can a search for `user == "jlee"` find both.
+- The sshd and Windows events both describe Jordan's failed sign-in from 203.0.113.50, two seconds apart, from two different systems. Only after normalization can a search for `user == "jlee"` find both. Read the second one again: it says a public address reached a domain controller, which should never be reachable from the internet. In real work that is the most urgent line here, before any question about Jordan.
 - The Windows event said `02:14:09` with offset `-07:00` (Northstar is in Arizona, UTC-07:00 all year); the normalizer converted it to `09:14:09Z`.
 - The firewall's Unix timestamp became `09:15:40Z`: Jordan's workstation (ws07, address 10.20.30.71) connected out about a minute and a half after the failed sign-ins, matching the PowerShell below.
 - The RFC 3164 portal line had no year or zone, so the normalizer *assumed* the lab's year (2026) and Northstar's zone and marked `time_assumed: true`. A real collector usually assumes the current year, which goes wrong for events sent just before New Year and read just after. If the portal server's clock were set to UTC instead, that assumption would shift the export by seven hours.

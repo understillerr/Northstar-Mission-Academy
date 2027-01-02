@@ -251,6 +251,12 @@
         ],
         "answer": 2,
         "explanation": "That's the \"baselining an attacker\" mistake."
+      },
+      {
+        "type": "self",
+        "prompt": "Write the joined case: four events in time order, and for each step shown or possible, with the record that would decide.",
+        "expected": "Phone registered on Dana's account (November 4, 08:31:58), then sign-in from 203.0.113.77 (08:32:40): shown, same account 42 seconds apart. Application reads Dana's mail (November 5, 09:05): possible; the consent record says who approved it and from where. An application with the same name reads Pat's mail (November 6, 09:10): likely; compare the application ID.",
+        "explanation": "A matching name or time is a reason to look. The record that ties two events together is what turns possible into shown."
       }
     ],
     "Part 6: Decide what to ship": [

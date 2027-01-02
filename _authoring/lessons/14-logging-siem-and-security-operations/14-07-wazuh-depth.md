@@ -431,8 +431,8 @@ First the WSL2 agent gets one block of configuration for the rest of this lesson
 ```bash
 # Make the folders for Suricata's alerts, the web log and the watched configuration, and make you their owner
 sudo mkdir -p /opt/nslab/suricata /opt/nslab/web /opt/nslab/config && sudo chown "$USER": /opt/nslab/suricata /opt/nslab/web /opt/nslab/config
-# Back up the agent's configuration once, keeping its permissions (-p)
-sudo cp -p /var/ossec/etc/ossec.conf /var/ossec/etc/ossec.conf.m14depth
+# Back up the agent's configuration, unless the backup is already there, keeping its permissions (-p)
+sudo test -e /var/ossec/etc/ossec.conf.m14depth || sudo cp -p /var/ossec/etc/ossec.conf /var/ossec/etc/ossec.conf.m14depth
 # Append one block: Suricata's alerts (JSON), an Apache access log, and real-time FIM with diffs on /opt/nslab/config
 sudo tee -a /var/ossec/etc/ossec.conf > /dev/null <<'XML'
 
@@ -525,8 +525,8 @@ On Windows the same test can name the person. In an Administrator PowerShell on 
 ```powershell
 # Make the folder to watch
 New-Item -ItemType Directory -Force -Path C:\NorthstarLab\watched-who | Out-Null
-# Back up the agent's configuration once
-Copy-Item 'C:\Program Files (x86)\ossec-agent\ossec.conf' 'C:\Program Files (x86)\ossec-agent\ossec.conf.m14depth'
+# Back up the agent's configuration, unless the backup is already there
+if (-not (Test-Path 'C:\Program Files (x86)\ossec-agent\ossec.conf.m14depth')) { Copy-Item 'C:\Program Files (x86)\ossec-agent\ossec.conf' 'C:\Program Files (x86)\ossec-agent\ossec.conf.m14depth' }
 # Append one block: Defender's Operational log, and who-data FIM with diffs on the folder
 Add-Content -Path 'C:\Program Files (x86)\ossec-agent\ossec.conf' -Encoding UTF8 -Value @'
 
@@ -877,7 +877,7 @@ jq -r 'select(.event_type == "alert") | "\(.alert.signature_id) \(.alert.signatu
       1 2009714 ET WEB_SERVER Script tag in URI Possible Cross Site Scripting Attempt
 ```
 
-Suricata raised 656 alerts from one scan and three requests. The two views overlap and differ. Both saw the scan and the attack strings. Wazuh's web rules judged the requests by their URLs and status codes and added frequency alerts for the flood of 404s; Suricata judged them by their content, including the user agent `Nmap Scripting Engine`, which the access log records but no Wazuh web rule looks at. Two of Suricata's signatures are misleading if read by name alone: "Cisco RV320/RV325 Config Disclosure" and "DD-WRT Information Disclosure" fired because `http-enum` asked for those products' well-known paths, not because anything here is a Cisco router. Read the request, not only the signature's name.
+Suricata raised 656 alerts from one scan and three requests. The two views overlap and differ. Both saw the scan, the script tag and the request for `passwd`. Only Wazuh's rule 31103 named the SQL injection; Suricata noticed just its curl user agent. Together they cover more than either alone. Wazuh's web rules judged the requests by their URLs and status codes and added frequency alerts for the flood of 404s; Suricata judged them by their content, including the user agent `Nmap Scripting Engine`, which the access log records but no Wazuh web rule looks at. Two of Suricata's signatures are misleading if read by name alone: "Cisco RV320/RV325 Config Disclosure" and "DD-WRT Information Disclosure" fired because `http-enum` asked for those products' well-known paths, not because anything here is a Cisco router. Read the request, not only the signature's name.
 
 Now send Suricata's alerts to Wazuh, then make them mean something. The block appends only the `alert` lines to the file the agent follows, waits, and counts what Wazuh raised. Then it adds rule 100310: a child of 86601 for Suricata's Nmap signatures, at level 8 with ATT&CK T1595.002, and `ignore="120"`, which stops the rule firing again for 120 seconds after it fires. The block sends the same alerts again to see what that does.
 
@@ -1043,7 +1043,7 @@ Every source in this lesson was tested with something whose answer you knew in a
 | Configuration file changed on Linux | 554, 550 with the diff, 553 | Who did it: real-time mode has no user |
 | File changed on Windows with who-data | 554, 550 with the diff, 553, each with user and process | The first test, made before the who-data engine started |
 | Audit policy fixed for CIS check 26144 | 19010, then a stream of 67027 | A 4719 alert for the change itself; the two 60112 alerts were the who-data engine's own changes |
-| Three attack strings and an `http-enum` scan | Web rules 31103, 31104, 31105, 31101, frequency rules; Suricata's Nmap, XSS and passwd signatures | Requests written before the agent had opened the access log, in a first run |
+| Three attack strings and an `http-enum` scan | Web rules 31103, 31104, 31105, 31101, frequency rules; Suricata's Nmap, XSS and passwd signatures | A Suricata signature for the SQL injection string: only its curl user agent was noticed. Requests written before the agent had opened the access log, in a first run |
 | EICAR test file | 62123 (level 12), 62124 | |
 | `nmap -sT` of 200 ports on the Windows VM | Nothing, anywhere | Every port was filtered by Windows Firewall, and no source here logs dropped packets |
 
@@ -1070,6 +1070,8 @@ The last row is a gap, not a success. Windows Firewall can log dropped packets, 
 ## Try it
 
 This exercise takes about 40 minutes, after the worked examples. Parts 1 to 3 run in WSL2 and change nothing on the server; part 4 is written. Each part says whether it needs the lab or a file from the data pack (see "No Wazuh server? Use the supplied files" near the top). If you work with the files, write in your notes that you read a server's answers and didn't run one. Keep a notes file open.
+
+The next lesson uses this lab and ends with "Put the lab back". If you stop here, stop the web server: `/usr/sbin/apache2 -f /opt/nslab/web/httpd.conf -k stop`.
 
 **Part 1: A sprayed password.**
 

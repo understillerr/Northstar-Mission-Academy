@@ -72,7 +72,7 @@ The picture shows the three shapes as they appear in the log the worked example 
 
 ### Worked example: three patterns in one auth log
 
-Northstar's portal server allows SSH with passwords for a few research accounts (a choice its IT lead now regrets). Here is part of its `auth.log` from Monday morning. The log is made up for this lesson, in the real `sshd` format you met in [Linux logging and auditing](lesson:linux-logging).
+Northstar's portal server allows SSH with passwords for a few research accounts (a choice its IT lead now regrets). Here is part of its `auth.log` from Monday morning. Module 12's samples follow one made-up attack: a guessed or reused password, push prompts, and in the end ransomware on a file server. It's a practice case of its own, not the portal break-in of Module 16, although some dates and names are the same. The log is made up for this lesson, in the real `sshd` format you met in [Linux logging and auditing](lesson:linux-logging).
 
 **Linux**
 

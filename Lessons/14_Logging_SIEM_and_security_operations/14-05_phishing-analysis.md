@@ -82,7 +82,7 @@ A message with an attachment uses MIME (Multipurpose Internet Mail Extensions), 
 
 ### Worked example: building the lab samples
 
-Jordan Lee's (`jlee`) queue has two reports from this morning. Dana reported an "MFA renewal" message, and Pat Walsh (`pwalsh`) reported an invoice from Kestrel Lab Services, Northstar's equipment vendor, because she wasn't expecting it. This script builds both messages as inert `.eml` files: the domains are reserved example names, and the "macro project" inside the attachment is a line of text.
+It's the morning of November 3, 2026, the day the portal break-in of Module 16 began. In the story of that case nobody looked at this mail until the next day. Here you practice what should happen: the reports are read the same morning. Jordan Lee's (`jlee`) queue has two. Dana reported an "MFA renewal" message, and Pat Walsh (`pwalsh`) reported an invoice from Kestrel Lab Services, Northstar's equipment vendor, because she wasn't expecting it. This script builds both messages as inert `.eml` files: the domains are reserved example names, and the "macro project" inside the attachment is a line of text.
 
 **Linux**
 
@@ -104,14 +104,14 @@ with zipfile.ZipFile(buf, 'w') as z:
     for name, text in [('[Content_Types].xml', '<Types/>'),
                        ('word/document.xml', '<document>Please enable editing to view the form.</document>'),
                        ('word/vbaProject.bin', 'LAB PLACEHOLDER: stands in for a macro project. Contains no code.')]:
-        z.writestr(zipfile.ZipInfo(name, (2026, 11, 5, 8, 0, 0)), text)
+        z.writestr(zipfile.ZipInfo(name, (2026, 11, 3, 8, 0, 0)), text)
 form = buf.getvalue()
 pdf = b'%PDF-1.4\n% LAB PLACEHOLDER: invoice KLS-2291, no content\n%%EOF\n'
 
 phish = """Received: from mx1.lab.test (mx1.lab.test [10.20.10.25])
-\tby mail.lab.test; Thu, 5 Nov 2026 08:41:07 +0000
+\tby mail.lab.test; Tue, 3 Nov 2026 08:41:07 +0000
 Received: from mail.account-verify.example (unknown [198.51.100.23])
-\tby mx1.lab.test; Thu, 5 Nov 2026 08:41:05 +0000
+\tby mx1.lab.test; Tue, 3 Nov 2026 08:41:05 +0000
 Authentication-Results: mx1.lab.test; spf=pass smtp.mailfrom=account-verify.example;
  dkim=none; dmarc=fail (p=none) header.from=lab.test
 Return-Path: <bounce@account-verify.example>
@@ -119,7 +119,7 @@ From: "Northstar IT Service Desk" <it-servicedesk@lab.test>
 Reply-To: <servicedesk@mailbox.example>
 To: <dana@lab.test>
 Subject: Action required: renew your MFA today
-Date: Thu, 5 Nov 2026 08:41:02 +0000
+Date: Tue, 3 Nov 2026 08:41:02 +0000
 Message-ID: <7731.renew@account-verify.example>
 MIME-Version: 1.0
 Content-Type: multipart/mixed; boundary="mix"
@@ -140,16 +140,16 @@ Content-Transfer-Encoding: base64
 """ % b64(form)
 
 invoice = """Received: from mx1.lab.test (mx1.lab.test [10.20.10.25])
-\tby mail.lab.test; Thu, 5 Nov 2026 09:02:44 +0000
+\tby mail.lab.test; Tue, 3 Nov 2026 09:02:44 +0000
 Received: from out.kestrel-lab.example (out.kestrel-lab.example [203.0.113.80])
-\tby mx1.lab.test; Thu, 5 Nov 2026 09:02:42 +0000
+\tby mx1.lab.test; Tue, 3 Nov 2026 09:02:42 +0000
 Authentication-Results: mx1.lab.test; spf=pass smtp.mailfrom=kestrel-lab.example;
  dkim=pass header.d=kestrel-lab.example; dmarc=pass (p=reject) header.from=kestrel-lab.example
 Return-Path: <billing@kestrel-lab.example>
 From: "Kestrel Lab Services" <billing@kestrel-lab.example>
 To: <pwalsh@lab.test>
 Subject: Invoice KLS-2291 for October calibration
-Date: Thu, 5 Nov 2026 09:02:40 +0000
+Date: Tue, 3 Nov 2026 09:02:40 +0000
 Message-ID: <kls-2291@kestrel-lab.example>
 MIME-Version: 1.0
 Content-Type: multipart/mixed; boundary="mix"
@@ -181,9 +181,9 @@ sed -n '1,/^$/p' report-1.eml
 ```text
 wrote report-1.eml and report-2.eml
 Received: from mx1.lab.test (mx1.lab.test [10.20.10.25])
-	by mail.lab.test; Thu, 5 Nov 2026 08:41:07 +0000
+	by mail.lab.test; Tue, 3 Nov 2026 08:41:07 +0000
 Received: from mail.account-verify.example (unknown [198.51.100.23])
-	by mx1.lab.test; Thu, 5 Nov 2026 08:41:05 +0000
+	by mx1.lab.test; Tue, 3 Nov 2026 08:41:05 +0000
 Authentication-Results: mx1.lab.test; spf=pass smtp.mailfrom=account-verify.example;
  dkim=none; dmarc=fail (p=none) header.from=lab.test
 Return-Path: <bounce@account-verify.example>
@@ -191,7 +191,7 @@ From: "Northstar IT Service Desk" <it-servicedesk@lab.test>
 Reply-To: <servicedesk@mailbox.example>
 To: <dana@lab.test>
 Subject: Action required: renew your MFA today
-Date: Thu, 5 Nov 2026 08:41:02 +0000
+Date: Tue, 3 Nov 2026 08:41:02 +0000
 Message-ID: <7731.renew@account-verify.example>
 MIME-Version: 1.0
 Content-Type: multipart/mixed; boundary="mix"
@@ -265,7 +265,9 @@ for r in msg.get_all('Received', []):
         print('  %s [%s] -> %s' % m.groups())
 
 print('== Authentication-Results (verdicts only)')
-for part in ' '.join(str(msg.get('Authentication-Results', '')).split()).split(';')[1:]:
+auth = [a for a in (' '.join(str(h).split()) for h in msg.get_all('Authentication-Results', [])) if a.startswith('mx1.lab.test;')]
+if len(auth) != 1: flags.append('authentication: %d headers name mx1.lab.test, expected 1; verdicts not used' % len(auth))
+for part in (auth[0] if len(auth) == 1 else '').split(';')[1:]:
     print('  ' + part.strip())
     if re.match(r'(spf|dkim|dmarc)=(fail|softfail|none)', part.strip()):
         flags.append('authentication: ' + part.strip().split(' ')[0])
@@ -310,7 +312,7 @@ python3 analyze.py report-1.eml
   Reply-To:    servicedesk@mailbox.example
   Return-Path: <bounce@account-verify.example>
   Subject:     Action required: renew your MFA today
-  Date:        Thu, 05 Nov 2026 08:41:02 +0000
+  Date:        Tue, 03 Nov 2026 08:41:02 +0000
   Message-ID:  <7731.renew@account-verify.example>
 == Path (newest hop first)
   mx1.lab.test [10.20.10.25] -> mail.lab.test
@@ -324,7 +326,7 @@ python3 analyze.py report-1.eml
   goes:  hxxps://portal[.]lab[.]test[.]account-verify[.]example/mfa?u=dana
 == Attachments (hashed, never opened)
   MFA_Renewal_Form.docm  declared application/pdf  real zip/Office  493 bytes
-  sha256 951078d0eb20d6dc11cbdb3af87338693709e937cb074f9c024f8e7ad42d32d4
+  sha256 d3097912452f7794d2a0c828422c5d554572a87b5a4f1bb4fbf00c84b807b376
   contains: [Content_Types].xml, word/document.xml, word/vbaProject.bin
 == Flags (7)
   - Reply-To domain mailbox.example differs from From domain lab.test
@@ -348,14 +350,14 @@ Read the script with its output beside it.
 
 - `email.message_from_binary_file(..., policy=policy.default)` reads the raw bytes and returns a message object. `policy.default` selects Python's modern parser, which removes the line breaks from folded headers, decodes encoded text and adds helper methods. `msg.get('From', '-')` returns one header, or `-` if it's missing. `msg.get_all('Received', [])` returns every Received header as a list, top (newest) first, which is why the Path section says newest hop first. Each Path line reads: name the sender gave, `[address your server saw]`, `->` the server that received it.
 - `domain()` and `host()` use regular expressions from [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3): `@([\w.-]+)` captures what follows the `@`, and `host()` captures the part of a URL between `://` and the first `/`, `:`, `?` or `#`. `' '.join(str(r).split())` splits a header on any run of spaces and tabs and rejoins it with single spaces, so one pattern can match it.
-- For Authentication-Results, the script splits the header at each `;`, drops the first piece (the name of the server that did the checks, `mx1.lab.test`) and prints the rest, flagging any `fail`, `softfail` or `none`.
+- For Authentication-Results, the script takes the header that names `mx1.lab.test`, splits it at each `;`, drops the first piece (the name of the server that did the checks, `mx1.lab.test`) and prints the rest, flagging any `fail`, `softfail` or `none`.
 - `msg.walk()` visits every MIME part. For HTML parts, `get_content()` returns the decoded text, and the `Links` class, a small subclass of Python's `HTMLParser`, collects the text and `href` of each `<a>` tag: `handle_starttag` starts a link, `handle_data` gathers its text and `handle_endtag` saves the pair.
 - `msg.iter_attachments()` yields the attachment parts. `get_payload(decode=True)` undoes the Base64 and returns the real bytes, and `data[:2]` is their first two bytes. `hashlib.sha256(data).hexdigest()` is the SHA-256 digest from [Encoding, hashing and encryption](../09_Cryptography_and_PKI/09-01_hashing.md) (Lesson 9.1), and `zipfile.ZipFile(io.BytesIO(data)).namelist()` lists the files inside the zip in memory, without writing anything to disk.
 - `'%-12s %s' % (...)` is printf-style formatting: `%s` inserts a value, `%-12s` pads it to 12 characters, left-aligned, and `%d` inserts a whole number.
 
 It's a teaching tool, and it stops well short of a mail gateway. Know where:
 
-- It reads the first Authentication-Results header it finds, whoever wrote it. An attacker can put a fake one in the message before sending. RFC 8601 says to trust only a header whose first field names your own server (`mx1.lab.test` here), and it expects your gateway to delete copies that falsely claim that name. Check that name before you read the verdicts.
+- It uses an Authentication-Results header only if it names your own server (`mx1.lab.test` here) and only if exactly one does. Otherwise it prints no verdict and raises a flag. RFC 8601 says to trust only a header whose first field names your own server, and it expects your gateway to delete copies that falsely claim that name. If your gateway adds no header of its own, a single fake one with its name still gets through.
 - It only reads `<a href>` links in HTML parts. Real phishing also puts links in plain-text parts, images, forms, QR codes (quishing, [Social engineering and phishing](../12_Threats_attacks_and_threat_modeling/12-01_phishing.md) (Lesson 12.1)) and attachments.
 - It knows two file signatures, calls every zip "Office" (plain zips and Java archives start with `PK` too) and flags a mismatch only when the declared type is PDF. It never compares the file name's extension with the real type, and `iter_attachments()` looks only one level down, so a file inside a forwarded message is missed. Gateways and EDR tools recognize hundreds of types and unpack nested content.
 - Its `host()` misreads a URL with a user name before an `@`, such as `https://portal.lab.test@login.lab-test.example/`: a browser goes to `login.lab-test.example`. Part 4 of Try it fixes that.
@@ -371,18 +373,18 @@ The Message-ID finds every copy of the message in the mail gateway's delivery lo
 cd ~/m14lab/phishing
 # Write maillog.jsonl: the mail server's delivery log (sample data)
 cat > maillog.jsonl <<'EOF'
-{"time": "2026-11-05T08:41:05Z", "msgid": "<7731.renew@account-verify.example>", "rcpt": "dana@lab.test", "action": "delivered"}
-{"time": "2026-11-05T08:41:06Z", "msgid": "<7731.renew@account-verify.example>", "rcpt": "jdoe@lab.test", "action": "delivered"}
-{"time": "2026-11-05T08:41:06Z", "msgid": "<7731.renew@account-verify.example>", "rcpt": "jlee@lab.test", "action": "delivered"}
-{"time": "2026-11-05T08:41:07Z", "msgid": "<7731.renew@account-verify.example>", "rcpt": "mpatel@lab.test", "action": "delivered"}
-{"time": "2026-11-05T08:41:07Z", "msgid": "<7731.renew@account-verify.example>", "rcpt": "lab-bench@lab.test", "action": "delivered"}
-{"time": "2026-11-05T09:02:42Z", "msgid": "<kls-2291@kestrel-lab.example>", "rcpt": "pwalsh@lab.test", "action": "delivered"}
+{"time": "2026-11-03T08:41:05Z", "msgid": "<7731.renew@account-verify.example>", "rcpt": "dana@lab.test", "action": "delivered"}
+{"time": "2026-11-03T08:41:06Z", "msgid": "<7731.renew@account-verify.example>", "rcpt": "jdoe@lab.test", "action": "delivered"}
+{"time": "2026-11-03T08:41:06Z", "msgid": "<7731.renew@account-verify.example>", "rcpt": "jlee@lab.test", "action": "delivered"}
+{"time": "2026-11-03T08:41:07Z", "msgid": "<7731.renew@account-verify.example>", "rcpt": "mpatel@lab.test", "action": "delivered"}
+{"time": "2026-11-03T08:41:07Z", "msgid": "<7731.renew@account-verify.example>", "rcpt": "lab-bench@lab.test", "action": "delivered"}
+{"time": "2026-11-03T09:02:42Z", "msgid": "<kls-2291@kestrel-lab.example>", "rcpt": "pwalsh@lab.test", "action": "delivered"}
 EOF
 # Write proxy.jsonl: the web proxy's log (sample data)
 cat > proxy.jsonl <<'EOF'
-{"time": "2026-11-05T08:43:51Z", "src": "10.20.30.41", "user": "mpatel", "host": "portal.lab.test.account-verify.example", "method": "GET", "status": 200}
-{"time": "2026-11-05T08:44:19Z", "src": "10.20.30.41", "user": "mpatel", "host": "portal.lab.test.account-verify.example", "method": "POST", "status": 302}
-{"time": "2026-11-05T08:50:02Z", "src": "10.20.30.17", "user": "jlee", "host": "billing.kestrel-lab.example", "method": "GET", "status": 200}
+{"time": "2026-11-03T08:43:51Z", "src": "10.20.30.41", "user": "mpatel", "host": "portal.lab.test.account-verify.example", "method": "GET", "status": 200}
+{"time": "2026-11-03T08:44:19Z", "src": "10.20.30.41", "user": "mpatel", "host": "portal.lab.test.account-verify.example", "method": "POST", "status": 302}
+{"time": "2026-11-03T08:50:02Z", "src": "10.20.30.17", "user": "jlee", "host": "billing.kestrel-lab.example", "method": "GET", "status": 200}
 EOF
 # Print a heading
 echo "Received by:"
@@ -396,14 +398,14 @@ jq -r 'select(.host | endswith("account-verify.example")) | "  \(.user)  \(.meth
 
 ```text
 Received by:
-  dana@lab.test  2026-11-05T08:41:05Z
-  jdoe@lab.test  2026-11-05T08:41:06Z
-  jlee@lab.test  2026-11-05T08:41:06Z
-  mpatel@lab.test  2026-11-05T08:41:07Z
-  lab-bench@lab.test  2026-11-05T08:41:07Z
+  dana@lab.test  2026-11-03T08:41:05Z
+  jdoe@lab.test  2026-11-03T08:41:06Z
+  jlee@lab.test  2026-11-03T08:41:06Z
+  mpatel@lab.test  2026-11-03T08:41:07Z
+  lab-bench@lab.test  2026-11-03T08:41:07Z
 Visited the link host:
-  mpatel  GET  200  2026-11-05T08:43:51Z
-  mpatel  POST  302  2026-11-05T08:44:19Z
+  mpatel  GET  200  2026-11-03T08:43:51Z
+  mpatel  POST  302  2026-11-03T08:44:19Z
 ```
 
 Five mailboxes received the message, including Jordan's own and the shared `lab-bench` mailbox. Dana reported it; Maya Patel (`mpatel`) opened the page 2 minutes and 44 seconds after delivery and, 28 seconds later, sent a POST: the typical sign of a submitted form, very likely her password. The proxy can't show when she opened the email, but 28 seconds from loading the page to submitting it is the same pace the DBIR describes. Comparing the two logs this way works only because both record UTC and their clocks agree; check both before you build a timeline from two sources, as in [The collection pipeline](14-02_log-pipeline.md) (Lesson 14.2).
@@ -434,30 +436,30 @@ In Microsoft 365 that record is searched with **Message trace**: a search of the
 
 Two cautions come before any query. Delivered means the service handed the message to the mailbox. It doesn't say the person opened it, and it doesn't say the message is still there. And a trace shows what the gateway decided, not why a filter decided it; the reasons are in the gateway's own detail records and quarantine.
 
-You have no Microsoft 365 organization in this course, so the next block writes a made-up trace export, one JSON object per row, with fields named after the columns above. It covers the morning of November 5 and holds more than the two delivery logs did.
+You have no Microsoft 365 organization in this course, so the next block writes a made-up trace export, one JSON object per row, with fields named after the columns above. It covers the morning of November 3 and holds more than the two delivery logs did. Its first row is the MFA message you know. The other rows, Maya's outbound messages included, are made up to practice reading a trace and aren't part of the portal break-in that Module 16 follows, which has its own evidence files.
 
 **Linux**
 
 ```bash
 # Work in the lab folder
 cd ~/m14lab/phishing
-# Write trace.jsonl: a made-up message trace export for November 5 (sample data, fields named after Microsoft's columns)
+# Write trace.jsonl: a made-up message trace export for November 3 (sample data, fields named after Microsoft's columns)
 cat > trace.jsonl <<'EOF'
-{"date": "2026-11-05T08:41:05Z", "direction": "Inbound", "sender": "bounce@account-verify.example", "recipient": "dana@lab.test", "subject": "Action required: renew your MFA today", "status": "Delivered", "message_id": "<7731.renew@account-verify.example>", "from_ip": "198.51.100.23"}
-{"date": "2026-11-05T09:02:42Z", "direction": "Inbound", "sender": "billing@kestrel-lab.example", "recipient": "pwalsh@lab.test", "subject": "Invoice KLS-2291 for October calibration", "status": "Delivered", "message_id": "<kls-2291@kestrel-lab.example>", "from_ip": "203.0.113.80"}
-{"date": "2026-11-05T09:05:11Z", "direction": "Outbound", "sender": "mpatel@lab.test", "recipient": "accounts@kestrel-lab.example", "subject": "Shared document: updated bank details", "status": "Delivered", "message_id": "<a1@lab.test>", "from_ip": "192.0.2.199"}
-{"date": "2026-11-05T09:05:12Z", "direction": "Outbound", "sender": "mpatel@lab.test", "recipient": "grants@funder.example", "subject": "Shared document: updated bank details", "status": "Delivered", "message_id": "<a2@lab.test>", "from_ip": "192.0.2.199"}
-{"date": "2026-11-05T09:05:12Z", "direction": "Outbound", "sender": "mpatel@lab.test", "recipient": "old-contact@partner.example", "subject": "Shared document: updated bank details", "status": "Failed", "message_id": "<a3@lab.test>", "from_ip": "192.0.2.199"}
-{"date": "2026-11-05T09:30:00Z", "direction": "Inbound", "sender": "news@conference.example", "recipient": "jlee@lab.test", "subject": "Early registration closes Friday", "status": "FilteredAsSpam", "message_id": "<n-551@conference.example>", "from_ip": "203.0.113.150"}
-{"date": "2026-11-05T10:15:29Z", "direction": "Inbound", "sender": "payroll@lab-test.example", "recipient": "jdoe@lab.test", "subject": "Your November payslip is ready", "status": "Delivered", "message_id": "<ps-0412@lab-test.example>", "from_ip": "203.0.113.45"}
-{"date": "2026-11-05T10:15:30Z", "direction": "Inbound", "sender": "payroll@lab-test.example", "recipient": "mpatel@lab.test", "subject": "Your November payslip is ready", "status": "Delivered", "message_id": "<ps-0413@lab-test.example>", "from_ip": "203.0.113.45"}
-{"date": "2026-11-05T10:15:30Z", "direction": "Inbound", "sender": "payroll@lab-test.example", "recipient": "pwalsh@lab.test", "subject": "Your November payslip is ready", "status": "Delivered", "message_id": "<ps-0414@lab-test.example>", "from_ip": "203.0.113.45"}
-{"date": "2026-11-05T10:15:31Z", "direction": "Inbound", "sender": "payroll@lab-test.example", "recipient": "lab-bench@lab.test", "subject": "Your November payslip is ready", "status": "Quarantined", "message_id": "<ps-0415@lab-test.example>", "from_ip": "203.0.113.45"}
-{"date": "2026-11-05T10:15:31Z", "direction": "Inbound", "sender": "payroll@lab-test.example", "recipient": "field-team@lab.test", "subject": "Your November payslip is ready", "status": "Expanded", "message_id": "<ps-0416@lab-test.example>", "from_ip": "203.0.113.45"}
-{"date": "2026-11-05T10:15:32Z", "direction": "Inbound", "sender": "payroll@lab-test.example", "recipient": "dana@lab.test", "subject": "Your November payslip is ready", "status": "Delivered", "message_id": "<ps-0416@lab-test.example>", "from_ip": "203.0.113.45"}
-{"date": "2026-11-05T10:15:32Z", "direction": "Inbound", "sender": "payroll@lab-test.example", "recipient": "jlee@lab.test", "subject": "Your November payslip is ready", "status": "Quarantined", "message_id": "<ps-0416@lab-test.example>", "from_ip": "203.0.113.45"}
-{"date": "2026-11-05T11:40:07Z", "direction": "Inbound", "sender": "benefits@northstar-hr.example", "recipient": "pwalsh@lab.test", "subject": "Confirm your benefits enrollment", "status": "Delivered", "message_id": "<be-77@northstar-hr.example>", "from_ip": "203.0.113.45"}
-{"date": "2026-11-05T11:40:08Z", "direction": "Inbound", "sender": "benefits@northstar-hr.example", "recipient": "jdoe@lab.test", "subject": "Confirm your benefits enrollment", "status": "FilteredAsSpam", "message_id": "<be-78@northstar-hr.example>", "from_ip": "203.0.113.45"}
+{"date": "2026-11-03T08:41:05Z", "direction": "Inbound", "sender": "bounce@account-verify.example", "recipient": "dana@lab.test", "subject": "Action required: renew your MFA today", "status": "Delivered", "message_id": "<7731.renew@account-verify.example>", "from_ip": "198.51.100.23"}
+{"date": "2026-11-03T09:02:42Z", "direction": "Inbound", "sender": "billing@kestrel-lab.example", "recipient": "pwalsh@lab.test", "subject": "Invoice KLS-2291 for October calibration", "status": "Delivered", "message_id": "<kls-2291@kestrel-lab.example>", "from_ip": "203.0.113.80"}
+{"date": "2026-11-03T09:05:11Z", "direction": "Outbound", "sender": "mpatel@lab.test", "recipient": "accounts@kestrel-lab.example", "subject": "Shared document: updated bank details", "status": "Delivered", "message_id": "<a1@lab.test>", "from_ip": "192.0.2.199"}
+{"date": "2026-11-03T09:05:12Z", "direction": "Outbound", "sender": "mpatel@lab.test", "recipient": "grants@funder.example", "subject": "Shared document: updated bank details", "status": "Delivered", "message_id": "<a2@lab.test>", "from_ip": "192.0.2.199"}
+{"date": "2026-11-03T09:05:12Z", "direction": "Outbound", "sender": "mpatel@lab.test", "recipient": "old-contact@partner.example", "subject": "Shared document: updated bank details", "status": "Failed", "message_id": "<a3@lab.test>", "from_ip": "192.0.2.199"}
+{"date": "2026-11-03T09:30:00Z", "direction": "Inbound", "sender": "news@conference.example", "recipient": "jlee@lab.test", "subject": "Early registration closes Friday", "status": "FilteredAsSpam", "message_id": "<n-551@conference.example>", "from_ip": "203.0.113.150"}
+{"date": "2026-11-03T10:15:29Z", "direction": "Inbound", "sender": "payroll@lab-test.example", "recipient": "jdoe@lab.test", "subject": "Your November payslip is ready", "status": "Delivered", "message_id": "<ps-0412@lab-test.example>", "from_ip": "203.0.113.45"}
+{"date": "2026-11-03T10:15:30Z", "direction": "Inbound", "sender": "payroll@lab-test.example", "recipient": "mpatel@lab.test", "subject": "Your November payslip is ready", "status": "Delivered", "message_id": "<ps-0413@lab-test.example>", "from_ip": "203.0.113.45"}
+{"date": "2026-11-03T10:15:30Z", "direction": "Inbound", "sender": "payroll@lab-test.example", "recipient": "pwalsh@lab.test", "subject": "Your November payslip is ready", "status": "Delivered", "message_id": "<ps-0414@lab-test.example>", "from_ip": "203.0.113.45"}
+{"date": "2026-11-03T10:15:31Z", "direction": "Inbound", "sender": "payroll@lab-test.example", "recipient": "lab-bench@lab.test", "subject": "Your November payslip is ready", "status": "Quarantined", "message_id": "<ps-0415@lab-test.example>", "from_ip": "203.0.113.45"}
+{"date": "2026-11-03T10:15:31Z", "direction": "Inbound", "sender": "payroll@lab-test.example", "recipient": "field-team@lab.test", "subject": "Your November payslip is ready", "status": "Expanded", "message_id": "<ps-0416@lab-test.example>", "from_ip": "203.0.113.45"}
+{"date": "2026-11-03T10:15:32Z", "direction": "Inbound", "sender": "payroll@lab-test.example", "recipient": "dana@lab.test", "subject": "Your November payslip is ready", "status": "Delivered", "message_id": "<ps-0416@lab-test.example>", "from_ip": "203.0.113.45"}
+{"date": "2026-11-03T10:15:32Z", "direction": "Inbound", "sender": "payroll@lab-test.example", "recipient": "jlee@lab.test", "subject": "Your November payslip is ready", "status": "Quarantined", "message_id": "<ps-0416@lab-test.example>", "from_ip": "203.0.113.45"}
+{"date": "2026-11-03T11:40:07Z", "direction": "Inbound", "sender": "benefits@northstar-hr.example", "recipient": "pwalsh@lab.test", "subject": "Confirm your benefits enrollment", "status": "Delivered", "message_id": "<be-77@northstar-hr.example>", "from_ip": "203.0.113.45"}
+{"date": "2026-11-03T11:40:08Z", "direction": "Inbound", "sender": "benefits@northstar-hr.example", "recipient": "jdoe@lab.test", "subject": "Confirm your benefits enrollment", "status": "FilteredAsSpam", "message_id": "<be-78@northstar-hr.example>", "from_ip": "203.0.113.45"}
 EOF
 # Print a heading
 echo "From the payslip sender's server, 203.0.113.45:"
@@ -469,8 +471,8 @@ echo "Statuses for that server:"
 jq -r 'select(.from_ip == "203.0.113.45") | .status' trace.jsonl | sort | uniq -c
 # Print a heading
 echo "Outbound from mpatel after 08:44:"
-# List what mpatel's account sent after his password was submitted: time, recipient, status and sending address
-jq -r 'select(.direction == "Outbound" and .sender == "mpatel@lab.test" and .date > "2026-11-05T08:44:19Z") | "  \(.date[11:19])  \(.recipient)  \(.status)  \(.from_ip)"' trace.jsonl
+# List what mpatel's account sent after her password was submitted: time, recipient, status and sending address
+jq -r 'select(.direction == "Outbound" and .sender == "mpatel@lab.test" and .date > "2026-11-03T08:44:19Z") | "  \(.date[11:19])  \(.recipient)  \(.status)  \(.from_ip)"' trace.jsonl
 ```
 
 ```text
@@ -499,7 +501,7 @@ In jq, `.date[11:19]` cuts the time of day out of the timestamp, and comparing t
 
 Searching by the sending server's address did what the Message-ID and the sender's domain could not. It found the payslip wave, including a copy sent to the `field-team` group: the Expanded row is the group, and the two rows after it with the same Message-ID are its members, one delivered and one quarantined. It also found a second lure from a different domain, `northstar-hr.example`, sent from the same server 85 minutes later. Blocking `lab-test.example` would not have stopped that one. The status count is the work list: five Delivered copies to purge from four people's mailboxes, three copies the gateway already held or refused, and one group to remember when you tell people.
 
-The last query answers a question the earlier example could only raise. After Maya submitted her password at 08:44:19, her account sent three messages about "updated bank details" to outside contacts, from an address that is not one of Northstar's. Two were delivered. That is an account takeover in use, and now the incident has victims outside the company who need to hear from Northstar by another channel. Outbound trace is the first place to look once any account is suspected.
+The last query answers a question the earlier example could only raise. After Maya submitted her password at 08:44:19, her account sent three messages about "updated bank details" to outside contacts, from an address that is not one of Northstar's. Two were delivered. In this practice trace that is an account takeover in use, and the incident has victims outside the company who need to hear from Northstar by another channel. Outbound trace is the first place to look once any account is suspected.
 
 ### Optional: ask olevba about macros
 
@@ -629,16 +631,16 @@ cd ~/m14lab/phishing
 # Write report-3.eml: a third reported email (sample data)
 cat > report-3.eml <<'EOF'
 Received: from mx1.lab.test (mx1.lab.test [10.20.10.25])
-    by mail.lab.test; Thu, 5 Nov 2026 10:15:31 +0000
+    by mail.lab.test; Tue, 3 Nov 2026 10:15:31 +0000
 Received: from smtp.lab-test.example (smtp.lab-test.example [203.0.113.45])
-    by mx1.lab.test; Thu, 5 Nov 2026 10:15:29 +0000
+    by mx1.lab.test; Tue, 3 Nov 2026 10:15:29 +0000
 Authentication-Results: mx1.lab.test; spf=pass smtp.mailfrom=lab-test.example;
  dkim=pass header.d=lab-test.example; dmarc=pass (p=reject) header.from=lab-test.example
 Return-Path: <payroll@lab-test.example>
 From: "Northstar Payroll" <payroll@lab-test.example>
 To: <jdoe@lab.test>
 Subject: Your November payslip is ready
-Date: Thu, 5 Nov 2026 10:15:25 +0000
+Date: Tue, 3 Nov 2026 10:15:25 +0000
 Message-ID: <ps-0412@lab-test.example>
 MIME-Version: 1.0
 Content-Type: text/html; charset=utf-8
@@ -654,16 +656,16 @@ python3 analyze.py report-3.eml
 
 ```text
 Received: from mx1.lab.test (mx1.lab.test [10.20.10.25])
-    by mail.lab.test; Thu, 5 Nov 2026 10:15:31 +0000
+    by mail.lab.test; Tue, 3 Nov 2026 10:15:31 +0000
 Received: from smtp.lab-test.example (smtp.lab-test.example [203.0.113.45])
-    by mx1.lab.test; Thu, 5 Nov 2026 10:15:29 +0000
+    by mx1.lab.test; Tue, 3 Nov 2026 10:15:29 +0000
 Authentication-Results: mx1.lab.test; spf=pass smtp.mailfrom=lab-test.example;
  dkim=pass header.d=lab-test.example; dmarc=pass (p=reject) header.from=lab-test.example
 Return-Path: <payroll@lab-test.example>
 From: "Northstar Payroll" <payroll@lab-test.example>
 To: <jdoe@lab.test>
 Subject: Your November payslip is ready
-Date: Thu, 5 Nov 2026 10:15:25 +0000
+Date: Tue, 3 Nov 2026 10:15:25 +0000
 Message-ID: <ps-0412@lab-test.example>
 MIME-Version: 1.0
 Content-Type: text/html; charset=utf-8
@@ -673,7 +675,7 @@ Content-Type: text/html; charset=utf-8
   Reply-To:    -
   Return-Path: <payroll@lab-test.example>
   Subject:     Your November payslip is ready
-  Date:        Thu, 05 Nov 2026 10:15:25 +0000
+  Date:        Tue, 03 Nov 2026 10:15:25 +0000
   Message-ID:  <ps-0412@lab-test.example>
 == Path (newest hop first)
   mx1.lab.test [10.20.10.25] -> mail.lab.test
@@ -727,7 +729,7 @@ python3 analyze.py report-1.eml | grep '== Flags'
   Reply-To:    -
   Return-Path: <payroll@lab-test.example>
   Subject:     Your November payslip is ready
-  Date:        Thu, 05 Nov 2026 10:15:25 +0000
+  Date:        Tue, 03 Nov 2026 10:15:25 +0000
   Message-ID:  <ps-0412@lab-test.example>
 == Path (newest hop first)
   mx1.lab.test [10.20.10.25] -> mail.lab.test
@@ -762,16 +764,16 @@ Do: write the supplied gateway and proxy lines for the payslip campaign, then se
 cd ~/m14lab/phishing
 # Write maillog-wave2.jsonl: the delivery log for the second wave, with senders (sample data)
 cat > maillog-wave2.jsonl <<'EOF'
-{"time": "2026-11-05T10:15:29Z", "from": "payroll@lab-test.example", "msgid": "<ps-0412@lab-test.example>", "rcpt": "jdoe@lab.test", "action": "delivered"}
-{"time": "2026-11-05T10:15:30Z", "from": "payroll@lab-test.example", "msgid": "<ps-0413@lab-test.example>", "rcpt": "mpatel@lab.test", "action": "delivered"}
-{"time": "2026-11-05T10:15:30Z", "from": "payroll@lab-test.example", "msgid": "<ps-0414@lab-test.example>", "rcpt": "pwalsh@lab.test", "action": "delivered"}
-{"time": "2026-11-05T10:15:31Z", "from": "payroll@lab-test.example", "msgid": "<ps-0415@lab-test.example>", "rcpt": "lab-bench@lab.test", "action": "quarantined"}
-{"time": "2026-11-05T10:20:02Z", "from": "billing@kestrel-lab.example", "msgid": "<kls-2292@kestrel-lab.example>", "rcpt": "pwalsh@lab.test", "action": "delivered"}
+{"time": "2026-11-03T10:15:29Z", "from": "payroll@lab-test.example", "msgid": "<ps-0412@lab-test.example>", "rcpt": "jdoe@lab.test", "action": "delivered"}
+{"time": "2026-11-03T10:15:30Z", "from": "payroll@lab-test.example", "msgid": "<ps-0413@lab-test.example>", "rcpt": "mpatel@lab.test", "action": "delivered"}
+{"time": "2026-11-03T10:15:30Z", "from": "payroll@lab-test.example", "msgid": "<ps-0414@lab-test.example>", "rcpt": "pwalsh@lab.test", "action": "delivered"}
+{"time": "2026-11-03T10:15:31Z", "from": "payroll@lab-test.example", "msgid": "<ps-0415@lab-test.example>", "rcpt": "lab-bench@lab.test", "action": "quarantined"}
+{"time": "2026-11-03T10:20:02Z", "from": "billing@kestrel-lab.example", "msgid": "<kls-2292@kestrel-lab.example>", "rcpt": "pwalsh@lab.test", "action": "delivered"}
 EOF
 # Write proxy-wave2.jsonl: the proxy log for the same period (sample data)
 cat > proxy-wave2.jsonl <<'EOF'
-{"time": "2026-11-05T10:17:12Z", "src": "10.20.30.52", "user": "pwalsh", "host": "login.lab-test.example", "method": "GET", "status": 200}
-{"time": "2026-11-05T10:31:40Z", "src": "10.20.30.41", "user": "mpatel", "host": "intranet.lab.test", "method": "GET", "status": 200}
+{"time": "2026-11-03T10:17:12Z", "src": "10.20.30.52", "user": "pwalsh", "host": "login.lab-test.example", "method": "GET", "status": 200}
+{"time": "2026-11-03T10:31:40Z", "src": "10.20.30.41", "user": "mpatel", "host": "intranet.lab.test", "method": "GET", "status": 200}
 EOF
 # Print a heading
 echo "By Message-ID:"
@@ -796,7 +798,7 @@ By sender domain:
   pwalsh@lab.test  <ps-0414@lab-test.example>  delivered
   lab-bench@lab.test  <ps-0415@lab-test.example>  quarantined
 Visited the link host:
-  pwalsh  GET  200  2026-11-05T10:17:12Z
+  pwalsh  GET  200  2026-11-03T10:17:12Z
 ```
 
 Expected: the Message-ID search finds fewer recipients than the sender search. For each recipient, decide: purge, leave in quarantine, contact, check sign-ins or reset. Then name one thing you'd collect next.
@@ -893,8 +895,8 @@ If it differs: a 128-character digest means **Size** is still **512**, CyberChef
 3. `smtp.lab-test.example` handed the message to `mx1.lab.test`; the name is only what it claimed, but 203.0.113.45 is the address the gateway saw. The Authentication-Results header names `mx1.lab.test`, so it's your gateway's own. SPF, DKIM and DMARC all pass, for `lab-test.example`: a lookalike of `lab.test` that Northstar doesn't own. They prove only that the sender used its own domain properly. "Northstar Payroll" is text the sender typed. The link shows `portal.lab.test`, but everything before the `@` is a user name, so a browser goes to `login.lab-test.example`. The unpatched tool flags the link, but the host it names still starts with `portal.lab.test`. Disposition: malicious (true positive), credential phishing aimed at Northstar staff. Priority depends on whether anyone acted, which Part 5 answers.
 4. The flag now names `login[.]lab-test[.]example`, and `report-1.eml` still shows `== Flags (7)`. Rerunning an old input after a change is the regression test from [Writing reliable tools](../08_Scripting_automation_and_version_control/08-06_reliable-tools.md) (Lesson 8.6). A real mail gateway parses URLs with a full URL parser, not a short regex.
 5. The Message-ID search finds only Joe Doe (`jdoe`), because each recipient got a different Message-ID; the sender search finds four copies: Joe, Maya and Pat delivered, lab-bench quarantined. Pat loaded the page at 10:17:12 with a GET and no POST follows, so there's no sign she submitted anything; Maya's proxy line is the intranet and unrelated. Decision: purge the three delivered copies and leave the quarantined one where it is; block `lab-test.example` and `login.lab-test.example`; ask Pat whether she typed anything and check her sign-ins since 10:17, resetting her password if she did or isn't sure. Collect next: everything `lab-test.example` sent in the last few days, and any visit to its hosts. Note the second Kestrel invoice to Pat (`kls-2292`) for whoever confirms KLS-2291 with Kestrel.
-6. A good note: "Phish report from Dana (`dana`), 08:41. Malicious (true positive), P1. Spoofed Northstar IT, link to portal.lab.test[.]account-verify[.]example, macro attachment sha256 951078d0...d32d4. Delivered to 5 mailboxes (`dana`, `jdoe`, `jlee`, `mpatel`, lab-bench). Maya visited at 08:43:51 and POSTed at 08:44:19: likely credential submission. Actions: escalated to Tier 2 (owner named), Maya's password reset and sessions revoked at [time], message purged, domain, host and hash blocked. Next check: Maya's sign-ins since 08:44, at [time]." One tuning change: the email team moves `lab.test`'s DMARC policy from `p=none` toward `p=quarantine` and then `p=reject`, gradually; until then, a gateway rule marks or quarantines outside mail whose From domain is `lab.test` and whose DMARC result is `fail`. Either would have stopped or marked the MFA phish before Dana saw it.
-7. The course's run (CyberChef 11.7.0, December 13, 2026) gave the same digest as the analyzer, `951078d0eb20d6dc11cbdb3af87338693709e937cb074f9c024f8e7ad42d32d4`: two separate tools agree on the bytes, so the hash is safe to share and block. **Unzip** listed `[Content_Types].xml` (8 bytes), `word/document.xml` (60 bytes) and `word/vbaProject.bin` (65 bytes). `word/vbaProject.bin` is where Word keeps a document's macro project; here it holds only the text `LAB PLACEHOLDER: stands in for a macro project. Contains no code.` You saw inside the "PDF" without saving it as a file or opening it in Word. **Extract URLs** and **Defang URL** printed `hxxps[://]portal[.]lab[.]test[.]account-verify[.]example/mfa?u=dana` and `hxxps[://]portal[.]lab[.]test/mfa`: the real link first, then the shown text. CyberChef also brackets the `://` and changes every `http`, where the analyzer changes only the first `http` and keeps `://`. Both forms can't be clicked; pick one style for your team's tickets. The saved recipe in Chef format is `Extract_URLs(false,false,false)` and `Defang_URL(true,true,true,'Valid domains and full URLs')`, one per line.
+6. A good note: "Phish report from Dana (`dana`), November 3, 08:41. Malicious (true positive), P1. Spoofed Northstar IT, link to portal.lab.test[.]account-verify[.]example, macro attachment sha256 d3097912...7b376. Delivered to 5 mailboxes (`dana`, `jdoe`, `jlee`, `mpatel`, lab-bench). Maya visited at 08:43:51 and POSTed at 08:44:19: likely credential submission. Actions: escalated to Tier 2 (owner named), Maya's password reset and sessions revoked at [time], message purged, domain, host and hash blocked. Next check: Maya's sign-ins since 08:44, at [time]." One tuning change: the email team moves `lab.test`'s DMARC policy from `p=none` toward `p=quarantine` and then `p=reject`, gradually; until then, a gateway rule marks or quarantines outside mail whose From domain is `lab.test` and whose DMARC result is `fail`. Either would have stopped or marked the MFA phish before Dana saw it.
+7. The course's run gave the same digest as the analyzer, `d3097912452f7794d2a0c828422c5d554572a87b5a4f1bb4fbf00c84b807b376`: two separate tools agree on the bytes, so the hash is safe to share and block. **Unzip** listed `[Content_Types].xml` (8 bytes), `word/document.xml` (60 bytes) and `word/vbaProject.bin` (65 bytes). `word/vbaProject.bin` is where Word keeps a document's macro project; here it holds only the text `LAB PLACEHOLDER: stands in for a macro project. Contains no code.` You saw inside the "PDF" without saving it as a file or opening it in Word. **Extract URLs** and **Defang URL** printed `hxxps[://]portal[.]lab[.]test[.]account-verify[.]example/mfa?u=dana` and `hxxps[://]portal[.]lab[.]test/mfa`: the real link first, then the shown text. CyberChef also brackets the `://` and changes every `http`, where the analyzer changes only the first `http` and keeps `://`. Both forms can't be clicked; pick one style for your team's tickets. The saved recipe in Chef format is `Extract_URLs(false,false,false)` and `Defang_URL(true,true,true,'Valid domains and full URLs')`, one per line.
 
 ## Sources and further reading
 
@@ -916,7 +918,7 @@ Sources and facts checked as of November 5, 2026.
 - Microsoft Learn, [Get-MessageTraceV2](https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/get-messagetracev2) (fetched December 3, 2026): the last 48 hours by default, 90 days of data, 10 days per query, and the status values as the cmdlet spells them (`FilteredAsSpam`, `GettingStatus`).
 - oletools, [olevba](https://github.com/decalage2/oletools/wiki/olevba) (fetched November 14, 2026): olevba looks for the OLE files stored in a zip-based Office file, also accepts a text file of VBA source (in olevba.py, `open_text` marks any such file as containing macros without examining it), and its Python API takes `VBA_Parser(myfile, data=filedata)` and `detect_vba_macros()`. Version 0.60.2 was the one installed and run for this lesson's output.
 - Python documentation, [email: An email and MIME handling package](https://docs.python.org/3/library/email.html), and [email.message: Representing an email message](https://docs.python.org/3/library/email.message.html): `get_all`, `walk`, `get_content` and `iter_attachments`.
-- GCHQ, [CyberChef](https://github.com/gchq/CyberChef) (README, release v11.7.0 of December 7, 2026 and the operation source files `FromBase64.mjs`, `SHA2.mjs`, `Unzip.mjs`, `ExtractURLs.mjs` and `DefangURL.mjs`, read December 13, 2026): all processing happens in the browser and nothing is sent to a server; the download can run locally or in a closed network; Defang URL's options (escape dots, http and `://`) and SHA2's sizes, with 512 the default. The release ZIP's SHA-256 was checked against the digest on the release page, and Try it Part 7 ran on December 13, 2026 in Google Chrome on Windows 11, served from WSL2 with Python's `http.server`.
+- GCHQ, [CyberChef](https://github.com/gchq/CyberChef) (README, release v11.7.0 of December 7, 2026 and the operation source files `FromBase64.mjs`, `SHA2.mjs`, `Unzip.mjs`, `ExtractURLs.mjs` and `DefangURL.mjs`, read December 13, 2026): all processing happens in the browser and nothing is sent to a server; the download can run locally or in a closed network; Defang URL's options (escape dots, http and `://`) and SHA2's sizes, with 512 the default. The release ZIP's SHA-256 was checked against the digest on the release page, and Try it Part 7 ran on December 13, 2026 in Google Chrome on Windows 11, served from WSL2 with Python's `http.server`. The sample's dates were corrected on January 1, 2027, which changed the attachment's hash; From Base64, SHA2, Unzip, Extract URLs and Defang URL from CyberChef 11.7.0's own code were then run on the new sample, outside the browser.
 
 ---
 

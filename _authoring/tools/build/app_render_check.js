@@ -19,6 +19,7 @@ function mk(progress, fc) { return { idx: idx, A: A, progress: progress, ui: { f
 const routes = ['home', 'portfolio', 'library', 'glossary', 'flashcards', 'progress', 'lab', 'search/', 'search/phishing', 'search/zzqqxx', 'search/' + encodeURIComponent('least privilege')];
 routes.push('tracks', 'exams', 'stuck', 'secplus'); for (const t of C.tracks || []) routes.push('tracks/' + t.id);   // Phase 5
 for (const k of Object.keys(C.exammaps || {})) routes.push('exam/' + k);   // Phase G
+routes.push('cases'); for (const c of C.cases || []) routes.push('case/' + c.id);   // R-23: unguided cases
 for (const c of C.checkpoints || []) routes.push('checkpoint/' + c.number);                          // Phase 5 step 3
 for (const m of idx.modules) { routes.push('module/' + m.number); if (m.mission.doc) routes.push('mission/' + m.number); }
 routes.push('portfolio/export'); for (const m of idx.modules) if (m.mission.doc) routes.push('writeup/' + m.number);   // December 11, 2026: lab write-ups
@@ -250,7 +251,7 @@ ok('pc report rejects junk', App.validPcReport({ schema: 2 }, C.lab.tools) === n
   // 2 and 4. module steps and the way on, for every module
   idx.modules.forEach((m, i) => {
     const h = page(E, 'module/' + m.number), steps = (h.match(/<span class="stepno">(\d+)\.<\/span>/g) || []).map(x => Number(/(\d+)\./.exec(x)[1]));
-    const cp = !!(idx.checkpointAfter || {})[m.number], want = 2 + (App.moduleBlock(idx, m.number) ? 1 : 0) + (cp ? 1 : 0);
+    const cp = !!(idx.checkpointAfter || {})[m.number], want = 2 + (App.moduleBlock(idx, m.number) ? 1 : 0) + (C.cases || []).filter(c => c.module === m.number).length + (cp ? 1 : 0);
     ok('UX module ' + m.number + ': steps numbered 1 to ' + want + ', the test closed at first', steps.join() === Array.from({ length: want }, (_, k) => k + 1).join() && /id="module-test">/.test(h) === !!App.moduleBlock(idx, m.number) && /id="lessons" data-open>/.test(h) && /id="mission" data-open>/.test(h) && (!cp || /id="checkpoint" data-open>/.test(h)));
     if (!m.mission.doc) return; // not in this release
     if (!m.lessons.every(l => l.doc)) ok('UX module ' + m.number + ': no Next pill on a lesson this release does not have', m.lessons.some(l => l.doc) || !/class="badge next"/.test(h));
@@ -271,7 +272,7 @@ ok('pc report rejects junk', App.validPcReport({ schema: 2 }, C.lab.tools) === n
   // 6. flashcards
   ok('UX flashcards: the module opened last, else the next lesson\'s', App.defaultDeck(idx, E, '5') === (App.deckFor(idx, '5').length ? '5' : 'all') && App.defaultDeck(idx, E, null) === first.module.number && App.defaultDeck(idx, readAll(E, idx.lessons), null) === 'all');
   // 7. menu
-  ok('UX menu groups hold the ten pages once', App.NAV.length === 10 && new Set(App.NAV.map(x => x[0])).size === 10 && App.NAV.every(x => App.parseRoute(idx, '#' + x[0]).view !== 'notfound' && App.navKey(App.parseRoute(idx, '#' + x[0])) === x[0]) && App.NAV_GROUPS.map(g => g[0]).join() === 'Learn,Practice,My work,Reference');
+  ok('UX menu groups hold the eleven pages once', App.NAV.length === 11 && new Set(App.NAV.map(x => x[0])).size === 11 && App.NAV.every(x => App.parseRoute(idx, '#' + x[0]).view !== 'notfound' && App.navKey(App.parseRoute(idx, '#' + x[0])) === x[0]) && App.NAV_GROUPS.map(g => g[0]).join() === 'Learn,Practice,My work,Reference');
 })();
 // January 1, 2027 (audit R-17, MF-167): a learner can start and go on. What is expected is worked out from this copy's
 // pages, so a release with some modules passes too.
@@ -336,11 +337,13 @@ ok('pc report rejects junk', App.validPcReport({ schema: 2 }, C.lab.tools) === n
   const junk = [{ on: 5 }, { off: T('01') }, 'x', [], null, { on: 'soon' }].map(x => App.cleanProgress({ version: 4, lessons: {}, modules: { 0: { aside: x } } }, idx).modules['0']);
   ok('R17 junk in aside is dropped', junk.every(x => x === undefined));
   // MF-69: every state of the home page and of a followed track has a main button that leads somewhere
+  const caseAnswers = { 0: '3', 1: 'a', 2: 'b', 3: 'c', 4: 'd', 5: 'e' };
+  const handCase = (p, id) => App.submitBlock(idx, p, {}, 'u|' + id, caseAnswers, T('22')).progress;
   const ready = (p, g) => App.setWriteupReady(App.setWriteupField(p, g, 'result', 'x'), g, '2026-12-30');
   const good = (p, tr) => ['home'].concat(tr ? ['tracks/' + tr] : []).map(r => { const h = at(p, r), b = mainOf(h), head = h.split('class="stats"')[0].split('</header>')[0]; return !b ? r + ' has no main button' : App.parseRoute(idx, '#' + b[0].replace(/&amp;/g, '&')).view === 'notfound' ? r + ' leads to ' + b[0] : /<span class="btn/.test(head) ? r + ' has a dead button' : b[0] === App.nextStep(idx, p).main[0] ? '' : r + ' shows another step'; }).filter(Boolean).join('; ');
   for (const id of [null].concat(C.tracks.map(t => t.id))) {
     let p = id ? App.setSetting(E, 'track', id) : E, steps = 0, bad = '', kinds = [], order = [];
-    const limit = idx.lessons.length + 2 * idx.modules.length + 20, tk = App.trackOf(idx, p), taken = [];
+    const limit = idx.lessons.length + 2 * idx.modules.length + 20, tk = App.trackOf(idx, p), taken = [], solved = [];
     const tests = idx.modules.filter(m => (m.test || []).length && (!tk || (tk.modules[m.number] && m.test.filter(x => tk.set[x.lesson]).length * 2 >= m.test.length)) && m.lessons.some(l => !tk || tk.set[l.slug])).map(m => m.number);
     for (; steps < limit; steps++) {
       const s = App.nextStep(idx, p); if (kinds[kinds.length - 1] !== s.kind) kinds.push(s.kind);
@@ -351,11 +354,13 @@ ok('pc report rejects junk', App.validPcReport({ schema: 2 }, C.lab.tools) === n
       if (s.kind === 'lesson') p = App.setRead(p, s.lesson.slug, true);
       else if (s.kind === 'test') { taken.push(s.module.number); if (s.main[0] !== 'module/' + s.module.number + '/test' || !s.also || (s.lesson && ![s.also, s.more].some(x => x && x[0] === 'lesson/' + s.lesson.slug)) || (App.missionStatus(p, s.module.number).state !== 'handed in' && (!tk || tk.kept[s.module.number]) && s.also[0] !== 'mission/' + s.module.number)) bad = bad || 'wrong buttons at the test of ' + s.module.number; p = App.setTestScore(p, s.module.number, 80, T('22')); }
       else if (s.kind === 'mission') { order.push(s.module.number); if (s.lesson && (!s.also || s.also[0] !== 'lesson/' + s.lesson.slug)) bad = bad || 'no next lesson beside Mission ' + s.module.number; p = handIn(p, s.module.number); }
+      else if (s.kind === 'case') { const id2 = s.main[0].slice(5); solved.push(id2); if (!s.also || s.also[0] !== 'lesson/' + s.lesson.slug) bad = bad || 'no next lesson beside case ' + id2; p = handCase(p, id2); }
       else p = ready(p, s.goal.number);
     }
     const tr = App.trackOf(idx, p), keep = idx.modules.filter(m => m.mission.doc && (!tr || tr.kept[m.number])).map(m => m.number);
     ok('R17 ' + (id || 'whole course') + ': following the main button ends at "done" ' + bad, !bad && steps < limit && kinds[kinds.length - 1] === 'done');
     ok('R17 ' + (id || 'whole course') + ': it offers each Mission of the route once ' + order.join(), order.slice().sort().join() === keep.slice().sort().join());
+    ok('R23 ' + (id || 'whole course') + ': it offers each case of the route once ' + solved.join(), solved.slice().sort().join() === (C.cases || []).filter(c => !id || c.tracks[id]).map(c => c.id).sort().join());
     ok('R17 ' + (id || 'whole course') + ': it offers each test once whose questions the route teaches, none else ' + taken.join(), taken.slice().sort().join() === tests.slice().sort().join());
     ok('R17 ' + (id || 'whole course') + ': no optional lesson was needed, and the note names them', idx.lessons.every(l => !l.optional || !App.isRead(p, l.slug)) && (!!id || !idx.lessons.some(l => l.optional && l.doc) || /optional lessons still unread, the first is/.test(at(p, 'home'))));
     ok('R17 ' + (id || 'whole course') + ': at the end it says so', /You are done:/.test(at(p, 'home')) && mainOf(at(p, 'home'))[0] === 'portfolio');
@@ -369,7 +374,7 @@ ok('pc report rejects junk', App.validPcReport({ schema: 2 }, C.lab.tools) === n
       const s = App.nextStep(idx, q); wrong = wrong || good(q, id); if (s.kind === 'done') break;
       const go = s.kind === 'test' ? s.also[0] : s.main[0];
       if (s.kind === 'test') { seen++; if (go.indexOf('module/') === 0) wrong = wrong || 'nothing but the test at ' + s.main[0]; }
-      q = go.indexOf('lesson/') === 0 ? App.setRead(q, go.slice(7), true) : go.indexOf('mission/') === 0 ? handIn(q, go.slice(8)) : ready(q, s.goal.number);
+      q = go.indexOf('lesson/') === 0 ? App.setRead(q, go.slice(7), true) : go.indexOf('mission/') === 0 ? handIn(q, go.slice(8)) : go.indexOf('case/') === 0 ? handCase(q, go.slice(5)) : ready(q, s.goal.number);
     }
     const noT = tests.length, hN = at(q, 'home');
     ok('R17 ' + (id || 'whole course') + ': a learner who takes no test reaches the end too, and the end names the tests ' + wrong, !wrong && n < limit && (!noT || (seen >= noT - 1 && hN.indexOf((noT === 1 ? 'One module test is' : noT + ' module tests are') + ' not taken: <a href="#module/' + tests[0] + '/test">') > 0 && !/You are done:/.test(hN))));
@@ -393,8 +398,44 @@ ok('pc report rejects junk', App.validPcReport({ schema: 2 }, C.lab.tools) === n
     ok('R17 after the last Mission come the portfolio and the capstones, Capstone 7 with the release ZIP named', App.nextStep(idx, end).main[0] === 'portfolio' && /Capstone 1/.test(App.nextStep(idx, end).also[1]) && /^The Northstar range: (?!The Northstar range)/.test(App.nextStep(idx, six).also[1]) && /only from the release ZIP/.test(at(six, 'home')) && App.nextStep(idx, ready(six, 'c7')).kind === 'done');
   }
   // after the second reader: a project set aside is not "marked ready"; Module 0 by a name that reads in a sentence; the seed box
+  // R-23: unguided cases. The key is sealed in the data, it is on the page only after every box has an answer, and a case never scores.
+  for (const c of C.cases || []) {
+    const key = App.caseKey(idx, c.id), w = 'R23 ' + c.id + ': ', r = 'case/' + c.id, K = s => App.esc(s).split('\n')[0].slice(0, 60);
+    const secret = [key.verdict_why, key.also_right].concat(key.levels, key.facts.map(f => f.say), Object.values(key.answers).reduce((a, x) => a.concat([x.expected, x.explanation]), [])).filter(Boolean);
+    const before = at(E, r), raw = JSON.stringify(C);
+    ok(w + 'the key stands in no data file in plain words, and not on the page before the answer', secret.every(s => raw.indexOf(JSON.stringify(s).slice(1, 50)) < 0 && before.indexOf(K(s)) < 0) && before.indexOf('case-key') < 0);
+    ok(w + 'the page has the verdicts in one fixed order, five boxes and the time to wait before the hint', App.CASE_VERDICTS.every((v, i) => before.indexOf('value="' + i + '"') > 0 && (!i || before.indexOf(App.esc(v)) > before.indexOf(App.esc(App.CASE_VERDICTS[i - 1])))) && (before.match(/<textarea /g) || []).length === App.CASE_BOXES.length && /Work on it for at least \d\d minutes before you open this hint/.test(before));
+    ok(w + 'no lesson, module or Mission is named in the case itself', !/\b(Lesson|Module|Mission)s? [0-9A-C]/.test(c.html) && !/<a /.test(c.html));
+    const gaps = [0, 1, 3, 5].map(i => Object.assign({}, caseAnswers, { [i]: i ? '  ' : undefined }));
+    ok(w + 'an answer with an empty box opens nothing and stores nothing', gaps.every(g => App.submitBlock(idx, E, {}, 'u|' + c.id, g, T('22')).progress === E));
+    const draft = App.setDraft(idx, E, 'u|' + c.id, 2, 'my draft'), dh = at(draft, r);
+    ok(w + 'a draft is kept, and the key stays closed', dh.indexOf('>my draft</textarea>') > 0 && dh.indexOf('case-key') < 0 && App.caseState(idx, draft, c) === 'started');
+    const res = App.submitBlock(idx, E, {}, 'u|' + c.id, caseAnswers, T('22')), p = res.progress, after = at(p, r);
+    ok(w + 'handed in: the key stands beside each box, with the facts, other sound answers and levels, and no score anywhere', secret.every(s => after.replace(/<br>/g, ' ').indexOf(K(s)) > 0) && res.saved === null && !Object.keys(p.lessons).length && !Object.keys(p.modules).length && !p.checkpoints && App.caseState(idx, p, c) === 'handed in' && (after.match(/class="case-key"/g) || []).length === 6);
+    ok(w + 'it survives cleaning, export and import', JSON.stringify(App.cleanProgress(JSON.parse(JSON.stringify(p)), idx)) === JSON.stringify(p) && App.caseState(idx, App.importProgress(App.exportProgress(p), idx).progress, c) === 'handed in');
+    const again = App.reopenBlock(idx, p, 'u|' + c.id);
+    ok(w + 'changing the answer keeps the text and closes the key', App.caseState(idx, again, c) === 'started' && at(again, r).indexOf('>a</textarea>') > 0 && at(again, r).indexOf('case-key') < 0);
+    ok(w + 'the key names every fact in its own words, and an empty answer names none', App.factsNamed(key, Object.values(key.answers).map(x => x.expected)).every(f => f.named) && App.factsNamed(key, ['']).every(f => !f.named));
+    ok(w + 'it has a row on the roadmap, the page Cases, the module page and its tracks, and the work page holds the text', [at(E, 'home'), at(E, 'cases'), at(E, 'module/' + c.module)].concat(Object.keys(c.tracks).map(t => at(E, 'tracks/' + t))).every(h => h.indexOf('href="#case/' + c.id + '"') > 0) && App.moduleWork(idx, p, idx.byModule[c.module], false).indexOf('Case: ' + App.esc(c.title)) > 0 && App.searchCourse(idx, c.org.split(' ')[0], 5).pages.some(x => x.route === r));
+    // Two copies: a draft with something of its own over a handed-in answer stays a draft, whichever box it changed, and no text is lost.
+    const u = 'u|' + c.id, redo = (f) => f(again), state = x => App.blockState(idx, x, App.questionsOf(idx, 'case:' + c.id).blocks[0]), all = x => JSON.stringify([state(x).resp, x.kept || {}]);
+    const newWords = redo(x => App.setDraft(idx, x, u, 1, 'other words')), newPick = redo(x => App.setDraft(idx, x, u, 0, '1')), first = App.setDraft(idx, E, u, 2, 'first try');
+    ok(w + 'an older copy does not hand in a changed answer', [newWords, newPick, first].every(d => { const m = App.mergeProgress(d, p, idx); return !state(m).done && all(m).indexOf('"a"') > 0 && all(m).indexOf('"b"') > 0 && all(m).indexOf('"e"') > 0; }) &&
+      state(App.mergeProgress(newPick, p, idx)).resp[0] === '1' && all(App.mergeProgress(newWords, p, idx)).indexOf('other words') > 0 && state(App.mergeProgress(first, p, idx)).resp[0] === caseAnswers[0]);
+    ok(w + 'a copy with nothing of its own takes the handed-in answer', state(App.mergeProgress(E, p, idx)).done && state(App.mergeProgress(App.setDraft(idx, E, u, 1, 'a'), p, idx)).done && state(App.mergeProgress(p, newWords, idx)).done);
+    for (const t of Object.keys(c.tracks)) {
+      const q = App.setSetting(E, 'track', t), at0 = idx.tracks[t].lessons.findIndex(l => l.slug === c.tracks[t]), read = idx.tracks[t].lessons.slice(0, at0 + 1).reduce((a, l) => App.setRead(a, l.slug, true), q);
+      ok(w + 'the lesson before it on the track ' + t + ' links to it, and the whole course does not', at(q, 'lesson/' + c.tracks[t]).indexOf('href="#case/' + c.id + '"') > 0 && at(E, 'lesson/' + c.tracks[t]).indexOf('#case/') < 0);
+      const on = idx.tracks[t].lessons.slice(at0 + 1, at0 + 3).reduce((a, l) => App.setRead(a, l.slug, true), read), aside = App.setAside(read, c.module, true, T('22'));
+      ok(w + 'read past on the track ' + t + ', the note under the button still names it, also after lessons out of order, until it is handed in or set aside', App.nextStep(idx, on).cases.indexOf(c) >= 0 && at(on, 'home').indexOf('href="#case/' + c.id + '"') > 0 &&
+        App.nextStep(idx, handCase(on, c.id)).cases.indexOf(c) < 0 && (App.nextStep(idx, aside).cases || []).indexOf(c) < 0 && at(App.setAside(q, c.module, true, T('22')), r).indexOf('so Continue passes this case over') > 0);
+      ok(w + 'on the track ' + t + ' everything it needs was read when its turn comes', c.needs.every(s => App.isRead(read, s)) && at(read, r).indexOf('not marked read yet') < 0 && at(E, r).indexOf('not marked read yet') > 0);
+    }
+  }
+  ok('R23 an unknown case is not found and its answers are dropped', App.parseRoute(idx, '#case/nope').view === 'notfound' && JSON.stringify(App.cleanProgress({ version: 4, lessons: {}, answers: { 'case:nope': { abc: { t: 'x' } } } }, idx)) === JSON.stringify(App.emptyProgress()));
+  if ((C.cases || []).length) for (const t of C.tracks) { const cs = C.cases.filter(c => c.tracks[t.id]), sum = App.caseTime(cs); ok('R23 the track page of ' + t.id + ' shows the hours of its cases', !cs.length || (sum[1] > 0 && new RegExp('of Missions and [0-9.]+ to [0-9.]+ (hours|minutes) for ' + cs.length + ' cases? without steps').test(at(E, 'tracks/' + t.id)))); }
   for (const t of C.tracks.filter(x => x.project && x.project.missions && x.project.missions.every(n => idx.byModule[n] && idx.byModule[n].mission.doc))) {
-    const base0 = idx.modules.filter(m => m.mission.doc).reduce((q, m) => handIn(q, m.number), readAll(App.setSetting(E, 'track', t.id), idx.lessons)), base = idx.modules.reduce((q, m) => App.setTestScore(q, m.number, 80, T('20')), base0), P = t.project.missions, all0 = P.reduce(ready, base0), off = P.reduce(aside, base), some = ready(aside(base, P[0]), P[1]), all = P.reduce(ready, base);
+    const base0 = idx.modules.filter(m => m.mission.doc).reduce((q, m) => handIn(q, m.number), readAll(App.setSetting(E, 'track', t.id), idx.lessons)), base = idx.modules.reduce((q, m) => App.setTestScore(q, m.number, 80, T('20')), (C.cases || []).reduce((q, c) => handCase(q, c.id), base0)), P = t.project.missions, all0 = P.reduce(ready, base0), off = P.reduce(aside, base), some = ready(aside(base, P[0]), P[1]), all = P.reduce(ready, base);
     const note = p => (/class="small step-note">([\s\S]*?)<\/p>/.exec(at(p, 'home')) || [])[1] || '';
     ok('R17 ' + t.id + ': tests not taken: the end does not say "You are done"', (n => App.nextStep(idx, all0).kind === 'done' && (full ? n > 1 : true) && (n ? !/You are done/.test(note(all0)) && /The needed work is done:[\s\S]*module tests? (is|are) not taken/.test(note(all0)) : /You are done:/.test(note(all0))))(App.nextStep(idx, all0).noTest.length));
     ok('R17 ' + t.id + ': project Missions set aside and no write-up: not "marked ready", the project is named as set aside', App.nextStep(idx, off).kind === 'done' && !/marked ready|You are done/.test(note(off)) && P.every(n => note(off).indexOf('href="#module/' + n + '"') > 0) && /project is set aside/.test(note(off)));

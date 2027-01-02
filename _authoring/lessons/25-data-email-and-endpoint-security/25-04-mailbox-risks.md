@@ -440,7 +440,7 @@ One campaign produces several reports with different senders and subjects, most 
 
 ### From reports to campaigns
 
-Group reports by what a campaign cannot easily vary between messages: the sender address, the host the link really goes to and the SHA-256 of any attachment. Any shared value puts two reports in the same cluster, and clusters chain: if A shares a host with B and B shares a hash with C, all three are one campaign. Then compare each cluster's values with indicators from earlier cases. The MFA lure in [Analyzing a phishing report](lesson:phishing-analysis) had attachment hash `951078d0...` and link host `portal.lab.test.account-verify.example`, so `iocs.txt` starts with those.
+Group reports by what a campaign cannot easily vary between messages: the sender address, the host the link really goes to and the SHA-256 of any attachment. Any shared value puts two reports in the same cluster, and clusters chain: if A shares a host with B and B shares a hash with C, all three are one campaign. Then compare each cluster's values with indicators from earlier cases. The MFA lure in [Analyzing a phishing report](lesson:phishing-analysis) had attachment hash `d3097912...` and link host `portal.lab.test.account-verify.example`, so `iocs.txt` starts with those.
 
 Read the authentication results, but do not let them decide. lab.test is moving to an enforcing DMARC policy after the review in [Email authentication: SPF, DKIM and DMARC](lesson:spf-dkim-dmarc), so attackers who want their mail to pass authentication use a domain they own instead: sending from it with SPF, DKIM and DMARC all passing is easy. A pass says which domain sent the message, not whether it is safe.
 
@@ -477,7 +477,7 @@ with zipfile.ZipFile(buf, 'w') as z:
     for name, text in [('[Content_Types].xml', '<Types/>'),
                        ('word/document.xml', '<document>Please enable editing to view the form.</document>'),
                        ('word/vbaProject.bin', 'LAB PLACEHOLDER: stands in for a macro project. Contains no code.')]:
-        z.writestr(zipfile.ZipInfo(name, (2026, 11, 5, 8, 0, 0)), text)
+        z.writestr(zipfile.ZipInfo(name, (2026, 11, 3, 8, 0, 0)), text)
 FORM = ('MFA_Renewal_Form.docm', buf.getvalue())
 PDF = ('KLS-2417.pdf', b'%PDF-1.4\n% LAB PLACEHOLDER: invoice KLS-2417, no content\n%%EOF\n')
 EVIL = 'mail.account-verify.example (unknown [198.51.100.23])'
@@ -520,8 +520,8 @@ cat > queue.jsonl <<'EOF'
 EOF
 # Write iocs.txt: the indicators already known from 14.5's report (a file hash and a link host)
 cat > iocs.txt <<'EOF'
-sha256 951078d0eb20d6dc11cbdb3af87338693709e937cb074f9c024f8e7ad42d32d4 14.5 report-1.eml, 2026-11-05
-host portal.lab.test.account-verify.example 14.5 report-1.eml, 2026-11-05
+sha256 d3097912452f7794d2a0c828422c5d554572a87b5a4f1bb4fbf00c84b807b376 14.5 report-1.eml, 2026-11-03
+host portal.lab.test.account-verify.example 14.5 report-1.eml, 2026-11-03
 EOF
 # Write maillog.jsonl: the FAKE mail delivery log
 cat > maillog.jsonl <<'EOF'
@@ -637,10 +637,10 @@ C1  reports: r1 dana, r2 jlee, r4 jdoe
     message-ids: <9104.renew@account-verify.example> <9188.reminder@account-verify.example>
     senders:     it-helpdesk@account-verify[.]example, it-servicedesk@account-verify[.]example
     link hosts:  portal[.]lab[.]test[.]account-verify[.]example
-    attachments: MFA_Renewal_Form.docm 951078d0eb20d6dc...
+    attachments: MFA_Renewal_Form.docm d3097912452f7794...
     auth:        dmarc=pass
     shared keys: host, sender, sha256
-    known IOCs:  host (14.5 report-1.eml, 2026-11-05); sha256 (14.5 report-1.eml, 2026-11-05)
+    known IOCs:  host (14.5 report-1.eml, 2026-11-03); sha256 (14.5 report-1.eml, 2026-11-03)
 C2  reports: r3 pwalsh
     message-ids: <kls-2417@kestrel-lab.example>
     senders:     billing@kestrel-lab[.]example
