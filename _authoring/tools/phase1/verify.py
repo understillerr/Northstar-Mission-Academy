@@ -151,12 +151,14 @@ for slug, v in (q if isinstance(q, dict) else {}).items():
     body = (md_text(l['doc']) or '').replace('\r\n', '\n')
     bad += Q.check_lesson_quiz(v, slug, l['concepts'], body)
 tests = {m['number']: m['test'] for m in mods if 'test' in m}
+def whole(m):   # the test of a module in course-v3.js, in the form of its module-test.json
+    return dict({'module': m['number'], 'questions': m['test']}, **{k: m[v] for k, v in (('evidence', 'testEvidence'), ('revised', 'testRevised'), ('review', 'testReview')) if v in m})
 bad += Q.missing_required(mods, q if isinstance(q, dict) else {}, tests)
 req = ', '.join('%s (%d lessons + test)' % (n, len(next((m['lessons'] for m in mods if m['number'] == n), [])))
                 for n in Q.REQUIRED_MODULES)
 for m in mods:
     if 'test' in m:
-        bad += Q.check_module_test({'module': m['number'], 'questions': m['test']}, m['number'], [l['slug'] for l in m['lessons']])
+        bad += Q.check_module_test(whole(m), m['number'], [l['slug'] for l in m['lessons']])
 src_note = 'source files not shipped'
 if os.path.isdir(Q.L.LESSONS_DIR):
     cur, maplessons = Q.L.load_map()
@@ -168,7 +170,7 @@ if os.path.isdir(Q.L.LESSONS_DIR):
     bad += sp
     if sq != (q or {}):
         bad.append('course-v3.js quizzes differ from the .quiz.json files: run build.py')
-    if {n: t['questions'] for n, t in st.items()} != tests:
+    if st != {m['number']: whole(m) for m in mods if 'test' in m}:
         bad.append('course-v3.js module tests differ from the module-test.json files: run build.py')
     src_note = 'equal to their source files'
 check('section checks, Try it boxes and module tests valid by the S4 schema and %s (%d lesson quiz files, %d module tests); '

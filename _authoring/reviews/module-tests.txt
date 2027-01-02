@@ -1,0 +1,14 @@
+MODULE TESTS WRITTEN AGAIN (audit R-24: MF-105, MF-114, MF-115, MF-117, MF-118, MF-307, MF-333, MF-349, MF-1594, MF-1603, MF-1604)
+Every test is written once more: new cases, fair options, an excerpt to read from Module 3 on, and questions on earlier modules.
+"Guess" is the score of somebody who always picks the longest or always the shortest option. "Blind" is the score of a second
+reader who had the questions without the key. Nobody has watched a learner take these tests.
+
+Module 28, January 2, 2027. 18 questions, 6 from earlier modules. Guess 28 and 25 percent (before: 88 and 0). Blind: 16 of 16 in a first round.
+Module 3, January 2, 2027. 22 questions on 2 excerpts, 2 from earlier modules. Guess 21 and 21 percent (before: 88 and 12). Blind: 24 of 24.
+Module 4, January 2, 2027. 19 questions on 2 excerpts, 2 from earlier modules. Guess 14 and 30 percent (before: 54 and 6). Blind: 21 of 21.
+Module 5, January 2, 2027. 20 questions on 2 excerpts, 3 from earlier modules. Guess 21 and 24 percent (before: 81 and 12). Blind: 23 of 23.
+Module 14, January 2, 2027. 25 questions on 3 excerpts, 4 from earlier modules. Guess 25 and 35 percent (before: 67 and 2). Blind: 29 of 29.
+Module 16, January 2, 2027. 22 questions on 2 excerpts, 4 from earlier modules. Guess 34 and 12 percent (before: 67 and 6). Blind: 26 of 26.
+Module 18, January 2, 2027. 20 questions on 2 excerpts, 4 from earlier modules. Guess 12 and 32 percent (before: 69 and 0). Blind: 24 of 24. One prompt made clearer after that.
+Module 19, January 2, 2027. 18 questions on 2 excerpts, 4 from earlier modules. Guess 34 and 25 percent (before: 68 and 4). Blind: 22 of 22. One wrong option replaced after that, as it could be defended.
+OWNER: yes 2027-01-02 for the tests of Modules 3, 4, 5, 14, 16, 18, 19 and 28, the test page of the app and Lesson 24.4. Not in a release yet.

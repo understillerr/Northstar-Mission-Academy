@@ -170,8 +170,9 @@ class AppTests(unittest.TestCase):
         b = build.Build()
         self.assertEqual(b.problems, [])
         self.assertEqual(self.course['quizzes'], b.quizzes, 'course-v3.js quizzes != the .quiz.json files')
-        self.assertEqual({m['number']: m['test'] for m in self.modules if 'test' in m},
-                         {n: t['questions'] for n, t in b.tests.items()}, 'module tests != the module-test.json files')
+        for key, name in (('test', 'questions'), ('testEvidence', 'evidence'), ('testRevised', 'revised'), ('testReview', 'review')):
+            self.assertEqual({m['number']: m[key] for m in self.modules if key in m},
+                             {n: t[name] for n, t in b.tests.items() if name in t}, 'module tests != the module-test.json files: ' + name)
         self.assertEqual(set(self.course), {'version', 'map_version', 'course_map', 'parts', 'quizzes', 'glossary', 'lab',
                                             'tracks', 'marks', 'secplus', 'checkpoints', 'exammaps', 'release', 'cases',
                                             'abilities'})   # P5: tracks (and prereq_marks.json), Security+ map, checkpoints; G: exam maps; MF-261: release; MF-269: abilities page

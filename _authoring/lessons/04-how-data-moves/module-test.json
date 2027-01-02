@@ -1,211 +1,293 @@
 {
- "module": "4",
- "questions": [
-  {
-   "type": "choice",
-   "prompt": "Which OSI layer and TCP/IP layer is \"a layer 2 issue\"?",
-   "options": [
-    "Data link, inside TCP/IP's link layer",
-    "Network, inside TCP/IP's internet layer",
-    "Physical, inside TCP/IP's link layer",
-    "Transport, inside TCP/IP's transport layer"
-   ],
-   "answer": 0,
-   "explanation": "Layer numbers come from OSI. TCP/IP's link layer covers OSI layers 1 and 2.",
-   "lesson": "network-layers"
+  "module": "4",
+  "revised": "2027-01-02",
+  "evidence": {
+    "clinic-nat": {
+      "title": "A clinic's router log and the report it received (FAKE)",
+      "text": "Translation log, router clock in UTC. Public address: 203.0.113.40\nstart     end       inside                outside              remote\n14:02:11  14:02:58  192.168.20.31:51514   203.0.113.40:51514   198.51.100.77:443\n14:02:40  14:09:12  192.168.20.58:51514   203.0.113.40:61022   198.51.100.77:443\n14:06:03  14:06:41  192.168.20.44:51514   203.0.113.40:51514   198.51.100.77:443\n14:06:15  14:07:15  192.168.20.31:49820   203.0.113.40:49820   192.0.2.15:443\n\nReport from the owner of 198.51.100.77, clock in UTC+2\n16:06:20  from 203.0.113.40 port 51514: password guessing against our login page"
+    },
+    "parts-server": {
+      "title": "Two listings from a parts shop's stock server, 10.60.8.20",
+      "text": "$ ip route\ndefault via 10.60.8.1 dev eth0\n10.60.0.0/16 via 10.60.8.2 dev eth0\n10.60.8.0/24 dev eth0 proto kernel scope link src 10.60.8.20\n10.60.16.0/21 via 10.60.8.3 dev eth0\n10.60.20.0/26 via 10.60.8.4 dev eth0\n$ ss -tan\nState      Recv-Q Send-Q Local Address:Port  Peer Address:Port Process\nLISTEN     0      5          127.0.0.1:5432       0.0.0.0:*\nLISTEN     0      5            0.0.0.0:22         0.0.0.0:*\nLISTEN     0      5         10.60.8.20:8080       0.0.0.0:*\nCLOSE-WAIT 1      0         10.60.8.20:8080   10.60.20.90:40420\nESTAB      0      0         10.60.8.20:8080   10.60.20.35:51022\nSYN-SENT   0      1         10.60.8.20:53012   10.60.31.7:9100\nCLOSE-WAIT 1      0         10.60.8.20:8080   10.60.20.90:40418"
+    }
   },
-  {
-   "type": "fill",
-   "prompt": "Ethernet, IP and TCP headers of 14, 20 and 32 bytes wrap a 74-byte HTTP request. How big is the frame, in bytes?",
-   "accepted": [
-    "140",
-    "140 bytes"
-   ],
-   "explanation": "74 + 14 + 20 + 32 = 140.",
-   "lesson": "network-layers"
-  },
-  {
-   "type": "fill",
-   "prompt": "Shorten 2001:0db8:0000:0000:0000:0000:0000:0001.",
-   "accepted": [
-    "2001:db8::1",
-    "2001:db8::1/128"
-   ],
-   "explanation": "Drop leading zeros, then replace the long run of zero groups with ::.",
-   "lesson": "ip-addressing"
-  },
-  {
-   "type": "fill",
-   "prompt": "What is the broadcast address of 10.20.30.64/27?",
-   "accepted": [
-    "10.20.30.95",
-    "broadcast 10.20.30.95"
-   ],
-   "explanation": "A /27 is a block of 32 addresses: .64 to .95.",
-   "lesson": "ip-addressing"
-  },
-  {
-   "type": "choice",
-   "prompt": "A login comes from 169.254.40.2. What kind of address is that?",
-   "options": [
-    "Shared address space",
-    "Private-use",
-    "IPv4 link-local",
-    "Documentation"
-   ],
-   "answer": 2,
-   "explanation": "169.254.0.0/16. A host usually picks one only when it failed to get a real address.",
-   "lesson": "ip-addressing"
-  },
-  {
-   "type": "choice",
-   "prompt": "A switch gets a frame for a MAC it hasn't learned. What happens?",
-   "options": [
-    "It floods the frame and learns the sender's MAC",
-    "It drops the frame and sends an ARP request",
-    "It sends the frame to the router's port only",
-    "It holds the frame until the MAC is learned"
-   ],
-   "answer": 0,
-   "explanation": "Copies go out of every port except the incoming one; the source MAC is recorded against that port.",
-   "lesson": "switching"
-  },
-  {
-   "type": "choice",
-   "prompt": "Equal STP priorities; MACs end :3c, :0a and :51. Which is root?",
-   "options": [
-    "The switch ending :3c",
-    "The switch ending :51",
-    "The switch ending :0a",
-    "The first switch to boot"
-   ],
-   "answer": 2,
-   "explanation": "The lowest MAC gives the lowest bridge ID when priorities are equal.",
-   "lesson": "switching"
-  },
-  {
-   "type": "choice",
-   "prompt": "The gateway's MAC in your neighbor table changed with no hardware change. What do you suspect?",
-   "options": [
-    "MAC flooding",
-    "ARP spoofing",
-    "VLAN hopping",
-    "A spanning tree loop"
-   ],
-   "answer": 1,
-   "explanation": "ARP receivers update their tables without checking that the sender owns the address.",
-   "lesson": "switching"
-  },
-  {
-   "type": "choice",
-   "prompt": "A SYN gets a RST back. What have you learned?",
-   "options": [
-    "The host is down and the last router answered on its behalf",
-    "A firewall on the path dropped the SYN before it arrived",
-    "The service is stopped and must be started again on the host",
-    "The host is up and nothing accepted a connection at that port and address"
-   ],
-   "answer": 3,
-   "explanation": "The reset comes from the host's own TCP software. The program may be bound to another address, such as loopback.",
-   "lesson": "tcp-udp"
-  },
-  {
-   "type": "choice",
-   "prompt": "Hundreds of CLOSE-WAIT connections on a server never go away. Who is at fault?",
-   "options": [
-    "The clients, which never sent their FIN packets",
-    "The server's application, which isn't closing its sockets",
-    "The network, which is dropping the final ACKs",
-    "The server's kernel, which ran out of ports"
-   ],
-   "answer": 1,
-   "explanation": "CLOSE-WAIT: the other side sent its FIN and the local application hasn't closed.",
-   "lesson": "tcp-udp"
-  },
-  {
-   "type": "fill",
-   "prompt": "Routes: default via .1, 10.20.40.0/24 via 10.20.30.5, 10.20.40.128/25 via 10.20.30.9. What is the next hop for 10.20.40.200?",
-   "accepted": [
-    "10.20.30.9",
-    "via 10.20.30.9"
-   ],
-   "explanation": "Longest prefix wins: /25 over /24 over the default.",
-   "lesson": "routing-and-nat"
-  },
-  {
-   "type": "choice",
-   "prompt": "An outside site logs an attack from your public address. What maps it to an internal host?",
-   "options": [
-    "The router's translation log, with accurate time",
-    "The outside site's log, which has the inside address",
-    "The internal hosts' browser histories",
-    "A traceroute from the outside site"
-   ],
-   "answer": 0,
-   "explanation": "PAT makes every internal host share the public address; only the translation record maps the port back.",
-   "lesson": "routing-and-nat"
-  },
-  {
-   "type": "fill",
-   "prompt": "What is the largest ping -M do -s payload that crosses a 1,500-byte MTU?",
-   "accepted": [
-    "1472",
-    "1,472"
-   ],
-   "explanation": "1,500 minus 20 bytes of IPv4 header minus 8 bytes of ICMP header.",
-   "lesson": "routing-and-nat"
-  },
-  {
-   "type": "choice",
-   "prompt": "When you're not sure what's wrong, which filter should you keep narrow?",
-   "options": [
-    "The capture filter",
-    "The display filter",
-    "Both filters",
-    "Neither filter"
-   ],
-   "answer": 1,
-   "explanation": "A too-narrow capture filter loses packets for good; a display filter only hides them.",
-   "lesson": "packet-capture"
-  },
-  {
-   "type": "choice",
-   "prompt": "Ping works but curl to the web port fails. What do you check next?",
-   "options": [
-    "Check the cable and the link light on the server",
-    "Check the workstation's default route with ip route",
-    "Check the server's address with ip -br addr",
-    "Check what listens on that port, with ss -tln on the server"
-   ],
-   "answer": 3,
-   "explanation": "Link, address, route and basic reachability are already proven.",
-   "lesson": "packet-capture"
-  },
-  {
-   "type": "choice",
-   "prompt": "A sensor labels TCP port 53 traffic as DNS, but the bytes are a web request. Which tshark option shows the HTTP?",
-   "options": [
-    "-N t, to resolve the port names",
-    "-x, to print the bytes in hex",
-    "-t ud, to show the time in UTC",
-    "-d tcp.port==53,http (Decode As)"
-   ],
-   "answer": 3,
-   "explanation": "Port 53 is registered to DNS, so the DNS dissector is used; Decode As overrides it. The mismatch is itself a finding.",
-   "lesson": "wireshark-depth"
-  },
-  {
-   "type": "choice",
-   "prompt": "Expert information flags nine retransmissions in one download. What do you do next?",
-   "options": [
-    "Report that the server is broken",
-    "Turn TCP analysis off so the warnings go away",
-    "Read the packets around each entry and note where you captured",
-    "Remove the retransmissions with editcap -d"
-   ],
-   "answer": 2,
-   "explanation": "Expert information is a starting point, not a verdict; the packets and the capture point say what happened.",
-   "lesson": "wireshark-depth"
-  }
- ]
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "A clinic captures one web request in two places. Near the PC it has TTL 64. Near the server it has TTL 62 and different MAC addresses. The IP addresses are the same in both. What lies between the two capture points?",
+      "options": [
+        "Two switches, which each lower the TTL by one",
+        "Two routers, which each built a new frame",
+        "One router, which changed the two MAC addresses",
+        "One router with NAT, which hid the PC's address"
+      ],
+      "answer": 1,
+      "explanation": "Each router lowers the TTL by one and builds a new frame with new MAC addresses. Switches change neither, and NAT would have changed an IP address.",
+      "lesson": "network-layers"
+    },
+    {
+      "type": "choice",
+      "prompt": "At a town office, a rule must cover the 16 door controllers at 172.20.8.32 to 172.20.8.47 and no other address. Which range do you write?",
+      "options": [
+        "172.20.8.32/27",
+        "172.20.8.32/29",
+        "172.20.8.0/26",
+        "172.20.8.32/28"
+      ],
+      "answer": 3,
+      "explanation": "A /28 leaves 4 host bits, so 16 addresses: .32 to .47. The /27 runs on to .63, and the /29 stops at .39.",
+      "lesson": "ip-addressing"
+    },
+    {
+      "type": "choice",
+      "prompt": "A frame on a trunk shows these bytes right after the two MAC addresses: 8100 6014 0800. The last two bytes say IPv4. What do the middle two say?",
+      "options": [
+        "VLAN 14, priority 6",
+        "VLAN 14, priority 3",
+        "VLAN 20, priority 3",
+        "VLAN 20, priority 6"
+      ],
+      "answer": 2,
+      "explanation": "0x6014 is 0110 0000 0001 0100 in binary. The first 3 bits (011) are the priority, 3. The last 12 bits are 0x014, which is 20.",
+      "lesson": "switching"
+    },
+    {
+      "type": "choice",
+      "prompt": "You connect to port 8443 on a server, and your capture shows a RST coming back from the server's address. A capture on the server at that same moment shows no packet from you at all. Who sent the RST?",
+      "options": [
+        "A device on the path, using the server's address",
+        "The server's TCP software, as the port is closed",
+        "The server's program, as it is bound to loopback",
+        "Your own computer, as it has no route to the server"
+      ],
+      "answer": 0,
+      "explanation": "The server can't refuse a SYN that never reached it. A firewall on the path can answer with a RST in the server's name, so a RST alone doesn't prove which of the two refused you.",
+      "lesson": "tcp-udp"
+    },
+    {
+      "type": "fill",
+      "prompt": "A client captured this line and received everything up to and including it: IP 10.9.4.12.443 > 10.9.7.31.51820: Flags [P.], seq 1449:2897, ack 518, win 64, length 1448. Which ack number does the client send back?",
+      "accepted": [
+        "2897",
+        "2,897",
+        "ack 2897"
+      ],
+      "explanation": "An ack names the next byte expected. The line holds bytes 1449 to 2896, so the client asks for 2897 next. The 518 counts the other direction.",
+      "lesson": "packet-capture"
+    },
+    {
+      "type": "choice",
+      "prompt": "A customer of an internet provider wants to open a home server to the internet. The outside address on their router is 100.72.3.9. They set up port forwarding on it, and nobody can connect. What explains this?",
+      "options": [
+        "It is a link-local address, as the router got no answer",
+        "It is a private-use address, so the router is set up wrongly",
+        "It is shared address space, behind the provider's own NAT",
+        "It is a global address, so the home server must be down"
+      ],
+      "answer": 2,
+      "explanation": "100.64.0.0/10 runs to 100.127.255.255 and is used inside providers' networks. The internet can't reach it directly, so a rule on the home router alone doesn't help.",
+      "lesson": "ip-addressing"
+    },
+    {
+      "type": "choice",
+      "prompt": "Sensor B's clock ran 90 seconds fast, and sensor A's was right. You want one file with the packets of both sensors in their true order. What do you do?",
+      "options": [
+        "Merge both files, then move the merged file back by 90 seconds",
+        "Shift a copy of B by -90 seconds, then merge it with A",
+        "Shift a copy of B by +90 seconds, then merge it with A",
+        "Join the files end to end with -a, then remove duplicates"
+      ],
+      "answer": 1,
+      "explanation": "A fast clock stamps packets too late, so B's times must go down before the merge sorts by time. Work on a copy and write down the shift, so the original stays as evidence.",
+      "lesson": "wireshark-depth"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which inside host does the report point to?",
+      "options": [
+        "192.168.20.31, the first to use outside port 51514",
+        "192.168.20.58, whose connection lasted longest",
+        "192.168.20.31, which was online at 14:06:20",
+        "192.168.20.44, which held that port at 14:06:20"
+      ],
+      "answer": 3,
+      "explanation": "16:06:20 in UTC+2 is 14:06:20 UTC. At that time outside port 51514 belonged to .44. Host .31 had used the same outside port, but its connection ended at 14:02:58.",
+      "lesson": "routing-and-nat",
+      "evidence": "clinic-nat"
+    },
+    {
+      "type": "choice",
+      "prompt": "The site sends a second report about 14:06:20 UTC. It names both of the public addresses, 203.0.113.40 and 198.51.100.77, but no source port. How many inside hosts fit it?",
+      "options": [
+        "Two",
+        "One",
+        "Three",
+        "None"
+      ],
+      "answer": 0,
+      "explanation": "Hosts .44 and .58 both had a connection to 198.51.100.77 open at that moment. Host .31 was connected to another site. Without the source port you can't choose between the two.",
+      "lesson": "routing-and-nat",
+      "evidence": "clinic-nat"
+    },
+    {
+      "type": "choice",
+      "prompt": "The clinic's manager asks who was using the inside host when the passwords were guessed. What do you answer?",
+      "options": [
+        "The person who uses that PC, since the log names its address",
+        "Someone outside, since the traffic came from the public address",
+        "That needs the host's own login records for that time",
+        "That needs the router's log for the rest of that day"
+      ],
+      "answer": 2,
+      "explanation": "The log maps a port to a host and stops there. It shows neither a person nor a program, and more lines of the same log wouldn't either.",
+      "lesson": "routing-and-nat",
+      "evidence": "clinic-nat"
+    },
+    {
+      "type": "choice",
+      "prompt": "In one minute, a switch sees 9,000 different source MAC addresses on a meeting room port. After that, a laptop on that port receives other people's unicast frames. Which setting on the port would have stopped this?",
+      "options": [
+        "Port security, which limits the MAC addresses on a port",
+        "BPDU Guard, which shuts a port that gets a BPDU",
+        "Dynamic ARP Inspection, which drops false ARP replies",
+        "A static trunk, which doesn't negotiate with the laptop"
+      ],
+      "answer": 0,
+      "explanation": "The made-up addresses filled the forwarding table, so the switch began to flood. No BPDU, ARP reply or trunk was needed for that.",
+      "lesson": "switching"
+    },
+    {
+      "type": "choice",
+      "prompt": "A cold room sensor sends its readings by UDP to a collector. A capture on the sensor shows a datagram leaving every minute and nothing coming back. Did the collector get them?",
+      "options": [
+        "Yes: a lost datagram would have been sent again",
+        "The capture can't show it: look at the collector's side",
+        "No: a collector confirms each datagram it receives",
+        "No: a working collector would have sent a SYN-ACK"
+      ],
+      "answer": 1,
+      "explanation": "UDP has no acknowledgments and no retransmission, so silence is normal whether the datagrams arrive or not. A capture or a log on the collector settles it.",
+      "lesson": "tcp-udp"
+    },
+    {
+      "type": "fill",
+      "prompt": "A frame captured on a trunk is 94 bytes long. It has a 14-byte Ethernet header, a 4-byte 802.1Q tag, a 20-byte IP header and an 8-byte UDP header. How many bytes of application data does it carry?",
+      "accepted": [
+        "48",
+        "48 bytes"
+      ],
+      "explanation": "14 + 4 + 20 + 8 is 46 bytes of headers, and 94 - 46 = 48.",
+      "lesson": "network-layers"
+    },
+    {
+      "type": "choice",
+      "prompt": "A capture on a client shows the SYN-ACK 18 ms after the SYN. The server's ACK for the web request also comes after 18 ms. The first byte of the page comes 2.4 seconds later. No packet is missing or sent again. Where do you look first?",
+      "options": [
+        "At the path, since 18 ms is a long round trip",
+        "At the client, since it was slow to acknowledge",
+        "At the path, since the page was lost and resent",
+        "At the server, since it was slow to answer"
+      ],
+      "answer": 3,
+      "explanation": "Two round trips of 18 ms show that the path is quick and the request arrived. The wait comes after that, which points to the server. A capture there would confirm it.",
+      "lesson": "wireshark-depth"
+    },
+    {
+      "type": "choice",
+      "prompt": "The server sends an answer to 10.60.20.90. Which address gets the packet first?",
+      "options": [
+        "10.60.8.1",
+        "10.60.8.4",
+        "10.60.8.3",
+        "10.60.8.2"
+      ],
+      "answer": 2,
+      "explanation": "10.60.20.0/26 ends at .63, so .90 is outside it. 10.60.16.0/21 covers 10.60.16.0 to 10.60.23.255 and is longer than the /16, so it wins.",
+      "lesson": "routing-and-nat",
+      "evidence": "parts-server"
+    },
+    {
+      "type": "choice",
+      "prompt": "One connection is still waiting for the first answer from the other side. Through which router do its packets leave?",
+      "options": [
+        "10.60.8.2, by the /16 route",
+        "10.60.8.3, by the /21 route",
+        "10.60.8.4, by the /26 route",
+        "10.60.8.1, by the default route"
+      ],
+      "answer": 0,
+      "explanation": "SYN-SENT means a SYN went out and no answer has come. Its peer, 10.60.31.7, is above the /21, which ends at 10.60.23.255, so the /16 is the longest match.",
+      "lesson": "tcp-udp",
+      "evidence": "parts-server"
+    },
+    {
+      "type": "choice",
+      "prompt": "A colleague at 10.60.8.77 gets \"connection refused\" from this server on port 5432 and asks you to start the database. What does the excerpt say about that?",
+      "options": [
+        "Nothing listens on 5432, so the database has to be started",
+        "A program listens on 5432, but only for the server itself",
+        "A program listens on 5432, but its queue of 5 is full",
+        "Nothing can come from 10.60.8.77, as it has no route"
+      ],
+      "answer": 1,
+      "explanation": "The LISTEN row shows 127.0.0.1:5432. Only programs on the server can connect there, and a start or restart would not change the address it is bound to.",
+      "lesson": "tcp-udp",
+      "evidence": "parts-server"
+    },
+    {
+      "type": "choice",
+      "prompt": "Somebody says: \"10.60.31.7 is switched off.\" Does the excerpt prove it?",
+      "options": [
+        "Yes: a host that is on would have answered with a RST",
+        "Yes: one unanswered packet stands in its Send-Q column",
+        "No: the route to it is missing, so no packet ever left",
+        "No: a filter on the way would leave the same row"
+      ],
+      "answer": 3,
+      "explanation": "SYN-SENT only says that no answer has come back. A capture close to 10.60.31.7 would show whether the SYN arrives there and whether anything answers.",
+      "lesson": "packet-capture",
+      "evidence": "parts-server"
+    },
+    {
+      "type": "choice",
+      "prompt": "During an outage you ran tcpdump with the filter 'tcp port 443' and saved the file. Later somebody asks whether the name lookups on UDP port 53 failed too. What can your file tell them?",
+      "options": [
+        "Nothing: those packets were never written to it",
+        "All of it, once you clear the filter in Wireshark",
+        "Only the failed ones, as tcpdump keeps errors",
+        "All of it, once you read it with -A instead"
+      ],
+      "answer": 0,
+      "explanation": "A capture filter decides what is recorded. Only a display filter can be cleared afterward, which is why you capture broadly while the cause is unknown.",
+      "lesson": "packet-capture"
+    }
+  ],
+  "review": [
+    {
+      "type": "choice",
+      "prompt": "A clinic's old PC doesn't start: its motherboard is dead. A colleague wants to put it in the recycling bin today, \"because nobody can read anything on it now.\" What do you answer?",
+      "options": [
+        "Fine: without a motherboard, the drive's data is gone",
+        "Fine, once the memory modules have been taken out",
+        "Not yet: its drive can be read in another computer",
+        "Not yet: the motherboard has to be repaired first"
+      ],
+      "answer": 2,
+      "explanation": "The data is on the drive, and the drive doesn't need this motherboard. A device with data on it leaves only after the data was properly removed.",
+      "lesson": "pc-hardware-handling"
+    },
+    {
+      "type": "choice",
+      "prompt": "At a parts shop, a second login must approve each change of a supplier's bank account. One clerk enters the changes and also knows the password of the shared \"manager\" login. What is wrong?",
+      "options": [
+        "Nothing: two different logins are needed for each change",
+        "One person can do both steps, so nobody checks the change",
+        "The approval comes too late, as it is only a detective control",
+        "The clerk's own login has too few rights for this kind of work"
+      ],
+      "answer": 1,
+      "explanation": "Separation of duties needs two people, not two logins. Give each approver a personal login, and don't let the person who entered a change approve it.",
+      "lesson": "security-controls"
+    }
+  ]
 }

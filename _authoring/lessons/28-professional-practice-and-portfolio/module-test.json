@@ -1,174 +1,330 @@
 {
   "module": "28",
+  "revised": "2027-01-02",
+  "evidence": {
+    "key-rotation": {
+      "title": "Output attached to ticket T-133: RB-07, rotate API keys (FAKE)",
+      "text": "Approved: pwalsh. Limit per run: 5.\nIf verification fails: page the on-call primary. No answer in 15 minutes: page the secondary.\n2027-05-04 21:02:10Z avega  DRY RUN  plan: 4 keys (lims, print, seq1, seq2)\n2027-05-04 21:06:31Z avega  APPLY    rollback file rb07-0504.json written, 4 entries\n2027-05-04 21:06:33Z avega  APPLY    lims   new key set\n2027-05-04 21:06:35Z avega  APPLY    print  new key set\n2027-05-04 21:06:37Z avega  APPLY    seq1   new key set\n2027-05-04 21:06:52Z avega  APPLY    seq2   ERROR: connection lost\n2027-05-04 21:09:05Z avega  VERIFY   lims new, print new, seq1 new, seq2 old: VERIFY FAILED\n2027-05-04 21:10:00Z pager  PAGE     primary jlee\n2027-05-04 21:25:00Z pager  PAGE     secondary pwalsh\n2027-05-04 21:31:12Z pager  ACK      pwalsh"
+    }
+  },
   "questions": [
     {
       "type": "choice",
-      "prompt": "Under Northstar's definition of done, what must a closed ticket have besides one owner and a known runbook?",
+      "prompt": "You committed an access key to a public repository, and a teammate forked it an hour later. You have since rewritten the history, and your scan is clean. What is still open?",
       "options": [
-        "A known evidence ID and a closure note of at least six words",
-        "A second reviewer's sign-off and a closure date in the queue",
-        "A link to the shift handoff note and `pwalsh`'s approval",
-        "An SLA target and the priority it was first given"
-      ],
-      "answer": 0,
-      "explanation": "Closed needs an owner, a known runbook, a known evidence ID and a closure note of six or more words.",
-      "lesson": "runbooks"
-    },
-    {
-      "type": "choice",
-      "prompt": "A runbook's guard fires with --apply set and the inputs turn out to be right. What is the next step?",
-      "options": [
-        "Raise --limit to the number selected and run the same command again",
-        "Restore the rollback file and rerun the command without --apply",
-        "Confirm the items and split the work into approved runs within the limit",
-        "Close the ticket: nothing changed, so there is nothing left to do"
-      ],
-      "answer": 2,
-      "explanation": "Correct inputs still need approved runs within the limit; raising the limit removes the safety the guard exists for.",
-      "lesson": "runbooks"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why does the handoff hold a ticket that has two owners instead of moving it?",
-      "options": [
-        "The receiver must be one of the two owners already listed",
-        "A ticket with two owners is closed before any shift handoff",
-        "Two owners means it is past its SLA and only `pwalsh` may move it",
-        "Two owners means nobody owns it; one owner is named before it moves"
-      ],
-      "answer": 3,
-      "explanation": "Pat (`pwalsh`) names one owner first.",
-      "lesson": "runbooks"
-    },
-    {
-      "type": "choice",
-      "prompt": "A request needs a skill `avega` has evidence for, but it changes production. What does the table give?",
-      "options": [
-        "HANDLE: the skill is evidenced, so she goes ahead",
-        "ESCALATE: production changes always go to `pwalsh`",
-        "REVIEW: a second person checks before it is applied",
-        "ESCALATE: evidence never covers production work"
-      ],
-      "answer": 2,
-      "explanation": "The skill is evidenced, so no escalation rule fires, but a production change gets a second person's check first.",
-      "lesson": "continuous-learning"
-    },
-    {
-      "type": "choice",
-      "prompt": "An advisory ranks fourth, but its only source is a news summary. What comes first?",
-      "options": [
-        "Confirm it at the vendor's own advisory, or record it as unconfirmed",
-        "Ask for the fix at once, since it already ranks in the top four",
-        "Wait for it to appear in CISA's KEV catalog before reading further",
-        "Rerank it last, since secondary sources never count toward a rank"
-      ],
-      "answer": 0,
-      "explanation": "Ranking is not confirmation.",
-      "lesson": "continuous-learning"
-    },
-    {
-      "type": "choice",
-      "prompt": "A project's skill line claims six months in a production SOC, and the fix proposed is adding \"(E1)\". Why is that wrong?",
-      "options": [
-        "E1 is already cited by another skill line in the same README",
-        "The checker reads evidence IDs only at the start of a line",
-        "Skill lines must cite at least two evidence IDs each",
-        "No course-lab file can support that claim; remove it instead"
-      ],
-      "answer": 3,
-      "explanation": "State something the evidence does show.",
-      "lesson": "portfolio"
-    },
-    {
-      "type": "choice",
-      "prompt": "A key was committed and later deleted with git rm. What comes first?",
-      "options": [
-        "Rewrite the history, then decide whether to rotate",
-        "Rotate the key, then rebuild or rewrite the history",
-        "Make the repository private; that ends the exposure",
-        "Nothing: git rm removed it from every commit"
+        "Nothing: a rewritten history replaces the forks' history too",
+        "The key works until you rotate it, and the fork still holds it",
+        "The same scan with a second tool, in case the first missed one",
+        "The repository's license, which the fork doesn't follow yet"
       ],
       "answer": 1,
-      "explanation": "Rebuilding history cannot reach clones and forks; rotating makes them useless.",
+      "explanation": "Rewriting reaches neither forks nor clones. Only rotating makes the copied key useless.",
       "lesson": "portfolio"
     },
     {
       "type": "choice",
-      "prompt": "Why does a CTF flag alone not show your method works?",
+      "prompt": "A closed ticket has one owner, runbook RB-04, evidence ID EV-290-02 and the note \"Reviewed all nine firewall exceptions and removed two of them.\" The evidence register has no EV-290-02. Is it done at Northstar?",
       "options": [
-        "It proves an answer was found, not a method for incidents with no key",
-        "It may be published only while the challenge is still live",
-        "Flags are random strings that the event changes every year",
-        "It shows the method only when the challenge is a forensics one"
-      ],
-      "answer": 0,
-      "explanation": "The method, in a form someone can follow, is the evidence.",
-      "lesson": "portfolio"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why is a self-report listed in Sam's evidence log but not counted?",
-      "options": [
-        "Self-reports count only after six months in the log",
-        "It is the claim being tested, so it cannot also be the evidence",
-        "Only mentors may add items that the script counts",
-        "Self-reports are counted under the document dimension"
-      ],
-      "answer": 1,
-      "explanation": "Only items another person can check are counted.",
-      "lesson": "self-assessment"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why do reviewers score alone before comparing?",
-      "options": [
-        "So the learner cannot see who gave which score",
-        "So the mean can be used without calibration",
-        "So each reviewer finishes in less time",
-        "So agreement measures the rubric, not persuasion"
+        "Yes: the note says what was done and what came of it",
+        "Yes: every field that the checklist names is filled in",
+        "No: two removed exceptions need two tickets",
+        "No: the evidence ID must be a known one"
       ],
       "answer": 3,
-      "explanation": "The first opinion would anchor the second.",
-      "lesson": "self-assessment"
+      "explanation": "Northstar's definition asks for a known evidence ID. A filled field with an ID nobody can open proves nothing.",
+      "lesson": "runbooks"
     },
     {
       "type": "choice",
-      "prompt": "Which current level does a learning priority use?",
+      "prompt": "A skill log holds two timed triage runs scored against a key, a closure note that a reviewer read, a webinar and the line \"confident with queries\". Which kinds of evidence are missing?",
       "options": [
-        "The reviewers' mean, where they roughly agree",
-        "The learner's self-score on that dimension",
-        "The higher of the two reviewers' scores",
-        "The target level for the role, minus one"
+        "Explain and debug: nothing in the log shows either of them",
+        "Only debug: the webinar stands for explain",
+        "Only explain: the two runs also show debug",
+        "None: five entries cover the four kinds"
       ],
       "answer": 0,
-      "explanation": "The self-score is the thing being tested.",
+      "explanation": "The runs show perform and the note shows document. A webinar is an activity and confidence is a self-report, so neither counts.",
       "lesson": "self-assessment"
     },
     {
       "type": "choice",
-      "prompt": "A posting item is marked covered because it shares one word with a project. What do you do?",
+      "prompt": "An interviewer says: \"A server sent 3 GB to an unknown address at night. What do you do?\" Which opening lets them score your reasoning best?",
       "options": [
-        "Claim the item, since the check already matched it",
-        "Add the posting's exact words to the resume line",
-        "Open the project and confirm it really shows the item",
-        "Drop the project, because one word is too weak"
+        "\"I'd block the address first, because this is clearly data theft.\"",
+        "\"I've handled many cases like this, so I know what to look for here.\"",
+        "\"I'd look up which process sent it: a backup job would explain it.\"",
+        "\"I'd follow the playbook for it and escalate to the right team.\""
       ],
       "answer": 2,
-      "explanation": "A shared word is not proof; only the project itself shows whether it covers the item.",
+      "explanation": "It names a check and says what would change the answer. The others give a conclusion, a claim or a procedure without a reason.",
       "lesson": "job-search"
     },
     {
       "type": "choice",
-      "prompt": "Asked about a required skill you lack, what is the honest answer?",
+      "prompt": "Ana has evidence for handling phishing reports. A reporter asks her whether the law says customers must be told. What does she do?",
       "options": [
-        "What you have done, the gap, and the next piece of evidence",
-        "That you learn fast and will pick it up in your first week",
-        "A lab example described as if it were done on the job",
-        "That the skill is close enough to one you do have"
+        "Answer it: phishing reports are within her evidenced skills",
+        "Escalate it: a legal question comes before any skill check",
+        "Answer it after a second analyst has read her reply, as for production",
+        "Hold it until she has earned evidence for legal questions too"
+      ],
+      "answer": 1,
+      "explanation": "The rules are checked in order, and legal or HR questions come first. No skill evidence turns them into a technical call.",
+      "lesson": "continuous-learning"
+    },
+    {
+      "type": "choice",
+      "prompt": "RB-09 allows 5 hosts per run. An approved ticket lists 12 hosts, all of them right, and the guard stops the run. What is the next step?",
+      "options": [
+        "Split the 12 into approved runs of 5 or fewer",
+        "Run it with the limit at 12, as the ticket is approved",
+        "Change the 12 hosts by hand, outside the runbook",
+        "Run the first 5 and close the ticket as done"
       ],
       "answer": 0,
-      "explanation": "A story you cannot back up costs more than an honest gap.",
+      "explanation": "The limit protects even when the inputs are right. Each smaller run gets its own dry run and check.",
+      "lesson": "runbooks"
+    },
+    {
+      "type": "choice",
+      "prompt": "A skill line reads \"Reviewed firewall rules for a hospital (E1)\". E1 is a real file in the project: a ruleset labeled FAKE, made for a course lab. What is the fix?",
+      "options": [
+        "Cite a second evidence file beside E1, so that two files support the line",
+        "Remove the FAKE label from the ruleset, so that the file and line agree",
+        "Leave the line as it is, since E1 exists and anyone can open it",
+        "Rewrite the line to say what E1 shows: a review of made-up lab rules"
+      ],
+      "answer": 3,
+      "explanation": "A cited file has to support the claim, not only exist. Removing the label would make the claim a lie.",
+      "lesson": "portfolio"
+    },
+    {
+      "type": "choice",
+      "prompt": "Version 3.9.1 is installed and the fix is in 3.12.0. A script compares the two as text and lists the product as fixed. Is it?",
+      "options": [
+        "Yes: as versions, 3.9.1 comes after 3.12.0, so the fix is in it",
+        "Yes: both are version 3, and a fix covers a whole major version",
+        "No: 9 is less than 12, so the installed version is affected",
+        "It can't be told: versions with three parts have no fixed order"
+      ],
+      "answer": 2,
+      "explanation": "Compare each part as a number. As text \"9\" sorts after \"1\", which hides an affected product.",
+      "lesson": "continuous-learning"
+    },
+    {
+      "type": "choice",
+      "prompt": "Can the team get all the old keys back at 21:09?",
+      "options": [
+        "Yes, from a file with all four, written before the first change",
+        "Only three: the file leaves out the key that failed",
+        "No: the run stopped before a rollback file was complete",
+        "Only if the dry run saved the keys that it listed"
+      ],
+      "answer": 0,
+      "explanation": "The line at 21:06:31 comes before the first new key and names 4 entries.",
+      "lesson": "runbooks",
+      "evidence": "key-rotation"
+    },
+    {
+      "type": "choice",
+      "prompt": "Ana wants to type the same APPLY command a second time. What would happen to the three new keys?",
+      "options": [
+        "They would be rotated again, as APPLY starts at the top",
+        "Nothing: a second run passes over the finished ones",
+        "They would go back to the old keys in the file",
+        "The output does not show it, so read the runbook first"
+      ],
+      "answer": 3,
+      "explanation": "A good runbook can run twice without harm, but nothing here shows that this one can. Look it up before you type it.",
+      "lesson": "runbooks",
+      "evidence": "key-rotation"
+    },
+    {
+      "type": "choice",
+      "prompt": "Ana drafts this closure note: \"Rotated all API keys on T-133 with RB-07, output attached.\" Which line contradicts it?",
+      "options": [
+        "The one at 21:02:10: a dry run came first",
+        "The one at 21:09:05: seq2 still has the old key",
+        "The one at 21:06:31: a rollback file was needed",
+        "The one at 21:25:00: a second person was paged"
+      ],
+      "answer": 1,
+      "explanation": "Three of the four keys changed. The attached output itself says VERIFY FAILED, so the ticket stays open.",
+      "lesson": "runbooks",
+      "evidence": "key-rotation"
+    },
+    {
+      "type": "choice",
+      "prompt": "Who did not answer a page within the time that the runbook allows?",
+      "options": [
+        "Pat, who took six minutes after the second page went out",
+        "Ana, who paged a full minute after the failed check",
+        "Jordan, who was paged at 21:10 and did not answer",
+        "Nobody: the page was answered within 15 minutes"
+      ],
+      "answer": 2,
+      "explanation": "Jordan was paged at 21:10 and never answered. At 21:25 the path went on to Pat, who answered after six minutes.",
+      "lesson": "runbooks",
+      "evidence": "key-rotation"
+    },
+    {
+      "type": "choice",
+      "prompt": "Two reviewers scored the same work alone: one gave level 3, the other level 0. The plan uses their mean, 1.5. What is wrong?",
+      "options": [
+        "The mean hides that they read the rubric or evidence differently",
+        "The plan should take the higher score, since one reviewer saw level 3",
+        "A mean needs at least three reviewers before it can be used at all",
+        "The learner's own score is missing, and it belongs in the mean"
+      ],
+      "answer": 0,
+      "explanation": "Scores two or more levels apart are calibrated first: each reviewer points to the evidence and the level text.",
+      "lesson": "self-assessment"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which of these is a situational interview question?",
+      "options": [
+        "\"Tell me about a change of yours that went wrong at work.\"",
+        "\"A manager asks you for a colleague's password. What would you do?\"",
+        "\"How have you dealt with a teammate who disagreed with you?\"",
+        "\"Which of your projects taught you the most, and what was it?\""
+      ],
+      "answer": 1,
+      "explanation": "It gives a scenario and asks what you would do. The others ask about things that already happened.",
       "lesson": "job-search"
+    },
+    {
+      "type": "choice",
+      "prompt": "New data was added to a project, and the check now fails: expected-output.txt says 6 alerts and the run prints 7. What comes before saving the new output?",
+      "options": [
+        "Put the old data back, because the saved output was correct",
+        "Nothing: with new data a new count is always what you want",
+        "Find out which alert is new and whether it should be there",
+        "Remove the count from the script, so the check passes again"
+      ],
+      "answer": 2,
+      "explanation": "A changed result can come from the data or from a bug. Read the difference before you save it.",
+      "lesson": "portfolio"
+    },
+    {
+      "type": "choice",
+      "prompt": "Gap A is 2 levels, importance 3, 12 hours to close. Gap B is 1 level, importance 2, 2 hours. Which comes first by the course's rule?",
+      "options": [
+        "A: 2 levels against 1, and size decides",
+        "B: 2 / 2 = 1.0 against A's 6 / 12 = 0.5",
+        "A: 2 x 3 = 6 against B's 1 x 2 = 2",
+        "Neither: a gap needs importance 3 to count"
+      ],
+      "answer": 1,
+      "explanation": "Priority is gap times importance, divided by the hours. The hours turn the order around here.",
+      "lesson": "self-assessment"
+    },
+    {
+      "type": "choice",
+      "prompt": "Advisory A is KEV-listed with CVSS 9.8. Your inventory lists the product, at a version that already has the fix. Advisory B isn't KEV-listed and has CVSS 6.0, for an affected version you run. What do you do first?",
+      "options": [
+        "Act on A, because KEV-listed flaws always go before all others",
+        "Act on A, because 9.8 is critical at whatever version you run",
+        "Act on neither one, because B's score is only medium",
+        "Act on B, and check that A's listed version is installed"
+      ],
+      "answer": 3,
+      "explanation": "An advisory matters when it names a version you run that is affected. That filter is only as good as the inventory, so check the entry for A.",
+      "lesson": "continuous-learning"
+    },
+    {
+      "type": "choice",
+      "prompt": "A resume line says May 2027. The commit that added the project's folder is from June 2027, and one that fixed a typo in it is from August. What do you change?",
+      "options": [
+        "The line, to June 2027",
+        "The line, to August 2027",
+        "The June commit's date, to May",
+        "Nothing, as a month is close"
+      ],
+      "answer": 0,
+      "explanation": "The date is checked against the commit that first added the evidence. A changed commit date would be a false record.",
+      "lesson": "job-search"
+    }
+  ],
+  "review": [
+    {
+      "type": "choice",
+      "prompt": "A hospital's standard says \"Review admin accounts every quarter.\" Every quarter somebody did, but no written procedure says who or how. What does a design review report?",
+      "options": [
+        "The standard is met, so there is nothing to report",
+        "A standard that no procedure carries out",
+        "A guideline that somebody treats as mandatory",
+        "A failed operating test for each quarter"
+      ],
+      "answer": 1,
+      "explanation": "A standard says what must be true. A procedure says who does it, when, and what record it leaves. Without one, the next quarter depends on somebody remembering.",
+      "lesson": "policies"
+    },
+    {
+      "type": "choice",
+      "prompt": "A payroll vendor sends a clean SOC 2 Type 2 report. It lists controls that customers must operate themselves, such as removing leavers. What do you do with that list?",
+      "options": [
+        "File it: the auditor has already tested those controls",
+        "Send it back, as a clean report has no such list",
+        "Give each control an owner in your own organization",
+        "Ask the vendor to operate those controls for you"
+      ],
+      "answer": 2,
+      "explanation": "The report only holds if the customer does its part. Each of those controls needs somebody on your side.",
+      "lesson": "vendor-risk"
+    },
+    {
+      "type": "choice",
+      "prompt": "A control says: \"Disable accounts within [organization-defined time period] of a leave date.\" An auditor wants to test it. What is missing?",
+      "options": [
+        "A limit in hours or days that somebody has set in writing",
+        "A mapping of the control to ISO/IEC 27001 and to CIS",
+        "A vendor whose tool disables the accounts by itself",
+        "A certificate which shows that the control is in place"
+      ],
+      "answer": 0,
+      "explanation": "Until the blank is filled in, two testers could measure against two different limits.",
+      "lesson": "security-frameworks"
+    },
+    {
+      "type": "choice",
+      "prompt": "A clinic finds out on Friday at 16:00 that patient data was stolen. A manager says: \"Our lawyers can look at the deadlines next week.\" What do you answer?",
+      "options": [
+        "That is fine: every legal clock starts when the lawyers decide",
+        "That is fine: weekends never count toward a legal deadline",
+        "Ask them today: some clocks may be running already",
+        "Nobody needs to ask, as security can decide which laws apply"
+      ],
+      "answer": 2,
+      "explanation": "Counsel decides which laws apply, but some limits are counted in hours from awareness, and weekends count in them.",
+      "lesson": "regulations"
+    },
+    {
+      "type": "choice",
+      "prompt": "You want to test whether leavers lost their access. IT gives you its ticket list and offers to pull 25 tickets at random. What do you do before you draw a sample?",
+      "options": [
+        "Compare the list with the leavers that HR has on record",
+        "Raise the sample to 50, so that no leaver can be missed",
+        "Check that each of the 25 tickets was closed on time",
+        "Ask IT to leave out the tickets that are still open"
+      ],
+      "answer": 0,
+      "explanation": "A leaver without a ticket is not in the list, so no sample from it can find that person.",
+      "lesson": "audits"
+    },
+    {
+      "type": "choice",
+      "prompt": "After a phishing exercise, a manager asks for the names of the three people in her team who clicked. What fits a good program?",
+      "options": [
+        "Send her the names, so that she can talk to each of them",
+        "Publish the click rate of her team of three next to the others",
+        "Leave her team out of every report and say nothing about it",
+        "Coach the three in private, and report only larger groups"
+      ],
+      "answer": 3,
+      "explanation": "The goal is that people report. Names, and rates for a group of three, point at individuals and teach people to hide mistakes.",
+      "lesson": "security-awareness-programs"
     }
   ]
 }

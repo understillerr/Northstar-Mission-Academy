@@ -324,6 +324,56 @@ class QuizRules(unittest.TestCase):
             with self.subTest(rule=name):
                 self.assertNotEqual(Q.check_module_test(t, '1', ['a', 'b']), [], name)
 
+    def test_rewritten_test_rules(self):
+        """Audit R-24: a rewritten module test gives nothing away by option length, repeats no lesson question and mixes its lessons."""
+        def q(right, wrong, lesson, prompt):
+            return {'type': 'choice', 'prompt': prompt, 'options': [right] + wrong, 'answer': 0, 'explanation': 'e', 'lesson': lesson}
+        good = [q('a' * 9, ['b' * 7, 'c' * 11, 'd' * 9], x, p) for x, p in
+                (('a', 'One host sends too much'), ('b', 'Which rule fires?'), ('a', 'Who owns it now?'), ('b', 'What is missing here?'))]
+        lessons = ['Name the port that a web server uses by default']
+        ev = {'log': {'title': 'A log', 'text': '\n'.join('line %d' % i for i in range(6))}}
+        test = {'module': '1', 'revised': '2027-01-02', 'questions': good, 'evidence': ev}
+        prompts = {'a': lessons, 'b': [], 'z': ['Which port does SSH use?']}
+
+        def found(t=None, of=None, **change):
+            return Q.rewritten_problems('1', dict(t or test, **change), dict(prompts, **(of or {})), {'z'})
+        self.assertEqual(found(), [])
+        self.assertEqual(Q.guess_scores([q('aaaa', ['bb', 'cccc'], 'a', 'p')]), (50.0, 0.0))
+        back = dict(good[0], lesson='z', prompt='Two rules open one port. Which one is used?')
+        self.assertEqual(found(review=[back]), [])
+        for name, got in (
+                ('longest wins', found(questions=[dict(x, options=['a' * 12] + x['options'][1:]) for x in good])),
+                ('shortest wins', found(questions=[dict(x, options=['a' * 6] + x['options'][1:]) for x in good])),
+                ('asks a lesson question again', found(of={'b': ['Which rule fires now?']})),
+                ('in lesson order', found(questions=good[::2] + good[1::2])),
+                ('no excerpt', found(evidence={})),
+                ('looks back at its own module', found(review=[dict(back, lesson='a')])),
+                ('looking back copies a lesson question', found(review=[dict(back, prompt='Which port does SSH use now?')])),
+                ('too many asked again', found(questions=[dict(x, again=True) for x in good + good[:2]]))):
+            with self.subTest(rule=name):
+                self.assertEqual(len(got), 1, '%s: %s' % (name, got))
+        self.assertEqual(found(of={'b': ['Which rule fires now?']}, questions=[dict(x, **({'again': True} if x['prompt'] == 'Which rule fires?' else {})) for x in good]), [])
+
+    def test_evidence_rules(self):
+        """Audit R-24 (MF-118): an excerpt is short, is read by three questions or more, and those stand together."""
+        def q(lesson, e=None, n=0):
+            return dict({'type': 'choice', 'prompt': 'p%d' % n, 'options': ['a', 'b', 'c'], 'answer': 0, 'explanation': 'e', 'lesson': lesson}, **({'evidence': e} if e else {}))
+        text = '\n'.join('line %d' % i for i in range(6))
+        good = {'module': '1', 'evidence': {'log': {'title': 'A log', 'text': text}}, 'questions': [q('a', 'log', 1), q('a', 'log', 2), q('b', 'log', 3), q('b', None, 4)]}
+        self.assertEqual(Q.check_module_test(good, '1', ['a', 'b']), [])
+        g = good['questions']
+        for name, t in (('read by two', dict(good, questions=[g[0], g[1], dict(g[3], prompt='x'), g[3]])),
+                        ('apart', dict(good, questions=[g[0], g[1], g[3], g[2]])),
+                        ('unknown name', dict(good, questions=g + [q('a', 'other', 5)])),
+                        ('too long', dict(good, evidence={'log': {'title': 'A log', 'text': '\n'.join('x' * 21)}})),
+                        ('too wide', dict(good, evidence={'log': {'title': 'A log', 'text': text + '\n' + 'x' * 121}})),
+                        ('no title', dict(good, evidence={'log': {'title': '', 'text': text}})),
+                        ('bad day', dict(good, revised='January 2')),
+                        ('unknown key', dict(good, extra=1)),
+                        ('looks back at its own lesson', dict(good, review=[q('a', None, 6)]))):
+            with self.subTest(rule=name):
+                self.assertNotEqual(Q.check_module_test(t, '1', ['a', 'b']), [], name)
+
     def test_required_modules_present(self):
         """S5: Module 1 stays required; every required module has every lesson's quiz file and its module test on disk,
         all valid; and missing_required reports each one taken away (and an unknown required module).

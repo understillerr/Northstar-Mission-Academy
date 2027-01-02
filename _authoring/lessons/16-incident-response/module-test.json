@@ -1,252 +1,364 @@
 {
   "module": "16",
+  "revised": "2027-01-02",
+  "evidence": {
+    "clinic-vpn": {
+      "title": "A clinic's incident notes, with every line about rkim or about the addresses it got (FAKE)",
+      "text": "Collected on December 9, 2026, at 15:10 UTC\nvpn.log    written in UTC         complete from Dec 8 00:00 to Dec 9 15:00\nfiles.log  written in local time  complete from Dec 8 00:00 to Dec 9 09:00,\n                                  but nothing was saved on Dec 9 from 02:00 to 05:00\n\nvpn    2026-12-08T22:14:06Z       rkim connected from 198.51.100.61, got 10.40.9.15\nvpn    2026-12-08T22:41:50Z       rkim disconnected\nvpn    2026-12-08T22:58:30Z       tduarte connected from 192.0.2.140, got 10.40.9.15\nvpn    2026-12-08T23:31:02Z       tduarte disconnected\nvpn    2026-12-09T09:30:12Z       rkim connected from 198.51.100.61, got 10.40.9.22\nvpn    2026-12-09T10:21:40Z       rkim disconnected\nfiles  2026-12-08 16:22:31-06:00  10.40.9.15 read /rates/rates-2027.xlsx\nfiles  2026-12-08 17:05:12-06:00  10.40.9.15 read /staff/payroll.xlsx\ndesk   2026-12-09T14:40:00Z       rkim, by phone: \"I last used the VPN on December 4.\""
+    },
+    "parts-log": {
+      "title": "A parts maker's decision log, December 14, 2026, all times in UTC (FAKE)",
+      "text": "From the plan: the technical lead may isolate PCs and disable accounts without asking.\n               Only the director may approve taking a server offline.\n\n13:05  commander  Known: PC-17 runs an unknown program. hsuarez signed in from 203.0.113.19.\n13:10  commander  Decided: all actions together at 14:00. We talk on the phone bridge only.\n13:25  tech lead  New: srv-orders has an added administrator, helpdsk2, made at 11:52.\n13:40  director   Approved: srv-orders offline from 14:00 until a clean server is ready.\n14:00  network    Done: srv-orders isolated, power on. Check: no answer from outside.\n14:01  network    Done: PC-17 isolated through EDR. Check: no new connections.\n14:02  identity   Done: hsuarez, all sessions ended. Check: an old session is refused.\n14:06  identity   Done: hsuarez, password reset. Check: the old password is refused.\n14:10  commander  Stated: contained at 14:10.\n14:20  tech lead  Started: copies of the memory and disk of srv-orders and PC-17."
+    }
+  },
   "questions": [
     {
       "type": "choice",
-      "prompt": "Why shouldn't the incident commander also do the hands-on technical work?",
+      "prompt": "A school gets four reports in one morning. Which one is already a security incident?",
       "options": [
-        "Coordination and hands-on work both need full attention",
-        "Commanders may not log in to production systems",
-        "Technical work must be done by an outside firm",
-        "It doubles the length of the incident report"
-      ],
-      "answer": 0,
-      "explanation": "Decisions wait and nobody keeps leadership informed.",
-      "lesson": "ir-preparation"
-    },
-    {
-      "type": "choice",
-      "prompt": "Which of the lesson's events is an incident with no attacker?",
-      "options": [
-        "A password spray that was blocked at the identity provider",
-        "An attacker registering their own phone on `dana`'s account",
-        "A researcher copying a restricted dataset to a personal cloud drive",
-        "None: every incident needs an attacker by definition"
+        "The firewall blocked 4,000 connection attempts from one address",
+        "A teacher mistyped a password five times and was locked out",
+        "A clerk mailed the list of pupils' illnesses to a wrong address",
+        "A scanner warns about a flaw in a program nobody has installed"
       ],
       "answer": 2,
-      "explanation": "It violates policy and exposes data, whatever anyone intended.",
+      "explanation": "Private data reached someone who had no right to it, so confidentiality was harmed, even though nobody attacked. The other three are events: worth a look, but nothing was harmed and no policy was broken.",
       "lesson": "ir-preparation"
     },
     {
       "type": "choice",
-      "prompt": "In NIST SP 800-61 Revision 3, which CSF 2.0 functions make up incident response itself?",
+      "prompt": "After an attack, you compare a server's list of services with its known-good baseline. Your command is: diff <(sort baseline.txt) <(sort now.txt). One line comes out: < service LogForward. What does it tell you?",
       "options": [
-        "Govern, Identify and Protect",
-        "Identify, Protect and Detect",
-        "Respond, Recover and Govern",
-        "Detect, Respond and Recover"
-      ],
-      "answer": 3,
-      "explanation": "Detect, Respond and Recover are incident response itself; Govern, Identify and Protect are the preparation around it.",
-      "lesson": "ir-preparation"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why would scoping by the alert's IP address alone have missed a machine?",
-      "options": [
-        "The attacker spoofed the address from outside",
-        "Proxy logs record host names, not addresses",
-        "The address belonged to two machines at different times",
-        "DHCP logs are kept for only one hour"
-      ],
-      "answer": 2,
-      "explanation": "It belonged to `ws21` until 10:31 and to `ws09` afterward.",
-      "lesson": "incident-scoping"
-    },
-    {
-      "type": "choice",
-      "prompt": "A portal log in Arizona time (-07:00) says 02:19. What's that in UTC?",
-      "options": [
-        "09:19",
-        "19:19",
-        "02:19",
-        "21:19"
-      ],
-      "answer": 0,
-      "explanation": "35 minutes after the 08:44 click.",
-      "lesson": "incident-scoping"
-    },
-    {
-      "type": "choice",
-      "prompt": "An address has no DHCP lease record at a given time. What does that mean?",
-      "options": [
-        "It was an outside address",
-        "It was the last host that held it",
-        "It was unused at that time",
-        "Unknown: get earlier DHCP logs"
-      ],
-      "answer": 3,
-      "explanation": "No lease record means unknown, not outside.",
-      "lesson": "incident-scoping"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why aren't an IP block and three password resets enough to contain Northstar's incident?",
-      "options": [
-        "The block and the resets take a full day to reach every system and account",
-        "They don't touch the sessions, the program on ws21 or the portal server",
-        "The block also cuts off Northstar's own staff",
-        "Passwords can't be reset during an incident"
+        "A service was added since the baseline, so look for its program file",
+        "A service is gone since the baseline, so logs may be missing too",
+        "The service is in both lists, but its settings have been changed",
+        "The service stands in both lists, only at a different line number"
       ],
       "answer": 1,
-      "explanation": "Sessions survive a password change, and the attacker can switch addresses.",
-      "lesson": "containment"
+      "explanation": "A line with < is only in the first file, the baseline. Attackers also remove things, such as a service that sends logs away. A filter that keeps only the > lines would have hidden this.",
+      "lesson": "eradication"
     },
     {
       "type": "choice",
-      "prompt": "When is it right to contain immediately, piecemeal, accepting the tip-off?",
+      "prompt": "The mail server's log of a school has one line about the account lvance: at 03:12, a rule was created that forwards all mail to an outside address. Which sentence belongs under \"What we know\"?",
       "options": [
-        "When harm happening now is worse than a tip-off",
-        "Whenever the coordinated plan isn't approved yet",
-        "When the attacker's address is from abroad",
-        "Whenever piecemeal costs fewer person-hours"
-      ],
-      "answer": 0,
-      "explanation": "Ransomware spreading, or a large export in progress.",
-      "lesson": "containment"
-    },
-    {
-      "type": "choice",
-      "prompt": "For a hybrid account, what's the order rule from the account-actions model?",
-      "options": [
-        "Revoke sessions first, then reset the password",
-        "Do the cloud side first, then on-premises",
-        "Any order works, as long as every step is done",
-        "Close every sign-in on every side first, then revoke"
+        "Someone outside the school has been reading lvance's mail since 03:12",
+        "An attacker with lvance's password made a forwarding rule at 03:12",
+        "Mail with pupils' data has left lvance's mailbox since 03:12",
+        "A rule that forwards lvance's mail outside was created at 03:12"
       ],
       "answer": 3,
-      "explanation": "Revoke while sign-in is open and the attacker signs straight back in.",
-      "lesson": "containment"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why avoid discussing containment in the company's usual chat service?",
-      "options": [
-        "Chat messages are deleted after one day",
-        "Chat can't be added to the incident record",
-        "Leadership can't see the chat service",
-        "The attacker may read it with the stolen accounts"
-      ],
-      "answer": 3,
-      "explanation": "Use the out-of-band channels.",
+      "explanation": "Only this sentence says what the log recorded. Who made the rule, how they got in and which mail was sent or read are inferences, and they belong under \"What we think\" with a confidence level.",
       "lesson": "incident-communication"
     },
     {
       "type": "choice",
-      "prompt": "Why is \"No research data was taken\" worse than unsupported?",
+      "prompt": "A shop's till system and its sign-in service both recorded the same five sign-ins. Each time, the till system's time is 95 seconds later. The sign-in service's clock is right. The till system says a refund was made at 10:04:20. Which time goes into the timeline?",
       "options": [
-        "The portal log shows two exports, so it's false",
-        "Legal hasn't approved any statement yet",
-        "It names confidential research data",
-        "Unsupported and false mean the same thing"
+        "10:02:45",
+        "10:05:55",
+        "10:03:25",
+        "10:04:20"
       ],
       "answer": 0,
-      "explanation": "It would have to be corrected publicly.",
-      "lesson": "incident-communication"
+      "explanation": "The till's clock is 95 seconds fast, so you subtract 1 minute 35 seconds. Five events that agree are good support for the correction. Write the correction down next to the time.",
+      "lesson": "incident-scoping"
     },
     {
       "type": "choice",
-      "prompt": "A handoff note passes the checker but one line is owned by @someone. What's wrong?",
+      "prompt": "At a clinic, a nurse opened a false invoice at 09:10 and told IT at 12:40. The IT number had been busy all morning, and the clinic has no other way to report. Which finding belongs in the review?",
       "options": [
-        "Nothing: a line that passes the checker is owned",
-        "The line needs a date as well as a time",
-        "It's still unowned: the checker can't tell a placeholder from a person",
-        "@someone should be written as @team"
+        "The nurse waited three and a half hours before telling IT",
+        "The nurse opened an attachment without checking its sender",
+        "Staff had one way to report, and it was busy for hours",
+        "Staff need to take reports of strange mail more seriously"
       ],
       "answer": 2,
-      "explanation": "Fix it with a real owner who has agreed, and a time.",
-      "lesson": "incident-communication"
-    },
-    {
-      "type": "choice",
-      "prompt": "Theo's (`tgray`) password was reset at 14:00. How could the attacker still be in at 16:00?",
-      "options": [
-        "A reset often doesn't end existing sessions",
-        "Resets take effect the next working day",
-        "The attacker guessed the new password",
-        "The portal caches old passwords for a day"
-      ],
-      "answer": 0,
-      "explanation": "Theo's (`tgray`) sessions were never revoked.",
-      "lesson": "eradication"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why is restoring the newest backup, November 4, a mistake?",
-      "options": [
-        "It's the oldest backup and loses the most data",
-        "It was never tested, so it may fail",
-        "It was taken after the attack began and holds the attacker's items",
-        "It's encrypted with a key the attacker took from the portal server"
-      ],
-      "answer": 2,
-      "explanation": "Including the web shell and the backup account.",
-      "lesson": "eradication"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why isn't \"`mpatel` clicking the link\" a useful root cause?",
-      "options": [
-        "Maya denied clicking it, so it can't be proven",
-        "The acceptable use policy allows clicking links",
-        "The click happened on ws09, not `mpatel`'s machine",
-        "People will always sometimes click; why was one click enough?"
-      ],
-      "answer": 3,
-      "explanation": "The portal accepted a password alone.",
-      "lesson": "eradication"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why is \"Remind staff to be more careful with links\" a weak corrective action?",
-      "options": [
-        "Reminders can't be given an owner or a date",
-        "It's the security team's job, not the review's",
-        "It's too specific to this one phishing email",
-        "It changes nothing that would make the attack fail next time"
-      ],
-      "answer": 3,
-      "explanation": "Change the system: MFA a lookalike can't capture, or automatic lookalike reporting.",
+      "explanation": "This names a condition that the clinic can change, for example with a report button. The others stop at what a person did or should feel, and people who expect blame report later or not at all.",
       "lesson": "post-incident"
     },
     {
       "type": "choice",
-      "prompt": "In a tabletop, nobody knows who can authorize taking the file servers offline. What does the facilitator do?",
+      "prompt": "The clinic no longer trusts any session of rkim. Which of the two file reads took place in such a session?",
       "options": [
-        "Tell the players who has the authority",
-        "Let the gap stand and have it recorded",
-        "Skip the inject and return to it later",
-        "Give the decision to the most senior player"
+        "Only the read of rates-2027.xlsx",
+        "Only the read of payroll.xlsx",
+        "Both, as they share one address",
+        "Neither, as both came before 22:14"
+      ],
+      "answer": 0,
+      "explanation": "The offset -06:00 means that you add six hours. The first read was at 22:22:31 UTC, when rkim's session held 10.40.9.15. The second was at 23:05:12 UTC, when tduarte's session held it.",
+      "lesson": "incident-scoping",
+      "evidence": "clinic-vpn"
+    },
+    {
+      "type": "choice",
+      "prompt": "A colleague wants to add tduarte to the list of stolen accounts, \"because it used the attacker's address 10.40.9.15.\" What do the lines support?",
+      "options": [
+        "Adding it, as two accounts with one address belong to one attacker",
+        "Not adding it yet, as the VPN gave it a free address used earlier",
+        "Adding it, as a stolen VPN address can be used from anywhere",
+        "Not adding it ever, as tduarte connected from another place"
       ],
       "answer": 1,
-      "explanation": "Finding that gap is the purpose of the exercise.",
-      "lesson": "post-incident"
+      "explanation": "10.40.9.15 is the clinic's own address, and the VPN gives it to whoever connects next. Sharing it at another time shows no attacker activity. You would add tduarte if other evidence came up.",
+      "lesson": "incident-scoping",
+      "evidence": "clinic-vpn"
     },
     {
       "type": "choice",
-      "prompt": "How does a tabletop exercise differ from a real incident?",
+      "prompt": "How long was the attacker present before the clinic noticed, counted from the first VPN session that rkim denies?",
       "options": [
-        "Players only discuss what they would do; nothing is touched",
-        "Players act on a copy of production in a lab",
-        "Players run containment but skip communication",
-        "Players publish statements to a test site"
+        "About 5 hours 10 minutes",
+        "About 22 hours 17 minutes",
+        "About 16 hours 17 minutes",
+        "About 16 hours 26 minutes"
       ],
-      "answer": 0,
-      "explanation": "The goal is to find gaps in the plan, roles and communication.",
-      "lesson": "post-incident"
+      "answer": 3,
+      "explanation": "From 22:14:06 on December 8 to the phone call at 14:40:00 on December 9 is 16:25:54. It is a minimum, because something earlier may not have been found yet.",
+      "lesson": "incident-scoping",
+      "evidence": "clinic-vpn"
     },
     {
       "type": "choice",
-      "prompt": "Why record incidents in VERIS's fixed categories rather than free text?",
+      "prompt": "The director asks whether the second session of rkim read any files. What do you answer?",
       "options": [
-        "So incidents can be counted, compared and shared",
-        "So the severity model can be skipped entirely",
-        "So the incident commander needs no deputy",
-        "So no lessons are shared until after recovery"
+        "No: files.log has no line from 10.40.9.22, and it was running at 09:30",
+        "No: the session was too short to open files on the server",
+        "We can't tell: files.log has a hole there, so look for another copy",
+        "Yes: the first session read a file, and this one was longer"
+      ],
+      "answer": 2,
+      "explanation": "In local time the session ran from 03:30 to 04:21, inside the hours that were not saved. No line means nothing there. A copy in a central log store, or the server's own records, could fill the hole.",
+      "lesson": "incident-scoping",
+      "evidence": "clinic-vpn"
+    },
+    {
+      "type": "choice",
+      "prompt": "At 11:00 a clinic has shut off its online booking. The server will be isolated at 12:00. Nobody has searched the logs yet to see what was copied. Which sentence can go into the public statement at 11:00?",
+      "options": [
+        "We have found no sign that any patient's data was copied",
+        "Online booking is off while we investigate; more news by 18:00",
+        "The server that was affected has been secured by our team",
+        "The incident is limited to booking; all other systems are safe"
+      ],
+      "answer": 1,
+      "explanation": "It says what is true now, and when more will come. \"No sign\" sounds like a result, but nobody has looked. The server isn't isolated yet, and the limits of the incident aren't known.",
+      "lesson": "incident-communication"
+    },
+    {
+      "type": "choice",
+      "prompt": "A town office learns that the key of its map service was on a public web page for two days. The key's page in the console lists its last uses, and that list vanishes when the key is deleted. Saving it takes a minute. What is the best order?",
+      "options": [
+        "Save the list, delete the key, then search what it was used for",
+        "Delete the key, make a new one, then ask for the list of uses",
+        "Search what it was used for, then delete it if you find misuse",
+        "Save the list, take down the web page, then watch for new uses"
       ],
       "answer": 0,
-      "explanation": "Fixed fields and choices make incidents comparable across years and between organizations.",
+      "explanation": "Save what the next step would destroy, then make the secret useless, then look for past use. Waiting for proof leaves a stolen key working, and taking down the page doesn't help against someone who has copied it.",
+      "lesson": "containment"
+    },
+    {
+      "type": "choice",
+      "prompt": "At 09:00 a library rates an incident SEV1, because three servers seem to be hit by ransomware. At 11:00 it is clear that one server is hit and the other two have a broken disk. By the written criteria that is SEV2. What does the team do?",
+      "options": [
+        "Keep SEV1 until the review, as a rating stands once it is given",
+        "Set SEV2 and delete the SEV1 entry, as it was a mistake",
+        "Keep SEV1, as a lower rating would make people careless",
+        "Set SEV2 and write down who changed it, when and why"
+      ],
+      "answer": 3,
+      "explanation": "Severity follows what is known now, up or down. The record of the change shows later why people were called in at 09:00 and why some were sent back.",
       "lesson": "ir-preparation"
+    },
+    {
+      "type": "choice",
+      "prompt": "A tabletop exercise has one objective: find out who decides when the director can't be reached. Which inject tests it best?",
+      "options": [
+        "A reporter asks the director for a comment before the evening news",
+        "The director joins the call and asks for a list of all servers",
+        "At 02:00 the web shop must go offline, and the director's phone is off",
+        "At 02:00 the malware turns out to be a kind that nobody has seen before"
+      ],
+      "answer": 2,
+      "explanation": "The inject needs a decision that the director normally makes, at a moment when the director is missing. The others put pressure on the players but leave the question of authority untouched.",
+      "lesson": "post-incident"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why was it too early to say \"contained\" at 14:10?",
+      "options": [
+        "helpdsk2 had not been deleted from srv-orders, only cut off with it",
+        "Someone could sign in as hsuarez until 14:06 and hold a new session",
+        "PC-17 was isolated a minute after srv-orders, which was a warning",
+        "203.0.113.19 was not blocked, so the old sessions could go on"
+      ],
+      "answer": 1,
+      "explanation": "The sessions ended at 14:02, but the old password worked until 14:06. A session opened in between was not ended by anything in the log. Reset first, then end the sessions. To repair it, end them again and search the sign-ins of those four minutes.",
+      "lesson": "containment",
+      "evidence": "parts-log"
+    },
+    {
+      "type": "choice",
+      "prompt": "An analyst says: \"The copies at 14:20 are worthless. We had to make them before we isolated the two machines.\" What is right?",
+      "options": [
+        "The analyst is right: isolation clears what the machine has in memory",
+        "The analyst is right: no machine may be touched before it is copied",
+        "The copies are fine: memory stays the same until the next restart",
+        "The copies are fine: both machines stayed on and kept their evidence"
+      ],
+      "answer": 3,
+      "explanation": "Isolation cuts the network and leaves the power on, so memory and disk can still be copied. Waiting for the copies would have left the attacker inside longer. Memory does go on changing, so don't wait long either.",
+      "lesson": "containment",
+      "evidence": "parts-log"
+    },
+    {
+      "type": "choice",
+      "prompt": "Suppose that at 13:45 PC-17 starts to send the customer files to an outside address. What should the technical lead do?",
+      "options": [
+        "Isolate PC-17 now and tell the commander that the plan must speed up",
+        "Wait for 14:00, as an early step would warn the attacker",
+        "Call the director first, as the approval starts at 14:00",
+        "Block the outside address now and isolate PC-17 at 14:00"
+      ],
+      "answer": 0,
+      "explanation": "Data leaving now is worse than a warning to the attacker, and the plan lets the technical lead isolate a PC without asking. The director's approval is about the server. A block alone fails as soon as the address changes.",
+      "lesson": "containment",
+      "evidence": "parts-log"
+    },
+    {
+      "type": "choice",
+      "prompt": "The director asks whether helpdsk2 was also used on other machines. What can you answer from this log?",
+      "options": [
+        "No: srv-orders was isolated before the account could be used",
+        "No: an account made on one server is unknown to all others",
+        "The log is silent: search the other machines' sign-ins for that name",
+        "Yes: attackers add an administrator to move on to other machines"
+      ],
+      "answer": 2,
+      "explanation": "The account existed for two hours before the isolation, and nobody wrote down a search for it. The same name and password could have been tried or created elsewhere. The sign-in records of the other machines would show it.",
+      "lesson": "containment",
+      "evidence": "parts-log"
+    },
+    {
+      "type": "choice",
+      "prompt": "A school deleted an attacker's scheduled task on a server at 15:00. The next morning the same task is there again, with a creation time of 02:30. What do you do?",
+      "options": [
+        "Isolate the server, tell the commander and find what put it back",
+        "Delete it again and check every morning that it stays away",
+        "Restore the server from last night's backup, which is the newest",
+        "Keep it as evidence and let the server run until the review"
+      ],
+      "answer": 0,
+      "explanation": "An item that returns shows that the attacker, or a program of theirs, still works there, so containment failed. Deleting it again leaves the cause in place, and last night's backup may hold it too.",
+      "lesson": "eradication"
+    },
+    {
+      "type": "choice",
+      "prompt": "You take over the night shift. Which line in the handoff note lets you go on without calling anyone?",
+      "options": [
+        "Firewall log for December 14 is still missing, tmoss knows about it",
+        "@tmoss is busy with the firewall log and will be in touch later on",
+        "@network gets the firewall log for December 14 to us by 18:30",
+        "@tmoss puts the December 14 firewall log in the case folder by 18:30"
+      ],
+      "answer": 3,
+      "explanation": "It names one person, the task, the place and the time. A team name is not an owner, as each member can think that someone else does it.",
+      "lesson": "incident-communication"
+    },
+    {
+      "type": "choice",
+      "prompt": "An attacker reached a workshop's office PC from the internet through a remote support tool, and then encrypted the shared drive. Which of these facts is the root cause of the way in?",
+      "options": [
+        "The shared drive let every office PC change every file on it",
+        "The support tool was open to the internet with its default password",
+        "The alert that came at night was not read until the morning",
+        "The newest backup of the shared drive was five days old"
+      ],
+      "answer": 1,
+      "explanation": "Fix only this one, and the attacker doesn't get in. The open drive and the old backup made the damage larger, and the unread alert made the discovery later. They are contributing factors and need actions too.",
+      "lesson": "eradication"
+    },
+    {
+      "type": "choice",
+      "prompt": "An attacker was administrator on a web server from 08:00. At 11:00 you copied its log and recorded the hash. Today sha256sum -c says OK for your copy. What does that prove?",
+      "options": [
+        "The log is complete, as a deleted line would change the hash",
+        "The attacker left the log alone between 08:00 and 11:00",
+        "The copy is the same as it was when you hashed it at 11:00",
+        "The log on the server is still the same as the copy today"
+      ],
+      "answer": 2,
+      "explanation": "The hash speaks only about your copy since 11:00. An administrator could have removed lines before that. Compare it with a copy on another system, such as a central log store.",
+      "lesson": "incident-scoping"
+    },
+    {
+      "type": "choice",
+      "prompt": "An attacker guessed the password of a town's mail account. Nobody had switched on a second sign-in step for it. Which corrective action is the best?",
+      "options": [
+        "Ask all staff to choose stronger passwords; owner kmoss, due January 15",
+        "Require a passkey for all mail accounts; owner kmoss, due January 15",
+        "Look into better protection of mail; owner kmoss, due January 15",
+        "Require a passkey for all mail accounts; owner all admins, due soon"
+      ],
+      "answer": 1,
+      "explanation": "It changes the system so that a guessed password is no longer enough, and it has one owner and a date. Asking people to try harder changes little, \"look into\" names no change, and a task of all admins is a task of nobody.",
+      "lesson": "post-incident"
+    }
+  ],
+  "review": [
+    {
+      "type": "choice",
+      "prompt": "At 02:00 on Saturday, an admin blocks an attacker's address directly on the firewall and tells nobody. On Monday the usual job loads the approved rules from the shared repository. The attacker's traffic is back. Which step was missed?",
+      "options": [
+        "Waiting until Monday, so that the block got a normal review",
+        "Turning off the Monday job, so that no rules are replaced",
+        "Recording the emergency change, so that the approved rules keep it",
+        "Putting the block on two firewalls, so that one of them keeps it"
+      ],
+      "answer": 2,
+      "explanation": "An emergency change may come first, but it must still be recorded and reviewed. Otherwise the approved rules don't know it, and the next load wipes it out.",
+      "lesson": "change-control"
+    },
+    {
+      "type": "choice",
+      "prompt": "A backup program runs as a service on 60 servers, under one account that is a Domain Admin. An attacker becomes administrator on one of these servers, a small web server. What do you have to assume?",
+      "options": [
+        "Only the web server is lost, as the account wasn't used to sign in",
+        "The other 59 are safe, as each one stores a password of its own",
+        "The backups are lost, but the domain's accounts are still safe",
+        "The whole domain is at risk, as the password can be read there"
+      ],
+      "answer": 3,
+      "explanation": "Windows keeps the password of a service account on each machine where the service runs, and an administrator there can get it out. A Domain Admin's password must never be on such a server.",
+      "lesson": "service-accounts"
+    },
+    {
+      "type": "choice",
+      "prompt": "A school lets a student helper edit one Group Policy object, \"just to change the wallpaper.\" It is linked to the OU with all the teachers' PCs. What can the helper do with that right?",
+      "options": [
+        "Run a program of their own on every teacher's PC",
+        "Change the wallpaper, as the object is used for that",
+        "Change settings on the PCs that the helper signs in to",
+        "Read the settings, until an admin approves the change"
+      ],
+      "answer": 0,
+      "explanation": "The right covers every setting in the object, startup scripts and scheduled tasks too, and it reaches every PC in its scope. So who may edit it is as important as who is an administrator on those PCs.",
+      "lesson": "group-policy"
+    },
+    {
+      "type": "choice",
+      "prompt": "A college's domain trusts the domain of a partner lab, one way. An attacker now controls accounts in the lab's domain. What should the college check first?",
+      "options": [
+        "Which of its own users have been given access to the lab's files",
+        "What the lab's users have been given access to at the college",
+        "Whether the college's passwords were copied to the lab's servers",
+        "Nothing, as a one-way trust gives the lab's users no access"
+      ],
+      "answer": 1,
+      "explanation": "The side that trusts opens its resources: the lab's users can be given access at the college. So the stolen lab accounts reach whatever they were allowed to use there.",
+      "lesson": "ad-trusts-and-adcs"
     }
   ]
 }

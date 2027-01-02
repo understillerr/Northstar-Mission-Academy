@@ -20,7 +20,8 @@ Fields are only added, and every added field may be missing.
 | the same, `handed` and `undone` | time it was marked handed in, and unmarked | the side with the later mark counts |
 | `modules.<n>.work.<attempt>` | `handin`, `tables`: the texts of an earlier attempt, moved here when the next one was started. `check`: what the learner copied from the checker, up to 300 characters. `<attempt>` is `<started>_<seed>`, or `draft` before the first attempt | by place, like notes |
 | `modules.<n>.extra` | a score like `test`, for the questions on optional lessons | like `test` |
-| `modules.<n>.since` | only for a module with questions on optional lessons: the best `test` since these are apart (January 2, 2027). Missing beside a `test` means that the score also held them, and the page says so | the higher one |
+| `modules.<n>.rev` | the day (`revised`) of the questions that `since` belongs to. A `since` with another day does not count for the questions the test has now | the later day, with its `since` |
+| `modules.<n>.since` | only for a module with questions on optional lessons: the best `test` since these are apart (January 2, 2027). Missing beside a `test` means that the score also held them, and the page says so. Since the tests were written again (`revised`), every such module has it too: the best score on the questions it has now | the higher one |
 | `answers.<scope>.<question>` | `{ t }` a written answer or `{ v }` another one, `d: true` once submitted | see Answers below |
 | `cards.<slug>.<term>` | `box` (0: missed, 1 to 5: known, back after 1, 3, 7, 21 and 60 days), `due` (a day), `on`. `<term>` is the hash of the term's text (`setCard`) | the later answer |
 | `modules.<n>.aside` | module set aside with "I already know this module" (`on`: when, `off`: when it was undone) | the later mark counts |
@@ -32,7 +33,8 @@ Fields are only added, and every added field may be missing.
 ## Answers
 
 - `scope` is a lesson's slug, `module:<number>`, `checkpoint:<number>` or `case:<id>`. A case has no score: it counts as handed in when all its answers have `d`.
-- `question` is the hash of the question's type, text and options. A changed question has no answer. A written answer to it
+- The questions on earlier modules under a module test are kept in the scope of that module, with `d` and no score.
+- `question` is the hash of the question's type, text and options, and of the excerpt it reads if there is one. A changed question has no answer. A written answer to it
   is shown at the end of the lesson under "Answers to questions that changed". Moving a question moves nothing.
 - A changed key or accepted answer does not change the hash: stored answers are graded again with the new key.
 - A block counts as submitted when all its questions have `d`.

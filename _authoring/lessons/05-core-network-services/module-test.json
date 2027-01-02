@@ -1,234 +1,323 @@
 {
- "module": "5",
- "questions": [
-  {
-   "type": "choice",
-   "prompt": "Which component of a DNS lookup walks from the root to the authoritative server and caches the answer?",
-   "options": [
-    "The stub resolver",
-    "The authoritative server",
-    "The recursive resolver",
-    "The hosts file"
-   ],
-   "answer": 2,
-   "explanation": "The stub only hands over the question; the authority answers only for its own zone.",
-   "lesson": "dns"
+  "module": "5",
+  "revised": "2027-01-02",
+  "evidence": {
+    "booking-log": {
+      "title": "Access log of a clinic's booking server. Internet visitors reach it through the proxy 10.8.0.5 (FAKE)",
+      "text": "10.8.0.5 - - [14/Mar/2027:02:11:07 +0000] \"GET / HTTP/1.1\" 200 5120\n10.8.0.5 - - [14/Mar/2027:02:11:08 +0000] \"GET /admin HTTP/1.1\" 404 162\n10.8.0.5 - - [14/Mar/2027:02:11:08 +0000] \"GET /old HTTP/1.1\" 404 162\n10.8.0.5 - - [14/Mar/2027:02:11:09 +0000] \"HEAD /backup.zip HTTP/1.1\" 200 0\n10.8.0.5 - - [14/Mar/2027:02:11:12 +0000] \"GET /backup.zip HTTP/1.1\" 200 48211968\n10.8.0.5 - - [14/Mar/2027:02:11:13 +0000] \"GET /test.php HTTP/1.1\" 404 162\n10.8.0.21 - - [14/Mar/2027:02:14:40 +0000] \"GET /login HTTP/1.1\" 200 2310\n10.8.0.21 - - [14/Mar/2027:02:14:52 +0000] \"POST /login HTTP/1.1\" 302 0\n10.8.0.5 - - [14/Mar/2027:02:20:31 +0000] \"POST /bookings HTTP/1.1\" 201 64\n10.8.0.5 - - [14/Mar/2027:02:20:32 +0000] \"POST /bookings HTTP/1.1\" 201 64"
+    },
+    "library-dns": {
+      "title": "Two DNS answers for a town library whose catalog moved to a new server",
+      "text": "Ticket: A record changed from 192.0.2.44 to 192.0.2.80 at 10:15. Both queries ran at 10:20.\n$ dig @10.4.0.53 catalog.townlibrary.example +noedns +noall +comments +answer\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 31122\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0\n;; ANSWER SECTION:\ncatalog.townlibrary.example. 2520 IN A 192.0.2.44\n$ dig @198.51.100.20 catalog.townlibrary.example +noedns +noall +comments +answer\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 536\n;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0\n;; WARNING: recursion requested but not available\n;; ANSWER SECTION:\ncatalog.townlibrary.example. 3600 IN A 192.0.2.80"
+    }
   },
-  {
-   "type": "choice",
-   "prompt": "What does DNSSEC NOT provide?",
-   "options": [
-    "Confidentiality: queries and answers stay readable on the network",
-    "Integrity: resolvers can tell whether an answer was changed",
-    "Origin checking: answers are signed by the zone",
-    "Proof of absence: a signed \"this name doesn't exist\""
-   ],
-   "answer": 0,
-   "explanation": "RFC 4033 says so directly. Hiding lookups needs DoT or DoH.",
-   "lesson": "dns"
-  },
-  {
-   "type": "fill",
-   "prompt": "A client got a 3,600-second DHCP lease. After how many seconds does it first try to renew, with RFC 2131 defaults?",
-   "accepted": [
-    "1800",
-    "1800 seconds",
-    "30 minutes"
-   ],
-   "explanation": "T1 defaults to half the lease time.",
-   "lesson": "dhcp-icmp-ntp"
-  },
-  {
-   "type": "choice",
-   "prompt": "A ping reports Destination Host Unreachable from your gateway's address. What does that tell you?",
-   "options": [
-    "The server received the ping and refused to answer",
-    "Your machine never sent the packet",
-    "The packet reached the gateway, which couldn't deliver it",
-    "The server is up but blocks ICMP"
-   ],
-   "answer": 2,
-   "explanation": "The source of an ICMP error shows where along the path delivery failed.",
-   "lesson": "dhcp-icmp-ntp"
-  },
-  {
-   "type": "choice",
-   "prompt": "Why can a ten-minute clock shift on a domain-joined workstation break logins?",
-   "options": [
-    "Kerberos rejects timestamps outside the allowed skew (300 s by default in MIT Kerberos)",
-    "NTS refuses to sync any clock that is more than five minutes off",
-    "DHCP leases expire when the clock jumps forward",
-    "The domain controller deletes accounts with wrong clocks"
-   ],
-   "answer": 0,
-   "explanation": "The workstation's requests look stale or from the future.",
-   "lesson": "dhcp-icmp-ntp"
-  },
-  {
-   "type": "choice",
-   "prompt": "Both access-log lines say POST /login. How do you tell the successful login from the failed one?",
-   "options": [
-    "By the user name logged after the path",
-    "By the size of the request line",
-    "By the client's port number",
-    "By the status code: 302 for success, 401 for failure"
-   ],
-   "answer": 3,
-   "explanation": "The request lines look identical, so the response matters.",
-   "lesson": "http"
-  },
-  {
-   "type": "choice",
-   "prompt": "A firewall allows only TCP 80 and 443 out. What web traffic does that rule not describe?",
-   "options": [
-    "HTTP/2 over TLS on TCP 443",
-    "HTTP/3 over QUIC on UDP",
-    "Plain HTTP/1.1 on TCP 80",
-    "HTTPS with SNI on TCP 443"
-   ],
-   "answer": 1,
-   "explanation": "Browsers fall back to TCP when QUIC is blocked, so the gap is in visibility and policy.",
-   "lesson": "http"
-  },
-  {
-   "type": "choice",
-   "prompt": "Why can't you skip proving key login before setting PasswordAuthentication no?",
-   "options": [
-    "If keys fail and passwords are off, you are locked out remotely",
-    "sshd ignores PasswordAuthentication until a key login is seen",
-    "Key login starts working only after a reboot",
-    "Setting passwords off first deletes authorized_keys"
-   ],
-   "answer": 0,
-   "explanation": "Prove key login first and keep a session open, so a mistake costs nothing.",
-   "lesson": "ssh-and-rdp"
-  },
-  {
-   "type": "choice",
-   "prompt": "Why does NLA only partially protect against BlueKeep?",
-   "options": [
-    "NLA protects only Windows 11, not older systems",
-    "An attacker with valid credentials can still pass NLA and exploit the flaw",
-    "NLA encrypts traffic but doesn't check passwords",
-    "NLA is turned off whenever port 3389 is forwarded"
-   ],
-   "answer": 1,
-   "explanation": "Patching is the real fix.",
-   "lesson": "ssh-and-rdp"
-  },
-  {
-   "type": "fill",
-   "prompt": "Write the DN for a group named admins (cn) in organizational unit Groups under dc=lab,dc=test.",
-   "accepted": [
-    "cn=admins,ou=Groups,dc=lab,dc=test",
-    "cn=admins, ou=Groups, dc=lab, dc=test"
-   ],
-   "explanation": "The entry's own name first, then its OU, then the domain components.",
-   "lesson": "smb-and-ldap"
-  },
-  {
-   "type": "choice",
-   "prompt": "What does neither SMB signing nor SMB encryption protect?",
-   "options": [
-    "Message integrity on the network",
-    "Message contents in transit",
-    "The share's data while copied",
-    "Files at rest on the server's disk"
-   ],
-   "answer": 3,
-   "explanation": "Signing gives integrity, encryption adds confidentiality in transit; files at rest need disk encryption.",
-   "lesson": "smb-and-ldap"
-  },
-  {
-   "type": "choice",
-   "prompt": "An app does a simple bind over plain LDAP on port 389, on the internal network. What's the fix?",
-   "options": [
-    "LDAPS on port 636, or StartTLS before the bind",
-    "StartTLS after the bind succeeds",
-    "A longer password on port 389",
-    "An anonymous bind instead"
-   ],
-   "answer": 0,
-   "explanation": "A simple bind sends the password unencrypted; RFC 4513 says it isn't suitable without confidentiality protection.",
-   "lesson": "smb-and-ldap"
-  },
-  {
-   "type": "choice",
-   "prompt": "Which sender does a recipient's mail program display?",
-   "options": [
-    "The envelope sender",
-    "The top Received line",
-    "The header From",
-    "The RCPT TO address"
-   ],
-   "answer": 2,
-   "explanation": "The envelope sender is used for routing and bounces and isn't normally shown.",
-   "lesson": "email-protocols"
-  },
-  {
-   "type": "choice",
-   "prompt": "Why is the top Received header the most trustworthy?",
-   "options": [
-    "Your own server wrote it, recording the address that actually connected",
-    "It was written first, when the message was sent",
-    "It is signed by the sender's DKIM key",
-    "Mail clients reject messages with a forged top line"
-   ],
-   "answer": 0,
-   "explanation": "Lower lines were written by servers you don't run.",
-   "lesson": "email-protocols"
-  },
-  {
-   "type": "choice",
-   "prompt": "Why does nc get a banner from an SSH port but nothing from a TLS port?",
-   "options": [
-    "TLS servers block nc by its user agent",
-    "SSH runs on UDP, so nc reads it differently",
-    "SSH sends its banner at once; TLS waits for the client's first message",
-    "TLS ports are always firewalled from nc"
-   ],
-   "answer": 2,
-   "explanation": "A client that sends nothing to a TLS server gets nothing back.",
-   "lesson": "service-identification"
-  },
-  {
-   "type": "choice",
-   "prompt": "The Server header says nginx but ss -tlnp shows python3. Which do you trust more?",
-   "options": [
-    "ss, because the host's kernel knows which process owns the socket",
-    "The Server header, because the application names itself",
-    "Neither, because both are chosen by the application",
-    "The Server header, because ss can't see Python"
-   ],
-   "answer": 0,
-   "explanation": "The header can be set to anything; record the mismatch as well.",
-   "lesson": "service-identification"
-  },
-  {
-   "type": "choice",
-   "prompt": "An outside scanner asks your DNS server for type 252 (AXFR) and gets RCODE 0 with hundreds of answers. What should change?",
-   "options": [
-    "Nothing; zone data is public anyway",
-    "Allow zone transfers only to your secondary servers",
-    "Move DNS from UDP to TCP port 53",
-    "Lower the TTL on every record"
-   ],
-   "answer": 1,
-   "explanation": "A zone transfer hands over every host name; RFC 5936 says AXFR should be restricted to listed clients, not open to all.",
-   "lesson": "packet-troubleshooting"
-  },
-  {
-   "type": "choice",
-   "prompt": "A client-side capture shows a 40 ms handshake and a 2-second wait for the response. What do you need to say where the 2 seconds went?",
-   "options": [
-    "Expert information from the same capture",
-    "A longer capture at the client",
-    "A capture with name resolution turned on",
-    "A capture taken at the server at the same time"
-   ],
-   "answer": 3,
-   "explanation": "Only the server's capture shows how long the server held the request; the client's capture mixes wire and server time.",
-   "lesson": "packet-troubleshooting"
-  }
- ]
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "At 09:00 a laptop gets an 8-hour lease with the default timers. At 10:00 the DHCP server that gave it breaks down, but a second one on the same network still works. When does the laptop first ask any server, not only its own?",
+      "options": [
+        "At 13:00, halfway through the lease",
+        "At 15:00, three quarters into the lease",
+        "At 16:00, seven eighths into the lease",
+        "At 17:00, when the lease has run out"
+      ],
+      "answer": 2,
+      "explanation": "By default a client turns to any server at 87.5 percent of the lease, which is 7 of the 8 hours. At 13:00 it asks only the server that gave it the lease.",
+      "lesson": "dhcp-icmp-ntp"
+    },
+    {
+      "type": "choice",
+      "prompt": "On a school's file server, the share permissions give teachers Read on the share \"plans\". The file permissions on the folder inside it give them Modify. A teacher opens a plan through the share, changes it and presses Save. What happens?",
+      "options": [
+        "It fails: the share lets them read and nothing more",
+        "It works: the file permissions are the ones that count",
+        "It works: of two permissions, the wider one applies",
+        "It fails: two different settings block all access"
+      ],
+      "answer": 0,
+      "explanation": "Access through a share is checked twice, and both checks must allow it. Reading passes both. Writing passes only the file permissions.",
+      "lesson": "smb-and-ldap"
+    },
+    {
+      "type": "choice",
+      "prompt": "A parts shop gets 300 bounce messages overnight, all about mail it never sent to people it doesn't know. Its own mail server sent nothing that night. Where did the real sender most likely put the shop's address?",
+      "options": [
+        "In the To line, so that the replies went to the shop",
+        "In a Received line, as the first server on the path",
+        "In MAIL FROM, as the envelope sender of the mail",
+        "In RCPT TO, as an extra envelope recipient"
+      ],
+      "answer": 2,
+      "explanation": "Servers send bounces to the envelope sender, and plain SMTP doesn't check that address. An address in RCPT TO would have received the mail itself, not a bounce.",
+      "lesson": "email-protocols"
+    },
+    {
+      "type": "choice",
+      "prompt": "You write PasswordAuthentication no at the end of /etc/ssh/sshd_config on an Ubuntu server. sshd -t prints nothing. sshd -T still prints passwordauthentication yes. Where do you look?",
+      "options": [
+        "In authorized_keys: with no key listed there, passwords stay on",
+        "In sshd_config.d: a file there may set the value first",
+        "In the same line: sshd -t prints nothing when it finds a typo",
+        "In the running service: sshd -T shows its state before the reload"
+      ],
+      "answer": 1,
+      "explanation": "The server program `sshd` keeps the first value it reads, and the files in sshd_config.d can be read before your line. An empty result from sshd -t means the file is valid, and sshd -T reads the files, not the running service.",
+      "lesson": "ssh-and-rdp"
+    },
+    {
+      "type": "choice",
+      "prompt": "A capture at a branch office shows, for every request to one server, a handshake round trip of 180 ms and a response 190 ms after the request. Staff want it faster. Which change can help most?",
+      "options": [
+        "A faster database behind the web application",
+        "More memory and processors in the server",
+        "Newer computers for the staff at the branch",
+        "A server or a copy of it closer to the branch"
+      ],
+      "answer": 3,
+      "explanation": "The handshake shows that the path alone costs 180 ms. That leaves about 10 ms for the server, so a faster server or database can save almost nothing.",
+      "lesson": "packet-troubleshooting"
+    },
+    {
+      "type": "choice",
+      "prompt": "A tester copies the session cookie, then clicks Log out on a booking site. The browser deletes its cookie. The tester sends the copied cookie with curl and gets the private page with status 200. What is missing?",
+      "options": [
+        "The site must set HttpOnly, so that curl can't send the cookie",
+        "The server must end the session on its own side at logout",
+        "The browser must delete the cookie before it logs out",
+        "The site must use HTTPS, so that old cookies stop working"
+      ],
+      "answer": 1,
+      "explanation": "The server accepts any session ID that it still knows. Deleting the browser's copy changes nothing for someone who holds another copy.",
+      "lesson": "http"
+    },
+    {
+      "type": "choice",
+      "prompt": "The log has two lines for /backup.zip, and both end in status 200. Did the file leave the server?",
+      "options": [
+        "Yes: the GET line shows a body of 48 million bytes",
+        "Yes: the HEAD line shows that it was sent, and GET repeats it",
+        "No: a 200 only says that the file exists on the server",
+        "No: the visitor got 404 before and after, so it was refused"
+      ],
+      "answer": 0,
+      "explanation": "GET returns the file, and the last field gives the size of the body that was sent. HEAD returns only headers, so its size is 0 although its status is also 200.",
+      "lesson": "http",
+      "evidence": "booking-log"
+    },
+    {
+      "type": "choice",
+      "prompt": "A colleague wants to block the visitor who tried /admin, /old and /test.php, by address, at the internet firewall. What do you tell them?",
+      "options": [
+        "Block 10.8.0.5, the address on all three of those lines",
+        "Block 10.8.0.21, the only other address in this log",
+        "Look up the address in the proxy's log, as it isn't here",
+        "Look up the address in the User-Agent field of these lines"
+      ],
+      "answer": 2,
+      "explanation": "This server sees only the proxy's connection, so each internet visitor appears as 10.8.0.5. Blocking that address would cut off all of them. Only the proxy saw who connected to it.",
+      "lesson": "http",
+      "evidence": "booking-log"
+    },
+    {
+      "type": "choice",
+      "prompt": "A patient says: \"I pressed Book once, nothing happened, so I pressed it again.\" If the last two lines are theirs, what should the clinic expect?",
+      "options": [
+        "One booking: sending the same POST twice counts once",
+        "One booking: the second 201 repeats the first answer",
+        "No booking: 201 tells the browser to look elsewhere",
+        "Two bookings: the server accepted each POST by itself"
+      ],
+      "answer": 3,
+      "explanation": "A POST isn't idempotent, so sending it twice can do the work twice. Both lines have status 201, Created.",
+      "lesson": "http",
+      "evidence": "booking-log"
+    },
+    {
+      "type": "choice",
+      "prompt": "You list a server's services with ss -tlnp. It shows SSH and a web server, and you report: \"No SNMP on this host.\" What is wrong with the report?",
+      "options": [
+        "ss shows only ports with a client connected at that moment",
+        "ss hides services that still use a default community string",
+        "The options show TCP only, and SNMP agents listen on UDP",
+        "The options show names, and SNMP appears only as a number"
+      ],
+      "answer": 2,
+      "explanation": "The t in -tlnp picks TCP. SNMP requests go to UDP port 161, so you also need ss -ulnp.",
+      "lesson": "service-identification"
+    },
+    {
+      "type": "choice",
+      "prompt": "A firewall alert names 10.6.2.31 at 12:30 UTC. The DHCP log uses local time, which is UTC+2. It shows 10.6.2.31 leased to laptop A from 08:00 to 14:00, and to laptop B from 14:10 to 20:00. Which device had the address?",
+      "options": [
+        "Laptop A: 12:30 falls inside its lease in the log",
+        "Laptop B: the alert came at 14:30 local time",
+        "Laptop A: the alert came at 10:30 local time",
+        "Neither: at that time the address was free"
+      ],
+      "answer": 1,
+      "explanation": "12:30 UTC is 14:30 at UTC+2, inside the second lease. Comparing the two logs without converting would blame the wrong laptop.",
+      "lesson": "dhcp-icmp-ntp"
+    },
+    {
+      "type": "choice",
+      "prompt": "A town office's web app checks a login with a simple bind: the user's DN and the typed password. A tester types a real user name, leaves the password empty and is logged in. What is the fix?",
+      "options": [
+        "Have the app refuse an empty password before it binds",
+        "Have the app use LDAPS on port 636 for each bind",
+        "Have the app escape special characters in the user name",
+        "Have the app search the whole subtree for the user"
+      ],
+      "answer": 0,
+      "explanation": "A DN with an empty password makes an anonymous session, and some servers report success. TLS would hide the bind from others but not change its result.",
+      "lesson": "smb-and-ldap"
+    },
+    {
+      "type": "choice",
+      "prompt": "Your own mail server wrote this at the top of a message: \"Received: from mail.citybank.example (unknown [203.0.113.88])\". Which part did your server see for itself?",
+      "options": [
+        "mail.citybank.example, which it looked up in DNS",
+        "mail.citybank.example, which the sender proved by login",
+        "Both of them, because your own server wrote the line",
+        "203.0.113.88, the address that connected to it"
+      ],
+      "answer": 3,
+      "explanation": "The name after \"from\" is what the sender claimed in EHLO. The brackets hold the address of the real connection, and \"unknown\" means that no name was found for it.",
+      "lesson": "email-protocols"
+    },
+    {
+      "type": "choice",
+      "prompt": "Staff computers all use the resolver 10.4.0.53. Nobody clears its cache. Until what time, at the latest, can it still give out the old address?",
+      "options": [
+        "Until 10:42",
+        "Until 11:02",
+        "Until 11:15",
+        "Until 11:20"
+      ],
+      "answer": 1,
+      "explanation": "The TTL in the resolver's answer is what is left: 2,520 seconds, or 42 minutes, after 10:20. The full 3,600 seconds count from when the resolver stored the record, not from the change or from the query.",
+      "lesson": "dns",
+      "evidence": "library-dns"
+    },
+    {
+      "type": "choice",
+      "prompt": "The web team asks: \"Is the new address really in the zone, or did we forget to save it?\" What in the output answers that?",
+      "options": [
+        "The ra flag from 10.4.0.53: it searched the tree and found the zone",
+        "The status NOERROR in both answers: the two servers agree",
+        "The aa flag from 198.51.100.20, with 192.0.2.80 as its answer",
+        "The warning from 198.51.100.20: it refused to give the old address"
+      ],
+      "answer": 2,
+      "explanation": "The flag `aa` marks an answer from an authority for the zone, and that server already gives the new address. The warning says only that it doesn't search for others.",
+      "lesson": "dns",
+      "evidence": "library-dns"
+    },
+    {
+      "type": "choice",
+      "prompt": "At 15:00 one Linux computer in the office still opens the old server, while the others open the new one. Does this output show which address that computer's browser gets?",
+      "options": [
+        "No: dig skips the hosts file, so run getent hosts on that computer",
+        "Yes: 192.0.2.44, as its resolver 10.4.0.53 gave that answer",
+        "Yes: 192.0.2.80, as the zone's own server has the last word",
+        "No: dig shows only names, so run dig -x on the old address"
+      ],
+      "answer": 0,
+      "explanation": "Both queries went straight to a DNS server, hours earlier. A browser may get its answer from the computer's hosts file first, and getent hosts asks the same way programs do.",
+      "lesson": "dns",
+      "evidence": "library-dns"
+    },
+    {
+      "type": "choice",
+      "prompt": "An administrator connects with ssh -A to a build server that an attacker already controls as root. The private key is only on the administrator's laptop. What can the attacker do while the session is open?",
+      "options": [
+        "Copy the private key out of the agent and keep it",
+        "Read the key's passphrase as the administrator types it",
+        "Nothing: the key never leaves the laptop, so it is safe",
+        "Use the key from there to log in to other servers"
+      ],
+      "answer": 3,
+      "explanation": "With agent forwarding, root on the build server can ask the agent to prove the administrator's identity. The key itself can't be copied out, so the access ends with the session.",
+      "lesson": "ssh-and-rdp"
+    },
+    {
+      "type": "choice",
+      "prompt": "After a firewall change, a clinic's IPv6 connections open and small pages load, but large transfers hang. One link on the path has a smaller MTU. Which dropped message explains it best?",
+      "options": [
+        "Echo reply: without it, the sender thinks the host is down",
+        "Packet too big: without it, the sender never learns to send less",
+        "Time exceeded: without it, the sender waits for each late packet",
+        "Router advertisement: without it, the sender has no address"
+      ],
+      "answer": 1,
+      "explanation": "IPv6 routers don't cut packets; they drop them and tell the sender with ICMPv6. If the firewall drops that message, large packets vanish while small ones still fit.",
+      "lesson": "dhcp-icmp-ntp"
+    },
+    {
+      "type": "choice",
+      "prompt": "On a parts shop's server, nc to port 2200 prints SSH-2.0-OpenSSH_9.6p1. On the server itself, ss -tlnp names the process on port 2200 as python3. What do you write in the inventory?",
+      "options": [
+        "OpenSSH 9.6 on a non-default port, high confidence",
+        "OpenSSH 9.6, started by Python as its helper process",
+        "A Python program that sends an SSH banner; investigate",
+        "A Python web server, as python3 doesn't listen for SSH"
+      ],
+      "answer": 2,
+      "explanation": "The program chooses its banner, while the kernel knows which process owns the socket. A real OpenSSH server would show as sshd, so this mismatch belongs in the finding.",
+      "lesson": "service-identification"
+    },
+    {
+      "type": "choice",
+      "prompt": "Your zone's only secondary server is 198.51.100.7. A capture shows two queries of type 252 (AXFR). The one from 198.51.100.7 gets RCODE 5. The one from 203.0.113.60 gets RCODE 0 and 63 answers. What does this mean?",
+      "options": [
+        "The secondary is up to date, and a stranger found no zone",
+        "The secondary was refused, and a stranger has your host list",
+        "The secondary asked for a wrong name, and a stranger for a right one",
+        "The secondary got the zone, and a stranger got 63 error messages"
+      ],
+      "answer": 1,
+      "explanation": "RCODE 5 is REFUSED, and RCODE 0 with answers means that the zone was handed over. The allow list must name the secondary and nobody else.",
+      "lesson": "packet-troubleshooting"
+    }
+  ],
+  "review": [
+    {
+      "type": "choice",
+      "prompt": "A teacher's account locks every morning at 07:00, before they arrive. You have unlocked it three times. Event 4740 gives LIB-PC-04 as the Caller Computer Name. What do you do next?",
+      "options": [
+        "Reset the password, so that the old one can't lock the account",
+        "Raise the lockout threshold for this one teacher",
+        "Look on LIB-PC-04 for something that uses an old password",
+        "Disable LIB-PC-04 and the account until the teacher calls"
+      ],
+      "answer": 2,
+      "explanation": "The event names the computer that the bad passwords come from. Until the cause there is gone, each unlock or reset lasts only until the next morning.",
+      "lesson": "account-support"
+    },
+    {
+      "type": "choice",
+      "prompt": "A server with an encrypted disk is running, and you suspect malware that exists only in memory. A colleague wants to pull the plug now and study the disk next week. What would be lost?",
+      "options": [
+        "The malware and the disk's key, which are both in RAM",
+        "Only the malware, as the disk's key is stored in the CPU",
+        "Only the disk's key, as malware is copied to the disk",
+        "Nothing, as RAM is written to the disk when power fails"
+      ],
+      "answer": 0,
+      "explanation": "RAM is volatile: its contents fade soon after the power goes. An unlocked disk's key sits there too, so next week the disk may be unreadable as well.",
+      "lesson": "hardware-basics"
+    },
+    {
+      "type": "choice",
+      "prompt": "A web server was broken into on January 14 at 03:10. The file help.php has an mtime in February 2025 and a ctime of January 14, 03:12. A colleague says: \"It's from 2025, so skip it.\" What do you answer?",
+      "options": [
+        "Skip it: mtime shows when the file came to this server",
+        "Skip it: ctime moves each time a visitor opens the page",
+        "Keep it: the ctime proves that the attacker wrote the file",
+        "Keep it: mtime can be set, and the inode changed at 03:12"
+      ],
+      "answer": 3,
+      "explanation": "A file's owner can set mtime to any value, while the system sets ctime. The ctime is a lead and not proof, because a harmless copy or install can look the same.",
+      "lesson": "filesystems"
+    }
+  ]
 }
