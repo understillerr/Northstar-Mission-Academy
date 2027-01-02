@@ -608,7 +608,8 @@ class Build:
                 'exammaps': self.exammaps,   # Phase G
                 'checkpoints': self.checkpoints,                   # Phase 5 step 3
                 'release': release_info()}                          # MF-261: shown in the footer, Progress & backup and exports
-        moves = json.loads(read_bytes('_authoring/build/saved_places.json')).get('moves') or []
+        places = '_authoring/build/saved_places.json'   # not in the small test courses; test_14c fails when the real one is gone
+        moves = (json.loads(read_bytes(places)).get('moves') or []) if os.path.exists(os.path.join(ROOT, places)) else []
         if moves:   # MF-48: where saved work has to go because a box, table, step, rubric line or lesson moved (app_places.js)
             data['places'] = {'n': max(x['n'] for x in moves), 'moves': moves}
         return COURSE_JS_PREFIX + json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + ';\r\n'
@@ -684,7 +685,7 @@ class Build:
                     del docs[key]
                     removed_hand.append(key[:-5] + '.md')
         capstones, capstone_changes = [], []
-        for key in sorted(k for k in docs if k.startswith(tuple(r + '/' for r in HAND_ROOTS))):
+        for key in sorted(k for k in docs if k.startswith(tuple(r + '/' for r in HAND_ROOTS) + ('My_Work/',))):   # My_Work: only the pages that are docs already, never a learner's own file
             rel = key[:-5] + '.md'
             if not os.path.exists(q(rel)):
                 continue
