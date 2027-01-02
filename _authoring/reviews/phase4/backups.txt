@@ -57,4 +57,5 @@ THREE TRACKS 2027-01-01 (audit R-15, MF-4): every lesson this page needs is name
 AUDIT LEFTOVERS, January 1, 2027 (MF-2044, MF-2050): a failed gpg run can leave output; an incremental alone is incomplete, not worthless. Test: gpg 2.4.4, 8,007,680-byte archive, one byte changed 5,000 from the end: exit 2, all bytes on disk. The key of the second question of Part 4 is corrected. Mission 13 task 2 asks what must work before the first restore, with a model answer from this lesson's dependency section. The owner has not seen these changes yet.
 AUDIT LEFTOVERS, January 1, 2027 (second list): SC-C4: governance mode and compliance mode in S3 Object Lock. Sources opened today (some as stored copies of the page): docs.aws.amazon.com, Object Lock. The owner has not seen these changes yet.
 AUDIT LEFTOVERS, January 1, 2027 (after the second reader, January 2, 2027): Mission 13, SC-JR-1-9: what to do when a seed has no restore-time problem. The owner has not seen these changes yet.
+AUDIT LEFTOVERS, January 2, 2027 (second look): the words after gpg: Fatal: can differ. The owner has not seen these changes yet.
 OWNER: yes 2027-01-01

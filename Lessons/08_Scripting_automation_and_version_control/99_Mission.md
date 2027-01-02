@@ -17,7 +17,7 @@ You'll generate one day of SSH logs from Northstar's portal (`ns-portal`) with a
 
 The log is generated fresh from a seed you choose, so your numbers won't match anyone else's. Every address in it comes from documentation ranges or Northstar's own lab networks. Only task 11 uses a network connection, and only to a small server on your own machine.
 
-Plan for three to four hours.
+Plan for three and a half to five hours.
 
 ## Before you start
 

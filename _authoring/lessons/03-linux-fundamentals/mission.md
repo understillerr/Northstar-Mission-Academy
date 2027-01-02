@@ -208,7 +208,7 @@ sudo userdel ACCOUNT
 
 If you changed the service with `systemctl edit` without `--full`, also remove the folder `/etc/systemd/system/northstar-report.service.d`. In the test run, the lists of unit files, timers, accounts and groups were the same after this cleanup as before the setup script. The journal keeps its lines about the service; that's expected.
 
-If you're using a GitHub Codespace, systemd usually isn't available there. Do tasks 3 to 5 against the files the setup script creates. Run the script with `sudo`: it writes all its files, then stops with an error at the first `systemctl` line, because `set -e` ends a script at the first command that fails. Record that error. The service never runs there, so `report.log` doesn't exist yet; your plan should say which account will own it when the first run creates it. Write your service fix as a changed unit file, and state in "What you don't know" that you couldn't run the service to prove it still works.
+If your Codespace has no systemd, you can still practice on real files there. Run the setup script with `sudo`: it writes all its files, then stops with an error at the first `systemctl` line, because `set -e` ends a script at the first command that fails. Record that error. You can then run the `ls` and `find` commands of task 3 yourself. Take everything else from the recorded run below, and say in your notes which outputs are yours and which are recorded.
 
 ### The recorded run, for work on paper
 

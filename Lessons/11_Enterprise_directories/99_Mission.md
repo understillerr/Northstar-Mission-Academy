@@ -724,7 +724,7 @@ The app writes it for you: on the Portfolio page, open this Mission's write-up a
 
 **Leaving the answer file behind.** `C:\Windows\Panther\unattend-original.xml` still held the password after Setup finished, even though `unattend.xml` beside it had been cleaned. Check both, and the VM folder on the host.
 
-**Trusting the server's clock.** It fell 7 minutes behind in under an hour. Past 5 minutes, Kerberos answers with an error, and a client that doesn't correct for it can't sign in.
+**Trusting the server's clock.** It fell 7 minutes behind in under an hour. Past 5 minutes the server answers Kerberos requests with a clock error. Windows clients can often correct for it and try again, but other clients can fail.
 
 **Expecting one event per sign-in.** One console sign-in gave one 4768, six 4769 and nineteen type 3 logons on the domain controller. Count them on your run before you write a detection threshold.
 

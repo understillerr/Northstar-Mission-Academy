@@ -300,6 +300,9 @@ def check(statedir, after_path):
             {(s, u) for s, mem in env.get("service_account_members", {}).items() for u in mem} | \
             {(k, u) for k, v in env.get("shared_secrets", {}).items() for u in v.get("known_by", [])}
         chk(set(a) <= set(before) and names(a) <= names(before), "nothing added that identity.json didn't have")
+        chk(all(a.get("external_grants", {}).get(g, {}).get("user") == v.get("user")
+                for g, v in before["external_grants"].items() if g in a.get("external_grants", {})),
+            "every external grant still belongs to the same user")
     print("ALL CHECKS PASSED" if ok else "SOME CHECKS FAILED")
     try:
         want = after_want(before, L)
@@ -395,6 +398,7 @@ Record each command and its output in your notes as you go, with the time and yo
     PASS external grant 'auditor-readonly' still active (it isn't mchen's)
     PASS no two shared secrets have the same value
     PASS nothing added that identity.json didn't have
+    PASS every external grant still belongs to the same user
     ALL CHECKS PASSED
     FAIL after: after.json is missing: the four answers of "After you close it" are not there yet
     After you close it: not finished

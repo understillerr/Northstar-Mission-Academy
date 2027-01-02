@@ -65,7 +65,7 @@ Rules carry a severity, but severity alone isn't urgency. The same "admin group 
 
 When triage or investigation ends, the alert gets a recorded outcome. An **alert disposition** is the recorded conclusion for an alert: typically true positive (escalated or handled), false positive, benign true positive, or duplicate, with the evidence that supports it. Two kinds are easy to confuse:
 
-- A false positive, from [Intrusion detection and prevention](../06_Network_defenses/06-06_ids-ips.md) (Lesson 6.6), is an alert on harmless activity that didn't actually happen the way the rule thought: the rule matched the wrong thing.
+- A false positive, in triage, is an alert where the rule matched the wrong thing: the activity didn't happen the way the rule thought. [Intrusion detection and prevention](../06_Network_defenses/06-06_ids-ips.md) (Lesson 6.6) uses the word more widely, for every alert on harmless activity.
 - A **benign true positive** is an alert that correctly detected the activity it was written for, but the activity was authorized or expected, such as an administrator's approved change or a scheduled security test.
 
 The difference matters for tuning. A false positive means the rule is wrong and should be fixed. A benign true positive means the rule is right, and the fix (if any) is an exception tied to a change record, never silencing the rule. Measuring a rule's accuracy precisely is [Measuring a detection: precision and recall](../15_Detection_engineering/15-03_precision-and-recall.md) (Lesson 15.3)'s subject.
