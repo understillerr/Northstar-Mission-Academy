@@ -353,7 +353,7 @@ EXAM_MAPS = {
              'notices': ('not CompTIA material', 'CS0-003'), 'document': r'Document Version [0-9.]+',
              'keys': ('download', 'sourceSha256')},
     'sc200': {'file': 'exam_sc-200.json', 'exam': 'SC-200', 'weights': 'range',
-              'notices': ('not Microsoft material', 'October 21, 2026', 'no Microsoft Defender or Microsoft Sentinel tenant'),
+              'notices': ('not Microsoft material', 'October 21, 2026', 'January 19, 2027', 'no Microsoft Defender or Microsoft Sentinel tenant'),
               'document': r'skills measured as of [A-Z][a-z]+ [0-9]{1,2}, 20[0-9]{2}', 'keys': ()},
 }
 WEIGHT_RANGE = re.compile(r'([0-9]{1,2})-([0-9]{1,3})')

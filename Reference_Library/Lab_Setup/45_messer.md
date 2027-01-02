@@ -12,7 +12,7 @@ Publisher pages and requirements can change. Review the current instructions bef
 
 ## What to pick when you sign up
 
-Choose the SY0-801 course, not SY0-701: the page says SY0-801 was released November 17, 2026 and SY0-701 retires June 11, 2027 (rechecked December 18, 2026).
+Choose the SY0-801 course, not SY0-701: the page says SY0-801 was released November 17, 2026 (rechecked December 18, 2026). By CompTIA's own page, read January 1, 2027, SY0-701 has the English retirement date June 11, 2027, and August 13, 2027 in Japanese, Portuguese, Spanish and Thai.
 
 ## Set it up
 

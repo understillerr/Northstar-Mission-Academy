@@ -885,7 +885,7 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
 
     # ------------------------------------------------------------ Phase G: CySA+ CS0-004 and SC-200 maps
     # Item counts per objective: CySA+ from CompTIA's CS0-004 objectives document (Document Version 2.0, the top-level
-    # headings under each objective); SC-200 from Microsoft's study guide, skills measured as of October 21, 2026.
+    # headings under each objective); SC-200 from Microsoft's study guide, skills measured as of January 19, 2027.
     EXAM_ITEMS = {
         'cysa': {'1.1': 9, '1.2': 8, '1.3': 3, '1.4': 8, '1.5': 3, '1.6': 3, '2.1': 3, '2.2': 6, '2.3': 5, '2.4': 7,
                  '3.1': 3, '3.2': 7, '3.3': 20, '4.1': 7, '4.2': 8},
