@@ -12,7 +12,7 @@ Part: Foundations · Level: Beginner
 6. [Lesson 8.6: Writing reliable tools](08-06_reliable-tools.md)
 7. [Lesson 8.7: Git fundamentals](08-07_git.md)
 8. [Lesson 8.8: Documentation and reproducibility](08-08_documentation.md)
-9. [Lesson 8.9: Python in depth: building a tested tool](08-09_python-depth.md)
+9. [Lesson 8.9: Python in depth: building a tested tool](08-09_python-depth.md) (optional)
 10. [Lesson 8.10: Charting security data with Matplotlib](08-10_data-charts.md) (optional)
 11. [Lesson 8.11: Building a web app with Django: accounts and per-user data](08-11_django-app.md) (optional)
 

@@ -12,6 +12,8 @@ This lesson builds charts from the three kinds of data you already parse: a log,
 
 ## Before you start
 
+**Optional depth.** No Mission, capstone or role track needs this lesson. You can skip it and come back later.
+
 This lesson builds on four earlier lessons in this module:
 
 - From [Working with data: CSV, JSON, regex and SQL](08-03_data-formats.md) (Lesson 8.3): reading CSV with the `csv` module, JSON with the `json` module, a regular expression with named groups to pull fields out of a log line, and output that is the same every time the same input goes in.

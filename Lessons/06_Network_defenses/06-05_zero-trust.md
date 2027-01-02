@@ -324,6 +324,8 @@ Read the inserted command from left to right. `ip netns exec rtr` runs it on the
 
 Position matters here. With `add`, the drop rule would sit at the bottom, below the `@instruments` rule. That rule would accept the instrument's traffic first, and the block would do nothing.
 
+The top is the right place for this rule because it is a block: above the `established` line it also stops connections that are already open. A new *allow* rule belongs lower, below `established` and above the catch-all. `nft add rule` can do that when you name a line to follow, counting from 0. In the database's chain, `established` is rule 1, so an allow rule starts `nft add rule inet dbhost input index 1`.
+
 ### Check your understanding
 
 1. Explain to a manager why one compromised laptop is a bigger problem on a flat network than on a segmented one.
@@ -408,7 +410,7 @@ Every decision named its signals. That's the practical meaning of "explicit": yo
 
 **Writing the policy and never testing it.** A ruleset that loads without errors can still allow the wrong traffic. Keep a test matrix of allowed and denied flows, and rerun it after every change. The counters tell you which rule each test actually hit.
 
-**Putting a new rule in the wrong place.** Rules run in order. A new allow rule inserted above the `established` rule matches every later packet of its connection, so its counter grows faster than you'd expect. Read the whole chain after every change.
+**Putting a new rule in the wrong place.** Rules run in order. A new allow rule inserted above the `established` rule matches every later packet of its connection, so its counter counts packets and not connections. Put a new allow rule below the `established` rule. Try it breaks this rule once, on purpose. Read the whole chain after every change.
 
 **Treating zero trust as a purchase or a switch you flip.** Zero trust is an approach applied resource by resource, with policies, signals and logs. Buying a gateway without deciding what it should allow, and for whom, gives you a new product and the old trust problem.
 
@@ -424,9 +426,9 @@ Work through the parts in order. Write and predict before you run anything, and 
 
 **Part 1: Write the rule.**
 
-Purpose: add one documented flow to a host firewall with `nft`, in the right place in the chain.
+Purpose: add one documented flow to a host firewall with `nft`, and see what its place in the chain does to its counter.
 
-Do: Write the single `nft` command, run on the `db` host, that adds an accept rule for the backup server (10.20.40.60) to TCP port 5432, at the top of the database's `input` chain. Start from the portal's rule in `db.nft` and the form of the command in "Worked example: adding one rule from the command line". Save your command as a one-line file, `my-rule.sh`, with a here-document like the worked example's: type `cat > my-rule.sh <<'SH'` and press Enter, type your command on one line and press Enter, then type `SH` on its own line and press Enter. Then show the file:
+Do: Write the single `nft` command, run on the `db` host, that adds an accept rule for the backup server (10.20.40.60) to TCP port 5432, at the top of the database's `input` chain. The top is on purpose, to show you what that place does to the counter; in real use an allow rule goes below the `established` rule. Start from the portal's rule in `db.nft` and the form of the command in "Worked example: adding one rule from the command line". Save your command as a one-line file, `my-rule.sh`, with a here-document like the worked example's: type `cat > my-rule.sh <<'SH'` and press Enter, type your command on one line and press Enter, then type `SH` on its own line and press Enter. Then show the file:
 
 **Linux**
 
@@ -581,7 +583,7 @@ If it differs: if you allowed it because she's in the IT group and in the office
 
 1. `ip netns exec db nft insert rule inet dbhost input ip saddr 10.20.40.60 tcp dport 5432 counter accept`. The word `insert` puts the rule at the top of the chain; `add` would put it at the end.
 2. Backup succeeds (the new rule), portal succeeds (its existing rule), and the workstation times out (no rule allows it, so the drop policy applies).
-3. The new rule shows 4 packets: because it sits above the `established` rule, it matched every packet the backup server sent in its short connection, not just the opening SYN. The portal rule shows 1 packet, the SYN; the rest of that connection matched `established`. The catch-all shows 2 packets, the workstation's SYN and its retransmission. A cleaner design puts new allow rules *below* the `established` rule, so each counter counts connections opened rather than packets.
+3. The new rule shows 4 packets: because it sits above the `established` rule, it matched every packet the backup server sent in its short connection, not just the opening SYN. The portal rule shows 1 packet, the SYN; the rest of that connection matched `established`. The catch-all shows 2 packets, the workstation's SYN and its retransmission. In real use, put a new allow rule *below* the `established` rule (`nft add rule inet dbhost input index 1 ...`), so its counter counts connections opened rather than packets. This part used the top only to show the difference.
 4. A good answer names the source, destination, port and reason, for example: "Allow backup (10.20.40.60) to db (10.20.40.50) on TCP 5432 for the nightly database backup; owner: IT lead; added 2026-10-30."
 5. Read the reference chain from the top. The new rule is first and shows 4 packets and 216 bytes: the backup server's whole short connection, its 60-byte SYN and three smaller packets. The portal's rule shows 1 packet of 60 bytes, its SYN. The catch-all shows 2 packets of 120 bytes, the workstation's two SYNs. If your run shows your rule at the bottom with 1 packet and a bigger catch-all count, you used `add`: the catch-all counted the backup server's SYN on its way down before your rule accepted it.
 6. **Deny.** Identity: an IT group member with a recent multi-factor sign-in, which the admin page needs. Device: enrolled, but its security checks failed, and the policy requires checks that passed. Context: the office network counts for nothing in a zero trust decision. The policy engine, part of the PDP, makes and logs the decision with these signals; the gateway, the PEP, refuses the session. Once the security software is back on and the device passes its checks, a new request can be allowed.

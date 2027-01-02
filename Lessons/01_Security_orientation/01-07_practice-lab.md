@@ -388,7 +388,7 @@ On a Mac: open the Apple menu and choose About This Mac. Write down whether the 
 **Part B: Decide (practices outcomes 1 and 2).**
 
 4. Write one sentence each, in your own words: in the lab you'll build in Mission 1, what is the host, what is the guest, and which program is the hypervisor? Then one more: why does the course put a deliberately vulnerable system in a VM and not in a container?
-5. Decide whether this computer can host a guest. The course's desktop guest needs about 4 GB of memory and 25 GB of disk, plus room for snapshots. Use this rule: at least 8 GB of total memory, at least 40 GB of free disk, and virtualization on. That is enough for Mission 1; later labs need more. [What computer you need](../../Reference_Library/Lab_Setup/00_Shared_Setup.md) lists every lab with its memory and disk, and what to do without it. Write down your decision and the numbers behind it.
+5. Decide whether this computer can host a guest. The course's desktop guest needs about 4 GB of memory and 25 GB of disk, plus room for snapshots. Use this rule: at least 8 GB of total memory, at least 40 GB of free disk, and virtualization on. A computer sold with 8 GB counts, also when it shows a little less, such as 7.8 GB; run the guest alone there, with WSL2 shut down. That is enough for Mission 1; later labs need more. [What computer you need](../../Reference_Library/Lab_Setup/00_Shared_Setup.md) lists every lab with its memory and disk, and what to do without it. Write down your decision and the numbers behind it.
 
 **Part C: Install WSL2, your everyday terminal (practices outcome 5, Windows only).**
 

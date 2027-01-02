@@ -112,7 +112,7 @@
           "ip netns exec db nft insert rule inet dbhost input ip saddr 10.20.40.60 tcp dport 5432 counter accept"
         ],
         "answer": 3,
-        "explanation": "`insert` puts the rule at the top; add puts it at the end."
+        "explanation": "`insert` puts the rule at the top; add puts it at the end. The top is only for this exercise: in real use an allow rule goes below the established rule."
       },
       {
         "type": "choice",
@@ -124,7 +124,7 @@
           "Checks the rule without loading it"
         ],
         "answer": 1,
-        "explanation": "`insert` puts it at the top, which is where this part wants it."
+        "explanation": "`insert` puts it at the top, which this part wants on purpose, to show what it does to the counter. In real use, put an allow rule below the established rule."
       }
     ],
     "Part 2: Predict": [

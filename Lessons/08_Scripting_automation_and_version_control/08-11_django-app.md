@@ -6,11 +6,13 @@ Module 8: Scripting, automation and version control · about 100 minutes · stat
 
 Northstar's researchers keep field notes: where they sampled, what broke, which reading looked wrong. Today those notes live in personal documents, and the polar lab wants them in one small web app where each researcher signs in and sees their own notes. That sounds like an afternoon's work, and with a web framework it nearly is. The hard part isn't the pages. It is the rule hidden in "their own": every page that shows, changes or lists a note must check, on the server, that the note belongs to the person asking.
 
-That rule fails all the time in real applications. A page that loads a note by its number and forgets to ask whose it is lets any signed-in user read every note by changing the number in the address bar. Security testers find that flaw constantly, and later in the course you will hunt for it yourself. The best way to understand what they look for is to build the check correctly once, see exactly where it lives, and write the tests that prove it holds.
+That rule fails all the time in real applications. A page that loads a note by its number and forgets to ask whose it is lets any signed-in user read every note by changing the number in the address bar. Security testers find that flaw constantly. In [Broken access control](../21_Web_and_API_security/21-03_broken-access-control.md) (Lesson 21.3) you test a different small app for it. The best way to understand what they look for is to build the check correctly once, see exactly where it lives, and write the tests that prove it holds.
 
 This lesson builds the field notes app with Django, a Python web framework, from an empty folder to a tested application with accounts. It stays on your own machine: Django's development server is for development only, and the lesson ends with what it would take to run anything like this for real.
 
 ## Before you start
+
+**Optional depth.** No Mission, capstone or role track needs this lesson. You can skip it and come back later.
 
 This lesson builds on four earlier lessons:
 

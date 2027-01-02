@@ -129,6 +129,15 @@ What is asked differs between the two halves. The U.S. Bureau of Labor Statistic
 
 This course's advice: treat support as the usual first job and administration as the job that usually follows after some years. BLS gives no number of years, so read the experience line of each administrator posting before you apply.
 
+### Where cloud, identity, application and vulnerability work fit
+
+Postings also name these four specialties. They aren't extra families. Read the duties, as with any posting, and expect most of them to sit here:
+
+- **Cloud security:** usually security engineering, on rented systems. Modules 23 and 24 teach it.
+- **Identity and access:** creating and removing accounts is administration; designing sign-in and access rules is security engineering. Modules 10 and 11.
+- **Application security:** finding and fixing flaws in software, between security engineering and penetration testing. Modules 20 and 21. Many people come to it from software development.
+- **Vulnerability management:** scanning, ranking and following up fixes. It sits between security engineering and GRC, and its closest NICE role is the penetration tester's, Vulnerability Analysis. Module 18.
+
 ### How the families connect
 
 The families feed each other. A penetration tester's finding becomes an engineer's fix. A SOC analyst's escalation becomes an incident responder's case. The responder's report becomes a GRC analyst's risk entry and an engineer's new control. Administrators put many of those fixes and controls in place, and support staff are often the first to hear that something looks wrong. Knowing the families means knowing who you'll work with, not just what you'll do.
