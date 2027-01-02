@@ -1,0 +1,6 @@
+MODULE TESTS WRITTEN AGAIN (audit R-24: MF-105, MF-114, MF-115, MF-117, MF-118, MF-307, MF-333, MF-349, MF-1594, MF-1603, MF-1604)
+Every test is written once more: new cases, fair options, an excerpt to read from Module 3 on, and questions on earlier modules.
+"Guess" is the score of somebody who always picks the longest or always the shortest option. "Blind" is the score of a second
+reader who had the questions without the key. Nobody has watched a learner take these tests.
+
+Module 28, January 2, 2027. 18 questions, 6 from earlier modules. Guess 28 and 25 percent (before: 88 and 0). Blind: 16 of 16 in a first round.

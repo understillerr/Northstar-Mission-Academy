@@ -75,7 +75,7 @@
     },
     {
       "type": "choice",
-      "prompt": "RB-07 allows 5 hosts per run. An approved ticket lists 12 hosts, all of them right, and the guard stops the run. What is the next step?",
+      "prompt": "RB-09 allows 5 hosts per run. An approved ticket lists 12 hosts, all of them right, and the guard stops the run. What is the next step?",
       "options": [
         "Split the 12 into approved runs of 5 or fewer",
         "Run it with the limit at 12, as the ticket is approved",
@@ -156,11 +156,11 @@
     },
     {
       "type": "choice",
-      "prompt": "Who was late to answer a page, and by how much?",
+      "prompt": "Who did not answer a page within the time that the runbook allows?",
       "options": [
-        "Pat, by six minutes after the second page went out",
+        "Pat, who took six minutes after the second page went out",
         "Ana, who paged a full minute after the failed check",
-        "Jordan, who let the 15 minutes pass without an answer",
+        "Jordan, who was paged at 21:10 and did not answer",
         "Nobody: the page was answered within 15 minutes"
       ],
       "answer": 2,
@@ -278,7 +278,7 @@
       "type": "choice",
       "prompt": "A control says: \"Disable accounts within [organization-defined time period] of a leave date.\" An auditor wants to test it. What is missing?",
       "options": [
-        "A time period that the organization has set and written down",
+        "A limit in hours or days that somebody has set in writing",
         "A mapping of the control to ISO/IEC 27001 and to CIS",
         "A vendor whose tool disables the accounts by itself",
         "A certificate which shows that the control is in place"

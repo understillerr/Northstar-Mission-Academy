@@ -241,6 +241,7 @@
     const wu = cleanWriteup(v.writeup); if (wu) out.writeup = wu;
     const as = cleanAside(v.aside); if (as) out.aside = as;
     if (intIn(v.since, 0, 100)) out.since = v.since;         // the best module test since it holds only the needed lessons
+    if (out.since !== undefined && typeof v.rev === 'string' && DATE_RE.test(v.rev)) out.rev = v.rev;   // the day of the questions that since belongs to (R-24)
     const ex = cleanScore(v.extra); if (ex) out.extra = ex;   // the questions of the module test on optional lessons (MF-144)
     const wk = cleanWork(v.work); if (wk) out.work = wk;
     return Object.keys(out).length ? out : null;
@@ -657,7 +658,7 @@
     return canon(r) === canon(c);
   }
   function inOrder(o, keys) { const out = {}; keys.concat(Object.keys(o).sort()).forEach(function (k) { if (own(o, k)) out[k] = o[k]; }); return out; }
-  const MODULE_ORDER = ['test', 'mission', 'tables', 'handin', 'writeup', 'aside', 'since', 'extra', 'work'];
+  const MODULE_ORDER = ['test', 'mission', 'tables', 'handin', 'writeup', 'aside', 'since', 'rev', 'extra', 'work'];
   function topOrder(p) { return inOrder(p, ['version', 'lessons', 'modules', 'checkpoints', 'capstones', 'portfolio', 'answers', 'cards', 'kept', 'settings', 'base', 'more']); }
   // Every part that is merged by its place, as { place: value }. Scores, Mission attempts, dates and cards are always joined, so they are not here.
   function fieldsOf(p) {
@@ -781,8 +782,13 @@
     both('modules').forEach(function (n) {
       const x = at(a, 'modules', n), y = at(b, 'modules', n);
       put('modules', n, 'test', mergeScore(x.test, y.test)); put('modules', n, 'mission', mergeAttempts(x, y)); put('modules', n, 'aside', mergeAside(x.aside, y.aside)); put('modules', n, 'extra', mergeScore(x.extra, y.extra));
-      const since = [x.since, y.since].filter(function (v) { return v !== undefined; }); // 0 is a score too
-      if (since.length) (out.modules[n] = own(out.modules, n) ? out.modules[n] : {}).since = Math.max.apply(null, since);
+      // the best score on the newest questions that either copy knows; 0 is a score too
+      const revs = [x, y].filter(function (v) { return v.since !== undefined; }), rev = revs.map(function (v) { return v.rev || ''; }).sort().pop();
+      if (revs.length) {
+        const to = out.modules[n] = own(out.modules, n) ? out.modules[n] : {};
+        to.since = Math.max.apply(null, revs.filter(function (v) { return (v.rev || '') === rev; }).map(function (v) { return v.since; }));
+        if (rev) to.rev = rev;
+      }
     });
     both('checkpoints').sort().forEach(function (k) { (out.checkpoints = out.checkpoints || {})[k] = mergeScore((a.checkpoints || {})[k], (b.checkpoints || {})[k]); });
     both('lessons').forEach(function (s) { // the day a lesson was first marked read
@@ -820,14 +826,14 @@
       q.blocks.forEach(function (bl) {
         const keys = q.keys[bl.id], has = function (o) { return keys.some(function (k) { return own(o, k); }); };
         if (!has(A) || !has(B)) return;
-        const done = function (o) { return keys.every(function (k) { return own(o, k) && o[k].d; }); };
+        const isDone = function (o) { return function (k) { return own(o, k) && o[k].d; }; }, done = function (o) { return bl.kind === 'review' ? keys.some(isDone(o)) : keys.every(isDone(o)); };
         const typed = function (o) { return keys.some(function (k) { return own(o, k) && o[k].t === undefined; }); };
         const changed = function (o, all) { return keys.some(function (k, i) { if (!all && bl.items[i].type === 'self') return false; const at = 'answer|' + sc + '|' + k; return (own(o, k) ? hashOf(o[k]) : '') !== (own(baseF || {}, at) ? baseF[at] : ''); }); };
         if (baseF && (!changed(A, true) || !changed(B, true))) return; // one side only: the places above have taken that side
         const ca = !baseF || changed(A), cb = !baseF || changed(B); // without the written answers
         const p = sc.split(':'), sa = p.length === 1 ? (a.lessons[sc] || {}).quiz : p[0] === 'module' ? ((a.modules || {})[p[1]] || {})[/\|x$/.test(bl.id) ? 'extra' : /\|r$/.test(bl.id) ? 'none' : 'test'] : (a.checkpoints || {})[p[1]];
-        // A case has no score, so a draft over a handed-in copy is told by its content: with anything of its own in it, it stays a draft.
-        const redo = p[0] === 'case' && done(B) && !done(A) && keys.some(function (k, i) { return own(A, k) && (bl.items[i].type !== 'self' ? A[k].v !== B[k].v : written(A[k]) && B[k].t.indexOf(A[k].t) < 0); });
+        // A case and the looking-back part have no score, so a draft over a handed-in copy is told by its content: with anything of its own in it, it stays a draft.
+        const redo = (p[0] === 'case' || bl.kind === 'review') && done(B) && !done(A) && keys.some(function (k, i) { return own(A, k) && (bl.items[i].type !== 'self' ? A[k].v !== B[k].v : written(A[k]) && B[k].t.indexOf(A[k].t) < 0); });
         const from = redo ? A : ca !== cb ? (ca ? A : B) : stay || done(A) ? A : done(B) ? (typed(A) && sa ? A : B) : typed(A) || !typed(B) ? A : B, d = done(from);
         keys.forEach(function (k, i) {
           const at = 'answer|' + sc + '|' + k;
@@ -1322,7 +1328,7 @@
   }
   // What only copies from January 1, 2027 on know, in the shape of the record (r), with the release that wrote it (by) and the
   // scores and attempts (old), as in the second copy. A new field of a module goes into LATE_FIELDS.
-  const LATE_FIELDS = ['since', 'extra', 'work'];
+  const LATE_FIELDS = ['since', 'rev', 'extra', 'work'];
   // keep: the stamp of a newer copy, when the learner chose to change its record here. It stays, so that the next page asks again.
   function lateText(p, C, keep) {
     const known = {}, about = aboutText(p, C), mods = {};
@@ -1967,10 +1973,10 @@
     return putLesson(out, slug, inOrder(cur, ['read', 'readOn', 'quiz', 'notes', 'tables']));
   }
   // extra: of the questions on optional lessons. split: this module has such questions, and they are not in this score.
-  function setTestScore(progress, n, value, nowIso, extra, split) {
+  function setTestScore(progress, n, value, nowIso, extra, split, rev) { // rev: the day the test's questions were written again
     const out = copyProgress(progress), cur = Object.assign({}, out.modules[n] || {}), f = extra ? 'extra' : 'test';
     cur[f] = nextScore(cur[f], value, nowIso);
-    if (!extra && split) cur.since = Math.max(cur.since || 0, value);
+    if (!extra && (split || rev)) { cur.since = (cur.rev || '') === (rev || '') ? Math.max(cur.since || 0, value) : value; if (rev) cur.rev = rev; else delete cur.rev; }
     out.modules[n] = inOrder(cur, MODULE_ORDER);
     return out;
   }
@@ -1998,7 +2004,8 @@
   function blockState(idx, progress, b) {
     const scope = scopeOf(b.id), saved = (progress.answers || {})[scope] || {}, keys = questionsOf(idx, scope).keys[b.id], resp = {};
     let done = keys.length > 0;
-    keys.forEach(function (k, i) { const e = own(saved, k) ? saved[k] : null; if (e) resp[i] = e.t === undefined ? e.v : e.t; if (!e || !e.d) done = false; });
+    const need = b.kind === 'review' ? reviewShown(idx, progress, b) : null; // looking back: done when the questions of the learner's track are
+    keys.forEach(function (k, i) { const e = own(saved, k) ? saved[k] : null; if (e) resp[i] = e.t === undefined ? e.v : e.t; if ((!e || !e.d) && (!need || need.indexOf(i) >= 0)) done = false; });
     return done ? { resp: resp, done: true, score: scoreBlock(b.items, resp) } : { resp: resp, done: false };
   }
   // change(key, item, number, entry or undefined) returns the new entry, or null for none.
@@ -2053,13 +2060,14 @@
   function submitBlock(idx, progress, ui, id, resps, nowIso) {
     const b = blockOf(idx, id), scope = scopeOf(id), kind = String(id).charAt(0), arg = String(id).split('|')[1];
     if (!b || (b.kind === 'case' && unanswered(b, resps).length)) return { progress: progress, saved: null, remaining: 0 }; // the key opens after the answer, never before
-    const p = changeAnswers(idx, progress, b, function (k, it, i) { return answerEntry(it, (resps || {})[i], true); });
+    const seen = b.kind === 'review' ? reviewShown(idx, progress, b) : null; // what the track hides stays as it is
+    const p = changeAnswers(idx, progress, b, function (k, it, i, e) { return seen && seen.indexOf(i) < 0 ? e : answerEntry(it, (resps || {})[i], true); });
     if (b.kind === 'case' || b.kind === 'review') return { progress: p, saved: null, remaining: 0 };   // no score: a key to compare with, not a grade
     const left = questionsOf(idx, scope).blocks.filter(function (x) { return kind === 'q' && isGraded(x) && !blockState(idx, p, x).done; }).length;
     if (left || !isGraded(b)) return { progress: p, saved: null, remaining: left };
     const v = lessonResult(idx, p, scope, kind === 'q' ? null : b.id), done = ui.scored = ui.scored || {}, again = !!done[scope];
     done[scope] = true;
-    return { progress: kind === 'm' ? setTestScore(p, arg, v, nowIso, /\|x$/.test(b.id), !!moduleExtra(idx, arg) || !!idx.byModule[arg].testRevised) : kind === 'c' ? setCheckpointScore(p, arg, v, nowIso) : setQuizScore(p, arg, v, nowIso, again), saved: v, remaining: 0 };
+    return { progress: kind === 'm' ? setTestScore(p, arg, v, nowIso, /\|x$/.test(b.id), !!moduleExtra(idx, arg), idx.byModule[arg].testRevised) : kind === 'c' ? setCheckpointScore(p, arg, v, nowIso) : setQuizScore(p, arg, v, nowIso, again), saved: v, remaining: 0 };
   }
   const BOX_LABEL = {
     choice: ['auto', 'Auto-graded'], fill: ['auto', 'Auto-graded'],
@@ -2139,8 +2147,9 @@
       '<p class="actions"><button type="button" class="btn" data-action="quiz-reset" data-quiz="' + id + '">Change my answer</button></p></form>';
   }
   // The excerpt above the questions that read it (MF-118). The box scrolls sideways on a narrow screen, so the keyboard can reach it.
-  function excerptBox(ev, from, to) {
-    return '<div class="excerpt"><p class="excerpt-head"><b>' + esc(ev.title) + '</b> <span class="small">' + (from === to ? 'Question ' + from + ' reads this.' : 'Questions ' + from + ' to ' + to + ' read this.') + '</span></p>' +
+  function excerptId(block, it) { return 'excerpt-' + (block.id + '-' + it.evidence).replace(/[^A-Za-z0-9-]/g, '-'); }
+  function excerptBox(ev, from, to, id) {
+    return '<div class="excerpt"><p class="excerpt-head" id="' + esc(id) + '" tabindex="-1"><b>' + esc(ev.title) + '</b> <span class="small">' + (from === to ? 'Read this for question ' + from + '.' : 'Read this for questions ' + from + ' to ' + to + '.') + '</span></p>' +
       '<pre tabindex="0" role="region" aria-label="' + esc('Evidence: ' + ev.title) + '">' + esc(ev.text) + '</pre></div>';
   }
   // The lessons of the missed questions, each once (MF-1594).
@@ -2161,11 +2170,11 @@
       if (ev && (!at || block.items[order[at - 1]].evidence !== it.evidence)) {
         let to = at;
         while (to + 1 < order.length && block.items[order[to + 1]].evidence === it.evidence) to++;
-        h += excerptBox(ev, at + 1, to + 1);
+        h += excerptBox(ev, at + 1, to + 1, excerptId(block, it));
       }
       const r = done ? st.score.results[i] : null, attrs = ' data-q="' + esc(block.id) + '" data-i="' + i + '"', val = resp[i] === undefined ? '' : String(resp[i]);
       const from = it.again ? ' <span class="meta">(review: a lesson asked this too)</span>' : '';
-      h += '<fieldset class="qitem"><legend>' + (at + 1) + '. ' + esc(it.prompt) + from + '</legend>';
+      h += '<fieldset class="qitem"' + (ev ? ' aria-describedby="' + esc(excerptId(block, it)) + '"' : '') + '><legend>' + (at + 1) + '. ' + esc(it.prompt) + from + '</legend>';
       if (labels) h += '<p><span class="badge qkind ' + BOX_LABEL[it.type][0] + '">' + esc(BOX_LABEL[it.type][1]) + '</span></p>';
       if (it.type === 'choice') {
         h += optionOrder(block.id + '|' + i, it.options.length).map(function (j) {
@@ -2201,11 +2210,12 @@
   // A score in a few words: the last one stands first when it is below the best.
   // A module test taken before January 2, 2027 held the questions on optional lessons too. Its score says so (MF-144).
   function splitNote(m, n, revised) { // m: the module's part of the record, n: how many questions the test has now
-    if (!m || !m.test || m.since === m.test.best) return '';
-    if (revised) return m.since === undefined ? ' This score is from the earlier questions of this test. Take it again for a score on the ones it has now.' :
-      ' The best score is from the earlier questions of this test. Your best on the ones it has now is ' + m.since + '%.';
-    return m.since === undefined ? ' This score is from when the test also held the questions on optional lessons. Take it again for a score of these ' + plural(n, 'question') + ' alone.' :
-      ' The best score is from when the test also held the questions on optional lessons. Your best since then is ' + m.since + '%.';
+    const since = m && (m.rev || '') === (revised || '') ? m.since : undefined;
+    if (!m || !m.test || since === m.test.best) return '';
+    if (revised) return since === undefined ? ' This score is from the earlier questions of this test. Take it again for a score on the ones it has now.' :
+      ' The best score is from the earlier questions of this test. Your best on the ones it has now is ' + since + '%.';
+    return since === undefined ? ' This score is from when the test also held the questions on optional lessons. Take it again for a score of these ' + plural(n, 'question') + ' alone.' :
+      ' The best score is from when the test also held the questions on optional lessons. Your best since then is ' + since + '%.';
   }
   function scoreShort(sc) { return sc.last < sc.best ? 'last ' + sc.last + '%' + (sc.on ? ' on ' + dayOf(sc.on) : '') + ', best ' + sc.best + '%' : 'best ' + sc.best + '%'; }
   // Green from the advice mark on. 80 is a judgment (MF-116), and it is only advice.
@@ -2630,7 +2640,7 @@
     const lessonCard = '<section class="card" id="lessons" data-open>' + head('Lessons', st.read + ' of ' + st.total + (st.track ? ' track lessons' : '') + ' read', st.lessonsDone ? 'ok' : 'muted') +
       '<ol class="lessons">' + m.lessons.map(function (l) { return lessonRow(idx.bySlug[l.slug], p, o); }).join('') + '</ol></section>';
     const testCard = tb ? '<section class="card check test" id="module-test">' + head('Module test', tsaved ? scoreShort(tsaved) : 'not taken', scoreColor(tsaved)) +
-      '<p>' + plural(tb.items.length, 'question') + ' from this module\'s lessons, all auto-graded. Take it before the Mission. ' + GOOD_MARK + '</p><p class="small">' + scoreLine(tsaved, 'Module test', Date.now()) + (te || m.testRevised ? splitNote((p.modules || {})[n], tb.items.length, !!m.testRevised) : '') + '</p>' +
+      '<p>' + plural(tb.items.length, 'question') + ' from this module\'s lessons, all auto-graded. Take it before the Mission. ' + GOOD_MARK + '</p><p class="small">' + scoreLine(tsaved, 'Module test', Date.now()) + (te || m.testRevised ? splitNote((p.modules || {})[n], tb.items.length, m.testRevised) : '') + '</p>' +
       quizBlock(tb, tst, idx, tsaved ? tsaved.attempts : 0) + practicePart(ctx, tb) +
       (te ? '<h3>Questions on optional lessons</h3><p>' + plural(te.items.length, 'question') + ' from the lessons marked optional, with a score of ' + (te.items.length === 1 ? 'its' : 'their') + ' own. Skip this part if you did not read them.</p><p class="small">' + (!esaved && blockState(idx, p, te).done ? 'Optional questions: you answered them before this part had a score of its own. Answer them again to get one.' : scoreLine(esaved, 'Optional questions', Date.now())) + '</p>' +
         quizBlock(te, blockState(idx, p, te), idx, esaved ? esaved.attempts : 0) + practicePart(ctx, te) : '') + reviewPart(ctx, n) + '</section>' : '';
@@ -5389,6 +5399,11 @@
       Array.prototype.forEach.call(content.querySelectorAll('.handin-state'), function (p) { p.innerHTML = stateLine(st); });
       if (h) (h.querySelector('.fold-title') || h).textContent = m.mission.title + ': ' + st.state;
     }
+    function firstPlace(form) { // where a try starts: the first question, or the excerpt above it
+      if (!form) return null;
+      const top = form.firstElementChild;
+      return top && top.className === 'excerpt' ? top.querySelector('.excerpt-head') : form.querySelector('[data-q]');
+    }
     function draftQuiz(t) { // an answer is stored as it is typed or chosen
       const q = t.getAttribute && t.getAttribute('data-q');
       if (!q) return false;
@@ -5700,7 +5715,7 @@
           delete ui.practice[qid];
           progress = reopenBlock(idx, progress, qid);
           store(); render(true);
-          const first = Array.prototype.filter.call(content.querySelectorAll('[data-q]'), function (x) { return x.getAttribute('data-q') === qid; })[0];
+          const first = firstPlace(quizForm(qid));
           if (first) first.focus(); // back to the first question of that block
           return;
         }
@@ -5710,7 +5725,7 @@
           if (a === 'practice-end') delete all[id];
           else all[id] = { list: a === 'quiz-missed' ? missedOf(blockState(idx, progress, b)) : all[id].list, resp: {}, done: false };
           render(true);
-          const form = quizForm(a === 'practice-end' ? id : id + '|p'), to = form && form.querySelector(a === 'practice-end' ? '[data-action="quiz-missed"]' : '[data-q]');
+          const form = quizForm(a === 'practice-end' ? id : id + '|p'), to = form && (a === 'practice-end' ? form.querySelector('[data-action="quiz-missed"]') : firstPlace(form));
           if (to) to.focus();
           return;
         }

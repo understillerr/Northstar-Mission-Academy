@@ -900,10 +900,22 @@ async function folderTests() {
     const r = App.submitBlock(idx, App.emptyProgress(), {}, rb.id, correctResp(rb), T), h = form(page(r.progress), rb.id), track = Object.keys(idx.tracks)[0];
     ok('R-24 module ' + n + ': looking back keeps its answers and stores no score', r.saved === null && !Object.keys(r.progress.modules).length && h.indexOf(rb.items.length + ' of ' + rb.items.length + ' auto-graded') >= 0 &&
       JSON.stringify(App.cleanProgress(JSON.parse(JSON.stringify(r.progress)), idx)) === JSON.stringify(r.progress));
+    const half = Object.keys(idx.tracks).filter(t => { const k = rb.items.filter(q => idx.tracks[t].set[q.lesson]).length; return k && k < rb.items.length; })[0];
+    if (half) {
+      const at = Object.assign(App.emptyProgress(), { settings: { track: half } }), hid = rb.items.map((q, i) => idx.tracks[half].set[q.lesson] ? -1 : i).filter(i => i >= 0)[0];
+      const a = App.submitBlock(idx, App.setDraft(idx, at, rb.id, hid, '1'), {}, rb.id, correctResp(rb), T).progress, b = Object.assign({}, a, { settings: {} }), s = App.blockState(idx, b, rb);
+      ok('R-24 module ' + n + ': a part handed in on a track opens no question that the track hides', App.blockState(idx, a, rb).done && !s.done && s.resp[hid] === '1' && form(page(b), rb.id).indexOf('class="fb') < 0);
+    }
     for (const t of Object.keys(idx.tracks)) {
       const p = Object.assign(App.emptyProgress(), { settings: { track: t } }), want = rb.items.filter(q => idx.tracks[t].set[q.lesson]).length, f = page(p);
       ok('R-24 module ' + n + ', track ' + t + ': looking back asks only about lessons of the track', App.reviewShown(idx, p, rb).length === want && (want ? (form(f, rb.id).match(/<fieldset/g) || []).length === want : f.indexOf('data-quiz="' + rb.id + '"') < 0));
     }
+  }
+  for (const m of idx.modules.filter(x => x.testRevised).slice(0, 2)) { // the note on a score from the earlier questions
+    const n = m.number, mb = App.moduleBlock(idx, n), T = '2027-01-05T10:00:00.000Z', note = p => (App.renderRoute({ idx, A, progress: p, ui: {}, pc, now: 0 }, '#module/' + n).html.match(/(This|The best) score is from the earlier questions/) || [''])[0];
+    const rec = (x) => App.cleanProgress({ version: 4, lessons: {}, modules: { [n]: Object.assign({ test: { best: 90, last: 90, attempts: 1 } }, x) } }, idx), old = rec({ since: 90 }), again = App.submitBlock(idx, old, {}, mb.id, {}, T).progress;
+    ok('R-24 module ' + n + ': a score from before the questions changed is named, also with an older since', /^This/.test(note(rec({}))) && /^This/.test(note(old)) && /^The best/.test(note(again)) && again.modules[n].since === 0 && again.modules[n].rev === m.testRevised && note(App.submitBlock(idx, App.emptyProgress(), {}, mb.id, {}, T).progress) === '');
+    ok('R-24 module ' + n + ': joining two copies keeps the score of the newer questions', [[again, old], [old, again]].every(x => { const y = App.mergeProgress(x[0], x[1]).modules[n]; return y.since === 0 && y.rev === m.testRevised && y.test.best === 90; }));
   }
   for (const m of idx.modules) {
     const mb = App.moduleBlock(idx, m.number);
