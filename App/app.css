@@ -705,6 +705,7 @@ input[data-check] { width: 100%; box-sizing: border-box; font: inherit; padding:
 :root { --field-line: #6f8499; }
 html[data-theme="light"] { --field-line: #74818e; }
 html[data-theme="sepia"] { --field-line: #86765a; }
+input[type=number] { background: var(--field); color: var(--ink); border: 1px solid var(--field-line); border-radius: 6px; padding: .2em .4em; font: inherit; }
 input[type=text], input[type=search], input[data-check], textarea, select, td[data-cell], .filter input, .filter select, .searchbox input, .quiz input[type=text], .quiz textarea, .handin-box textarea, .mynotes textarea, .wu-item input[type=text], .wu-item textarea { border-color: var(--field-line); }
 .topbar input[type=search], .topbar .dispbtn { border-color: #7f94a9; }
 .topbar a, .topbar form, .topbar .dispbtn { --focus: #8cc4ea; } /* the top bar is dark in every theme */
@@ -738,4 +739,5 @@ ol.lessons .meta a, ol.lessons .small a, ol.lessons p a, .doclist li > a ~ a, .d
     --strong: #123a5c; --focus: #0b5c9e; --warn-line: #e6c48f; --try-line: #cdbdf0; --ok-line: #a9d6b8; --mark-line: #b08a16; --mark-hot: #f5dc7a; --bad-soft: #fbe3e0; --toast: #ffffff;
   }
   .wu-preview { background: #ffffff; color: var(--ink); max-height: none; overflow: visible; }
+  pre, .wu-pb pre { background: #f5f7fa; color: #1c2733; }
 }

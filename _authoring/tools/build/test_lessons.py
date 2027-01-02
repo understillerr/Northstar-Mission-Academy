@@ -1467,7 +1467,7 @@ class PortfolioRecord(unittest.TestCase):
         for part in ("function writeupFolder(m) { return m.cap ? m.folder : 'module-' + missionCode(m.number); }",
                      "return /^[0-9]+$/.test(String(n)) ? ('0' + n).slice(-2) : String(n);", "getDirectoryHandle('files', { create: true })",
                      "getDirectoryHandle('screenshots', { create: true })", "writeGenerated(sub, 'NOTES.md', notes)", "if (/\\n- /.test(notes) || (await hasEntry(sub, 'NOTES.md', 'file')))",
-                     "if (key === 'evidence' && !m.cap) {\n      const h = handinMarkdown(idx, progress, m);", "esc(handInFolder(m))", "getDirectoryHandle(handInFolder(m), { create: true })", '>Mark ready</button>', "'Check and export'"):
+                     "if (key === 'evidence' && !m.cap) {\n      const w = handedWork(progress, m.number)", "esc(handInFolder(m))", "getDirectoryHandle(handInFolder(m), { create: true })", '>Mark ready</button>', "'Check and export'"):
             self.assertIn(part, app, 'app.js changed what it exports: read the portfolio records again')
 
 

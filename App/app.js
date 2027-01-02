@@ -1533,7 +1533,7 @@
     for (const m of idx.modules) {
       const at = handInFolder(m), tryIt = async function (name, f) { try { return await f(); } catch (e) { failed.push(at + (name ? '/' + name : '') + ' (' + String((e && e.message) || e).replace(/[.\s]+$/, '') + ')'); return 0; } };
       await tryIt('', async function () {
-        const dir = await work.getDirectoryHandle(at, { create: true });
+        const dir = await work.getDirectoryHandle(handInFolder(m), { create: true });
         pages += await tryIt(WORK_PAGE, function () { return writePage(dir, WORK_PAGE, moduleWorkPage(idx, saved, m), olds.map(function (p) { return moduleWorkPage(idx, p, m); }), function () { return moduleWorkPage(idx, saved, m, true); }, at); });
         handins += await tryIt(handinFile(m), function () { return writePage(dir, handinFile(m), handinMarkdown(idx, saved, m), olds.map(function (p) { return handinMarkdown(idx, p, m); }), function () { return handinMarkdown(idx, saved, m, true); }, at); });
       });
@@ -2868,7 +2868,7 @@
     if (canon(Object.assign({}, natural(p), { settings: undefined })) === canon(emptyProgress()) || (last && last.mark === workMark(p))) return '';
     const more = read - (last ? last.read : 0), from = last ? last.on : b.since, days = from ? Math.floor((now - Date.parse(from)) / 86400000) : 0;
     if (more < DUE_LESSONS && days < DUE_DAYS) return '';
-    return (last ? 'Your last backup is from ' + dayOf(last.on) + '.' : 'You have no backup of your progress yet.') + (more >= DUE_LESSONS ? ' You have read ' + plural(more, 'lesson') + (last ? ' since then.' : ' so far.') : ' You have added work since then.');
+    return (last ? 'Your last backup is from ' + dayOf(last.on) + '.' : 'You have no backup of your progress yet.') + (more >= DUE_LESSONS ? ' You have read ' + plural(more, 'lesson') + (last ? ' since then.' : ' so far.') : last ? ' You have added work since then.' : ' This browser has held your work for ' + plural(days, 'day') + '.');
   }
   function backupLine(ctx) { // for the Roadmap
     const why = ctx.ui && ctx.ui.backup ? backupDue(ctx.ui.backup, ctx.progress, Date.now()) : '';
@@ -2886,6 +2886,7 @@
     const totalRead = idx.lessons.filter(function (l) { return isRead(p, l.slug); }).length;
     let h = '<header class="page-head"><p class="kicker">Progress &amp; backup</p><h1>' + totalRead + ' of ' + idx.lessons.length + ' lessons read</h1>' + backupDates(ctx) + (ctx.ui.noFolder ? '<p class="note no-folder">This browser cannot save into a folder, so <b>Export progress file</b> is your backup. Edge and Chrome on a computer can save into the course folder. Firefox and Safari work too, with Export and Import.' + (ctx.ui.online ? ' Safari can delete this progress after seven days of use without a visit to this site, so export often.' : '') + '</p>' : '') +
       (ctx.ui.online ? '<p>Lessons read, your answers, your notes and your Mission attempts are kept in this browser, for this web address only. Nothing is sent to anyone. Another browser or device starts empty, and so does a copy of the course on your PC: move your progress with Export and Import, which merges.' + (ctx.ui.noFolder ? '' : ' If you have the course folder on this PC too, <b>Save to course folder</b> can also write to its <code>My_Work\\progress.json</code>.') + '</p>' :
+      ctx.ui.noFolder ? '<p>Lessons read, your answers, your notes and your Mission attempts are kept in this browser. Another browser starts empty: move your progress with Export and Import, which merges. Text that differs in both copies is kept twice, and the second one is listed on this page.</p>' :
       '<p>Lessons read, your answers, your notes and your Mission attempts are kept in this browser. The launcher and a double-click on Start_Here.html share them only when both open the same browser (Edge or Chrome as your default browser); otherwise open the course one way, or move progress with Export and Import, which merges. Export a backup file now and then. <b>Save to course folder</b> (also <b>Save</b> at the top of every page) also writes them to <code>My_Work\\progress.json</code> and makes the ' + idx.modules.length + ' hand-in folders; if that file already exists, the two copies are merged first. Text that was changed or deleted only in the file since your last save replaces yours, and so does a longer text that contains all of yours. Otherwise yours stays in place and the other text is listed on this page. The file that was replaced stays beside it as <code>progress.previous.json</code>, until the next save that changes something. ' + (ctx.home ? 'This copy of the course saves in <code>' + esc(ctx.home.work) + '</code>. The first time, the browser asks you to pick the course folder; the course checks that it is the right one.' : 'This browser remembers the folder you picked; to use another copy of the course, press <b>Save to another folder</b>.') + '</p>') +
       '<p class="small">' + plural(Object.keys(p.lessons).filter(function (s) { return p.lessons[s].notes; }).length, 'lesson') + ' with notes; ' + plural(Object.keys(p.answers || {}).filter(function (sc) { return sc.indexOf(':') < 0; }).length, 'lesson') + ' with saved answers; ' +
       plural(idx.modules.filter(function (m) { return attemptsOf(p, m.number).length; }).length, 'Mission') + ' started; ' +
@@ -4750,7 +4751,10 @@
       });
       showOver();
     }
-    function fitted(id) { delete ui.over[id]; if (Object.keys(ui.over).length) retryOver(); else showOver(); }
+    function fitted(id) {
+      if (own(ui.over, id) && /^Error: Not saved: (the|this)/.test(status.textContent)) say('Saved: it fits now.');
+      delete ui.over[id]; if (Object.keys(ui.over).length) retryOver(); else showOver();
+    }
     function saveTbl(t) {
       const next = setTable(progress, t.scope, t.k, t.h, t.rows);
       if (!next) { tooLong('tbl|' + t.id, { h: t.h, r: t.rows }, OVER_WHY.tbl); return false; }
@@ -4857,7 +4861,7 @@
       });
     }
     let boxTimer = 0;
-    function boxesSoon() { clearTimeout(boxTimer); boxTimer = setTimeout(scrollBoxes, 60); }
+    function boxesSoon() { if (!content.querySelectorAll) return; if (boxTimer) clearTimeout(boxTimer); boxTimer = setTimeout(scrollBoxes, 60); }
     win.addEventListener('resize', boxesSoon);
     doc.addEventListener('toggle', boxesSoon, true); // a details element opened
     function render(keepScroll) {
