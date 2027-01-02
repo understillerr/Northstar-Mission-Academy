@@ -221,7 +221,9 @@ if __name__ == '__main__':
     codes = json.load(open('codes.json')) if os.path.exists('codes.json') else {}
     salt = secrets.token_bytes(16)
     codes[user] = {'role': role, 'salt': salt.hex(), 'hash': slow_hash(code, salt).hex()}
-    json.dump(codes, open('codes.json', 'w'), indent=1)
+    with open('codes.json', 'w') as f:
+        os.chmod('codes.json', 0o600)
+        json.dump(codes, f, indent=1)
     if len(sys.argv) == 3:
         print(code)
 PY
@@ -595,7 +597,7 @@ Now the two scans. For the defender, the firewall turned each scan into about ni
 
 ### After the fix: replace what was read
 
-The type check stops the next `$regex` question. The admin's code is already out, and the found log holds working codes too. A code that was read is a leaked code: it works like the real one until someone replaces it. Do the work in this order: save the evidence, replace the codes, end the sessions, close the other ways in, and search for past use.
+The type check stops the next `$regex` question. The admin's code is already out, and the found log holds working codes too. A code that was read is a leaked code: it works like the real one until someone replaces it. Do the work in this order: save the evidence, take the found sign-in offline, replace the codes, end the sessions, close the other ways in, and search for past use.
 
 ### Worked example: the old code after the fix
 
@@ -618,8 +620,8 @@ wait_port 21031
 python3 nosql_blind.py 21031; login 21031 '{"user": "admin", "code": "FAKE-code-admin-e52"}'
 # Stop the found sign-in and wait for it to exit
 kill $FOUND; wait 2>/dev/null
-# Step 1: save the log, readable by you alone
-cp found-access.log evidence-access.log; chmod 600 evidence-access.log
+# Step 1: save the log; the copy and the original both hold working codes, so only you may read them
+(umask 077; cp found-access.log evidence-access.log); chmod 600 found-access.log evidence-access.log
 # The repair goes live: start the fixed sign-in on 21032 in the background
 ~/m21-venv/bin/python access_app.py fixed 21032 & FIXED=$!
 # Wait until it answers

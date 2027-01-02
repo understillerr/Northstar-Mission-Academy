@@ -865,11 +865,13 @@ The fixed modes close the holes. They don't take back what the found modes gave 
 
 Each one works from anywhere until someone revokes it. And three attacks ran code: the included note, the `ping` field and the formula. Code on the server can read every file the service account can read, so add every secret within that account's reach to the list. Then work in this order:
 
-1. **Save the logs:** the PHP server's log, the import service's `blocklist-fetch.log` and `loopback-fetch.log`, the firewall's audit log, and the logs of the export service, the database and the internal service.
-2. **Revoke all three secrets at once** and check that each old one is refused. If the service can't run without them, take it offline until step 4 is done.
-3. **End the sessions** that were opened with them, database connections included.
-4. **Close every route, then issue the new secrets.** A new secret stored while one hole is still open is read through that hole. The new database password also gets a new place: a settings file outside the site folder that only the service account can read. Page code is the wrong place for it, because any flaw that shows a page's source shows the password. This lab leaves `exports.php` as it is so your output matches.
-5. **Search for past use.** In the service logs, find the first `page` value that names a file, and the first `imported` line with an internal address. From then until the switch-off, look for each old secret in the logs of whatever accepts it.
+1. **Save the evidence:** the server's memory and a disk image, the PHP server's log, the import service's `blocklist-fetch.log` and `loopback-fetch.log`, the firewall's audit log, and the logs of the export service, the database and the internal service. Keep the copies off this server.
+2. **Close the holes: take the affected services offline.** While one hole that runs code is open, every later step can be undone.
+3. **Revoke all three old secrets** and check that each one is refused. Then end the sessions that were opened with them, database connections included.
+4. **Look for what was left behind.** Code on the server can leave a web shell, a scheduled job, a new account or a changed file. Search the saved image for each. You do this to learn what the intruder did, not to clean up: a search that finds nothing doesn't prove the server is clean.
+5. **Rebuild the server** from a source you trust, with the fixed code. The code fix alone removes nothing that was left behind.
+6. **Only now issue the new secrets.** A new secret on a server with an open hole or an intruder is read again. The new database password also gets a new place: a settings file outside the site folder that only the service account can read. Page code is the wrong place for it, because any flaw that shows a page's source shows the password. This lab leaves `exports.php` as it is so your output matches.
+7. **Search for past use.** In the service logs, find the first `page` value that names a file, and the first `imported` line with an internal address. From then until the switch-off, look for each old secret in the logs of whatever accepts it.
 
 An empty search is only as good as the log. If a log doesn't reach back to the day the hole was opened, write "not known", and replace the secret anyway.
 
@@ -887,7 +889,7 @@ An empty search is only as good as the log. If a log doesn't reach back to the d
 
 **Running user formulas with `eval()`.** An empty globals dictionary still gets the built-ins. Parse the input and allow only the operations the feature needs.
 
-**Stopping at the code fix.** The settings token, the database password and the internal token were read, and they still work. Revoke all three, close the routes, issue new ones and search for use of the old ones.
+**Stopping at the code fix.** The settings token, the database password and the internal token were read, and they still work. And code ran on the server, so something may have been left there. Take the services offline, revoke the three secrets, rebuild the server, and only then issue new ones.
 
 **Checking an address as it was written.** Other spellings, IPv4-mapped addresses and `0.0.0.0` pass string and loopback checks. Resolve once, unwrap, allow only public addresses, and connect to the address you checked.
 
@@ -1010,7 +1012,7 @@ If it differs: if any row's fix is "the WAF", reread the firewall example: two o
 - PHP's `include` runs whatever file it's given. Input that names the file gives an attacker every file the server can read, the source of its pages through `php://filter`, and code execution through any file they can write, such as an upload.
 - `allow_url_include` is off by default and stops remote inclusion. `open_basedir` is a safety net. The fix is a list of known pages that input can only choose from.
 - Blind command injection hides its output but not its effects: a delay, an outside request and the web service starting a shell. `eval()` on input is code injection even with empty globals: parse the input and allow only the operations the feature needs.
-- A fix doesn't take back what was read. Save the logs, revoke each secret, end sessions, close every route, issue new secrets, then search for use of the old ones.
+- A fix doesn't take back what was read. Save the evidence, take the services offline, revoke each secret and end its sessions. If code ran, look for what was left behind and rebuild the server. Then issue new secrets and search for use of the old ones.
 - SSRF address checks fail on spellings: hexadecimal, octal, IPv4-mapped IPv6 and `0.0.0.0` all reached loopback here.
 - Resolve the name once, unwrap an IPv4 address carried inside an IPv6 one, allow only global addresses that aren't multicast or reserved, connect to the address you checked, and don't follow redirects. Where destinations are known, use an allowlist.
 - Test a repair with honest input and with the attack, and have the service log each decision without the content it fetched.

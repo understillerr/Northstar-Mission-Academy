@@ -344,10 +344,10 @@ Version 1 handed over the canary and version 2 refused the same request, so the 
 
 Version 2 closes the hole, but it doesn't take back what version 1 already handed out. The answer held `export_token`, which the portal uses for exports. A token that left the server is a leaked token, and it works from anywhere until someone revokes it. So the finding isn't finished when the retest says FIXED. Do the rest in this order:
 
-1. **Save the service's log and the log of every service that accepts the token.** Do it first, before a restart or a cleanup removes them.
+1. **Save the service's log and the log of every service that accepts the token.** Do it first, before a restart or a cleanup removes them. Then switch the download route off: a hole that stays open goes on leaking.
 2. **Revoke the old token now**, and check that it's refused. Exports stop for a while, and that's the smaller harm.
 3. **End the sessions that were opened with it.** A session can go on after its token is gone.
-4. **Close the way in, then put the new token in place.** Keep this order: a new token written to `settings.ini` while version 1 still runs can be read the same way as the old one.
+4. **Put the fixed version live, then put the new token in place.** Keep this order: a new token written to `settings.ini` while version 1 still runs can be read the same way as the old one.
 5. **Search for past use.** In the service's log, look for a `file=` value that leaves `uploads`, in every spelling from this lesson. In the export log, look for the old token from the day the hole opened until it was revoked. What you find goes to Pat, the incident lead.
 
 Know what an empty search means. This lab's `files_app.py` keeps no request log at all. A real service like it couldn't tell you who read the file before you did, so the finding must say "not known", never "not used". The token is replaced either way, and so is every other secret the service account could read.

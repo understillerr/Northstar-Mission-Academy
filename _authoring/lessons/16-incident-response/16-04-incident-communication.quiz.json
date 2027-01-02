@@ -251,7 +251,7 @@
           "Yes: it should name the three new recipients",
           "Yes: it should give the attacker's address",
           "No: staff shouldn't hear anything until 17:00",
-          "No: its request already fits, and the three are contacted directly"
+          "No: its request fits, and the three get a call"
         ],
         "answer": 3,
         "explanation": "It asks anyone who entered a password to phone the service desk. The number of new recipients stays with the team and leadership."

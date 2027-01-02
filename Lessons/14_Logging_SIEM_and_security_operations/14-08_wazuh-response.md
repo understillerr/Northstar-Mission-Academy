@@ -1081,8 +1081,8 @@ Do: add 198.51.100.77 to the white list, then replay the guessing run from that 
 ```bash
 # Work in the lab folder
 cd ~/m14resp
-# Keep a copy of the configuration as it is now
-ssh wazuh-user@192.168.56.106 "sudo cp -p /var/ossec/etc/ossec.conf /var/ossec/etc/ossec.conf.part1"
+# Keep a copy of the configuration as it is now, unless an earlier run already made one
+ssh wazuh-user@192.168.56.106 "sudo test -e /var/ossec/etc/ossec.conf.part1 || sudo cp -p /var/ossec/etc/ossec.conf /var/ossec/etc/ossec.conf.part1"
 # Append a white list entry for 198.51.100.77 to the server's configuration
 ssh wazuh-user@192.168.56.106 "sudo tee -a /var/ossec/etc/ossec.conf > /dev/null" <<'XML'
 

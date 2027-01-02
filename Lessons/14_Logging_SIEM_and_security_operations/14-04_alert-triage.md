@@ -841,7 +841,7 @@ The container ID and the emulator's version will differ from the course's run; t
 - SOC tiers divide triage, investigation and hunting; escalation transfers ownership with evidence; playbooks make handling consistent.
 - Measuring time to acknowledge against service levels shows where the process breaks. The same question in KQL and SPL can come back different, because each engine stores the data its own way, so check a query's result on data whose answer you know.
 - A shift handoff lists every open item with owner, state and next action, and leaves nothing unowned.
-- In a real IDS console the same triage uses the alert, the network logs and the packets together; in Security Onion the only "high" alert came from an admin's tool, and four medium ones were the attack.
+- In a real IDS console the same triage uses the alert, the network logs and the packets together; in Security Onion the only "high" alert came from an admin's workstation and wasn't part of the attack, and the four medium ones were the attack.
 
 ### Key terms
 

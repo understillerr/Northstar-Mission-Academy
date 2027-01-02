@@ -238,10 +238,10 @@ The same line says something about an account. The API answers `401` without a v
 
 So this line goes to Pat Walsh (`pwalsh`), the incident lead, and the work has a fixed order:
 
-1. **Save the evidence.** Copy the access log, the session records and the export log before anyone changes the service.
+1. **Save the evidence.** Copy the access log, the session records and the export log before anyone changes the service. Then switch the debug route off, because it goes on leaking while you work.
 2. **Revoke and reset.** Revoke `export_token` and check that it's refused. Find the user behind the 09:11:09 request in the session records and reset that password. Until you've read those records, write "user unknown".
 3. **End the sessions**, all of that user's and any opened with the token. Do it after the reset, or the intruder signs in again with the old password.
-4. **Close the other ways in.** Remove the debug route and retire version 1. Only then put a new token in place, or the route hands that one out too.
+4. **Close the other ways in.** Ship a version without the debug route and retire version 1. Only then put a new token in place, or a route that comes back hands that one out too.
 5. **Search for past use.** What was exported with the old token since the route went live? What else did the address ask for? Also check the two `mobile-1.2` lines: one client read records 8 and 7, which belong to two people. That may be a shared device or someone trying out version 1's flaw, and this log can't tell you which.
 
 Keep "nothing found" and "not known" apart. This log covers about 12 minutes of one day. It can't show who used the route the week before.

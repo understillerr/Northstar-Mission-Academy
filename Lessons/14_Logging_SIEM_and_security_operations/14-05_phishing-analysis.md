@@ -469,7 +469,7 @@ echo "Statuses for that server:"
 jq -r 'select(.from_ip == "203.0.113.45") | .status' trace.jsonl | sort | uniq -c
 # Print a heading
 echo "Outbound from mpatel after 08:44:"
-# List what mpatel's account sent after his password was submitted: time, recipient, status and sending address
+# List what mpatel's account sent after her password was submitted: time, recipient, status and sending address
 jq -r 'select(.direction == "Outbound" and .sender == "mpatel@lab.test" and .date > "2026-11-03T08:44:19Z") | "  \(.date[11:19])  \(.recipient)  \(.status)  \(.from_ip)"' trace.jsonl
 ```
 
