@@ -41,5 +41,5 @@ HOW: blocks run by reviews\phase4-m3-backup\runblocks3.py (every ```bash block o
 RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 TIMES AND MARKS 2027-01-01 (audit R-16): lesson time 85 to 130 minutes, exercise time raised to fit. Times come from the model in tools/build/minutes.py; nobody was timed. Second reader, two rounds. Owner's yes for all modules on a card, 2027-01-01. Not in a release yet.
-AUDIT LEFTOVERS, January 1, 2027 (after the second reader, January 2, 2027): Mission 3 prints a recorded run for work on paper: the Mission's own setup script, run January 2, 2027 in an Ubuntu 24.04 container with systemd 255, outputs pasted as printed. SC-JR-1-2: the checks also look at the account's login shell. The owner has not seen these changes yet.
-OWNER: yes 2027-01-01
+AUDIT LEFTOVERS, January 1, 2027 (after the second reader, January 2, 2027): Mission 3 prints a recorded run for work on paper: the Mission's own setup script, run January 2, 2027 in an Ubuntu 24.04 container with systemd 255, outputs pasted as printed. SC-JR-1-2: the checks also look at the account's login shell. Owner's yes on a card, January 2, 2027.
+OWNER: yes 2027-01-02
