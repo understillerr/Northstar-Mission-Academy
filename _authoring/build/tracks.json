@@ -193,7 +193,7 @@
         {
           "module": "8",
           "keep": false,
-          "note": "Needs Lessons 8.1, 8.2, 8.3, 8.5, 8.6, 8.7, 8.8, 3.5, 8.4, 8.9; this track leaves out 8.2, 8.5, 8.6, 8.8, 8.4, 8.9, so the Mission is not part of it."
+          "note": "Needs Lessons 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 3.5; this track leaves out 8.2, 8.4, 8.5, 8.6, 8.8, so the Mission is not part of it."
         },
         {
           "module": "9",
@@ -514,7 +514,7 @@
         {
           "module": "8",
           "keep": false,
-          "note": "Needs Lessons 8.1, 8.2, 8.3, 8.5, 8.6, 8.7, 8.8, 3.5, 8.4, 8.9; this track leaves out 8.1, 8.3, 8.5, 8.6, 8.8, 8.4, 8.9, so the Mission is not part of it."
+          "note": "Needs Lessons 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 3.5; this track leaves out 8.1, 8.3, 8.4, 8.5, 8.6, 8.8, so the Mission is not part of it."
         },
         {
           "module": "9",
@@ -773,7 +773,7 @@
         {
           "module": "8",
           "keep": false,
-          "note": "Needs Lessons 8.1, 8.2, 8.3, 8.5, 8.6, 8.7, 8.8, 3.5, 8.4, 8.9; this track leaves out 8.1, 8.2, 8.5, 8.6, 8.8, 8.4, 8.9, so the Mission is not part of it."
+          "note": "Needs Lessons 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 3.5; this track leaves out 8.1, 8.2, 8.4, 8.5, 8.6, 8.8, so the Mission is not part of it."
         },
         {
           "module": "9",

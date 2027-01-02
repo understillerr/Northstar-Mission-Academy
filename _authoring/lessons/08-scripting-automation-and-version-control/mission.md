@@ -13,17 +13,18 @@ Your assignment: turn that chore into a tool the team can trust. "Trust" means f
 
 You'll generate one day of SSH logs from Northstar's portal (`ns-portal`) with a supplied script, build a Python tool called `logtriage` and a Bash wrapper around it, keep it all in a Git repository, and check your tool's report against the script's answer key.
 
-The log is generated fresh from a seed you choose, so your numbers won't match anyone else's. Every address in it comes from documentation ranges or Northstar's own lab networks. Nothing in this Mission touches a network.
+The log is generated fresh from a seed you choose, so your numbers won't match anyone else's. Every address in it comes from documentation ranges or Northstar's own lab networks. Only task 11 uses a network connection, and only to a small server on your own machine.
 
 Plan for three to four hours.
 
 ## Before you start
 
-This Mission uses Lessons 8.1 to 8.9. Reread these if anything below is unfamiliar:
+This Mission uses Lessons 8.1 to 8.8. The other three are not tested here: the Python in depth lesson (pytest and packages) has its own exercises and questions, and the charts and Django lessons are optional. Reread these if anything below is unfamiliar:
 
 - [Programming fundamentals](lesson:programming-basics): dictionaries for counting, sets, functions and files.
 - [Bash scripting](lesson:bash-scripting): the one-liner you'll start from, `set -euo pipefail`, quoting, `mktemp` and `trap`, exit codes.
 - [Working with data: CSV, JSON, regex and SQL](lesson:data-formats): named-group regular expressions, JSON and CSV output, malformed lines, deterministic output.
+- [Talking to APIs](lesson:apis): a token from the environment, following `next`, a timeout, and what to do when the server fails (task 11).
 - [Injection: when data becomes code](lesson:injection): why log text must never reach a shell.
 - [Writing reliable tools](lesson:reliable-tools): unittest, regression tests, idempotence, atomic writes, argparse and exit codes.
 - [Git fundamentals](lesson:git): commits, branches, merges, `.gitignore` and reviewing your own history.
@@ -334,7 +335,7 @@ Record each command and its real output in your notes as you go, with the time a
     EOF
     ```
 
-    Work out by hand what the correct answer is for this file (sources, failures, users, flags, malformed count). Then write `tests/test_logtriage.py` with `unittest`: at least six tests, covering the pam line not being counted, the user name containing ` from ` (name it as a regression test for the bug you found in task 1), the IPv6 source, `accepted_after_failure`, the malformed count, and each exit code. Then add the contract tests this Mission supplies. Save the file below as `tests/test_contract.py`, exactly as printed. It is the interface the team has agreed on, written as eleven tests that run your tool as a separate process: the JSON keys, the counts on the sample, standard error, every exit code and repeatable output. Your own tests check the inside (`parse()` and the cases you found by hand); the contract checks the outside. Build against both.
+    Work out by hand what the correct answer is for this file (sources, failures, users, flags, malformed count). Then write `tests/test_logtriage.py` with `unittest`: at least six tests, covering the pam line not being counted, the user name containing ` from ` (name it as a regression test for the bug you found in task 1), the IPv6 source, `accepted_after_failure`, the malformed count, and each exit code. If you know `pytest`, you may use it for your own tests and say so in your README. Then add the contract tests this Mission supplies. Save the file below as `tests/test_contract.py`, exactly as printed. It is the interface the team has agreed on, written as eleven tests that run your tool as a separate process: the JSON keys, the counts on the sample, standard error, every exit code and repeatable output. Your own tests check the inside (`parse()` and the cases you found by hand); the contract checks the outside. Build against both.
 
     ```python
     """test_contract.py: the contract for logtriage.py (Mission 8). Supplied with the Mission.
@@ -492,15 +493,115 @@ Record each command and its real output in your notes as you go, with the time a
     The bundle uses this hash algorithm: sha1
     ../mission-08.bundle is okay
     ```
+11. **Ask an API which addresses are known.** Your report says which addresses failed, not whose they are. Northstar keeps that list on a server. Save this stand-in for it as `known_api.py` in `~/mission-08`, next to `mission8.py` and outside your repository:
+
+    ```python
+    #!/usr/bin/env python3
+    """known_api.py: a small teaching API for Mission 8, task 11. Supplied with the Mission.
+    Lab use only: it listens on 127.0.0.1 and nowhere else. It hands out Northstar's known addresses, two per page.
+
+      NS_API_TOKEN=ns-demo-token-not-a-secret python3 known_api.py          normal answers
+      NS_API_TOKEN=ns-demo-token-not-a-secret python3 known_api.py --down   every answer is 503
+    """
+    import json, os, sys
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from urllib.parse import parse_qs, urlsplit
+
+    TOKEN = os.environ.get("NS_API_TOKEN", "")
+    KNOWN = [{"address": "10.20.30.70", "owner": "jdoe"}, {"address": "10.20.30.71", "owner": "jlee"},
+             {"address": "10.20.30.5", "owner": "IT admin workstation"}]
+
+
+    class Handler(BaseHTTPRequestHandler):
+        def answer(self, status, obj):
+            body = (json.dumps(obj) + "\n").encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            url = urlsplit(self.path)
+            if "--down" in sys.argv:
+                return self.answer(503, {"error": "temporarily unavailable"})
+            if not TOKEN or self.headers.get("Authorization") != "Bearer " + TOKEN:
+                return self.answer(401, {"error": "missing or wrong token"})
+            page = parse_qs(url.query).get("page", ["1"])[0]
+            if url.path != "/api/v1/known" or page not in ("1", "2"):
+                return self.answer(404, {"error": "not found"})
+            start = (int(page) - 1) * 2
+            self.answer(200, {"next": "/api/v1/known?page=2" if page == "1" else None, "known": KNOWN[start:start + 2]})
+
+
+    HTTPServer(("127.0.0.1", 8098), Handler).serve_forever()
+    ```
+
+    Write `known.py REPORT.json` in your repository. It must:
+    - read the token from the environment variable `NS_API_TOKEN` and send it as a bearer token, never in the URL
+    - get `http://127.0.0.1:8098/api/v1/known` with a timeout, and follow `next` until it is `null`
+    - print one JSON object: `known`, with each source of your report that is on the list and its owner, and `unknown`, a list of the rest
+    - exit 0 when it compared, 2 for a report it can't read or a missing token, and 3 when it can't get the whole list. With 2 and 3 it says why on stderr and prints nothing on stdout: an empty `known` would look like an answer
+
+    Start the server in a second terminal, in `~/mission-08`; Ctrl+C stops it. The token is fake and made for this lab:
+
+    **Linux**
+
+    ```bash
+    # Start the list server with the lab token; it runs until you press Ctrl+C
+    NS_API_TOKEN=ns-demo-token-not-a-secret python3 known_api.py
+    ```
+
+    Then run your tool from the repository:
+
+    **Linux**
+
+    ```bash
+    # Compare the report with the list and print the exit status
+    NS_API_TOKEN=ns-demo-token-not-a-secret python3 known.py ../report.json; echo "exit $?"
+    ```
+
+    With seed 4127 the reference tool printed:
+
+    ```text
+    {
+      "known": {
+        "10.20.30.70": "jdoe"
+      },
+      "unknown": [
+        "203.0.113.129",
+        "203.0.113.139",
+        "203.0.113.204",
+        "2001:db8:e44::12",
+        "192.0.2.22",
+        "198.51.100.223",
+        "203.0.113.102"
+      ]
+    }
+    exit 0
+    ```
+
+    Now make it fail three ways, and record the message and the exit status of each: stop the server; start it with `--down` after the file name; and use a wrong token. Write a test for the first case, commit `known.py` and the test, and run the two `git bundle` commands of task 10 again, so your bundle holds them. The reference tool printed:
+
+    ```text
+    known: cannot read the list of known addresses: <urlopen error [Errno 111] Connection refused>
+    exit 3
+    known: cannot read the list of known addresses: HTTP Error 503: Service Unavailable
+    exit 3
+    known: cannot read the list of known addresses: HTTP Error 401: Unauthorized
+    exit 3
+    ```
+
+    One question for your notes: an address is on the known list and has failed sign-ins. Does that make it harmless?
 
 ## What to hand in
 
 Write these in the hand-in boxes that follow this list on the Mission page; the app saves them as you type, and **Save to course folder** writes them into your module folder in `My_Work` as `mission-08-hand-in.md` (the bundle itself, `mission-08.bundle`, stays in your lab folder):
 
 1. **Your seed**, the command that generates your log, your Python version (`python3 --version`) and the line `make` printed.
-2. **The repository bundle** from task 10. A reviewer will clone it with `git clone mission-08.bundle logtriage`.
+2. **The repository bundle** from task 10, made again after task 11. A reviewer will clone it with `git clone mission-08.bundle logtriage`.
 3. **Hand count versus tool**: your task 1 output, your tool's report summarized as a table (source, failures, flagged, accepted after failure), and every difference explained.
-4. **The checker output** from your final passing run, and the list of FAILs you fixed with their commits. Add the last lines of `python3 -m unittest discover -s tests`, showing the count of tests and `OK`.
+4. **The checker output** from your final passing run, and the list of FAILs you fixed with their commits. Add the last lines of `python3 -m unittest discover -s tests`, showing the count of tests and `OK`, and the output and exit status of `known.py` from task 11: one good run and the three failures.
 5. **Your idempotence evidence** from task 7: both runs, both exit codes, the `cmp` result and `ls -A reports`, plus the exit-0 run on the sample log and your ShellCheck result.
 6. **Answers**, two or three sentences each:
     1. One source in your log has `accepted_after_failure` true *and* is flagged. What does that combination suggest, what would you check next, and why is it more urgent than the source with the most failures?
@@ -526,6 +627,7 @@ The app writes it for you: on the Portfolio page, open this Mission's write-up a
 - [ ] Your tool survives the non-UTF-8 line and every truncated line, and the malformed count matches the checker.
 - [ ] Running `logtriage.py` twice on the same log gives byte-identical output.
 - [ ] `daily-review.sh` exits 0, 1 and 2 in the right cases, leaves no temporary files, replaces the report rather than appending to it, and `shellcheck daily-review.sh` prints nothing (if you could install ShellCheck).
+- [ ] `known.py` exits 3 and prints nothing on stdout when the server is down, and your token is in no file of the repository.
 - [ ] No log text ever reaches a shell or `eval`: `grep -nE 'shell *= *True|os\.(system|popen)|\b(eval|exec) *\(' logtriage.py` and `grep -nw eval daily-review.sh` print nothing, or only comments and strings that name the rule (read each hit and say in your notes why it's safe). A search like this is a quick screen, not proof: you still read the code.
 - [ ] `git ls-files` lists no generated data or reports, and `git log --oneline --graph` shows the merged `csv-output` branch.
 - [ ] Someone with only your bundle, your seed and `mission8.py` could regenerate your log, follow your README and get your report.
@@ -535,7 +637,7 @@ Limits of this Mission: `check` reads the answer key from your own folder (`data
 
 ## If your computer can't run a VM
 
-This Mission needs no root, no virtual networks and no attack tools, so any computer with Python 3.10 or later, Git and Bash can run it. On Windows, install Python from python.org and Git for Windows (both free); Git for Windows includes Git Bash, which runs `daily-review.sh`. Run everything from Git Bash, and use `python` instead of `python3` if that's what your install provides, in `daily-review.sh` too. Save `daily-review.sh` with Unix (LF) line endings: Bash fails on a script with Windows line endings. The python.org installer gives you a newer Python than 3.12, so record its version: a reviewer needs the same one to regenerate your log. One difference to expect: Git may convert line endings on Windows, so set `git config core.autocrlf false` in your repository before your first commit, and say in your notes which system you used.
+Task 11's server and tool run on any of these systems too. This Mission needs no root, no virtual networks and no attack tools, so any computer with Python 3.10 or later, Git and Bash can run it. On Windows, install Python from python.org and Git for Windows (both free); Git for Windows includes Git Bash, which runs `daily-review.sh`. Run everything from Git Bash, and use `python` instead of `python3` if that's what your install provides, in `daily-review.sh` too. Save `daily-review.sh` with Unix (LF) line endings: Bash fails on a script with Windows line endings. The python.org installer gives you a newer Python than 3.12, so record its version: a reviewer needs the same one to regenerate your log. One difference to expect: Git may convert line endings on Windows, so set `git config core.autocrlf false` in your repository before your first commit, and say in your notes which system you used.
 
 A free Ubuntu playground on Killercoda works too. Its pricing page says paid plans get sessions of up to 4 hours "instead of just one", so on the free plan expect a one-hour session that disappears when it ends: create the bundle (task 10) before the time runs out, download it, and record that the environment was temporary. If the playground logs you in as root, work as you would anywhere else; nothing in this Mission needs root.
 

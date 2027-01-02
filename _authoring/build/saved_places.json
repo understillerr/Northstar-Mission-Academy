@@ -478,6 +478,7 @@
   "mission 8, write-up step7": "Check against the answer key",
   "mission 8, write-up step8": "Document it",
   "mission 8, write-up step9": "Review your own work like a pull request",
+  "mission 8, write-up step10": "Ask an API which addresses are known",
   "module 9": "Cryptography and PKI",
   "mission 9, hand-in box 1": "Your seed",
   "mission 9, hand-in box 2": "Your verdict table",

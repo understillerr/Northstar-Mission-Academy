@@ -368,6 +368,7 @@ class PrintedCode(unittest.TestCase):
 OTHER_ORIGINALS = {
     'mission14-reference/live14.py': ('14', 'live14.py'),
     'mission8-reference/tests/test_contract.py': ('8', 'test_contract.py'),
+    'mission8-reference/known_api.py': ('8', 'known_api.py'),
 }
 # Run in an empty folder, with a fixed seed: file -> (arguments, what else it needs). No root, no network, no namespaces.
 # Needs: a program, 'module:NAME' for a Python package, 'file:PATH' for a file (under tools/lab) to put beside it,
@@ -390,6 +391,7 @@ COMPARED_ONLY = {
     'setup-mission-5.sh': 'it needs network namespaces',
     'setup-mission-6.sh': 'mission6.py writes it, and it needs network namespaces',
     'mission8-reference/tests/test_contract.py': "it tests the learner's own logtriage.py, which is not on the page",
+    'mission8-reference/known_api.py': 'it is a server and runs until it is stopped',
 }
 NOT_PRINTED = {'setup-mission-6.sh': ('setup-mission-6.py', 'state/setup-mission-6.sh')}   # written by this one's run
 RUN_SECONDS = 30
