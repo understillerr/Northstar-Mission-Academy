@@ -7,7 +7,7 @@
   "App/assets/northstar-logo.png": "7cb865576fbcf702b0cb3821e02a7501d296440fdcea0794d8d33849a399d181",
   "App/assets/northstar-mark.png": "e9a8e36360c40e2e38bd4f58403957a662d03df0bbfd87bd8be0650c4cf3ce57",
   "App/assets/northstar.ico": "beb843fdf84a68e00f0cf6cb4d85c53d2ad976b0c5457ecdcf45a75673583a42",
-  "App/course-v3.js": "44da525c7b61837725df84da70c3303ba5a787fceaf60150d883d5fe9b18b03e",
+  "App/course-v3.js": "a2802e50fddca56f389436bf7e2f0d2be01ad6ae25e2b8ba46311543551aa5f8",
   "Capstones/00_Portfolio_Playbook.md": "bdfdf2182d515f82812fa128765ca4460c6e67ea87a2338cfe7e320000c3bb18",
   "Capstones/01_Enterprise_Identity.md": "8873e22ecf69160223288c14ab024f8280a7e7b44fd5814bf98bd3f475cd8a80",
   "Capstones/02_Network_Investigation.md": "e905bb5b0819bcc2be6c55aae317fbda8822203ff0cd2634a729dda2fca99f0c",
@@ -764,7 +764,7 @@
   "Reference_Library/Lab_Setup/70_windows11.md": "ab4a7a4d25937c688b98c77e7062bb755c55820c4c2ca43f540d106aa17e529c",
   "Reference_Library/Orientation/01_Safe_Lab_Setup.md": "9a0d378be1de84a11d63d1cca14b85290cc18c8ab39bc19f88a758184646aaf5",
   "Reference_Library/Sources/01_Curated_Sources.md": "f6a051f4fbca5c292bbc3ed1f8ff293b29a8db5ded5ef14cc0d7efb2615e39a2",
-  "Start_Here.html": "f820da730752af8650b5056516f213fe60ce12d0149e3915f2cb7568d4cdc4d5",
+  "Start_Here.html": "5c4c70fa51af8ea835c30b4b5bf1e5dc2ec76ddf0568624b6302620f1857f2af",
   "THIRD-PARTY-NOTICES.md": "d8d07c5542dba07e1aa222836de13f47406f9a736749f54bcd3a14599f75497a",
   "desktop.ini": "2c605094231f321d52feff35c6928c207bb575a61a167c67671d4deb4b1ae3fc",
   "index.html": "757424e084bdd18e70828b5171aeaf9bfd895591028882eb944871ceabb5a9df"

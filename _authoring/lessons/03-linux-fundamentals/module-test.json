@@ -1,288 +1,335 @@
 {
- "module": "3",
- "questions": [
-  {
-   "type": "fill",
-   "prompt": "You are in /var/log and run cd ../tmp. Which directory are you in now?",
-   "accepted": [
-    "/var/tmp",
-    "/var/tmp/"
-   ],
-   "explanation": "`..` goes up to /var, then tmp is inside it. Not /tmp, which is a different directory.",
-   "lesson": "linux-shell"
+  "module": "3",
+  "revised": "2027-01-02",
+  "evidence": {
+    "school-scores": {
+      "title": "The shared grades folder on a school's server, read on December 9",
+      "text": "$ getent group teachers\nteachers:x:1010:kmoss,tduarte\n$ ls -ld /srv/scores\ndrwxrwsr-x 2 root teachers 4096 Dec  7 15:02 /srv/scores\n$ ls -l /srv/scores\ntotal 40\n-rw-rw-rw- 1 root  teachers  1540 Dec  4 09:30 export.csv\n-rw-rw-r-- 1 root  teachers   812 Dec  8 22:14 grades.csv\n-rwsr-xr-x 1 root  teachers 26936 Nov 30 11:47 pack-scores\n-r--rw-r-- 1 kmoss teachers   236 Dec  7 15:02 plan.txt"
+    },
+    "clinic-pix": {
+      "title": "A clinic's server, December 9: lines picked from the journal (shortened), then three checks (FAKE)",
+      "text": "22:58:55 sshd[4102]: Accepted password for rkim from 192.0.2.84 port 50312 ssh2\n23:04:10 sudo[4188]: rkim : USER=root ; COMMAND=/usr/bin/systemctl stop syslog.socket rsyslog\n23:04:10 systemd[1]: Stopped rsyslog.service - System Logging Service.\n23:11:37 sudo[4215]: rkim : USER=root ; COMMAND=/usr/bin/systemctl start pix.service\n23:11:37 systemd[1]: Started pix.service - Picture sync.\n23:27:02 systemd[1]: Started rsyslog.service - System Logging Service.\n23:31:40 sshd[4102]: pam_unix(sshd:session): session closed for user rkim\n$ systemctl is-enabled pix.service\ndisabled\n$ systemctl cat pix.service\n# /etc/systemd/system/pix.service\n[Unit]\nDescription=Picture sync\n[Service]\nExecStart=/home/rkim/pix/sync.sh\nRestart=always\n[Install]\nWantedBy=multi-user.target\n$ ls -l /home/rkim/pix/sync.sh\n-rwxr-xr-x 1 rkim rkim 418 Dec  9 23:09 /home/rkim/pix/sync.sh"
+    }
   },
-  {
-   "type": "choice",
-   "prompt": "The command `grep -c \"10.20.0.1\"` counts three more lines than expected. What is the likeliest cause?",
-   "options": [
-    "grep -c counts every line of the file, not just matches",
-    "It also matched 10.20.0.15, since grep matches anywhere in a line",
-    "The log repeats each line once for every login attempt",
-    "grep ignores the dots and matches any digits there"
-   ],
-   "answer": 1,
-   "explanation": "The pattern 10.20.0.1 also matches 10.20.0.15, and a count hides that. Print the matching lines first, read them, then switch to -c.",
-   "lesson": "linux-shell"
-  },
-  {
-   "type": "choice",
-   "prompt": "A script treats grep's exit status as \"no failed logins\" whenever it isn't 0. What goes wrong?",
-   "options": [
-    "grep returns 0 when nothing matches, so it never reports",
-    "grep returns 1 for every match after the first",
-    "The status is lost because grep runs in a pipe",
-    "A missing or unreadable log (status 2) reads as no failed logins"
-   ],
-   "answer": 3,
-   "explanation": "Report \"no failed logins\" only for status 1 and raise an error for status 2.",
-   "lesson": "linux-shell"
-  },
-  {
-   "type": "fill",
-   "prompt": "A program requests mode 666 and the umask is 077. What mode does the file get?",
-   "accepted": [
-    "600",
-    "0600"
-   ],
-   "explanation": "077 removes every group and others bit, leaving rw-------.",
-   "lesson": "linux-permissions"
-  },
-  {
-   "type": "choice",
-   "prompt": "Why does /tmp carry the sticky bit?",
-   "options": [
-    "To stop users deleting each other's files there",
-    "To keep files there from being executed",
-    "To delete every file there at each reboot",
-    "To make new files there inherit the group"
-   ],
-   "answer": 0,
-   "explanation": "Without it, anyone could delete or rename anyone's files in a folder everyone can write to.",
-   "lesson": "linux-permissions"
-  },
-  {
-   "type": "choice",
-   "prompt": "The command `chmod -R 644 project` leaves nobody able to enter its subfolders. Why?",
-   "options": [
-    "644 removes read permission from the owner",
-    "-R skips directories and changes files only",
-    "Directories lost their execute bit, which is permission to enter",
-    "644 turns on the sticky bit for each folder"
-   ],
-   "answer": 2,
-   "explanation": "The command `chmod -R u=rwX,go=rX project` would have worked: capital X adds execute only to directories and already-executable files.",
-   "lesson": "linux-permissions"
-  },
-  {
-   "type": "choice",
-   "prompt": "A vendor publishes a malicious update signed with its real key. Which of APT's checks fail?",
-   "options": [
-    "None: the chain proves who delivered it, not that it's honest",
-    "The Release file signature fails on every machine",
-    "The package list checksum fails after download",
-    "The .deb checksum fails when APT installs it"
-   ],
-   "answer": 0,
-   "explanation": "Every signature and checksum matches because the vendor really published it. That's the xz pattern.",
-   "lesson": "linux-packages"
-  },
-  {
-   "type": "choice",
-   "prompt": "What does Signed-By add to a repository entry?",
-   "options": [
-    "Each .deb file is signed separately by its vendor",
-    "Downloads from that repository must use https",
-    "Only keys in one named file may sign that repository",
-    "Old Release files from that repository are refused"
-   ],
-   "answer": 2,
-   "explanation": "Without it, any key in the global keyrings could vouch for any repository.",
-   "lesson": "linux-packages"
-  },
-  {
-   "type": "fill",
-   "prompt": "A worker process exits with status 137. Which signal ended it? (name)",
-   "accepted": [
-    "SIGKILL",
-    "KILL",
-    "signal 9"
-   ],
-   "explanation": "137 is 128 + 9.",
-   "lesson": "linux-services"
-  },
-  {
-   "type": "choice",
-   "prompt": "A system service file has no User= line. Which account runs it?",
-   "options": [
-    "The root account",
-    "The nobody account",
-    "The user who enabled it",
-    "The account that installed it"
-   ],
-   "answer": 0,
-   "explanation": "For system services the default is root, unless something like DynamicUser=yes says otherwise. A missing User= line is worth checking.",
-   "lesson": "linux-services"
-  },
-  {
-   "type": "choice",
-   "prompt": "Why watch /etc/shadow with -p wa rather than -p rwa?",
-   "options": [
-    "auditd can't record reads of root-owned files",
-    "Reads are already logged in /var/log/auth.log",
-    "-p r records the password hashes in the log",
-    "Constant reads would bury the changes you care about"
-   ],
-   "answer": 3,
-   "explanation": "Logins and many programs read /etc/shadow all the time; writes and attribute changes reveal tampering.",
-   "lesson": "linux-logging"
-  },
-  {
-   "type": "choice",
-   "prompt": "No audit record shows anyone changing /etc/passwd last week. What must you check before writing \"nobody changed it\"?",
-   "options": [
-    "Whether today's file still matches its package",
-    "Whether the rule existed and auditd was running then",
-    "Whether journalctl --utc shows the same week",
-    "Whether the file is still owned by root today"
-   ],
-   "answer": 1,
-   "explanation": "No record only means nothing was recorded. Also check whether rotation removed older files.",
-   "lesson": "linux-logging"
-  },
-  {
-   "type": "choice",
-   "prompt": "A colleague put the web server's AppArmor profile into complain mode and forgot it. What is lost?",
-   "options": [
-    "The blocking: violations are logged but allowed",
-    "The logging: violations are blocked silently",
-    "The profile, which is unloaded at reboot",
-    "Nothing, as long as the module is loaded"
-   ],
-   "answer": 0,
-   "explanation": "A compromised web server can then do whatever its account's ordinary permissions allow.",
-   "lesson": "linux-hardening"
-  },
-  {
-   "type": "choice",
-   "prompt": "A kernel security fix is installed on a default Ubuntu system. Why might it not be protecting the machine yet?",
-   "options": [
-    "The fix waits for the next apt update to activate",
-    "Automatic reboots are off, so the old kernel still runs",
-    "Kernel fixes apply only to new user accounts",
-    "Unattended upgrades installs kernels as held"
-   ],
-   "answer": 1,
-   "explanation": "The machine runs the old kernel until it restarts; /var/run/reboot-required shows a reboot is pending.",
-   "lesson": "linux-hardening"
-  },
-  {
-   "type": "fill",
-   "prompt": "Which capability does the hardening lesson call close to full root?",
-   "accepted": [
-    "cap_sys_admin",
-    "sys_admin"
-   ],
-   "explanation": "The manual calls it overloaded; it needs a clear justification or removal.",
-   "lesson": "linux-hardening"
-  },
-  {
-   "type": "choice",
-   "prompt": "A cron job can't find a tool your .profile adds to PATH. Why?",
-   "options": [
-    "The cron service runs every job as root",
-    "The cron service ignores PATH entirely",
-    "The tool has to be started with at instead",
-    "The cron service doesn't run your startup files"
-   ],
-   "answer": 3,
-   "explanation": "On Ubuntu cron's PATH comes from /etc/environment.",
-   "lesson": "linux-ops"
-  },
-  {
-   "type": "fill",
-   "prompt": "What should you record to pin a tool installed from git?",
-   "accepted": [
-    "the commit hash",
-    "commit hash",
-    "the hash"
-   ],
-   "explanation": "A tag can be moved; a commit hash names exact content.",
-   "lesson": "linux-ops"
-  },
-  {
-   "type": "choice",
-   "prompt": "Which file does a host-name lookup check before DNS when nsswitch.conf says hosts: files dns?",
-   "options": [
-    "/etc/hosts",
-    "/etc/resolv.conf",
-    "/etc/nsswitch.conf",
-    "/etc/hostname"
-   ],
-   "answer": 0,
-   "explanation": "One added line there overrides DNS for every program.",
-   "lesson": "linux-system"
-  },
-  {
-   "type": "fill",
-   "prompt": "Which kernel setting, once set to 1, blocks module loading until reboot?",
-   "accepted": [
-    "kernel.modules_disabled",
-    "modules_disabled"
-   ],
-   "explanation": "It can't be set back to 0.",
-   "lesson": "linux-system"
-  },
-  {
-   "type": "choice",
-   "prompt": "The service `auditd` stopped, but no DAEMON_END record was written. What most likely happened?",
-   "options": [
-    "It was stopped with systemctl",
-    "Auditing was locked with -e 2",
-    "It was killed outright, for example with kill -9",
-    "The audit log was rotated"
-   ],
-   "answer": 2,
-   "explanation": "A normal stop makes auditd write a shutdown event before it exits; a process killed outright gets no chance, so you see only a gap.",
-   "lesson": "linux-logging"
-  },
-  {
-   "type": "choice",
-   "prompt": "Which check would reveal a module hidden from lsmod but still present under /sys/module?",
-   "options": [
-    "A cross-view check comparing the two lists",
-    "Running rkhunter --propupd",
-    "A package hold on the kernel",
-    "Putting AppArmor in complain mode"
-   ],
-   "answer": 0,
-   "explanation": "Comparing two views of the same thing turns hiding from one of them into a visible difference.",
-   "lesson": "linux-hardening"
-  },
-  {
-   "type": "choice",
-   "prompt": "A lab script starts a server with & and has no trap or kill. What happens when the script ends?",
-   "options": [
-    "The server stops with the script",
-    "The server keeps listening on its port",
-    "The shell asks whether to stop it",
-    "The server restarts on a new port"
-   ],
-   "answer": 1,
-   "explanation": "A background job runs until something stops it; check with ss -ltn and stop it with kill.",
-   "lesson": "reading-python-and-bash-scripts"
-  },
-  {
-   "type": "choice",
-   "prompt": "Which line in a Python script marks the code that runs only when the file is run directly, not imported?",
-   "options": [
-    "import sys",
-    "def main():",
-    "return 0",
-    "if __name__ == '__main__':"
-   ],
-   "answer": 3,
-   "explanation": "When imported, __name__ is the module's name, so the code under that line doesn't run.",
-   "lesson": "reading-python-and-bash-scripts"
-  }
- ]
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "The folder forms holds may.csv, and its subfolder old holds april.csv. In forms you run: find . -name *.csv. It lists only ./may.csv. Why?",
+      "options": [
+        "find looks only in the folder in which it starts",
+        "find stops after the first file name that matches",
+        "The shell turned *.csv into may.csv before find ran",
+        "In find, * stands for one character and not for more"
+      ],
+      "answer": 2,
+      "explanation": "Without quotes the shell replaces the pattern with the matching names in the current folder, so find looked for may.csv only. With \"*.csv\" in quotes, find gets the pattern itself and lists both files.",
+      "lesson": "linux-shell"
+    },
+    {
+      "type": "choice",
+      "prompt": "The command `apt-cache policy` shows the same version as Installed and as Candidate. The Date: line of the noble-security list is five weeks old. A fix for the package came out two weeks ago. Is the fix installed?",
+      "options": [
+        "Not known: refresh the lists first, then compare again",
+        "Yes: Installed and Candidate are the same version",
+        "Yes: APT would give a warning if its lists were too old",
+        "No: lists of that age prove that the fix is missing"
+      ],
+      "answer": 0,
+      "explanation": "Candidate is only the newest version in the lists on this machine, and those are older than the fix. Ubuntu's lists carry no end date, so APT doesn't warn.",
+      "lesson": "linux-packages"
+    },
+    {
+      "type": "choice",
+      "prompt": "A timer has OnCalendar=daily, AccuracySec=1m and RandomizedDelaySec=2h. The server's clock runs two hours ahead of UTC. A monitor shows that the job started at 23:10 UTC. Does that fit the timer?",
+      "options": [
+        "No: a daily timer starts at 00:00, give or take a minute",
+        "No: 23:10 is before midnight, so the run came too early",
+        "Yes: a daily timer may start its job at any hour of the day",
+        "Yes: that is 01:10 on the server, and the delay allows it"
+      ],
+      "answer": 3,
+      "explanation": "The word `daily` means midnight by the server's own clock. The random delay can move the start by up to two hours, so 00:00 to about 02:01 server time is normal.",
+      "lesson": "linux-services"
+    },
+    {
+      "type": "choice",
+      "prompt": "A status page program runs under its own account and has to listen on port 443. getcap prints: /usr/local/bin/statusd cap_net_bind_service,cap_sys_admin=ep. What do you change?",
+      "options": [
+        "Take away cap_net_bind_service, as port 443 is free to all",
+        "Take away cap_sys_admin, as the program doesn't need it",
+        "Take away both and run the program as root instead",
+        "Nothing, as any capability is safer than running as root"
+      ],
+      "answer": 1,
+      "explanation": "Ports below 1024 need cap_net_bind_service and nothing more. cap_sys_admin is close to full root, so a flaw in the program would give an attacker nearly everything.",
+      "lesson": "linux-hardening"
+    },
+    {
+      "type": "choice",
+      "prompt": "The journal of a shop's server has this line every ten minutes: CRON[2210]: (webform) CMD (/var/tmp/.s/up.sh). You log in with your own account, and crontab -l prints \"no crontab\". What is the best next look?",
+      "options": [
+        "webform's crontab, with sudo crontab -l -u webform",
+        "The at queue, with sudo atq, as no crontab has the job",
+        "root's crontab, with sudo crontab -l, as root runs cron",
+        "The timers, with systemctl list-timers, as cron is empty"
+      ],
+      "answer": 0,
+      "explanation": "The command `crontab -l` shows only your own jobs. The name in brackets is the account that the job ran as, so start with that account's crontab, then read /etc/crontab and /etc/cron.d. An at job runs once, and a timer leaves no CRON line.",
+      "lesson": "linux-ops"
+    },
+    {
+      "type": "choice",
+      "prompt": "Every night a job runs: du -sh /srv/photos > growth.txt. After a week, growth.txt holds only one line. Why?",
+      "options": [
+        "du prints a line only when the folder's size has changed",
+        "The > keeps only the first line and drops all later ones",
+        "du sends its lines to standard error, which > leaves out",
+        "The > empties the file each time; >> would add a line"
+      ],
+      "answer": 3,
+      "explanation": "> erases what the file held before it writes. >> adds to the end, which is what you want for a history.",
+      "lesson": "linux-shell"
+    },
+    {
+      "type": "choice",
+      "prompt": "The user `kmoss` tries to add a line to plan.txt, and Linux refuses. Why?",
+      "options": [
+        "The group teachers may read plan.txt but not write to it",
+        "kmoss owns the file, so only the first set, r--, counts",
+        "kmoss may not write in the folder that holds plan.txt",
+        "Only root may change files in a folder that root owns"
+      ],
+      "answer": 1,
+      "explanation": "The kernel checks one set only. kmoss is the owner, and the owner's set has no w. The group's set has one, so tduarte can write to the same file.",
+      "lesson": "linux-permissions",
+      "evidence": "school-scores"
+    },
+    {
+      "type": "choice",
+      "prompt": "The account rlane isn't in the group teachers. Which entry gives rlane the most power on this server?",
+      "options": [
+        "grades.csv, as its last set of bits lets rlane change it",
+        "/srv/scores, as the s in its mode lets rlane add files",
+        "pack-scores, as it runs with root's rights for rlane too",
+        "export.csv, as rlane can change it and then run it"
+      ],
+      "answer": 2,
+      "explanation": "The s in the owner's set means that the program runs as its owner, root, whoever starts it, and others have x. rlane can change export.csv, but it is a data file without x, and the folder gives others no w.",
+      "lesson": "linux-permissions",
+      "evidence": "school-scores"
+    },
+    {
+      "type": "choice",
+      "prompt": "The head teacher asks who changed grades.csv on December 8 at 22:14. What can you answer from this output?",
+      "options": [
+        "The name isn't here: root and each teacher may write to it",
+        "It was root, because ls names root as the file's owner",
+        "It was kmoss, who had changed plan.txt the day before",
+        "It was a teacher, because root doesn't edit data files"
+      ],
+      "answer": 0,
+      "explanation": "The command `ls` shows who owns a file and when it last changed, not who changed it. root, kmoss and tduarte may all write to this one. An audit rule on the file would have recorded the login, if it had been loaded then.",
+      "lesson": "linux-logging",
+      "evidence": "school-scores"
+    },
+    {
+      "type": "choice",
+      "prompt": "The user `tduarte` has the umask 022 and creates may.csv in this folder. Can kmoss add a line to it?",
+      "options": [
+        "Yes: the folder's s gives the group teachers write access",
+        "Yes: teachers may write in the folder, so also in its files",
+        "No: its group is tduarte's own, so kmoss counts as others",
+        "No: its group is teachers, but the group gets only r--"
+      ],
+      "answer": 3,
+      "explanation": "The folder's setgid bit hands on the group teachers, not its permissions. The umask 022 takes w away from the group, which leaves -rw-r--r--.",
+      "lesson": "linux-permissions",
+      "evidence": "school-scores"
+    },
+    {
+      "type": "choice",
+      "prompt": "A parts shop runs its website and its MariaDB server on one machine, and the website connects to 127.0.0.1. ss -ltn shows the database on 0.0.0.0:3306. What do you do?",
+      "options": [
+        "Leave it, as 0.0.0.0 means that no other machine can connect",
+        "Set bind-address to 127.0.0.1, restart MariaDB, check again",
+        "Set bind-address to the public address that customers use",
+        "Move it to port 3317, where other machines can't reach it"
+      ],
+      "answer": 1,
+      "explanation": "0.0.0.0 means every interface, so other machines can try to connect. Only the website needs the database, and it is on the same machine. Another port would still be open to the network.",
+      "lesson": "linux-system"
+    },
+    {
+      "type": "fill",
+      "prompt": "A script begins with SRC=${1:-/srv/in} and, on the next line, DAYS=${2:-30}. You want to keep seven days and run: bash clean.sh 7. Which value does DAYS have now?",
+      "accepted": [
+        "30",
+        "DAYS=30"
+      ],
+      "explanation": "7 is the first argument, so it went into SRC. There is no second argument, so DAYS falls back to its default, 30. Read which argument is which before you run a script that deletes things.",
+      "lesson": "reading-python-and-bash-scripts"
+    },
+    {
+      "type": "choice",
+      "prompt": "The key file of a printer vendor lies in /etc/apt/trusted.gpg.d. On the same machine, the source for a chat program has no Signed-By. What could someone do who steals the vendor's key?",
+      "options": [
+        "Sign a false Release file for the vendor's own source only",
+        "Nothing, until a source names that key with Signed-By",
+        "Sign a false Release file for the chat program's source",
+        "Sign a false Release file for any source, Signed-By or not"
+      ],
+      "answer": 2,
+      "explanation": "Keys in that folder count for every source without Signed-By. A source with Signed-By accepts only the keys in the file that it names.",
+      "lesson": "linux-packages"
+    },
+    {
+      "type": "choice",
+      "prompt": "A server's journal runs all night with no gap and no restart. Its audit log stops at 01:14. At 06:30 an admin finds that auditd isn't running. The audit log has no DAEMON_END record. What fits best?",
+      "options": [
+        "auditd was stopped with systemctl, which leaves no record",
+        "auditd was killed outright and couldn't write a last record",
+        "The rules were locked with -e 2, which also ends auditd",
+        "The server lost power, so no log could be written at 01:14"
+      ],
+      "answer": 1,
+      "explanation": "A normal stop makes auditd write DAEMON_END before it ends. A kill -9 gives it no chance. The journal went on, so the server had power. Find out what killed it, and treat the hours after 01:14 as not recorded.",
+      "lesson": "linux-logging"
+    },
+    {
+      "type": "choice",
+      "prompt": "An Ubuntu server has the default settings for automatic updates. apt list --upgradable shows openssl from noble-updates and noble-security, and tmux from noble-updates only. What will the automatic run install?",
+      "options": [
+        "openssl only, as it also comes from a security source",
+        "Both, as the run installs everything that the list shows",
+        "tmux only, as security fixes wait for an admin's approval",
+        "Neither, as automatic updates are off until you set them"
+      ],
+      "answer": 0,
+      "explanation": "By default, unattended upgrades takes security sources and leaves general updates to a person. tmux waits until someone runs apt upgrade.",
+      "lesson": "linux-hardening"
+    },
+    {
+      "type": "choice",
+      "prompt": "The file `/var/log/auth.log` on this server has no line about the sudo command at 23:11:37. Why?",
+      "options": [
+        "auth.log holds SSH logins, while sudo writes to the journal",
+        "logrotate had moved the line to auth.log.1 by 23:27",
+        "journald was stopped as well, so the line was lost",
+        "rsyslog, which writes that file, was stopped at that time"
+      ],
+      "answer": 3,
+      "explanation": "The `rsyslog` service was off from 23:04:10 to 23:27:02, so nothing reached the text files. The journal is a second store, and it kept the line. That is why you check both.",
+      "lesson": "linux-logging",
+      "evidence": "clinic-pix"
+    },
+    {
+      "type": "choice",
+      "prompt": "The server restarts at midnight. What happens to pix.service?",
+      "options": [
+        "It starts again, as Restart=always covers a reboot",
+        "It starts again, as WantedBy names the normal boot",
+        "It stays off, as it was started but never enabled",
+        "It is gone, as a unit started by hand isn't saved"
+      ],
+      "answer": 2,
+      "explanation": "The command `start` works now, `enable` works for the next boot, and is-enabled says disabled. WantedBy only says where the link would go if someone enabled it. Restart=always acts when the program ends while systemd is running.",
+      "lesson": "linux-services",
+      "evidence": "clinic-pix"
+    },
+    {
+      "type": "choice",
+      "prompt": "Someone says that rkim had a good reason for pix.service. Why does the service itself stay a finding?",
+      "options": [
+        "It runs as root a file that rkim can change without sudo",
+        "It runs as rkim, so it ends when rkim's session is closed",
+        "It restarts always, so even an admin can't stop it",
+        "It lies in the folder that is meant for packaged units"
+      ],
+      "answer": 0,
+      "explanation": "There is no User= line, so the service runs as root, and sync.sh belongs to rkim. Whoever gets into rkim's account can edit that file and have root run it. /etc/systemd/system is the right place for an admin's own units.",
+      "lesson": "linux-services",
+      "evidence": "clinic-pix"
+    },
+    {
+      "type": "choice",
+      "prompt": "The clinic's director asks whether pictures of patients left the server. What do you say?",
+      "options": [
+        "Yes: the service is called Picture sync, and it was started",
+        "No: the journal would have a line for each picture sent",
+        "Open so far: we need sync.sh itself and the network records",
+        "No: a service that isn't enabled can't use the network"
+      ],
+      "answer": 2,
+      "explanation": "These lines show that a program was started, not what it did. A description is only text that someone typed. The script says what it was meant to do, and network records show what was sent.",
+      "lesson": "linux-logging",
+      "evidence": "clinic-pix"
+    },
+    {
+      "type": "choice",
+      "prompt": "You are root and unpack a customer's archive with tar. In it is a program that belongs to root and has the mode 4755. What do you have now?",
+      "options": [
+        "A program without its s, as tar takes special bits away",
+        "A program that runs as root for every user who starts it",
+        "A program that belongs to the login that you came from",
+        "An error message, as tar doesn't unpack setuid programs"
+      ],
+      "answer": 1,
+      "explanation": "For root, tar restores the owner and the mode from the archive, setuid included. Unpacked by an ordinary user, the file would belong to that user and lose the s. So list first, and don't unpack strangers' archives as root.",
+      "lesson": "linux-ops"
+    },
+    {
+      "type": "choice",
+      "prompt": "The script `scan.py` takes a host and then a port. A run ends with: ValueError: invalid literal for int() with base 10: '192.0.2.10'. What went wrong?",
+      "options": [
+        "The host 192.0.2.10 didn't answer on the given port",
+        "The script was started without its two arguments",
+        "The port was given as a number and not as a text",
+        "The port and the host were typed in the wrong order"
+      ],
+      "answer": 3,
+      "explanation": "The last line of a traceback says what failed: the script tried to turn 192.0.2.10 into a number. It expects the port in that place, so the two arguments were swapped.",
+      "lesson": "reading-python-and-bash-scripts"
+    },
+    {
+      "type": "choice",
+      "prompt": "On a ticket kiosk, an admin has set kernel.modules_disabled to 1 with sysctl -w. A new card reader needs a module that isn't loaded, and modprobe fails even for root. What helps?",
+      "options": [
+        "sysctl -w kernel.modules_disabled=0, run as root",
+        "modprobe -n, which passes over the kernel's check",
+        "A restart, after which modules can be loaded again",
+        "A signature on the module from a key the kernel has"
+      ],
+      "answer": 2,
+      "explanation": "Once it is 1, the kernel refuses every load and won't take 0 back until it restarts. sysctl -w isn't permanent, so after the restart the setting is gone.",
+      "lesson": "linux-system"
+    }
+  ],
+  "review": [
+    {
+      "type": "choice",
+      "prompt": "Two tickets arrive together. A director can't print, but the printer next door works. A receptionist typed a password into a strange page, and everything seems fine now. Which one comes first?",
+      "options": [
+        "The director's, as it is the only one where something is broken",
+        "The receptionist's, and it goes straight to the security team",
+        "The director's, as the receptionist can go on working as usual",
+        "The receptionist's, once level 1 has cleaned the computer"
+      ],
+      "answer": 1,
+      "explanation": "A possible security incident comes first, even when nothing seems broken, because waiting can't be undone. Level 1 writes down what happened and hands it over without cleaning. The director has a workaround.",
+      "lesson": "help-desk-tickets"
+    },
+    {
+      "type": "choice",
+      "prompt": "A library's booking site doesn't work. Ping to the server gets no answer. The name gives the right address, the test of port 443 succeeds, and the browser shows an error page from the site. Where is the fault?",
+      "options": [
+        "In the path to the server, as the ping got no answer",
+        "In the name lookup, as the site is opened by its name",
+        "In the server's port, as the page comes back with an error",
+        "In the booking application, the last step of the check"
+      ],
+      "answer": 3,
+      "explanation": "An open port and a page from the site prove that the path, the name and the port work. Many servers don't answer ping, so a failed ping alone proves nothing.",
+      "lesson": "help-desk-network"
+    }
+  ]
 }
