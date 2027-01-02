@@ -299,7 +299,7 @@
      "new": [
       "Enabling hardware virtualization (VT-x / AMD-V) in firmware",
       "VM snapshots as a lab safety net",
-      "No-VM fallback: GitHub Codespaces and Killercoda in the browser, free with no card"
+      "No-VM fallback: WebVM and GitHub Codespaces in the browser, free with no card"
      ],
      "uses": [],
      "abilities": [

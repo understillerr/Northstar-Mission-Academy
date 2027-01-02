@@ -15,10 +15,10 @@
    "id": "browser-terminal",
    "name": "Browser terminal (the no-VM fallback)",
    "first": "practice-lab",
-   "match": "Killercoda",
+   "match": "WebVM",
    "tool": "",
    "url": "",
-   "what": "If your PC cannot run WSL2 or a VM, Lesson 1.7 lists the browser options (Killercoda, GitHub Codespaces, WebVM) and what each needs."
+   "what": "If your PC cannot run WSL2 or a VM, Lesson 1.7 lists the browser options and what each needs. WebVM and GitHub Codespaces need no payment card; Killercoda asks new accounts for one, so the course doesn't use it."
   },
   {
    "id": "windows-powershell",

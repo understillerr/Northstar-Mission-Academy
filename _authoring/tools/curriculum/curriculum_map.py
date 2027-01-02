@@ -45,7 +45,7 @@ MISSIONS = [
   ('Working like an engineer', [
    L('Reasoning from evidence', ['21.01.01:Scope and reproduction', '21.01.01:Hypotheses and controlled tests', '21.01.01:Evidence and uncertainty', '21.01.01:Research and reproducibility']),
    L('Writing up your work', ['21.01.02:Technical and executive writing', '21.01.02:Diagrams and handoffs']),
-   L('Building a safe practice lab', ['10.01.01:Hypervisors and guest networks', '02.01.02:Virtual machines, containers and exhaustion'], ['Enabling hardware virtualization (VT-x / AMD-V) in firmware', 'VM snapshots as a lab safety net', 'No-VM fallback: GitHub Codespaces and Killercoda in the browser, free with no card']),
+   L('Building a safe practice lab', ['10.01.01:Hypervisors and guest networks', '02.01.02:Virtual machines, containers and exhaustion'], ['Enabling hardware virtualization (VT-x / AMD-V) in firmware', 'VM snapshots as a lab safety net', 'No-VM fallback: WebVM and GitHub Codespaces in the browser, free with no card']),
   ]),
  ]),
  ('02', 'How computers work', [

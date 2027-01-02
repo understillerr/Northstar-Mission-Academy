@@ -179,7 +179,7 @@ If your fix made the data folder private to the new account (mode 750, for examp
 
 ## If your computer can't run a VM
 
-Use a free Ubuntu playground on Killercoda. First check that it runs systemd and gives you administrator rights: `systemctl --version` and `sudo -v` should both succeed. If they do, every task works the same way. Record honestly that the environment is temporary: Killercoda deletes a free environment after one hour at most (a paid membership raises that to four). If you need more time, split the work across sessions: a new session starts from scratch, so run the setup script again, and keep your notes and outputs outside the environment as you go.
+Use WSL2, as the next paragraphs say. If you can't use that either, try a GitHub Codespace, as in Mission 1: it needs a free GitHub account and no payment card. First check that it runs systemd and gives you administrator rights: `systemctl is-system-running` must print `running` or `degraded`, and `sudo -v` must succeed. Nobody has run this Mission in a Codespace. If the check fails, do the Mission on paper from the outputs printed in its tasks: for each one, write what it shows and the command you would run next, and say in your evidence notes that you analyzed a recorded run. Keep your notes and outputs outside the environment as you go.
 
 **WSL2 Ubuntu works for every task.** The whole Mission was run in WSL2 Ubuntu 24.04 with systemd 255 on November 12, 2026: the setup script, the checks and the fix that tasks 1 to 8 ask for, and the cleanup below. `sudo` asks for your WSL password. Three things differ from a lab guest:
 

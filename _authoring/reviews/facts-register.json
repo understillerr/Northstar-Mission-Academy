@@ -147,18 +147,17 @@
    "note": "CompTIA Security+ V8 page, 2027-01-01: launched November 17, 2026",
    "source": "see facts.json: exam-security-plus"
   },
-  "01-security-orientation/01-07-practice-lab.md|as-of|As of October 2026": {
+  "01-security-orientation/01-07-practice-lab.md|as-of|As of January 2027": {
    "file": "01-security-orientation/01-07-practice-lab.md",
    "module": "1",
    "kind": "as-of",
-   "text": "As of October 2026",
+   "text": "As of January 2027",
    "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record practice-lab.txt",
-   "recheck_after": "2027-05-16",
-   "note": "",
+   "checked": "2027-01-01",
+   "checked_by": "audit leftovers",
+   "recheck_after": "2027-06-30",
    "source": "https://killercoda.com/faq",
-   "source_note": "the lesson cites this address beside the text; not opened when it was written here on January 1, 2027"
+   "note": "card rule of Killercoda; WebVM and Codespaces need none"
   },
   "01-security-orientation/01-07-practice-lab.md|as-of|On December 23, 2026 the current release was 7.2.24": {
    "file": "01-security-orientation/01-07-practice-lab.md",
@@ -221,30 +220,6 @@
    "recheck_after": "2027-02-21",
    "note": "DATE-CHECKS-2 2026-12-23: IETF Datatracker page of the draft: still a draft, not published as an RFC",
    "source": "https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-verification/"
-  },
-  "05-core-network-services/05-03-http.md|as-of|As of November 2026": {
-   "file": "05-core-network-services/05-03-http.md",
-   "module": "5",
-   "kind": "as-of",
-   "text": "As of November 2026",
-   "newest": false,
-   "checked": "2026-12-23",
-   "checked_by": "DATE-CHECKS-2",
-   "recheck_after": "2027-06-21",
-   "note": "DATE-CHECKS-2 2026-12-23: IETF Datatracker page of the draft: still a draft, not published as an RFC (rfc6265bis)",
-   "source": "https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/"
-  },
-  "05-core-network-services/05-03-http.md|draft|draft-ietf-httpbis-rfc6265bis": {
-   "file": "05-core-network-services/05-03-http.md",
-   "module": "5",
-   "kind": "draft",
-   "text": "draft-ietf-httpbis-rfc6265bis",
-   "newest": false,
-   "checked": "2026-12-23",
-   "checked_by": "DATE-CHECKS-2",
-   "recheck_after": "2027-02-21",
-   "note": "DATE-CHECKS-2 2026-12-23: IETF Datatracker page of the draft: still a draft, not published as an RFC",
-   "source": "https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/"
   },
   "05-core-network-services/05-05-smb-and-ldap.md|as-of|As of October 2026": {
    "file": "05-core-network-services/05-05-smb-and-ldap.md",
@@ -593,42 +568,6 @@
    "recheck_after": "2027-02-21",
    "note": "DATE-CHECKS-2 2026-12-23: csrc.nist.gov/pubs/sp/800/57/pt1/r6/ipd: still an initial public draft",
    "source": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r6/ipd"
-  },
-  "10-identity-and-access/10-03-sessions.md|as-of|as of November 2026": {
-   "file": "10-identity-and-access/10-03-sessions.md",
-   "module": "10",
-   "kind": "as-of",
-   "text": "as of November 2026",
-   "newest": false,
-   "checked": "2026-12-23",
-   "checked_by": "DATE-CHECKS-2",
-   "recheck_after": "2027-06-21",
-   "note": "DATE-CHECKS-2 2026-12-23: IETF Datatracker page of the draft: still a draft, not published as an RFC (rfc6265bis)",
-   "source": "https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/"
-  },
-  "10-identity-and-access/10-03-sessions.md|draft|Internet-Draft": {
-   "file": "10-identity-and-access/10-03-sessions.md",
-   "module": "10",
-   "kind": "draft",
-   "text": "Internet-Draft",
-   "newest": false,
-   "checked": "2026-12-23",
-   "checked_by": "DATE-CHECKS-2",
-   "recheck_after": "2027-02-21",
-   "note": "DATE-CHECKS-2 2026-12-23: IETF Datatracker page of the draft: still a draft, not published as an RFC (rfc6265bis)",
-   "source": "https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/"
-  },
-  "10-identity-and-access/10-03-sessions.md|draft|draft-ietf-httpbis-rfc6265bis": {
-   "file": "10-identity-and-access/10-03-sessions.md",
-   "module": "10",
-   "kind": "draft",
-   "text": "draft-ietf-httpbis-rfc6265bis",
-   "newest": false,
-   "checked": "2026-12-23",
-   "checked_by": "DATE-CHECKS-2",
-   "recheck_after": "2027-02-21",
-   "note": "DATE-CHECKS-2 2026-12-23: IETF Datatracker page of the draft: still a draft, not published as an RFC",
-   "source": "https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/"
   },
   "10-identity-and-access/10-06-tokens.md|as-of|as of November 2026": {
    "file": "10-identity-and-access/10-06-tokens.md",

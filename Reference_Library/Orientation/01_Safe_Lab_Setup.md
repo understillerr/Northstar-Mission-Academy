@@ -43,7 +43,7 @@ Shut the guest down and take a named snapshot before each risky step; Lesson 1.7
 
 [What your computer needs](../Lab_Setup/00_Shared_Setup.md) lists every lab with its memory and disk, what may work on a Mac or an ARM computer, and what to do without the lab.
 
-Many labs and Missions have a supplied-data route: files or outputs from a real run that you analyze yourself. For a real Linux shell without installing anything, Lesson 1.7 describes the browser options (GitHub Codespaces, Killercoda, WebVM) and their limits. The three rules apply there too.
+Many labs and Missions have a supplied-data route: files or outputs from a real run that you analyze yourself. For a real Linux shell without installing anything, Lesson 1.7 describes the browser options (WebVM, GitHub Codespaces) and their limits. None of them needs a payment card. The three rules apply there too.
 
 ## Troubleshooting
 

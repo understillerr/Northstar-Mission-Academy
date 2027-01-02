@@ -135,7 +135,7 @@
      "WebVM"
     ],
     "answer": 2,
-    "explanation": "Codespaces and Killercoda need a free account created with an email address. WebVM runs in your browser tab with no sign-up, but ping doesn't work and sudo isn't installed. The supplied-data route is the other fallback."
+    "explanation": "Codespaces and Killercoda need an account created with an email address, and Killercoda asks new accounts for a payment card too. WebVM runs in your browser tab with no sign-up, but ping doesn't work and sudo isn't installed. The supplied-data route is the other fallback."
    },
    {
     "type": "choice",

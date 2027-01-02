@@ -26,7 +26,7 @@ This lesson teaches the shell as a defender uses it: finding your way around the
 
 This lesson builds on [Files and filesystems](lesson:filesystems): a file is a name pointing to an inode that holds its metadata, and separate filesystems are mounted into one tree starting at `/`. You won't need to know more about inodes or mounts than that.
 
-You need a Linux command line: your WSL2 Ubuntu terminal from Module 1 (the platform Modules 1 and 2 use), the Ubuntu guest from your lab, or a browser lab such as Killercoda. All commands below are safe to run; they only read files or work in a folder you create. The outputs were captured in WSL2 Ubuntu 24.04. Home-folder paths in them are shown as `/home/analyst`; yours show your own user name. The two `pipefail` outputs and every Try it command were run there on November 12, 2026.
+You need a Linux command line: your WSL2 Ubuntu terminal from Module 1 (the platform Modules 1 and 2 use), the Ubuntu guest from your lab, or a browser lab from [Building a safe practice lab](lesson:practice-lab), such as WebVM, which needs no account. All commands below are safe to run; they only read files or work in a folder you create. The outputs were captured in WSL2 Ubuntu 24.04. Home-folder paths in them are shown as `/home/analyst`; yours show your own user name. The two `pipefail` outputs and every Try it command were run there on November 12, 2026.
 
 ## What you'll be able to do
 
