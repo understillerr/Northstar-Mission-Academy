@@ -299,7 +299,7 @@
           "It refuses with gpg: Fatal and a nonzero exit status"
         ],
         "answer": 3,
-        "explanation": "The real run printed a zlib inflate problem and exit 2."
+        "explanation": "The real run printed a zlib inflate problem and exit 2. The exit status is the protection: a failed run can still leave a file behind, so delete it."
       },
       {
         "type": "choice",
@@ -332,12 +332,12 @@
         "prompt": "What does that show?",
         "options": [
           "Incrementals hold every file that exists",
-          "An incremental is useless on its own",
+          "An incremental alone is incomplete, not worthless",
           "tar can't read incremental archives",
           "The full backup was corrupted"
         ],
         "answer": 1,
-        "explanation": "Only notes.txt and samples.csv came back."
+        "explanation": "Only notes.txt and samples.csv came back, both whole. They are worth keeping if the full backup is lost."
       }
     ],
     "Part 5: Restore in the wrong order": [

@@ -378,6 +378,8 @@ Run every command below from `~/mission-13`; if you open a new terminal, run `cd
     ```
 
     Several orders can be valid; any order in which every service comes after everything it depends on is accepted.
+
+    The order is only as complete as the catalog. In your notes, answer in three or four sentences: what must already work before the first service on your list can be restored? Two things are missing from the data. The catalog has no backup server and no place for the restore tools, their sign-in or the encryption keys. And it says that `ad-dc` needs `dns`, but not that DNS often runs on the domain controllers, which makes a loop that `tsort` never sees. Say how you would get past each one, with [Backups, RTO and RPO](lesson:backups)'s section on dependency order.
 3. **Calculate achieved RPO, and find the unprotected services.** This `jq` command finds each service's newest protected copy and its age in hours at the incident:
 
     **Linux**
@@ -418,7 +420,7 @@ Run every command below from `~/mission-13`; if you open a new terminal, run `cd
     ```
 
     `rpo_hours` and `rto_hours` are the values *before* your fixes; `fixes` is your chosen set. If `answer.json` isn't valid JSON, or isn't one JSON object, `check` says so in one line (for invalid JSON it names the line and column of the mistake). If it has the wrong shape (a missing key, text where a number belongs, a name listed twice), `check` prints what's wrong on lines starting `FAIL answer.json:`. Either way it stops before grading: fix the file and run it again. Keep going until `check` prints `PASS`.
-8. **Write Dana a recovery note.** One page, `recovery-plan.md`: the restore order; a table of each critical service's targets and achieved RPO and RTO before and after your fixes; the fixes, their total cost and what each buys; anything still at risk (for example, a non-critical service you left unprotected, or a target you meet with no margin); and two checks you'd add to a monthly control-validation job like [Change control and control validation](lesson:change-control)'s so these numbers can't quietly decay.
+8. **Write Dana a recovery note.** One page, `recovery-plan.md`: what must work before the first restore (your answer from task 2), then the restore order; a table of each critical service's targets and achieved RPO and RTO before and after your fixes; the fixes, their total cost and what each buys; anything still at risk (for example, a non-critical service you left unprotected, or a target you meet with no margin); and two checks you'd add to a monthly control-validation job like [Change control and control validation](lesson:change-control)'s so these numbers can't quietly decay.
 
 ## What to hand in
 
@@ -489,6 +491,8 @@ problems found: 2
 ```
 
 When your own answer passes, read it back as Dana would. Can she see, without reading JSON, which services were at risk, why, what she's buying and what's left? If you'd need to explain it out loud, the note isn't finished.
+
+**The question in task 2.** A good answer names at least three things that must exist before the first restore and don't depend on the lost domain: a clean machine to restore from, the backup system itself or a copy of its settings and catalog, a sign-in for it that doesn't need Active Directory, and the passphrase or key for the backups, kept somewhere else. For the loop, it writes down one bootstrap step: restore the first domain controller together with its DNS role, pointing at itself for names, and then everything else.
 
 ## If your computer can't run a VM
 
