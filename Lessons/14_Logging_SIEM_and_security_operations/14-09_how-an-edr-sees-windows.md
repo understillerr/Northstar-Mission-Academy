@@ -430,10 +430,6 @@ Purpose: see what the 16 bytes from the worked example are as instructions, and 
 
 Do: run the block. It writes `NtOpenProcess`'s 16 bytes from the course's run to a file, and a made-up hooked copy whose first five bytes are a jump (`E9` and a four-byte offset), as Detours' method describes; the rest is left as it was. Then it disassembles both with `objdump`. Then answer: what does the original do with the number `0x26`, what is the hooked copy's first instruction, and why does the text after it look like nonsense?
 
-Expected: the original decodes to `mov r10,rcx`, `mov eax,0x26` and a `test` of one byte at `0x7ffe0308`; the hooked copy starts with a `jmp`, followed by instructions that don't make sense, one of them marked `(bad)`.
-
-If it differs: if `objdump` isn't found, install `binutils` with apt; if the output starts with file headers, check that the block's `tail -n +8` is there.
-
 **Linux**
 
 ```bash
@@ -470,15 +466,15 @@ for f in ntopenprocess.bin hooked-sample.bin; do echo "== $f"; objdump -D -b bin
    e:	7f 01                	jg     0x11
 ```
 
+Expected: the original decodes to `mov r10,rcx`, `mov eax,0x26` and a `test` of one byte at `0x7ffe0308`; the hooked copy starts with a `jmp`, followed by instructions that don't make sense, one of them marked `(bad)`.
+
+If it differs: if `objdump` isn't found, install `binutils` with apt; if the output starts with file headers, check that the block's `tail -n +8` is there.
+
 **Part 2: Sort the run's minifilters by altitude**
 
 Purpose: read a host's filter list the way you would on an unfamiliar machine.
 
 Do: run the block. It writes the run's `fltmc filters` table (name, instances, altitude) and prints each filter with the load order group its altitude falls in, for the two ranges this lesson took from Microsoft's page. Then answer: which filters are in the Anti-Virus range, which in the Activity Monitor range, and which product would you expect to see first in each range on a machine with a third-party EDR?
-
-Expected: `WdFilter` in FSFilter Anti-Virus; `UCPD` and `SysmonDrv` in FSFilter Activity Monitor; the rest in other groups.
-
-If it differs: check that the here-document kept its columns (the altitude is the third field).
 
 **Linux**
 
@@ -531,6 +527,10 @@ npsvctrig      46000     (another group)
 Wof            40700     (another group)
 FileInfo       40500     (another group)
 ```
+
+Expected: `WdFilter` in FSFilter Anti-Virus; `UCPD` and `SysmonDrv` in FSFilter Activity Monitor; the rest in other groups.
+
+If it differs: check that the here-document kept its columns (the altitude is the third field).
 
 **Part 3: Answer Pat's first question**
 

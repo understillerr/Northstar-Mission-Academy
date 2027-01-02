@@ -59,11 +59,12 @@ jobs:
         working-directory: _authoring/tools/build
         run: npm ci --no-audit --no-fund
 
-      # test_content.py runs the printed Mission scripts. Two of them need these, and a missing one fails the run here.
+      # test_content.py runs the printed Mission scripts. Two of them need PyYAML and mkfs.ext4; test_own_work.py needs
+      # yara for Lesson 26.7. A missing one fails the run here.
       - name: Tools for the Mission scripts
         run: |
-          if ! { python3 -c 'import yaml' && PATH="$PATH:/usr/sbin:/sbin" command -v mkfs.ext4; }; then
-            sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-yaml e2fsprogs
+          if ! { python3 -c 'import yaml' && PATH="$PATH:/usr/sbin:/sbin" command -v mkfs.ext4 && command -v yara; }; then
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-yaml e2fsprogs yara
           fi
 
       # The launcher writes App/Local/pc-readiness.js from a scan of the PC, so it is not in git.

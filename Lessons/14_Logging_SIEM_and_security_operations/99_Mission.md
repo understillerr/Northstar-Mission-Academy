@@ -4,7 +4,7 @@ Module 14: Logging, SIEM and security operations
 
 ## Briefing
 
-It's 12:00 UTC on Thursday, November 5, 2026 (05:00 in Phoenix), and you've just finished the night shift on Northstar's two-person SOC. Jordan Lee (`jlee`) is out sick, so the whole shift was yours (all eight staff accounts are active overnight in this data, so Jordan's activity isn't a clue by itself), and Pat Walsh (`pwalsh`) takes over at 12:00. Before you hand over, you have to do what this module taught: make sure the logs you worked from were complete and trustworthy, triage every alert in the queue, and leave a handoff that leaves nothing unowned.
+It's 12:00 UTC on Thursday, November 5, 2026 (05:00 in Phoenix), and you've just finished a night shift in Northstar's SOC. Jordan Lee (`jlee`) was at work on other cases, so this queue was yours alone, and Pat Walsh (`pwalsh`) takes over at 12:00. This Mission is its own example: the people and computers have the names you know, but some addresses differ, and its shift and its alerts aren't the ones in [Alert triage and the SOC workflow](14-04_alert-triage.md) (Lesson 14.4), and they aren't part of the break-in in Module 16. Before you hand over, you have to do what this module taught: make sure the logs you worked from were complete and trustworthy, triage every alert in the queue, and leave a handoff that leaves nothing unowned.
 
 You have exactly what a real analyst would have: the collector's spool of everything it received during the shift, from six sources in five formats (the two domain controllers share one); the SIEM's alert queue; the asset list; and the change calendar. Nothing has been cleaned up for you.
 
@@ -12,11 +12,11 @@ Four traps are built in, all from this module. Delivery is at-least-once, so som
 
 Your shift is generated from a seed you choose, so your logs, users, times and answers differ from everyone else's, and so do the verdicts: depending on the seed, the change record may not cover the admin change, the printer may probe a port its discovery doesn't use, and the early web traffic may really come before the sign-in. The playbook decides each one; the rule name doesn't. It's a set of files and a standard-library Python script: nothing touches a real system, and nothing is downloaded.
 
-Plan for three to four hours for tasks 1 to 8, and about one more hour for task 9, which uses the Wazuh lab you built in [SIEM, EDR, NDR and XDR](14-03_siem-and-edr.md) (Lesson 14.3), or the supplied files if your computer can't run it.
+Plan for three to four hours for tasks 1 to 8, about half an hour more for `after.json` and the scores in task 7, and about one more hour for task 9, which uses the Wazuh lab you built in [SIEM, EDR, NDR and XDR](14-03_siem-and-edr.md) (Lesson 14.3), or the supplied files if your computer can't run it.
 
 ## Before you start
 
-This Mission uses Lessons 14.1 to 14.6. Reread these if anything below is unfamiliar:
+This Mission uses Lessons 14.1 to 14.6. It doesn't test the module's later lessons; without a Wazuh server, task 9 only borrows a file pack from one of them. Reread these if anything below is unfamiliar:
 
 - [What to log and why](14-01_log-sources.md) (Lesson 14.1): sources, coverage and what each one can tell you.
 - [The collection pipeline](14-02_log-pipeline.md) (Lesson 14.2): normalization, event time and ingestion time, at-least-once delivery, duplicates and silent sources.
@@ -84,7 +84,7 @@ Here is the script. Save it exactly as `mission14.py`:
 """Mission 14: work a SOC shift (teaching scenario).
 
   mission14.py make --seed N --out DIR     build a seeded shift in DIR
-  mission14.py check DIR ANSWER.json       grade an answer
+  mission14.py check DIR ANSWER.json       grade an answer, and after.json beside it
 
 DIR/spool.jsonl is what Northstar's log collector received during the night shift,
 08:00 to 12:00 UTC on 2026-11-05 (01:00 to 05:00 in Phoenix): one envelope per delivery,
@@ -258,6 +258,136 @@ def load_json(path, what):
     except ValueError as e:
         sys.exit('check: the %s %s is not valid JSON: %s' % (what, path, e))
 
+# --- after you close it: start ---
+AFTER_KEYS = ('used', 'exposed', 'replace', 'not_known')
+
+def after_read(path):
+    """Read after.json. Returns (the object, None) or (None, what is wrong with the file)."""
+    if not os.path.isfile(path):
+        return None, 'after.json is missing: the four answers of "After you close it" are not there yet'
+    try:
+        with open(path, encoding='utf-8') as f:
+            got = json.load(f)
+    except (OSError, ValueError, RecursionError) as e:
+        return None, 'after.json cannot be read as JSON: %s' % e
+    if not isinstance(got, dict):
+        return None, 'after.json must hold one JSON object with an entry for each case'
+    return got, None
+
+def after_grade(want, got):
+    """want: {case: {'used': word, 'shown': [groups], 'known': names that exist, 'exposed': (must, may),
+    'replace': (must, may), 'order': [groups], 'not_known': (must, may)}}. Returns one line for each problem."""
+    bad = []
+    def texts(x):
+        return isinstance(x, list) and all(isinstance(v, (str, int)) and not isinstance(v, bool) for v in x)
+    for case in sorted(got):
+        if case not in want:
+            bad.append('%s: this case does not need the four answers' % case)
+    for case, w in want.items():
+        g = got.get(case)
+        if not isinstance(g, dict):
+            bad.append('%s: the four answers are missing' % case)
+            continue
+        for key in AFTER_KEYS:
+            if key not in g:
+                bad.append('%s, %s: no answer' % (case, key))
+        if 'used' in g:
+            u = g['used'] if isinstance(g['used'], dict) else {}
+            shown = u.get('shown_by')
+            if u.get('answer') != w['used']:
+                bad.append('%s, used: "%s" is not what the case shows (yes, no or not-known)' % (case, u.get('answer')))
+            elif not texts(shown) or not shown or len(shown) > 8:
+                bad.append('%s, used: shown_by must be a list of 1 to 8 entries' % case)
+            elif [x for x in shown if x not in w['known']]:
+                bad.append('%s, used: shown_by names something that does not exist here, or that holds no record of a use' % case)
+            elif not all(set(shown) & set(group) for group in w['shown']):
+                bad.append('%s, used: shown_by does not name everything that shows it' % case)
+        for key, what in (('exposed', 'something was exposed that you do not name'), ('replace', 'an action is missing')):
+            if key not in g:
+                continue
+            must, may = w[key]
+            if not texts(g[key]) or len(set(g[key])) != len(g[key]):
+                bad.append('%s, %s: must be a list of codes, each once' % (case, key))
+                continue
+            if set(must) - set(g[key]):
+                bad.append('%s, %s: %s' % (case, key, what))
+            extra = [x for x in g[key] if x not in must and x not in may]
+            if extra:
+                bad.append('%s, %s: nothing in the case supports %s' % (case, key, ', '.join(map(str, extra))))
+            if key == 'replace' and not extra:
+                place = [next(i for i, group in enumerate(w['order']) if x in group) for x in g[key]]
+                if place != sorted(place):
+                    bad.append('%s, replace: the order lets the attacker back in or loses evidence' % case)
+        if 'not_known' in g:
+            must, may = w['not_known']
+            rows = g['not_known'] if isinstance(g['not_known'], list) else []
+            if not rows or not all(isinstance(r, dict) and len(str(r.get('question', '')).split()) >= 4 and r.get('ask') for r in rows):
+                bad.append('%s, not_known: must be a list of {"question": a whole question, "ask": a code}' % case)
+            else:
+                ask = [str(r['ask']) for r in rows]
+                if set(must) - set(ask):
+                    bad.append('%s, not_known: a question these files cannot answer is missing' % case)
+                if [x for x in ask if x not in must and x not in may]:
+                    bad.append('%s, not_known: %s cannot answer it, or you already have it' % (
+                        case, ', '.join(x for x in ask if x not in must and x not in may)))
+    return bad
+
+def after_report(want, path):
+    """Grade the file at path, print the result, and return True when all four questions are answered for every case."""
+    got, wrong = after_read(path)
+    bad = [wrong] if wrong else after_grade(want, got)
+    for line in bad:
+        print('FAIL after: ' + line)
+    print('After you close it: %s' % ('the four answers hold for %d case%s' % (len(want), '' if len(want) == 1 else 's')
+                                     if not bad else 'not finished'))
+    return not bad
+# --- after you close it: end ---
+
+# The codes that close each kind of case, as task 7 explains them: (must be there, may be there)
+CLOSE = {
+    'A-signin': {'exposed': (('password', 'sessions', 'account-data'), ()),
+                 'replace': (('save-lines', 'reset-account', 'end-sessions', 'check-additions', 'change-reused',
+                              'block-page', 'block-address', 'search-logs'), ('remove-mail',)),
+                 'not_known': (('app-logs',), ('owner', 'device', 'dc-log'))},
+    'B': {'exposed': (('domain',), ('password', 'sessions', 'account-data', 'device')),
+          'replace': (('save-lines', 'reset-account', 'end-sessions', 'remove-membership', 'check-additions',
+                       'search-logs'), ()),
+          'not_known': (('dc-log',), ('owner', 'change-owner', 'app-logs', 'device'))},
+    'C': {'exposed': (('device',), ('neighbors',)),
+          'replace': (('isolate', 'save-lines', 'copy-device', 'search-logs'), ('check-additions', 'rebuild')),
+          'not_known': (('device',), ())},
+    'E': {'exposed': (('password', 'sessions', 'account-data', 'device'), ('neighbors',)),
+          'replace': (('isolate', 'save-lines', 'copy-device', 'reset-account', 'end-sessions', 'check-additions',
+                       'other-accounts', 'remove-mail', 'block-address', 'search-logs', 'rebuild'), ('change-reused',)),
+          'not_known': (('device',), ('owner', 'app-logs', 'dc-log'))}}
+ORDER = [('isolate',), ('save-lines', 'copy-device'), ('reset-account',), ('end-sessions',),
+         ('remove-membership', 'check-additions', 'change-reused', 'other-accounts', 'remove-mail', 'block-page',
+          'block-address'), ('search-logs', 'rebuild')]
+ASK = ('app-logs', 'dc-log', 'device', 'owner', 'change-owner', 'silent-source')
+
+def after_want(w):
+    """The four answers for this seed: each escalated alert except "Web traffic before sign-in"."""
+    key = {r['seq']: (r['source'], r['raw']) for r in w['spool']}
+    def seqs(tag):                                  # every delivery of the events behind a tag
+        events = {key[s] for s in w['seq_of'][tag]}
+        return [s for s in key if key[s] in events]
+    tried = dict.fromkeys(e for e in key.values() if e[0] == 'fw01' and 'src=%s ' % PRINTER_IP in e[1])
+    scan = [[s for s in key if key[s] == e] for e in tried]     # every connection of the scan, each a group of its own
+    used = {'A-signin': ('yes', [seqs('A-post'), seqs('A-signin')]), 'B': ('not-known', [['dc-log']]),
+            'C': ('no', scan), 'E': ('yes', [seqs('E'), seqs('E-beacon')])}
+    sources = {'A-signin': ('proxy01', 'idp'), 'B': (key[w['seq_of']['B'][0]][0],), 'C': ('fw01',), 'E': ('edr', 'fw01')}
+    want = {}
+    for tag in sorted(CLOSE, key=lambda g: w['truth'][g]):
+        if w['want'].get(tag, 'escalate') != 'escalate':
+            continue
+        must, may = CLOSE[tag]['not_known']
+        if w['silent'] in sources[tag]:             # the case's own source stopped: a question of its own
+            must += ('silent-source',)
+        want[w['truth'][tag]] = dict(CLOSE[tag], used=used[tag][0], shown=used[tag][1], order=ORDER,
+                                     known=set(key) | {s for s, _ in key.values()} | set(ASK),
+                                     not_known=(must, may + ('silent-source',)))
+    return want
+
 def check(state, answer_file):
     scenario = load_json(os.path.join(state, 'scenario.json'), 'scenario file')
     if not isinstance(scenario, dict) or type(scenario.get('seed')) is not int:
@@ -323,7 +453,10 @@ def check(state, answer_file):
     for p in problems:
         print('FAIL ' + p)
     print('PASS' if not problems else 'problems found: %d' % len(problems))
-    return not problems
+    closed = after_report(after_want(w), os.path.join(os.path.dirname(answer_file), 'after.json'))
+    print('Result: the triage %s, the four answers %s' % (
+        'holds' if not problems else 'is not finished', 'hold' if closed else 'are not finished'))
+    return closed and not problems
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description='Mission 14 shift scenario')
@@ -467,11 +600,29 @@ Run every command from `~/mission-14`: in a new terminal, run `cd ~/mission-14` 
                 "A-404": {"verdict": "close_fp", "reason": "..."}}}
     ```
 
-    Every value in that sample is a placeholder, not seed 8's answer. Give one entry for each alert in your queue (six), keyed by its ID: `escalate` needs `evidence`, a list of spool `seq` numbers; `close_btp` needs a `reason`, which must name the change record when one covers it; `close_fp` takes a short `reason`; `duplicate` needs `of`, the ID of the earlier alert. `check` reports an alert ID that isn't in the queue, and stops with a message if the file isn't valid JSON or repeats a key. Cite only the `seq` numbers that prove an escalation: `check` fails a list longer than 8. `silent_since` is the time of the silent source's last delivery. Keep going until `check` prints `PASS`.
+    Every value in that sample is a placeholder, not seed 8's answer. Give one entry for each alert in your queue (six), keyed by its ID: `escalate` needs `evidence`, a list of spool `seq` numbers; `close_btp` needs a `reason`, which must name the change record when one covers it; `close_fp` takes a short `reason`; `duplicate` needs `of`, the ID of the earlier alert. `check` reports an alert ID that isn't in the queue, and stops with a message if the file isn't valid JSON or repeats a key. Cite only the `seq` numbers that prove an escalation: `check` fails a list longer than 8. `silent_since` is the time of the silent source's last delivery. Keep going until `check` prints `PASS`. Below that line it says that the four answers aren't finished: they're the last part of task 7, and until they hold, `check` ends with exit status 1.
 
 7. **Write the handoff.** One page, `handoff.md`, for Pat, in the style of [Alert triage and the SOC workflow](14-04_alert-triage.md) (Lesson 14.4): every open item with its priority, owner (`pwalsh`, or "Tier 2 on call", since no Tier 2 analyst is named here), state and next action with a time; what you closed and why; and the log-health problems. The silent source and the wrong clock are open items too: name who should fix each, and what the night shift can't see until they do. For each escalation, say what has been preserved and which containment actions are done or still waiting for approval, and whose approval. For the account case, remember from [Analyzing a phishing report](14-05_phishing-analysis.md) (Lesson 14.5) that revoking sessions doesn't end every token at once, so ask Pat to keep watching that account's sign-ins. If an escalation involves Pat's own account or workstation, say so first and give it to Tier 2: nobody investigates their own account (separation of duties, from [Controls and how defenders think](../01_Security_orientation/01-03_security-controls.md) (Lesson 1.3)).
 
-    End the page with a block headed **After you close it**. Disabling an account or isolating a computer limits the attack; it doesn't tell you what the attacker already did or still holds. Answer four questions for every alert you escalated:
+    For every change you closed: has its time run out by 12:00, and do the logs show that the right was removed? If not, it's an open item with an owner. If the right is Pat's own, give the item to Tier 2, for the same reason as above. `state/context/changes.json` has the end time. A removal from a group like this one is event 4729, where the addition was 4728. Search for the group:
+
+    **Linux**
+
+    ```bash
+    # Print every delivery that names the group (-r prints plain text)
+    jq -r 'select(.raw | contains("Domain Admins")) | "\(.seq) \(.source) \(.raw)"' state/spool.jsonl
+    ```
+
+    With seed 8 it printed:
+
+    ```text
+    19 dc02 {"TimeCreated": "2026-11-05T08:32:38.000Z", "Computer": "dc02", "EventID": 4728, "TargetUser": "jdoe", "Group": "Domain Admins"}
+    26 dc02 {"TimeCreated": "2026-11-05T08:32:38.000Z", "Computer": "dc02", "EventID": 4728, "TargetUser": "jdoe", "Group": "Domain Admins"}
+    ```
+
+    Be careful with what a missing line proves. Either domain controller can record the removal, so if one of them is your silent source, the line may only be missing from the spool. In every case the group itself has the answer.
+
+    End the page with a block headed **After you close it**. Disabling an account or isolating a computer limits the attack; it doesn't tell you what the attacker already did or still holds. Answer four questions for every alert you escalated, except "Web traffic before sign-in". That one is an open question about the order of two lines: nothing is shown to be open that somebody could close, so it stays an ordinary open item.
 
     | Question | What a good answer names |
     | --- | --- |
@@ -480,7 +631,9 @@ Run every command from `~/mission-14`: in a new terminal, run `cd ~/mission-14` 
     | What must be replaced or ended? | For each account, computer and address: the action, who does it, and the check that proves it worked |
     | What can't be known? | The question, which log is missing or doesn't record it, and who might still have the answer |
 
-    Give the actions in this order: save the evidence; disable the account or reset its password; end its sessions and tokens; close other ways in, such as a sign-in factor, a mail rule, an account or a group membership the attacker added; then search the logs for past use. One exception: isolate a computer the attacker may still control, even if its calls have stopped, before you make the slow copies of it, and leave it switched on. For the first and last step, search the whole spool for each address and name in your escalations, not only the events the alerts fired on. Start with the attacker's side. With seed 8:
+    Add one line for each case: another explanation that fits the same lines, and what would decide between the two.
+
+    Give the actions in this order: save the evidence; disable the account or reset its password; end its sessions and tokens; close other ways in, such as a sign-in factor, a mail rule, an account or a group membership the attacker added; then search the logs for past use. One exception: if the attacker may still control a computer, or another device such as a printer, isolate it first, before any copying, and leave it switched on. That holds even if its calls have stopped. For the first and last step, search the whole spool for each address and name in your escalations, not only the events the alerts fired on. Start with the attacker's side. With seed 8:
 
     **Linux**
 
@@ -507,6 +660,90 @@ Run every command from `~/mission-14`: in a new terminal, run `cd ~/mission-14` 
     `contains($x)` keeps a delivery when its raw line holds the text anywhere. Here it shows that no second person opened the fake page and no second computer talked to the outside address, as far as these six sources reach. A repeated delivery of the same event would show up twice.
 
     Then run it again with the two accounts and the addresses of their workstations, from `state/context/assets.json`. That list is longer and mostly ordinary work, and it's where you find what happened *after* the alert. Read each match: a search for `10.20.30.3` also finds `10.20.30.32`.
+
+    **Write the four answers a second time, as codes.** The handoff tells Pat; `after.json` is the part a program can check. Save it beside `answer.json`, with one entry for each alert that needs the four answers. Every value here is a placeholder:
+
+    ```text
+    {"A-401": {"used": {"answer": "yes", "shown_by": [12, 34]},
+               "exposed": ["...", "..."],
+               "replace": ["...", "...", "..."],
+               "not_known": [{"question": "A whole question, in your words?", "ask": "..."}]}}
+    ```
+
+    `used`: the answer is `yes`, `no` or `not-known`. "Used" means something else for each rule:
+
+    | Rule | It was used if |
+    | --- | --- |
+    | Sign-in from new location | somebody signed in with what was typed on the fake page |
+    | Office app started PowerShell | the command ran and the computer called out after it |
+    | Admin group membership changed | somebody did something with the new right. A sign-in line shows that the account was active, not what it did |
+    | Port scan from inside | at least one of the connections in the alert got through |
+
+    For `yes` and `no`, `shown_by` lists 1 to 8 `seq` numbers, as numbers, that together show it. For `no`, name every connection in the alert, each once: one refused connection says nothing about the others. `not-known` is an honest answer when no source you have would show it. Then `shown_by` names the log that would, with a code from the `ask` table below.
+
+    `exposed`: every code that the case supports, and no other.
+
+    | Code | What it stands for |
+    | --- | --- |
+    | `password` | The account's password |
+    | `sessions` | The account's open sessions and tokens, and a sign-in code typed on a fake page |
+    | `account-data` | Everything the account can open: mail, files, shares, portal |
+    | `device` | Everything on a computer or device that may be under somebody else's control: files, settings, saved passwords |
+    | `neighbors` | Computers that such a device can reach without passing fw01 |
+    | `targets` | Northstar's computers that a connection from such a device reached. A connection that fw01 dropped reached nothing |
+    | `domain` | Every account and computer a Domain Admin can control |
+
+    `replace`: the actions, in the fixed order above, even where two teams work at the same time. Actions of the same step may stand in any order. `remove-membership`, `check-additions`, `change-reused`, `other-accounts`, `remove-mail`, `block-page` and `block-address` all belong to the step "close other ways in". In real life another team may block an address earlier; here, write it in that step. Rebuilding belongs to the last step, before or after the search.
+
+    Until somebody explains an escalation, treat its account or device as if an attacker holds it. List an action that looks for something even when you can't tell yet whether it will find anything.
+
+    | Code | Action |
+    | --- | --- |
+    | `save-lines` | Copy the log lines the case rests on to a place of their own |
+    | `isolate` | Cut the computer or device off the network and leave it on |
+    | `switch-off` | Turn the computer or device off |
+    | `copy-device` | Copy its memory, then its disk; from a printer, its logs and settings |
+    | `reset-account` | Disable the account, or reset its password from another computer |
+    | `delete-account` | Delete the account |
+    | `end-sessions` | End all of the account's sessions and tokens |
+    | `remove-membership` | Take the account out of the group |
+    | `check-additions` | Look for what was added and nobody recognizes, and remove it: a sign-in factor, a mail rule, an application, an account |
+    | `change-reused` | Change a password typed on a fake page everywhere else its owner used it |
+    | `other-accounts` | Do the same for every other account that signed in on the computer |
+    | `remove-mail` | Find the mail that started it and remove it from every mailbox |
+    | `block-page` | Block the fake page at the proxy |
+    | `block-address` | Block the outside address |
+    | `search-logs` | Search every log you can get for the names and addresses of the case, before and after the alert |
+    | `rebuild` | Rebuild the computer or device before it goes back |
+
+    `not_known`: at least one question for each case, and who or what might answer it. If the source that went silent is one your case's own evidence comes from, the time after it stopped is a question of its own.
+
+    | Code | Who or what might answer |
+    | --- | --- |
+    | `app-logs` | The mail, file and portal logs, which the spool doesn't hold |
+    | `dc-log` | The Security logs on the domain controllers themselves. The spool holds two kinds of their events, without who made a change |
+    | `device` | The computer's or device's own logs, memory and disk |
+    | `owner` | The person the account belongs to |
+    | `change-owner` | The person who approved the change record |
+    | `silent-source` | The silent source itself, once it sends again: what it kept in the meantime |
+    | `fw01`, `proxy01`, `idp`, `edr`, `dc01`, `dc02` | The source's lines in the spool, once more |
+
+    Then run the same `check` as in task 6. Each `FAIL after:` line names the case and the question, and what kind of thing is wrong. Keep going until the last line says that the triage holds and the four answers hold. `check` can't judge your question's wording, the handoff, who does each action or the check that proves it: read those yourself.
+
+    **If your queue has only two such alerts**, the sign-in and the PowerShell one, also make seed 3 in a second folder and write down the four answers for its admin and printer alerts. They come out differently:
+
+    **Linux**
+
+    ```bash
+    # Make a second practice shift, seed 3, beside your own
+    python3 mission14.py make --seed 3 --out state3
+    ```
+
+    ```text
+    wrote state3: 176 deliveries from 6 sources, 6 alerts
+    ```
+
+    To check them, save the two entries as `state3/after.json` and a file that holds only `{}` as `state3/answer.json`, and run `python3 mission14.py check state3 state3/answer.json`. Ignore the lines about the triage and about the alerts you left out. Your two answers hold when no `FAIL after:` line names either alert.
 
 8. **Automate one step.** Pick one action from today's escalations that [Automation and SOAR](14-06_soar.md) (Lesson 14.6)'s guardrails would let a playbook take automatically, and one that should stay behind an approval gate. Write two sentences on each.
 
@@ -714,8 +951,11 @@ Run every command from `~/mission-14`: in a new terminal, run `cd ~/mission-14` 
 - Your two automation choices from task 8.
 - From task 9: the output of `python3 live14.py check state/live answer.json` showing `PASS`, and your sentences on the silent line. From [SIEM, EDR, NDR and XDR](14-03_siem-and-edr.md) (Lesson 14.3): `queries.txt`, your rule groups from `local_rules.xml` and your three tuning lines. These are the part of your hand-in that shows you have operated a SIEM, not only read one's output. Without the Wazuh VM, hand in the list under "What you hand in without the VM" at the end of this page; it shows that you can read a SIEM's output, not that you have operated one.
 - One paragraph on the trap that nearly caught you, or that you think would catch most analysts, and how you spotted it.
+- `after.json`, and the last three lines of the same `check` run, ending in `Result: the triage holds, the four answers hold`. If you also worked seed 3, add `state3/after.json`.
 
-`handoff.md` must end with its **After you close it** block: four answers for each escalation. Without them the handoff isn't finished, even if `check` prints `PASS`, because `check` reads only `answer.json`.
+`handoff.md` must end with its **After you close it** block: the four answers in words, with who does each action and the check that proves it. Below the block, put your four scores from "Check your work" with one reason each. Without `after.json` the Mission isn't finished, even if `check` prints `PASS` for the triage.
+
+If you finished this Mission before `after.json` was part of it, your `answer.json` still holds: it gets the same verdict as before. Save the new `mission14.py` over the old one, write only `after.json`, and run `check` again.
 
 **Portfolio record.** The folder this step makes is optional for the module and needed for your portfolio.
 
@@ -727,7 +967,7 @@ The app writes it for you: on the Portfolio page, open this Mission's write-up a
 
 ## Check your work
 
-A passing `check` is necessary but not sufficient: it grades the facts and verdicts, not your handoff. These are the shortcuts that fail, all from one real run with seed 8 (your seed's details will differ).
+A passing `check` is necessary but not sufficient: it grades the facts, the verdicts and the codes in `after.json`, not your handoff. These are the shortcuts that fail, all real runs with seed 8 (your seed's details will differ). In the runs about `answer.json`, the right `after.json` lay beside it.
 
 **Counting deliveries instead of events** (`"events": 153, "duplicates": 0`):
 
@@ -735,6 +975,8 @@ A passing `check` is necessary but not sufficient: it grades the facts and verdi
 FAIL events: 153 is not the number of unique events
 FAIL duplicates: 0 is not the number of repeated deliveries
 problems found: 2
+After you close it: the four answers hold for 2 cases
+Result: the triage is not finished, the four answers hold
 ```
 
 **Trusting the proxy's clock and working the duplicate alert twice.** Escalating "Web traffic before sign-in" because the raw times say so, and closing the second admin-group alert with the change record as if it were a separate event:
@@ -744,6 +986,8 @@ FAIL A-402: verdict escalate is wrong
 FAIL A-403: verdict close_btp is wrong
 FAIL A-403: name the alert it duplicates
 problems found: 3
+After you close it: the four answers hold for 2 cases
+Result: the triage is not finished, the four answers hold
 ```
 
 **Escalating without evidence.** Citing only the event each alert fired on is a forward, not an escalation:
@@ -752,6 +996,8 @@ problems found: 3
 FAIL A-405: evidence must cite the credential POST and the sign-in
 FAIL A-406: evidence must cite the PowerShell event and a beacon connection
 problems found: 2
+After you close it: the four answers hold for 2 cases
+Result: the triage is not finished, the four answers hold
 ```
 
 **Missing the silent source**, because no alert mentioned it:
@@ -760,6 +1006,27 @@ problems found: 2
 FAIL silent_source: None is not the source that went quiet
 FAIL silent_since: give the time of its last delivery, as YYYY-MM-DDTHH:MM:SSZ
 problems found: 2
+After you close it: the four answers hold for 2 cases
+Result: the triage is not finished, the four answers hold
+```
+
+**Stopping at the verdicts**, with no `after.json`:
+
+```text
+PASS
+FAIL after: after.json is missing: the four answers of "After you close it" are not there yet
+After you close it: not finished
+Result: the triage holds, the four answers are not finished
+```
+
+**A wrong order.** In the account case the sessions end before the password is reset, so whoever holds the password signs in again. In the workstation case the copies come before the isolation:
+
+```text
+PASS
+FAIL after: A-405, replace: the order lets the attacker back in or loses evidence
+FAIL after: A-406, replace: the order lets the attacker back in or loses evidence
+After you close it: not finished
+Result: the triage holds, the four answers are not finished
 ```
 
 **Reading the live SIEM's loudest rule instead of its highest** (answering task 9 with the rule that fired most often, and no silent lines):
@@ -792,9 +1059,12 @@ problems found: 3
 | Change the password anywhere else Jordan used it | Jordan | Jordan confirms each place |
 | Block the fake page at the proxy | Network team | A test request for the page is refused |
 | Block 198.51.100.84 at the sign-in service and the firewall | Identity and network teams | The rule is in place, and no accepted sign-in from it follows |
-| Find out who used ws07 during the shift | Tier 2 asks Jordan, then looks at ws07 itself | Someone explains each ws07 line named below; if nobody can, isolate ws07 and confirm on the firewall that it makes no connection out, except to the EDR service |
+| Search the logs from before the shift and after it for the page, the address and the account | Tier 2 | The searches, and the time each one reached, are in the ticket |
+| Go through the lines named below with Jordan | Tier 2 | Jordan has said of each line whether it was them; if one on ws07 wasn't, isolate ws07 |
 
-*What can't be known?* What was read or changed with the account: the spool has no mail, file or portal log, so Tier 2 asks for those from 08:41 on, when the form was posted. Who was at ws07: Jordan is out sick, yet the account signed in from there at 08:50:00, 08:57:40 and 11:09:54 (`seq` 35, 42 and 119). The visit to the fake page and later browsing (`seq` 29, 32, 113, 140 and 148) name the account but no computer. The Briefing warns that such activity isn't a clue by itself, so this is an open question, not a second attack. The domain controller lines for `jlee` after 09:06 (`seq` 80, 87, 90, 101 and 147) name no address, so they don't settle it.
+*What can't be known?* What was read or changed with the account: the spool has no mail, file or portal log, so Tier 2 asks for those from 08:41 on, when the form was posted. Which later lines for `jlee` are Jordan's own work and which the attacker's: Jordan was at work, so activity is normal. The sign-ins from ws07 at 08:50:00, 08:57:40 and 11:09:54 (`seq` 35, 42 and 119) fit that. The browsing after 09:06 (`seq` 113, 140 and 148) names the account but no computer, and the domain controller lines (`seq` 80, 87, 90, 101 and 147) name no address, so they don't settle it. Jordan can answer part of this.
+
+*Another explanation?* Jordan could have typed the password into the fake page and, 25 minutes later, signed in from another network themselves, over a phone for example. That fits both lines. A call to Jordan, on a number already on file, settles who signed in. The password counts as stolen either way.
 
 **A-406, Dana's workstation ws03 (`dana`)**
 
@@ -807,6 +1077,7 @@ problems found: 3
 | Action, in order | Who | Check |
 | --- | --- | --- |
 | Isolate ws03 and leave it on. EDR has been silent since 09:54:20, so if its console can't confirm the isolation, cut its switch port. A block on fw01 is second best, because it doesn't stop ws03 from reaching its neighbors | Tier 2, with the network team | No `action=allow` line from 10.20.30.3 follows, except to the EDR service |
+| Copy the EDR and firewall lines | Night shift, done before 12:00 | The copies open and hold every `seq` named here |
 | Copy its memory, then its disk | Tier 2 | The checksums of the copies are recorded and match |
 | Reset Dana's password from another computer | Identity team | The old password is refused |
 | End all of Dana's sessions and tokens | Identity team | An old session is refused; the account's activity is watched until the longest token has expired |
@@ -814,11 +1085,67 @@ problems found: 3
 | Do the same for every other account that signed in on ws03 | Tier 2 lists them from ws03's own log; identity team | Each name on the list has a date and a result |
 | Find the mail that started it and remove it from every mailbox | Mail administrator | A new search for it finds nothing |
 | Block 198.51.100.173 | Network team | A test connection shows up as `action=drop`, and no new `action=allow` line for it follows |
+| Search the logs from before the shift and after it for the address, ws03 and `dana` | Tier 2 | The searches, and the time each one reached, are in the ticket |
 | Rebuild ws03 before it goes back | Endpoint team | EDR reports from it again, and it's quiet for a day |
 
-*What can't be known?* What the command did: the alert holds only its first characters, which decode to `$s=`. How much data left: the firewall records that a connection was allowed, not its size. What ran on ws03 after 09:54:20, when EDR stopped sending. The calls stopped before that, and the logs don't say why. Whether the later lines for `dana` are Dana's own work or the attacker's. The computer's own logs and memory, and Dana, may answer some of these.
+*What can't be known?* What the command did: the alert holds only its first characters, which decode to `$s=`. How much data left: the firewall records that a connection was allowed, not its size. What ran on ws03 after 09:54:20, when EDR stopped sending. The calls stopped before that, and the logs don't say why. Whether the later lines for `dana` are Dana's own work or the attacker's. The computer's own logs and memory, and Dana, may answer some of these. EDR may have kept what it didn't send.
 
-One closed alert belongs on the page too. A-401's temporary Domain Admins membership for `jdoe` was to end at 10:32:38, and the spool shows no event that removed it. Pat's first task on that line: look at the group itself, and have it removed if it's still there.
+*Another explanation?* A tool of Northstar's own could start PowerShell from Outlook. Then the IT team would know it, and it would have a reason to call one outside address every five minutes. The full command, from ws03's own logs or memory, settles it. Until then ws03 counts as controlled by somebody else.
+
+**The same answers as `after.json`.** This file passes for seed 8:
+
+```text
+{"A-405": {"used": {"answer": "yes", "shown_by": [32, 56]},
+           "exposed": ["password", "sessions", "account-data"],
+           "replace": ["save-lines", "reset-account", "end-sessions", "check-additions",
+                       "change-reused", "block-page", "block-address", "search-logs"],
+           "not_known": [{"question": "What was read or changed with the account from 08:41 on?", "ask": "app-logs"},
+                         {"question": "Which of the account's later lines are Jordan's own work?", "ask": "owner"}]},
+ "A-406": {"used": {"answer": "yes", "shown_by": [65, 67, 71, 75, 79, 81, 86]},
+           "exposed": ["password", "sessions", "account-data", "device"],
+           "replace": ["isolate", "save-lines", "copy-device", "reset-account", "end-sessions",
+                       "check-additions", "other-accounts", "remove-mail", "block-address",
+                       "search-logs", "rebuild"],
+           "not_known": [{"question": "What did the encoded command do?", "ask": "device"},
+                         {"question": "What ran on ws03 after 09:54:20, when EDR stopped sending?", "ask": "silent-source"}]}}
+```
+
+Some codes are open to judgment, and `check` accepts both ways: `remove-mail` in the account case, for example, since nothing in the spool shows how Jordan came to the fake page. Two codes never fit. `switch-off` loses what is in memory, and `delete-account` removes the account you still have to examine. A queue with another mix of escalations needs other answers, so work from your own alerts, not from this file.
+
+One closed alert belongs on the page too. A-401 was closed rightly: CHG-1610 covers the addition of `jdoe` to Domain Admins at 08:32:38. But the change ended at 10:32:38. Both domain controllers were still sending after that (dc01 until 11:54:49, dc02 until 11:42:28), and the spool shows no event 4729. So the right is probably still there, and it's an open item: owner Pat, who looks at the group itself by 12:15 and has the identity team remove `jdoe` if he's still in it. The check is a second look at the member list. The spool can't settle it alone, because nobody has shown that it would hold a removal at all.
+
+**A weak handoff for the same seed.** This one is made up, but it reads like many real ones. Its author had every verdict right, so the triage half of `check` says `PASS`. Mark what you would send back before you read the notes.
+
+> **Night shift, November 5.** A-405, P1, Tier 2: Jordan's account was phished and the attacker signed in once. They read nothing, because we saw no more sign-ins from that address. Password to be changed.
+>
+> A-406, P1, Tier 2: Dana opened a bad attachment, and malware on ws03 sent data to 198.51.100.173 until 09:49:59. It has stopped, so the computer is clean again. Isolate it when somebody has time.
+>
+> A-401 to A-404 closed as the playbook says. The proxy's clock is wrong and EDR is quiet.
+>
+> After you close it: both were used. The passwords were exposed. End the sessions, change the passwords, block both addresses. Nothing else is open.
+
+| In the text | What is weak |
+| --- | --- |
+| "They read nothing, because we saw no more sign-ins" | The spool has no mail, file or portal log, so it can't show what was read. One sign-in is enough to read a mailbox |
+| "Dana opened a bad attachment" | `seq` 65 shows that Outlook started PowerShell. It doesn't show what Dana did, or whether it was an attachment or a link |
+| "sent data" | The firewall lines show that six connections were allowed, not what or how much went through |
+| "It has stopped, so the computer is clean again" | The calls may have stopped for another reason, and EDR has sent nothing since 09:54:20. ws03 still connected out at 10:04:14 (`seq` 92) |
+| "when somebody has time" | No name, no time and no check. For a computer that may still be under control, this is the first action |
+| "closed as the playbook says" | No change record is named, and nobody is asked whether the Domain Admins membership ended at 10:32:38 |
+| "EDR is quiet" | Since when, what nobody can see because of it, and who repairs it |
+| "End the sessions, change the passwords" | The wrong way round: whoever holds the old password signs in again. Nothing asks for a copy of the evidence first |
+| "Nothing else is open" | The model answer above names what is |
+
+**Score your handoff.** No program reads it, so use these four lines: 2 points for full marks, 1 for half, 0 for neither. Write the four scores and one reason for each below your handoff.
+
+| Line | Full marks (2) | Half marks (1) |
+| --- | --- | --- |
+| Evidence for each claim | Every statement about what happened names its source and `seq` or time, and says no more than that line shows | Some claims name a line, a time or an address, but one or more go further than that, or the reader has to look for the line |
+| Rival explanation | For each escalation, one other explanation that fits the same lines, and what would decide between them | Another explanation is named, but not what would decide, or only one escalation has one |
+| What is unknown | Each open question names the missing log or the time a source stopped, and who might have the answer | It says that something is unknown, but not why or who to ask |
+| Next step | Each open item has an action, an owner, a time and a check, in the fixed order | There are actions and owners, but a time or a check is missing |
+
+The weak handoff gets 2 of 8: 1 for evidence, since it names an address and a time, but several claims go further than that, 0 for the rival explanation, 0 for what is unknown, and 1 for the next step, and that only just: it has actions and a team, but no time and a wrong order. The model block above gets full marks on the first three lines. Its tables name owners and checks; the times belong in the first part of the handoff, so that part decides your fourth line. If you have 5 or less, repair the line with the lowest score first.
 
 ## If your computer can't run a VM
 

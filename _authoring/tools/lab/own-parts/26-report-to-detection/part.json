@@ -1,0 +1,23 @@
+{
+  "module": "26",
+  "lesson": "report-to-detection",
+  "part": "Part 7: Write it from blank: a YARA rule from an analysis note",
+  "workdir": "~/m26own",
+  "answer": "paperkite.yar",
+  "check": "python3 check_rule.py paperkite.yar",
+  "wrong": [
+    "wrong-any-three.yar",
+    "wrong-counts-hits.yar",
+    "wrong-elf-anywhere.yar",
+    "wrong-half-the-keys.yar",
+    "wrong-one-name-not-whole.yar",
+    "wrong-only-batch-refused.yar",
+    "wrong-part-of-a-name.yar",
+    "wrong-plain-path.yar",
+    "wrong-size-limit.yar",
+    "wrong-syntax.yar"
+  ],
+  "needs": [
+    "yara"
+  ]
+}

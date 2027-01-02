@@ -789,13 +789,14 @@
       (!last || open ? btn('mission-handin', 'Mark ' + (open && list.length > 1 ? 'latest attempt ' : '') + 'handed in', open || hasDraft(ctx.progress, m.number) ? ' primary' : '') : '') +
       (st.state === 'handed in' ? btn('mission-undo', 'Undo handed in') : '') + '</p>';
   }
+  function folderMark(name) { return esc(name).replace(/_/g, '_<wbr>'); } // a long folder name may go on after an underscore: no word is cut
   function handinCard(ctx, m) {
     const items = handinItems(ctx.idx.A.docs[m.mission.doc].text), box = handinOf(ctx.progress, m.number);
     if (!items.length) return '';
     const n = m.number, folder = handInFolder(m);
     return '<section class="card handin-box" id="my-handin"><p class="kicker">Your hand-in</p><h2>Write your hand-in here</h2>' +
-      '<p class="small">One box for each item above. It saves as you type and shows under My work on the ' + esc(moduleName(m)) + ' page. Save to course folder writes it into My_Work\\' +
-      esc(folder) + ' as ' + esc(handinFile(m)) + '. Program and data files you make in WSL (.py, .json and the like) stay in your lab folder: paste their output, or say where they are.</p>' +
+      '<p class="small">One box for each item above. It saves as you type and shows under My work on the ' + esc(moduleName(m)) + ' page. Save to course folder writes it into My_Work\\<wbr>' +
+      folderMark(folder) + ' as ' + esc(handinFile(m)) + '. Program and data files you make in WSL (.py, .json and the like) stay in your lab folder: paste their output, or say where they are.</p>' +
       items.map(function (it, i) {
         const id = 'hi-' + esc(n) + '-' + i;
         return '<div class="hi-item"><label for="' + id + '"><span class="hi-num">' + (i + 1) + '</span> ' + esc(it.label) + '</label>' +
@@ -1788,6 +1789,122 @@
     });
     return { html: out, rest: tb.filter(function (b) { return !used[b.id]; }) };
   }
+  // MF-147 (January 1, 2027): in the Try it card of a lesson, what a command printed waits under "Compare your output", with
+  // the "Expected" and "If it differs" text that belongs to it, so the learner commits to a result first. What may be there
+  // to be read first stays open: a text block folds only right after a command, or after a line that calls it output.
+  // Commands, tables and steps stay open too. ```text keep-open in the lesson keeps one block open (GitHub doesn't show those
+  // words). A question or next step inside an "Expected" paragraph goes below the fold, where it is seen.
+  const OUT_TEXT = /^(Expected\b|Success check:)|^(If (?:it|your result|your output) differs\b)/;
+  const OUT_LEAD = /^(?:Expected\b|Output\b|(?:On|From) (?:a clean|the same|the course|the lab)\b)[^]*:$/; // a line that only leads in the output below it
+  const OUT_ALSO = /\b(?:output|from the test VM's export[^:]*):$/; // the line says more, so it stays and only the block folds
+  const OUT_TASK = new RegExp('^(?:\\([a-z0-9]\\) )?(?:(?:Then|Now|Next|Also|Finally),? )?(?:(?:in|on|as|using) [^.]{3,60}, |before you [^,.]{3,40}, |for each\\b[^,.:]{0,60}, |in your notes?, (?:also )?)?' +
+    '(?:answer|write|explain|decide|record|note|say|name|compare|look|check|pick|choose|open|run|rerun|read|change|keep|save|state|describe|list|find|suppose|draw|try|copy|add|split|predict|use|put|mark|match(?! for)|count|work out|undo|resolve|sketch|ask yourself)\\b(?! (?:is|are|mode|ports?)\\b)', 'i');
+  const OUT_ASKS = /^(?:Then|Now) (?:answer|write|decide|explain|say)\b|^(?:Which|What|Why|How|Who|Whose|Where|When)\b[^]*\?$/;
+  const OUT_LEADS = /:$|\b(?:the next (?:command|block)|with this block|the block below)\b/i; // it leads in the command below it
+  // A warning, and a "don't" that needs the sentence before it to say about what.
+  const OUT_WARNS = new RegExp("(?:^|[,;:(] |\\b(?:and|then|but|so) )(?:don't|do not|never) (?:run|publish|paste|delete|change|add|copy|stop|kill|install|loosen|use|load|point|test|write|replace|remove|leave|share|post|upload|commit|scan|try|open|connect|send|disable|turn off)\\b" +
+    "|\\byou may not be allowed\\b|\\byou're (?:not )?allowed to\\b|\\b(?:change|scan) nothing\\b|\\brestore the snapshot\\b|\\bchanges the system\\b|\\b(?:lab guest|lab VM) only\\b|\\bon a work PC, tell\\b|^on a PC you use every day, uninstall\\b", 'i');
+  const OUT_LEANS = /^on a PC you use every day\b|^(?:don't|do not|never|record|write|stop|rerun|decide|restore)\b[^:]*\b(?:it|them|both|else|which one|that setting|your groups|the (?:hold|paths|process|result|time))\b/i;
+  const OUT_GUESS = /(?:^|: |, |\b(?:first|then|and) )(?:predict|guess)\b|\bwrite down (?:what|which|your|the)\b[^.]*\b(?:expect|prediction|guess)\b|\bwrite (?:down )?what you expect\b/i;
+  const OUT_KINDS = [['printed', 'the printed result'], ['expected', 'what to expect'], ['differs', 'what to do if yours differs']];
+  function topBlocks(html) { // the elements side by side in a piece of HTML
+    const out = [], re = /<(\/?)([a-z][a-z0-9]*)\b[^>]*>/gi;
+    let depth = 0, from = 0, tag = '', m;
+    while ((m = re.exec(html))) {
+      if (!m[1] && !depth) { from = m.index; tag = m[2].toLowerCase(); }
+      if (!/^(?:br|hr|img|input)$/i.test(m[2])) depth += m[1] ? -1 : 1;
+      if (!depth) out.push({ tag: tag, from: from, to: re.lastIndex, html: html.slice(from, re.lastIndex) });
+    }
+    return out;
+  }
+  function wordsOf(html) { return decodeEntities(stripTags(html)).replace(/\s+/g, ' ').trim(); }
+  function sentencesOf(inner, label) { // where the sentences of a paragraph start; flat has the same length, without the signs inside code
+    const flat = inner.replace(/<code>[^]*?<\/code>|<[^>]*>|&[a-z#0-9]+;/g, function (x) { return (/^<code>/.test(x) ? 'x' : x === '&#39;' ? "'\u0001\u0001\u0001\u0001" : x.charAt(0) === '&' ? '_' : '\u0001').padEnd(x.length, /^<code>/.test(x) ? 'x' : '\u0001'); });
+    const at = [0], re = /[.?!:]["')\u0001]*\s+/g, coded = /\w[.?!]<\/code>["')]*\s+(?=[A-Z])/g; // a message in code can end the sentence with its own full stop
+    let m;
+    while ((m = re.exec(flat))) if (m[0].charAt(0) !== ':' || (label && at.length === 1)) at.push(re.lastIndex); // of the colons only the label's
+    while ((m = coded.exec(inner))) at.push(coded.lastIndex);
+    at.sort(function (a, b) { return a - b; });
+    return { flat: flat, at: at, text: function (i) { return flat.slice(at[i], at[i + 1]).replace(/\u0001+/g, '').trim(); } };
+  }
+  function wholeTags(x) { return (x.match(/<[a-z]/g) || []).length === (x.match(/<\//g) || []).length; } // a cut here is not inside an element
+  // Takes the warnings out of a text: [the rest, the warnings as one paragraph]. A learner needs them before anything differs.
+  function splitWarnings(inner, label) {
+    const s = sentencesOf(inner, label), out = s.at.map(function (_, i) { return OUT_WARNS.test(s.text(i)); });
+    for (let i = s.at.length - 1; i > (label ? 1 : 0); i--) if (out[i] && OUT_LEANS.test(s.text(i))) out[i - 1] = true;
+    const pick = function (want) { return s.at.map(function (a, i) { return out[i] === want ? inner.slice(a, s.at[i + 1]).trim() : ''; }).filter(Boolean); };
+    const told = pick(false), warn = pick(true);
+    if (!warn.length || !told.every(wholeTags) || !warn.every(wholeTags)) return [inner, ''];
+    return [told.join(' '), '<p>' + warn.map(function (x) { return x.replace(/^(?:<[^>]*>)*[a-z]/, function (c) { return /^<code/.test(c) ? c : c.slice(0, -1) + c.slice(-1).toUpperCase(); }); }).join(' ') + '</p>'];
+  }
+  // An "Expected" or "If it differs" paragraph as [what it tells, its warnings and the rest from its first question or step on].
+  function splitExpected(html, differs) {
+    const inner = html.slice(3, -4), s = sentencesOf(inner, true), isLabel = /:[\s\u0001]*$/.test(s.flat.slice(0, s.at[1]));
+    let told = inner, rest = '';
+    for (let i = 1; i < s.at.length; i++) {
+      const t = s.text(i);
+      if (!(differs ? OUT_ASKS.test(t) : OUT_TASK.test(t) || /\?["')]*$/.test(t))) continue;
+      if (i === 1 && /^compare\b[^?]*\b(?:predictions?|guess|guesses)\b/i.test(t)) continue;
+      if (!wholeTags(inner.slice(0, s.at[i]))) continue;
+      if (i === 1 && isLabel) return ['', html];
+      told = inner.slice(0, s.at[i]).trim(); rest = '<p>' + inner.slice(s.at[i]) + '</p>'; break;
+    }
+    const two = splitWarnings(told, true);
+    if (!two[1]) return [rest ? '<p>' + told + '</p>' : html, rest];
+    if (/^(?:<strong>)?[^.:]*:(?:<\/strong>)?$/.test(two[0])) return ['', html]; // nothing but warnings and steps
+    return ['<p>' + two[0] + '</p>', two[1] + (rest ? '\n' + rest : '')];
+  }
+  function foldOutputs(html) { // the body of a Try it card, Part by Part
+    const starts = topBlocks(html).filter(function (b) { const m = /^<p><strong>([^]*?)<\/strong>/.exec(b.html); b.label = m && partLabel(m[1]); return b.label; });
+    const out = foldPart(html.slice(0, starts.length ? starts[0].from : html.length), '') +
+      starts.map(function (b, i) { return foldPart(html.slice(b.from, i + 1 < starts.length ? starts[i + 1].from : html.length), b.label.split(':')[0]); }).join('');
+    return (out.split('<details class="output">').length > 2 ? '<p class="actions"><button type="button" class="btn" data-action="outputs-all">Open all outputs</button></p>' : '') + out;
+  }
+  function foldPart(html, name) {
+    const isCmd = function (b) { return /^<pre><code class="language-(?:bash|powershell|bat|kusto|spl)"/.test(b.html); };
+    const isSystem = function (b) { return !!b && b.tag === 'p' && /^(?:Linux|Windows)\b/.test(wordsOf(b.html)) && wordsOf(b.html).length < 80; }; // the line above a command; a text block under it is a command for a test machine
+    const list = topBlocks(html), hasCmd = list.some(function (b, i) { return isCmd(b) || (b.tag === 'pre' && isSystem(list[i - 1])); }), out = [], folds = [];
+    // above: what stands right above, 'command', 'system' (a line such as Linux), 'lead', 'label' (ends with its colon) or 'output'
+    let run = null, at = 0, above = '', guess = false;
+    const put = function (kind, gap, raw, told, rest, now) {
+      if (!run) run = { gap: gap, raw: '', told: '', rest: '', has: {} }; else { run.raw += gap; run.told += gap; }
+      run.raw += raw; run.told += told; run.rest += rest; run.has[kind] = true; above = now;
+    };
+    const close = function () {
+      if (run && (run.has.printed || run.has.expected)) { run.guess = guess; guess = false; folds.push(run); out.push(run); } else if (run) out.push(run.gap + run.raw);
+      run = null;
+    };
+    list.forEach(function (b, i) {
+      const gap = html.slice(at, b.from), t = b.tag === 'p' ? wordsOf(b.html) : '', kind = hasCmd && OUT_TEXT.exec(t), next = list[i + 1];
+      const text = /^<pre><code class="language-text">/.test(b.html), nested = /^[uo]l$/.test(b.tag) && /<pre>/.test(b.html);
+      at = b.to;
+      if (text && (above === 'command' || above === 'lead' || above === 'label' || above === 'output')) { put('printed', gap, b.html, b.html, '', 'output'); return; }
+      if (kind && kind[2] && isSystem(next) && OUT_LEADS.test(t)) { close(); above = ''; out.push(gap + b.html); return; } // the command below stays, so its warning or condition does too
+      if (kind) {
+        const two = splitExpected(b.html, !!kind[2]);
+        if (two[0] || run) { put(kind[1] ? 'expected' : 'differs', gap, b.html, two[0], two[1], two[1] ? '' : /^[^:]*:$/.test(t) ? 'label' : 'output'); return; }
+      }
+      if (hasCmd && next && /^<pre><code class="language-text">/.test(next.html) && OUT_LEAD.test(t)) { put('printed', gap, b.html, b.html, '', 'lead'); return; }
+      if (run && above === 'output' && /^\([^)]*\)$/.test(t)) { put('printed', gap, b.html, b.html, '', 'output'); return; }
+      if (run && above === 'label' && /^[uo]l$/.test(b.tag) && !/<pre>|<table/.test(b.html)) {
+        let warn = '';
+        const told = b.html.replace(/<li>([^]*?)<\/li>/g, function (_, x) { const two = splitWarnings(x, false); warn += two[1]; return two[0] ? '<li>' + two[0] + '</li>' : ''; });
+        put('expected', gap, b.html, told, warn, 'output'); return;
+      }
+      close();
+      above = isCmd(b) || (text && above === 'system') ? 'command' : isSystem(b) ? 'system' : hasCmd && OUT_ALSO.test(t) ? 'lead' : '';
+      if (b.tag !== 'pre' && !nested) guess = guess || wordsOf(b.html).split(/[.?!] /).some(function (s) { return OUT_GUESS.test(s); });
+      let n = 0;
+      out.push(gap + (nested ? b.html.replace(/<li>\n[^]*?\n<\/li>/g, function (li) { n++; return '<li>' + foldPart(li.slice(4, -5), name + (name ? ', step ' : 'Step ') + n) + '</li>'; }) : b.html));
+    });
+    close();
+    return out.map(function (x) {
+      if (typeof x === 'string') return x;
+      const where = name + (folds.length > 1 ? (name ? ', ' : '') + (folds.indexOf(x) + 1) + ' of ' + folds.length : '');
+      return x.gap + '<details class="output"><summary>Compare your output' + (x.guess ? ' (write your guess first)' : '') + ' <span class="hint">' + (where ? esc(where) + ': ' : '') +
+        OUT_KINDS.filter(function (k) { return x.has[k[0]]; }).map(function (k) { return k[1]; }).join(', ') + '</span></summary>' + x.told + '</details>' + (x.rest ? '\n' + x.rest : '');
+    }).join('') + html.slice(at);
+  }
   function sectionCards(sections, concepts, terms, opts) {
     const conceptList = concepts || [];
     let ci = 0;
@@ -1799,6 +1916,7 @@
       let body = (opts && opts.last === i) ? dropBuildNav(s.body) : s.body;
       if (opts && opts.before && s.heading === 'Before you start') body = opts.before(body);
       if (kind === 'concept' || kind === 'intro' || kind === 'try') body = highlightTerms(body, terms);
+      if (s.heading === 'Try it') body = foldOutputs(body); // before the answer boxes go in, so they stand outside every fold
       const id = 'sec-' + (i + 1);
       if (kind === 'answers') {
         return '<section class="card answers" id="' + id + '"><details><summary><h2>' + s.headingHtml + '</h2><span class="hint">Show answers after you try the questions</span></summary>' + body + '</details></section>';
@@ -2851,7 +2969,7 @@
         return '<li>Attempt ' + (i + 1) + ', started ' + esc(x.started.slice(0, 10)) + (x.seed === null ? '' : ', seed <code>' + x.seed + '</code>') + ': ' + esc(x.status === 'handed-in' ? 'handed in' + (x.handed ? ' ' + dayOf(x.handed) : '') : 'started') + '</li>';
       }).join('') + '</ol>' : '<p class="small">No attempt recorded yet.</p>') +
       (m.mission.seeded ? '<p class="small">Each new attempt gets its own seed. Give that number to this Mission&#39;s generator with <code>' + (m.number === '14' ? 'SEED=' : '--seed') + '</code> so your data belongs to that attempt.</p>' : '') +
-      '<p class="small">Put your hand-in files in <code>My_Work\\' + esc(handInFolder(m)) + '\\</code>. Use Progress &amp; backup, Save to course folder, to write your attempt record there too.</p>' +
+      '<p class="small">Put your hand-in files in <code>My_Work\\<wbr>' + folderMark(handInFolder(m)) + '\\</code>. Use Progress &amp; backup, Save to course folder, to write your attempt record there too.</p>' +
       handinActions(ctx, m, false) + '</section>';
   }
   // ------------------------------------------------------------------ lab write-ups and portfolio export (December 11, 2026)
@@ -4054,6 +4172,22 @@
         '<button type="button" class="btn" data-action="fold-all" data-open="0">Hide all sections</button>';
       cards[0].parentNode.insertBefore(tools, cards[0]);
     }
+    // The folded outputs of a Try it card (MF-147): what is open stays open when the page is drawn again, as after an answer
+    // is checked, and when the learner comes back to it in this visit.
+    const outOpen = {};
+    function outputs() { return content.querySelectorAll ? Array.prototype.slice.call(content.querySelectorAll('details.output')) : []; }
+    function outputsButton(list) {
+      const b = content.querySelector && content.querySelector('[data-action="outputs-all"]');
+      if (b) b.textContent = list.every(function (d) { return d.open; }) ? 'Close all outputs' : 'Open all outputs';
+    }
+    function readyOutputs() {
+      const list = outputs(), h = win.location.hash || '#home', was = outOpen[h] || {}; // h now: the browser tells of a change later, maybe on the next page
+      list.forEach(function (d, i) {
+        d.open = !!was[i];
+        d.addEventListener('toggle', function () { (outOpen[h] = outOpen[h] || {})[i] = d.open; if (d.isConnected) outputsButton(list); });
+      });
+      outputsButton(list);
+    }
     function refold() { // after a filter is cleared: back to what the learner had open
       const saved = foldOpen[win.location.hash || '#home'] || {};
       content.querySelectorAll('.foldable').forEach(function (c, i) {
@@ -4301,6 +4435,7 @@
       hidePop();
       content.innerHTML = out.html;
       foldCards(out.route.view);
+      readyOutputs();
       if (content.setAttribute) content.setAttribute('data-view', out.route.view); // app.css: reading width for lessons, Missions, documents
       // app.css hides the empty progress bars until the learner has read at least one lesson
       if (content.setAttribute) content.setAttribute('data-started', Object.keys(progress.lessons || {}).some(function (k) { return isRead(progress, k); }) ? 'yes' : 'no');
@@ -4602,6 +4737,12 @@
       const act = e.target.closest('[data-action]');
       if (act && act.tagName !== 'SELECT' && act.tagName !== 'INPUT') {
         const a = act.getAttribute('data-action');
+        if (a === 'outputs-all') {
+          const list = outputs(), open = !list.every(function (d) { return d.open; });
+          list.forEach(function (d) { d.open = open; });
+          say(open ? 'All outputs open.' : 'All outputs closed.');
+          return;
+        }
         if (a === 'fold-all') {
           content.querySelectorAll('.foldable').forEach(function (c) { if (!c.hidden) setFold(c, act.getAttribute('data-open') === '1', true); });
           say(act.getAttribute('data-open') === '1' ? 'All sections shown.' : 'All sections hidden.');
@@ -5046,7 +5187,7 @@
     questionsOf: questionsOf, blockState: blockState, setDraft: setDraft, reopenBlock: reopenBlock, unanswered: unanswered, lostAnswers: lostAnswers, dropAnswer: dropAnswer, isGraded: isGraded, MAX_ANSWER: MAX_ANSWER, MAX_SHORT: MAX_SHORT,
     PARTS_KEY: PARTS_KEY, ASIDE_KEY: ASIDE_KEY, asideText: asideText, recordText: recordText, partsText: partsText, readRecord: readRecord, undoHandIn: undoHandIn, scoreLine: scoreLine, scoreShort: scoreShort, dayOf: dayOf,
     openKey: openKey, caseKey: caseKey, caseBlock: caseBlock, caseState: caseState, factsNamed: factsNamed, CASE_VERDICTS: CASE_VERDICTS, CASE_BOXES: CASE_BOXES, caseTime: caseTime,
-    submitBlock: submitBlock, setQuizScore: setQuizScore, setTestScore: setTestScore, quizBlock: quizBlock, sectionCards: sectionCards,
+    submitBlock: submitBlock, setQuizScore: setQuizScore, setTestScore: setTestScore, quizBlock: quizBlock, sectionCards: sectionCards, foldOutputs: foldOutputs,
     cleanWriteup: cleanWriteup, cleanPortfolio: cleanPortfolio, setPortfolio: setPortfolio, writeupOf: writeupOf,
     setWriteupField: setWriteupField, resetWriteupField: resetWriteupField, setWriteupReady: setWriteupReady, missionTasks: missionTasks,
     writeupFields: writeupFields, writeupKeys: writeupKeys, capstoneOf: capstoneOf, wuSubject: wuSubject, writeupDefault: writeupDefault, writeupValue: writeupValue, writeupFolder: writeupFolder,

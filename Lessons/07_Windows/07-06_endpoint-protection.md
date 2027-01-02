@@ -591,7 +591,9 @@ Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Windows Defender/Oper
 
 Expected: a short table of event IDs (`Name`) and how many of each were found, or no output at all if there were none.
 
-If it differs: it ran in a normal window on the course's test machine; if you get an access error, run it in an Administrator window. With another vendor's antivirus installed, Defender may have logged very little. Write down any 5001 or 5013 and the date of the newest one.
+If it differs: it ran in a normal window on the course's test machine; if you get an access error, run it in an Administrator window. With another vendor's antivirus installed, Defender may have logged very little.
+
+Write down any 5001 or 5013 and the date of the newest one.
 
 **Part 4: Find out what application control is enforcing.**
 

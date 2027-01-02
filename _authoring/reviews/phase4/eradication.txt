@@ -33,4 +33,8 @@ CONTAINMENT REPAIR 2026-12-31 (audit MF-10, 11, 12, 17, 20, 665 to 696): credent
 ONE SENTENCE 2027-01-01 (audit R-12, MF-34): the double krbtgt reset does not change the other copied hashes. Owner's yes for Elective C on a card, 2027-01-01. Not in a release yet.
 THREE TRACKS 2027-01-01 (audit R-15, MF-4): every lesson this page needs is named and, for a role track, in the track; lessons that are only recalled or helpful are marked so, with a short reminder where one is needed. Second reader, two rounds. Owner's yes for the changed lessons on a card, 2027-01-01. Not in a release yet.
 TIMES AND MARKS 2027-01-01 (audit R-16): lesson time 110 to 155 minutes, a line that says the lesson shows Python. Times come from the model in tools/build/minutes.py; nobody was timed. Second reader, two rounds. Owner's yes for all modules on a card, 2027-01-01. Not in a release yet.
+CLOSED CASES 2027-01-01 (audit R-22): which step the upload flaw explains and which stays open; one quiz explanation. Second reader in two fresh rounds, points repaired. Owner's yes on a card, 2027-01-02. Not in a release yet.
+JUDGMENT 1: Somebody must still find out which account PortalWeb runs as and close that step; the text says so. (answered by second reader)
+JUDGMENT 2: No script changed; the bad case is calling the upload flaw the cause of administrator rights, and the quiz explanation rejects it. (answered by second reader)
+JUDGMENT 3: 11:36:20 on November 3 and PORTAL01$ agree with Lesson 16.3 and CASE.md; Lesson 16.6 also keeps the question open. (answered by second reader)
 OWNER: yes 2027-01-01

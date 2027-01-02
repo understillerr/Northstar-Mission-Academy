@@ -574,7 +574,7 @@ If it differs: every extra file in `sources.list.d` is a third-party source. Rea
 
 Purpose: find what the package database can't see.
 
-Do:
+Do: run the block. Then, for each program you find in `/usr/local/bin`, `/opt` or `~/.local/bin`, run `dpkg -S` on its full path, and write down what you know about how it got there. "I don't know" is an honest entry and the most useful one in the report.
 
 **Linux**
 
@@ -587,9 +587,9 @@ ls ~/.local/bin
 snap list
 ```
 
-Expected: on a fresh system the first two commands show little or nothing, and `ls` may say `~/.local/bin` doesn't exist. `snap list` prints either a table of installed snaps or a message that there are none. Each of those results is an answer; record it.
+Expected: on a fresh system the first two commands show little or nothing, and `ls` may say `~/.local/bin` doesn't exist. `snap list` prints either a table of installed snaps or a message that there are none. Each of those results is an answer; record it. For a program that didn't come through APT, `dpkg -S` finds no owner.
 
-If it differs: for each program you find in `/usr/local/bin`, `/opt` or `~/.local/bin`, run `dpkg -S` on its full path. Expect no owner. Write down what you know about how it got there. "I don't know" is an honest entry and the most useful one in the report. If the shell says `snap` isn't found, the snap system isn't installed; record that.
+If it differs: if the shell says `snap` isn't found, the snap system isn't installed; record that.
 
 **Part 7: Check one package against an advisory.**
 

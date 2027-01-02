@@ -5,6 +5,7 @@ Source and tooling for rebuilding Northstar Mission Academy. Learners never need
 ## lessons/
 Lesson source in Markdown, one file per lesson, following the Lesson Standard:
 `lessons/<module folder>/<file id>-<lesson id>.md` with YAML front matter (id, title, module, uses, concepts, minutes, status, verified).
+In a Try it part the app folds a plain `text` block that follows a command, so that the learner guesses the output first. Write the fence as ` ```text keep-open ` when the block is input the learner has to read before they can answer, such as a log or a capture, and it stays in view.
 Cross-lesson links use `[text](lesson:<id>)`; the build pipeline (not written yet) must resolve them to real file links.
 
 ## The Northstar cast

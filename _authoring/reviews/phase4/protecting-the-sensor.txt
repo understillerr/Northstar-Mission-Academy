@@ -35,4 +35,8 @@ VERIFY LATER: none
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 TIMES AND MARKS 2027-01-01 (audit R-16): lesson time 95 to 85 minutes, a line that says the lesson shows Python. Times come from the model in tools/build/minutes.py; nobody was timed. Second reader, two rounds. Owner's yes for all modules on a card, 2027-01-01. Not in a release yet.
 START AND GO ON 2027-01-01 (audit MF-170): links the rebuild list on the Windows 11 VM page for when the 90-day evaluation runs out. One sentence, no command changed, none run. After a second reading: Before you start names the published Sysmon configuration of 14.1, which the run used, not the one of 7.5. Second reader, two rounds; repairs made and tested. Owner's yes on a card, 2027-01-01. Not in a release yet.
+FOLDED OUTPUTS 2027-01-01 (audit MF-147): the app folds printed results in Try it; on this page a task, guess or warning that stood inside the fold moved outside it. Commands and outputs unchanged. Second reader in two fresh rounds, points repaired. Owner's yes on a card, 2027-01-02. Not in a release yet.
+JUDGMENT 1: Somebody still has to look at WS-114 itself; the lesson says so. (answered by second reader)
+JUDGMENT 2: No script changed; all blocks the reader ran print what the page shows. (answered by second reader)
+JUDGMENT 3: WS-114 is used only in this lesson, so nothing contradicts. (answered by second reader)
 OWNER: yes 2027-01-01

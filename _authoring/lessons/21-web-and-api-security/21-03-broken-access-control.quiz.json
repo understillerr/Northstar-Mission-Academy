@@ -265,6 +265,35 @@
         ],
         "explanation": "With no token there's no sign-in to check, so the request stops at 401."
       }
+    ],
+    "Part 7: Write it from blank: the access rules for field notes": [
+      {
+        "type": "fill",
+        "prompt": "What is the checker's last line when your notes_api.py is right?",
+        "accepted": [
+          "25 of 25 passed",
+          "25 of 25"
+        ],
+        "explanation": "One line for each case comes before it. The cases use the sample and 20 sets of new people and notes."
+      },
+      {
+        "type": "choice",
+        "prompt": "Reading passes for every person, but \"group member: list\" is TOO OPEN. What is the likely fault?",
+        "options": [
+          "The list returns every note of the group and never asks the read rule",
+          "The list is sorted from the largest ID to the smallest",
+          "The session is looked up before the notes are",
+          "The list returns numbers and not text"
+        ],
+        "answer": 0,
+        "explanation": "Every door to a note must ask the same question. Otherwise the list names notes that the member may not read."
+      },
+      {
+        "type": "self",
+        "prompt": "Take the test for writing out of your change_title, run the checker, and put it back. Which cases fail, and why does reading still pass?",
+        "expected": "The changing cases of the group lead, the group member, the other lead and the moved author fail as TOO OPEN: they may read some notes that they didn't write. Reading still passes because may_read didn't change. The right to read a note isn't the right to change it.",
+        "explanation": "A test that never fails proves nothing. Seeing it fail without your check shows that the check does the work."
+      }
     ]
   }
 }

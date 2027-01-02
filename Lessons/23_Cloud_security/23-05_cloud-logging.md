@@ -854,7 +854,7 @@ jq -r '.[] | select(.eventName.value == "BeginRequest" and (.resourceId | endswi
 # Why the refused request failed
 jq -r '.[] | select(.subStatus.value == "BadRequest") | .properties.statusMessage' al.json
 ```
-```text
+```text keep-open
 13
 05:35:11  securityRules/write   BeginRequest  Started    -           9.234.210.170
 05:35:11  securityRules/write   EndRequest    Accepted   Created     9.234.210.170

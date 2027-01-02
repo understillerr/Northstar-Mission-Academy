@@ -433,7 +433,7 @@ A-302 P3  still waiting after 253 min (SLA 240)  BREACH
 A-307 P3  acknowledged after 18 min (SLA 240)
 ```
 
-Expected: the first seven lines match the worked example's output exactly. In the second seven, only one line changes. Which one, and why don't the others change?
+Expected: the first seven lines match the worked example's output exactly. In the second seven, one line changes. Which one is it, and why do the other six stay the same?
 
 If it differs: if the first seven lines don't match the worked example, `worked.jsonl` or `ack.jq` has changed; rerun the worked example's block and this part's block. An error mentioning `$now` or `$sla` means one of the `--arg` or `--argjson` options is missing.
 

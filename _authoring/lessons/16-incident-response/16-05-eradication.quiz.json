@@ -337,7 +337,7 @@
           "In the containment plan, not the root cause analysis"
         ],
         "answer": 1,
-        "explanation": "An incident can have more than one weakness that needs fixing."
+        "explanation": "It's the likely way the web shell got onto portal01, where the takeover began. How the attacker came from the web shell to administrator rights is still open: check which account PortalWeb runs as and which rights it has, and look for a local weakness."
       },
       {
         "type": "choice",
@@ -349,7 +349,7 @@
           "Yes, but only because auditors will ask about it"
         ],
         "answer": 0,
-        "explanation": "For example, refuse .aspx uploads and store uploads where the server never runs them."
+        "explanation": "For example, refuse .aspx uploads and store uploads where the server never runs them. The step to administrator needs its own repair, such as a web account without administrator rights."
       }
     ],
     "Part 4: Write acceptance criteria for ws21": [
@@ -371,7 +371,7 @@
           "Yes, if the system owner agrees alone"
         ],
         "answer": 1,
-        "explanation": "Credentials, root cause, uploads, administrator rights, the way onto ws21, and data."
+        "explanation": "Credentials, root cause, uploads, the step to administrator rights, the way onto ws21, and data."
       },
       {
         "type": "choice",

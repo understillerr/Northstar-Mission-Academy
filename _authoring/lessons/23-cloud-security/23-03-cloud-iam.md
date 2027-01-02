@@ -6,7 +6,7 @@ uses:
   - authorization
 concepts:
   - Reading and evaluating AWS IAM and Azure RBAC policies offline, without a cloud account
-minutes: 95
+minutes: 125
 status: reviewed
 verified: 2026-11-07
 ---
@@ -62,6 +62,7 @@ You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading
 - Spot two common policy traps: `NotAction` with `Allow`, and an MFA condition that does not apply to access keys.
 - Evaluate Azure role assignments across scopes, including inherited roles, NotActions, DataActions and deny assignments.
 - Compare an offline evaluator's decisions with a local AWS emulator and state what each can and cannot prove.
+- Write a small program that checks policies against house rules and reports each statement that breaks one.
 
 ## Reading and evaluating AWS IAM and Azure RBAC policies offline, without a cloud account
 
@@ -112,7 +113,7 @@ venv/bin/python -c 'import moto, boto3; print("moto", moto.__version__, "boto3",
 moto 5.2.5 boto3 1.43.126
 ```
 
-Block 1 only checks the venv from Before you start. It prints the pinned versions, or a reminder to run the install first. Without the venv, the reminder is all it prints, and it stops inside its `( ... )`, so your terminal stays open. You can still run the `iam_eval.py` and `rbac_eval.py` blocks and Try it Parts 1, 2 and 4. The emulator block (`moto_check.py`) and Try it Part 3 stop with `bash: ../venv/bin/python: No such file or directory`; read their captured outputs instead.
+Block 1 only checks the venv from Before you start. It prints the pinned versions, or a reminder to run the install first. Without the venv, the reminder is all it prints, and it stops inside its `( ... )`, so your terminal stays open. You can still run the `iam_eval.py` and `rbac_eval.py` blocks and Try it Parts 1, 2, 4 and 5. The emulator block (`moto_check.py`) and Try it Part 3 stop with `bash: ../venv/bin/python: No such file or directory`; read their captured outputs instead.
 
 The next block writes its files with `cat > file <<'EOF'`, which copies every line up to `EOF` into the file. The quotes around `EOF` stop the shell from changing anything in between.
 
@@ -411,7 +412,7 @@ Two limits matter when you read its answers. Because it sends no real request, A
 
 ## Try it
 
-This exercise takes about 25 minutes. Work in `~/m23lab/iam`, the folder the worked examples made. The parts use `policies/`, `iam_eval.py`, `azure.json`, `rbac_eval.py` and `moto_check.py` from there; if any is missing, rerun the worked examples' blocks in order. Each part writes only its own new files and overwrites them on a rerun, so running a part twice is safe. Without the venv, Parts 1, 2 and 4 run; Part 3 stops with `bash: ../venv/bin/python: No such file or directory`, so read its captured output instead.
+Parts 1 to 4 take about 25 minutes, and Part 5, where you write a program yourself, about 40 more. Parts 1 to 4 work in `~/m23lab/iam`, the folder the worked examples made; Part 5 has a folder of its own. Parts 1 to 4 use `policies/`, `iam_eval.py`, `azure.json`, `rbac_eval.py` and `moto_check.py` from there; if any is missing, rerun the worked examples' blocks in order. Each part writes only its own new files and overwrites them on a rerun, so running a part twice is safe. Without the venv, Parts 1, 2, 4 and 5 run; Part 3 stops with `bash: ../venv/bin/python: No such file or directory`, so read its captured output instead.
 
 **Part 1: Close the MFA gap for access keys**
 
@@ -564,6 +565,199 @@ Expected: four lines. Look at the two `cohort.csv` lines: the old policy's and t
 
 If it differs: if Python says `No such file or directory`, rerun the AWS worked example's block, then this part. If a `deployer-new` line says ALLOW for the research bucket, check that `policies/deployer-scoped.json` names only the portal bucket.
 
+**Part 5: Write it from blank: a policy checker**
+
+Purpose: a house rule for policies holds only if something checks every new policy against it. You write that checker. It is the first step to Mission 23: there too, your program gets the name of one JSON file and prints one JSON object with its findings, but for eight design files and eleven other rules.
+
+Do: The rules are those of the write-it-from-blank parts in Module 8. Start from an empty file and type the code yourself. You may look at this lesson's programs and at Python's own help; don't paste from them, and don't ask an AI assistant to write it, because the point is to find out what you can produce alone. You need Python 3 only, not the venv. Plan 40 minutes, then compare with "Check your answers".
+
+Write `policy_check.py` in `~/m23own`. It is started as `python3 policy_check.py FILE` and uses only Python's standard library. FILE holds `{"policies": {name: policy, ...}}`, as `policies.json` below does. The program looks at every statement of every policy and reports each one that breaks a rule:
+
+| Rule | What breaks it |
+|---|---|
+| `no-sid` | The statement has no `Sid`, or an empty one. A finding or a log line can then not name it. This is the only rule that is also checked for `Deny` statements |
+| `wide-action` | An `Allow` statement has an action with a `*` in it. Fine is a `*` in an action whose name, after the colon, begins with `Get`, `List` or `Describe` |
+| `delete-without-mfa` | An `Allow` statement has an action whose name, after the colon, begins with `Delete`, and no condition `Bool` with `aws:MultiFactorAuthPresent` set to true. JSON may hold that value as the text `"true"` or as the plain value `true` |
+| `outside-northstar` | An `Allow` statement has a resource that doesn't begin with `arn:aws:s3:::ns-`. One such resource in a list is enough |
+
+More about the input, all of it from this lesson or from AWS's format:
+
+- `Action` and `Resource` are a text or a list of texts. `Statement` is a list, or a single statement without a list around it.
+- AWS doesn't tell upper and lower case apart in action names: `s3:deleteobject` is a delete too.
+- A statement may have `NotAction` and then no `Action`. The two rules about actions don't apply to it here, because Mission 23 has a rule of its own for that.
+
+The output is one JSON object and nothing else: `{"findings": [{"policy": "portal-ops", "statement": 2, "rule": "no-sid"}]}`. `statement` is the place in the list, counted from 0. Each rule stands at most once for each statement. Sort the findings by policy name, then statement, then rule name. With no findings the list is empty. The exit status is 0. If the file can't be read or isn't JSON, print a message of your own to standard error, nothing to standard output, and exit with status 2.
+
+This block writes the sample and the checker. Read the sample first and mark by hand what your program should find. Then read `CASES` in the checker: each line there is a statement and the rules it breaks.
+
+**Linux**
+
+```bash
+# Make a folder for your own work and move into it
+mkdir -p ~/m23own && cd ~/m23own
+# Write policies.json: two made-up policies
+cat > policies.json <<'EOF'
+{"policies": {
+  "portal-ops": {"Version": "2012-10-17", "Statement": [
+    {"Sid": "ReadPortal", "Effect": "Allow", "Action": ["s3:GetObject", "s3:List*"],
+     "Resource": ["arn:aws:s3:::ns-portal-EXAMPLE", "arn:aws:s3:::ns-portal-EXAMPLE/*"]},
+    {"Sid": "CleanUp", "Effect": "Allow", "Action": ["s3:PutObject", "s3:DeleteObject"],
+     "Resource": "arn:aws:s3:::ns-portal-EXAMPLE/*",
+     "Condition": {"Bool": {"aws:MultiFactorAuthPresent": "true"}}},
+    {"Effect": "Deny", "Action": "s3:*", "Resource": "arn:aws:s3:::ns-research-EXAMPLE/*"}]},
+  "label-printer": {"Version": "2012-10-17", "Statement":
+    {"Sid": "Labels", "Effect": "Allow", "Action": "s3:Put*",
+     "Resource": ["arn:aws:s3:::ns-labels-EXAMPLE/*", "arn:aws:s3:::vendor-drop-EXAMPLE/*"]}}}}
+EOF
+# Write check_policy.py: the checker
+cat > check_policy.py <<'PY'
+"""check_policy.py: judges policy_check.py (Lesson 23.3, Part 5). All policies are made up."""
+import json, os, random, subprocess, sys, tempfile
+
+ANSWER = 'policy_check.py'
+OURS, MFA = 'arn:aws:s3:::ns-portal-EXAMPLE/*', 'aws:MultiFactorAuthPresent'
+
+
+def st(action, rules='', resource=OURS, sid='Test', effect='Allow', cond=None, **more):
+    """One statement to test, and the rules it breaks."""
+    s = dict({'Sid': sid, 'Effect': effect, 'Action': action, 'Resource': resource}, **more)
+    if sid is None:
+        del s['Sid']
+    if action is None:
+        del s['Action']
+    if cond:
+        s['Condition'] = {cond[0]: {MFA: cond[1]}}
+    return s, rules.split()
+
+
+DELETE, VENDOR = 's3:DeleteObject', 'arn:aws:s3:::vendor-drop-EXAMPLE/*'
+CASES = {
+    'a statement that breaks no rule': [st('s3:GetObject'), st(['s3:PutObject', 's3:GetObject'])],
+    'a statement without a Sid, Deny included': [
+        st('s3:GetObject', 'no-sid', sid=None), st('s3:GetObject', 'no-sid', sid=''),
+        st('s3:*', 'no-sid', sid=None, effect='Deny')],
+    'a wildcard in an action': [
+        st(a, 'wide-action') for a in ('s3:Put*', 's3:*', '*', 's3:*Object', 's3:PutBucketList*', ['s3:GetObject', 's3:Put*'],
+                                       ['s3:Get*', 's3:Put*'], ['s3:Put*', 's3:Get*'])],
+    'a wildcard that only reads': [st(a) for a in ('s3:Get*', 's3:list*', ['ec2:Describe*', 's3:GETOBJECT*'])],
+    'a delete without a condition': [
+        st(a, 'delete-without-mfa') for a in (DELETE, 's3:deleteobject', 's3:DeleteBucket', ['s3:GetObject', DELETE],
+                                              [DELETE, 's3:GetObject'])] + [
+        st('s3:Delete*', 'delete-without-mfa wide-action')],
+    'a delete that needs MFA': [st(DELETE, cond=('Bool', v)) for v in ('true', True)],
+    'a delete with a condition that does not hold': [
+        st(DELETE, 'delete-without-mfa', cond=c)
+        for c in (('BoolIfExists', 'true'), ('StringEquals', 'true'), ('Bool', 'false'), ('Bool', False))] + [
+        st(DELETE, 'delete-without-mfa', Condition={'Bool': {'aws:SecureTransport': 'true'}}),
+        st('s3:Put*', 'outside-northstar wide-action', resource=VENDOR, cond=('Bool', 'true'))],
+    'an action that is not a delete but has the word in it': [st('s3:ReplicateDelete')],
+    'a resource that is not ours': [
+        st('s3:GetObject', 'outside-northstar', resource=r)
+        for r in (VENDOR, '*', 'arn:aws:s3:::nsa-EXAMPLE/*', [OURS, VENDOR], [VENDOR, OURS],
+                  'arn:aws:s3:::old-arn:aws:s3:::ns-portal-EXAMPLE/*')],
+    'Deny statements': [st([DELETE, 's3:*'], resource='*', effect='Deny')],
+    'NotAction in place of Action': [
+        st(None, NotAction='iam:*'), st(None, 'no-sid outside-northstar', sid=None, resource='*', NotAction='s3:Delete*')],
+    'several faults in one statement': [
+        st(['s3:Delete*', 's3:Put*', DELETE], 'delete-without-mfa no-sid outside-northstar wide-action',
+           sid=None, resource=['*', VENDOR])],
+}
+SAMPLE = [('label-printer', 0, 'outside-northstar'), ('label-printer', 0, 'wide-action'), ('portal-ops', 2, 'no-sid')]
+
+
+def run(path):
+    """Run the answer as Mission 23 does: isolated mode, one file name as its only argument."""
+    try:
+        return subprocess.run([sys.executable, '-I', ANSWER, path], capture_output=True, text=True, timeout=10)
+    except subprocess.TimeoutExpired:
+        sys.exit('FAIL  %s did not finish in 10 seconds: look for a loop that never ends' % ANSWER)
+
+
+def judge(path, want):
+    """Run the answer on one file and say what kind of fault there is, or return an empty text."""
+    r = run(path)
+    if r.returncode:
+        return 'exit status %d. Its last message: %s' % (r.returncode, (r.stderr.strip().split('\n')[-1] or 'none')[:90])
+    try:
+        got = [(f['policy'], f['statement'], f['rule']) for f in json.loads(r.stdout)['findings']]
+    except (ValueError, KeyError, TypeError):
+        return 'the output is not one JSON object in the form of the specification: %r' % r.stdout[:60]
+    for name, more, less in (('MISSED', want, got), ('REPORTED WITHOUT REASON', got, want)):
+        rules = sorted({str(f[2]) for f in more if f not in less})
+        if rules:
+            return '%s: %s' % (name, ', '.join(rules))
+    if len(got) != len(want):
+        return 'the same finding is reported more than once'
+    return '' if got == want else 'the right findings in the wrong order'
+
+
+def packages(rnd, tests):
+    """Put each test statement between clean ones, in a policy with a new name."""
+    for s, rules in tests:
+        name, clean = 'pol-%d' % rnd.randrange(1000), [st('s3:GetObject', sid='Ok%d' % i)[0] for i in range(3)]
+        at = rnd.randrange(4)
+        yield {name: {'Statement': clean[:at] + [s] + clean[at:]}}, [(name, at, r) for r in rules]
+
+
+def main():
+    if not os.path.isfile(ANSWER):
+        sys.exit('FAIL  there is no %s in this folder yet' % ANSWER)
+    rnd, results, tmp = random.Random('own-23.3'), {}, tempfile.TemporaryDirectory()
+    path = os.path.join(tmp.name, 'input.json')
+
+    def case(name, policies, want):
+        with open(path, 'w') as f:
+            json.dump({'policies': policies}, f)
+        results[name] = results.get(name) or judge(path, want)
+
+    results['policies.json, the sample'] = judge('policies.json', SAMPLE)
+    for name, tests in CASES.items():
+        for policies, want in packages(rnd, tests):
+            case(name, policies, want)
+    case('one statement that is not in a list', {'p': {'Statement': st('s3:Put*')[0]}}, [('p', 0, 'wide-action')])
+    everything = [t for tests in CASES.values() for t in tests]
+    for _ in range(5):
+        policies, want = {}, []
+        for name in rnd.sample(['zoo', 'alpha', 'mid', 'beta'], 4):
+            picked = rnd.choices(everything, k=12)
+            policies[name] = {'Statement': [s for s, _ in picked]}
+            want += [(name, i, r) for i, (_, rules) in enumerate(picked) for r in rules]
+        case('many policies at once, in order', policies, sorted(want))
+    case('a file with no policies', {}, [])
+    with open(path, 'w') as f:
+        f.write('{"policies": ')
+    for bad, kind in ((path, 'is not JSON'), (path + '.none', 'does not exist')):
+        r = run(bad)
+        fault = ('the exit status must be 2, got %d' % r.returncode if r.returncode != 2 else
+                 'something was printed to standard output' if r.stdout.strip() else
+                 'one plain message belongs on standard error' if not r.stderr.strip() or 'Traceback' in r.stderr else '')
+        results['a file that ' + kind] = fault
+    for name, fault in results.items():
+        print('FAIL  %s: %s' % (name, fault) if fault else 'PASS  ' + name)
+    good = sum(not f for f in results.values())
+    print('%d of %d passed' % (good, len(results)))
+    sys.exit(good != len(results))
+
+
+main()
+PY
+```
+
+Run the checker once before you have written a line. Then write `policy_check.py` and run it until everything passes:
+
+**Linux**
+
+```bash
+# Go to your folder
+cd ~/m23own
+# Run the checker against your policy_check.py
+python3 check_policy.py
+```
+
+Expected: the first run prints `FAIL  there is no policy_check.py in this folder yet`. After that you see one line for each case. The checker builds its own policies with new names and mixes them, so an answer that only knows the sample fails. When your program is right, the last line is `18 of 18 passed`.
+
+If it differs: `MISSED` names a rule your program should have reported, `REPORTED WITHOUT REASON` one that it should not have. If nearly every case says `exit status 1`, run `python3 policy_check.py policies.json` yourself and read the whole error; `AttributeError: 'str' object has no attribute 'get'` means that you walked through a single statement as if it were a list. If a text such as `s3:GetObject` is treated letter by letter, it needs the list around it that `listify` makes in `iam_eval.py`. If "a delete with a condition that does not hold" fails, think about which requests each condition lets through when the MFA key is missing, as in Part 1.
+
 ## Summary
 
 - AWS evaluation: an explicit deny wins; otherwise an allow is needed; otherwise implicit deny.
@@ -593,6 +787,53 @@ If it differs: if Python says `No such file or directory`, rerun the AWS worked 
 2. The run printed `ALLOW (Reader, inherited from northstar)` for the account settings and `DENY (no role assignment grants it)` for the blob. **Reader is management read only.** Jordan can review configuration but cannot read research data, which fits their reviewer role.
 3. The run printed the new action list and then `moto: ALLOWED` with `offline evaluator: ALLOW (jdoe-portal/PortalRead)` for the delete. **Both models changed together.** Agreement shows the evaluator and moto apply the same simple rule to this policy. It does not show that AWS would decide the same way in every case.
 4. **A scoped policy grants only what the deploy needs.** `deployer-scoped.json` allows two actions on `arn:aws:s3:::ns-portal-EXAMPLE/*` only, so the research-bucket read and the bucket-level `s3:DeleteBucket` have no matching allow and end in an implicit deny; check that against your captured output. A model finding: Rule: a vendor deployer may act only on the portal bucket (least privilege). Evidence: statement `EverythingButIAM` in `deployer-temp.json` (Allow, NotAction `iam:*`, Resource `*`); `iam_eval.py` printed `ALLOW (deployer-temp/EverythingButIAM)` for `s3:GetObject` on the research bucket's `cohort.csv`. Risk: anyone holding the deployer's credentials can read, change or delete research data and every other bucket. Fix: replace it with `deployer-scoped.json`, owned by Joe with the vendor, and confirm with AWS's own tools before go-live. Proof line: the evaluator shows the new policy has no allow for research data under the subset of IAM it models; it does not show what AWS would decide with resource-based policies, SCPs or other layers in place.
+
+5. All 18 cases pass with this `policy_check.py`:
+
+```python
+"""Report statements that break Northstar's four house rules for AWS policies."""
+import json
+import sys
+
+READS = ('get', 'list', 'describe')
+OURS = 'arn:aws:s3:::ns-'
+
+
+def as_list(x):
+    return x if isinstance(x, list) else [x]
+
+
+def rules_broken(st):
+    if not st.get('Sid'):
+        yield 'no-sid'
+    if st['Effect'] != 'Allow':
+        return
+    names = [a.lower().split(':')[-1] for a in as_list(st.get('Action', []))]
+    if any('*' in n and not n.startswith(READS) for n in names):
+        yield 'wide-action'
+    mfa = st.get('Condition', {}).get('Bool', {}).get('aws:MultiFactorAuthPresent')
+    if any(n.startswith('delete') for n in names) and str(mfa).lower() != 'true':
+        yield 'delete-without-mfa'
+    if not all(r.startswith(OURS) for r in as_list(st['Resource'])):
+        yield 'outside-northstar'
+
+
+try:
+    with open(sys.argv[1]) as f:
+        policies = json.load(f)['policies']
+except (OSError, ValueError) as e:
+    print('cannot read the policies: %s' % e, file=sys.stderr)
+    sys.exit(2)
+found = [(name, i, rule) for name, doc in policies.items()
+         for i, st in enumerate(as_list(doc['Statement'])) for rule in rules_broken(st)]
+print(json.dumps({'findings': [{'policy': p, 'statement': i, 'rule': r} for p, i, r in sorted(found)]}, indent=1))
+```
+
+**First bring the input into one form, then ask the rules.** `as_list` and `lower` do that once, so each rule is one short line. On the sample the program reports three findings: `outside-northstar` and `wide-action` for statement 0 of `label-printer`, and `no-sid` for statement 2 of `portal-ops`. `CleanUp` is fine: its delete has the condition.
+
+The condition here is the mirror image of Part 1. There, a `Deny` with `Bool` and `false` missed requests without the key. Here, an `Allow` with `Bool` and `true` is the safe form: if the key is missing, the condition doesn't match, and nothing is allowed. `BoolIfExists` would match a missing key, so it would let a long-term access key delete without MFA. That is why the checker wants `BoolIfExists` reported.
+
+Another good answer is one small function for each rule and a dictionary from rule name to function; it is longer, and easier to extend when a fifth rule comes. The common wrong answer compares `st['Action']` with `'s3:DeleteObject'` directly. It works on the first statement you try and misses lists, lower case and every other kind of delete. A checker that misses quietly is worse than none, because people stop looking.
 
 ## Sources and further reading
 

@@ -580,7 +580,9 @@ SH
 unshare -rnm --propagation private bash -c 'mount -t tmpfs none /run && bash switch-lab.sh && bash try-it.sh'
 ```
 
-Expected: the block prints nothing. The listing below shows the four files it saved, plus `try-it.sh` itself: the capture on the workstation (`try-ws.pcap`), the capture on the router's interface (`try-rtr.pcap`), the switch's table after the ping (`try-fdb.txt`) and the neighbor-table changes (`try-monitor.txt`):
+Expected: the block prints nothing.
+
+The listing below shows the four files it saved, plus `try-it.sh` itself: the capture on the workstation (`try-ws.pcap`), the capture on the router's interface (`try-rtr.pcap`), the switch's table after the ping (`try-fdb.txt`) and the neighbor-table changes (`try-monitor.txt`):
 
 **Linux**
 

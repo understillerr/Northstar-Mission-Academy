@@ -7,7 +7,7 @@ uses:
 concepts:
   - From hunt to detection
   - Detection and mitigation mapping
-minutes: 85
+minutes: 120
 status: reviewed
 verified: 2026-11-06
 ---
@@ -57,9 +57,9 @@ You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading
 
 ## What you'll be able to do
 
-- Turn a hunt's evidence into a Sigma rule, with positive and negative samples taken from the hunt and an exact, documented exception for approved activity.
+- Write a Sigma rule from a hunt's evidence, with positive and negative samples taken from the hunt and an exact, documented exception for approved activity.
 - Backtest a rule on historical data and explain the alert volume it would produce.
-- Write a YARA rule for the same behavior at a different layer, and say where each layer is blind.
+- Read and run a YARA rule for the same behavior at a different layer, and say where each layer is blind.
 - Map a technique to ATT&CK's detection strategy and mitigations, and record what's covered and what isn't.
 
 ## From hunt to detection
@@ -536,7 +536,7 @@ That record is Northstar's detection coverage for T1053.005, in the sense of [Te
 
 ## Try it
 
-This exercise takes about 25 minutes. Work in `~/m19lab/detect`. It reuses files from the worked examples: `sigmatest.py` and `rule-v2.yml` (Part 1), `tasks/`, `r3_task.yar` and `yarascan.py` (Part 2), and `attackmap.py` with `~/m19lab/data/enterprise-attack.json` (Part 3). If any is missing, rerun the worked examples' blocks in order; "Before you start" says how to recreate the files from earlier lessons. Every part is safe to repeat.
+Parts 1 to 4 take about 25 minutes, and Part 5, in a folder of its own, 30 to 45 minutes more. Work in `~/m19lab/detect` for Parts 1 to 4. They reuse files from the worked examples: `sigmatest.py` and `rule-v2.yml` (Part 1), `tasks/`, `r3_task.yar` and `yarascan.py` (Part 2), and `attackmap.py` with `~/m19lab/data/enterprise-attack.json` (Part 3). If any is missing, rerun the worked examples' blocks in order; "Before you start" says how to recreate the files from earlier lessons. Every part is safe to repeat.
 
 **Part 1: Does the exception hide a changed script?**
 
@@ -672,6 +672,283 @@ Expected: on the first run, seven numbered lines that end in TODO. After your ed
 
 If it differs: if the block shows old text, the file already exists from an earlier run. To start again, run `rm exception-CHG-2026-311.txt` and rerun the block. Compare your record with the model under "Check your answers".
 
+**Part 5: Write it from blank: a rule for the moment the task is created.**
+
+Purpose: write a whole Sigma rule to a specification and let a tester judge it, as a detection engineer does when a hunt hands over a behavior. Mission 19 then asks for the same step on a new case: an unapproved task must alert, and an approved one must not.
+
+This lesson's rule sees PowerShell run, in Sysmon event 1, so it was blind on ws09 after November 5. The hunt's first query saw the same task earlier and without Sysmon: in event 4698, which the Security log writes when a scheduled task is created. No page prints a rule for that query. You write it now. Allow 30 to 45 minutes.
+
+Do: start from an empty file and type the rule yourself. You may look at the rules in this lesson and in [Writing rules: Sigma and YARA](lesson:sigma-and-yara); don't paste from them, and don't ask an AI assistant to write it, because the point is to find out what you can produce alone. Compare with "Check your answers" only when you're done.
+
+Write `task-created.yml` in `~/m19own`. Alert on an event when all of these are true:
+
+- It's event 4698 in the Windows Security log. Name that log source with `product: windows` and `service: security`.
+- The task's command is PowerShell: the text of its `Command` element ends in `powershell.exe` or `pwsh.exe`, with or without a path.
+- The task repeats every 5, 10, 15 or 30 minutes. In the task's XML, 30 minutes is written `PT30M` in an `Interval` element. The same kind of value also stands in other elements, where it means something else. An `Interval` can also stand under `RestartOnFailure`, where it is the wait before a failed task is started again. Your rule may alert on that too; say so under `falsepositives`.
+
+Keep one exception, for change CHG-2026-311, in a selection named `filter_chg_2026_311`. It applies only when all of these match: the host is lab-01, lab-02, lab-03 or lab-04, the account that created the task is `jdoe`, the command is exactly `powershell.exe`, and the arguments are exactly the approved ones, as `rule-v2.yml` shows them. A task's name proves nothing, so don't use it.
+
+The rule also needs a `title`, a new `id` (`python3 -c "import uuid; print(uuid.uuid4())"` prints one), a `status`, a `level`, the tag for T1053.005 and at least one entry under `falsepositives`.
+
+The samples hold five fields of each event: `EventID`, `Computer`, `SubjectUserName` (who created the task), `TaskName` and `TaskContent` (the task's whole XML as one text, line breaks included). They're made up. This block writes them and shows one event's XML:
+
+**Linux**
+
+```bash
+# Make a folder for this part and move into it
+mkdir -p ~/m19own && cd ~/m19own
+# Run the Python below: write positives.jsonl (must alert) and negatives.jsonl (must not), then list them
+python3 - <<'PY'
+import json
+XML = '''<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <Triggers><TimeTrigger>{repeat}<StartBoundary>2026-11-01T00:00:00</StartBoundary></TimeTrigger></Triggers>
+  <Settings><ExecutionTimeLimit>{limit}</ExecutionTimeLimit></Settings>
+  <Actions Context="Author"><Exec>
+    <Command>{command}</Command>
+    <Arguments>{args}</Arguments>
+  </Exec></Actions>
+</Task>'''
+PS = 'powershell.exe'
+INV = r'-NoProfile -File \\files02\it$\inventory\collect.ps1'
+def ev(host, user, name, command, args, every='PT30M', limit='PT1H', event=4698):
+    repeat = '<Repetition><Interval>%s</Interval></Repetition>' % every if every else ''
+    return {'EventID': event, 'Computer': host, 'SubjectUserName': user, 'TaskName': name,
+            'TaskContent': XML.format(repeat=repeat, limit=limit, command=command, args=args)}
+pos = [ev('portal01', 'svc-backup2', r'\PortalSync', PS, r'-NoProfile -WindowStyle Hidden -File C:\ProgramData\PortalSync\sync.ps1'),
+       ev('ws09', 'tgray', r'\VendorUpdaterSvc', PS, '-NoProfile -WindowStyle Hidden -EncodedCommand JABwAD0A'),
+       ev('ws14', 'jdoe', r'\Northstar\InvSync', PS, INV),
+       ev('lab-02', 'jdoe', r'\Northstar\InvSync', PS, INV.replace('collect', 'collect2'))]
+neg = [ev('lab-02', 'jdoe', r'\Northstar\InvSync', PS, INV),
+       ev('ws14', 'SYSTEM', r'\BrowserUpdateCheck', r'C:\Program Files\Browser\update.exe', '/check', 'PT1H'),
+       ev('lab-01', 'jdoe', r'\Northstar\DiskReport', PS, r'-File C:\IT\disk.ps1', None, 'PT30M'),
+       ev('portal01', 'jdoe', r'\Northstar\ServiceWatch', r'C:\Program Files\Watch\watch.exe', '--process powershell.exe', 'PT15M'),
+       ev('ws14', 'jdoe', r'\Northstar\InvSync', PS, INV, event=4699)]
+for name, rows in (('positives.jsonl', pos), ('negatives.jsonl', neg)):
+    with open(name, 'w') as f:
+        f.writelines(json.dumps(r) + '\n' for r in rows)
+    for r in rows:
+        print('%-16s %s %-9s %-12s %s' % (name, r['EventID'], r['Computer'], r['SubjectUserName'], r['TaskName']))
+print(neg[2]['TaskContent'])
+PY
+```
+```text
+positives.jsonl  4698 portal01  svc-backup2  \PortalSync
+positives.jsonl  4698 ws09      tgray        \VendorUpdaterSvc
+positives.jsonl  4698 ws14      jdoe         \Northstar\InvSync
+positives.jsonl  4698 lab-02    jdoe         \Northstar\InvSync
+negatives.jsonl  4698 lab-02    jdoe         \Northstar\InvSync
+negatives.jsonl  4698 ws14      SYSTEM       \BrowserUpdateCheck
+negatives.jsonl  4698 lab-01    jdoe         \Northstar\DiskReport
+negatives.jsonl  4698 portal01  jdoe         \Northstar\ServiceWatch
+negatives.jsonl  4699 ws14      jdoe         \Northstar\InvSync
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <Triggers><TimeTrigger><StartBoundary>2026-11-01T00:00:00</StartBoundary></TimeTrigger></Triggers>
+  <Settings><ExecutionTimeLimit>PT30M</ExecutionTimeLimit></Settings>
+  <Actions Context="Author"><Exec>
+    <Command>powershell.exe</Command>
+    <Arguments>-File C:\IT\disk.ps1</Arguments>
+  </Exec></Actions>
+</Task>
+```
+
+Event 4699, the last sample, says that a scheduled task was deleted.
+
+`sigmatest.py` from [Writing rules: Sigma and YARA](lesson:sigma-and-yara) prints the parent process of every event, and a 4698 event has none. This tester, `ruletest.py`, decides with the same three functions, word for word, and prints the task instead. Before it tests anything, it refuses what those functions would misread without a word, such as a wildcard or an unknown modifier. Then it runs your rule on the nine samples and on 200 further events it makes itself. Save it as it is:
+
+**Linux**
+
+```bash
+# Work in this part's folder
+cd ~/m19own
+# Write ruletest.py: checks the rule's form, then tests it on the samples and on further events
+cat > ruletest.py <<'PY'
+"""Test task-created.yml (Lesson 19.4, Part 5). Reads the small part of Sigma that sigmatest.py of Lesson 15.4 reads."""
+import fnmatch, json, random, re, sys, uuid
+try:
+    import yaml
+except ImportError:
+    sys.exit('FAIL  PyYAML is missing: run this with ~/sigma-venv/bin/python3, or install python3-yaml')
+RULE, FIELDS = 'task-created.yml', ('EventID', 'Computer', 'SubjectUserName', 'TaskName', 'TaskContent')
+MODIFIERS = ('contains', 'startswith', 'endswith', 'all')
+
+# The next three functions are those of sigmatest.py, word for word
+def value_match(actual, expected, mods):
+    a, e = str(actual).lower(), str(expected).lower()   # Sigma strings are case-insensitive
+    if 'contains' in mods:
+        return e in a
+    if 'startswith' in mods:
+        return a.startswith(e)
+    if 'endswith' in mods:
+        return a.endswith(e)
+    return a == e
+
+def selection_match(selection, event):
+    for key, expected in selection.items():
+        field, *mods = key.split('|')
+        if field not in event:
+            return False
+        values = expected if isinstance(expected, list) else [expected]
+        hits = [value_match(event[field], v, mods) for v in values]
+        if not (all(hits) if 'all' in mods else any(hits)):
+            return False
+    return True
+
+def matches(detection, event):
+    results = {name: selection_match(sel, event)
+               for name, sel in detection.items() if name != 'condition'}
+    def quantified(m):
+        how, pattern = m.group(1), m.group(2)
+        if pattern == 'them':
+            names = [k for k in results if not k.startswith('_')]
+        else:
+            names = [k for k in results if fnmatch.fnmatch(k, pattern)]
+        hits = [results[k] for k in names]
+        return str(all(hits) if how == 'all' else sum(hits) >= int(how))
+    expr = re.sub(r'\b(all|\d+) of ([\w*]+)', quantified, detection['condition'])
+    words = re.findall(r'\(|\)|\w+', expr)
+    python = ' '.join(w if w in ('and', 'or', 'not', '(', ')', 'True', 'False') else str(results[w])
+                      for w in words)
+    return eval(python, {'__builtins__': {}})
+
+def need(ok, message):
+    if not ok:
+        sys.exit('FAIL  %s: %s' % (RULE, message))
+
+class Loader(yaml.SafeLoader):
+    """Plain YAML reading, but the same key twice is an error (YAML would silently keep the last one)."""
+    def construct_mapping(self, node, deep=False):
+        keys = [k.value for k, _ in node.value] if isinstance(node, yaml.MappingNode) else []
+        for k in keys:
+            need(keys.count(k) == 1, 'the key %s stands twice in one place, and YAML keeps only the last one' % k)
+        return super().construct_mapping(node, deep)
+
+def read_rule():
+    try:
+        with open(RULE, encoding='utf-8') as f:
+            text = f.read(20001)
+    except FileNotFoundError:
+        need(False, 'there is no such file in this folder yet')
+    except (OSError, UnicodeDecodeError) as err:
+        need(False, 'cannot be read as text (%s)' % type(err).__name__)
+    need(text.strip(), 'the file is empty')
+    need(len(text) <= 20000, 'the file is far too long for one rule')
+    try:
+        rule = yaml.load(text, Loader)
+    except (yaml.YAMLError, RecursionError, ValueError, TypeError) as err:
+        mark = getattr(err, 'problem_mark', None)
+        need(False, 'not valid YAML%s: %s' % (' near line %d' % (mark.line + 1) if mark else '', getattr(err, 'problem', None) or 'cannot be read'))
+    need(isinstance(rule, dict), 'this is not a rule with title, logsource and detection')
+    for key in ('title', 'id', 'status', 'level', 'tags', 'falsepositives', 'logsource', 'detection'):
+        need(rule.get(key), '%s is missing or empty' % key)
+    try:
+        uuid.UUID(str(rule['id']))
+    except ValueError:
+        need(False, 'id is not a UUID')
+    need(uuid.UUID(str(rule['id'])) != uuid.UUID('6f1d2c3e-19a4-4b8e-9d55-2a7c0e1b4f19'), 'the id is the one of rule-v2.yml, and every rule needs its own')
+    need(rule['status'] in ('experimental', 'test', 'stable'), 'status is not one a rule in use can have')
+    need(rule['level'] in ('informational', 'low', 'medium', 'high', 'critical'), 'level is not one Sigma knows')
+    need(isinstance(rule['tags'], list) and 'attack.t1053.005' in rule['tags'], 'the tag for T1053.005 is missing')
+    need(isinstance(rule['falsepositives'], list), 'falsepositives is not a list')
+    need(rule['logsource'] == {'product': 'windows', 'service': 'security'}, 'the log source is not the one in the specification')
+    d = rule['detection']
+    need(isinstance(d, dict) and isinstance(d.get('condition'), str), 'detection needs named selections and one condition')
+    names = [str(n) for n in d if n != 'condition']
+    need('filter_chg_2026_311' in names, 'there is no selection with the name the specification gives the exception')
+    for name in names:
+        sel = d.get(name)
+        need(re.fullmatch(r'[A-Za-z_]\w*', name), 'the selection name %s is not letters, digits and _' % name)
+        need(isinstance(sel, dict) and sel, '%s is not a set of field: value lines, the only form this tester reads' % name)
+        for key, values in sel.items():
+            field, *mods = str(key).split('|')
+            need(field in FIELDS, '%s names the field %s, which the events do not have' % (name, field))
+            need(all(m in MODIFIERS for m in mods), '%s uses a modifier this tester does not know: %s' % (name, key))
+            need(len([m for m in mods if m != 'all']) <= 1, '%s uses two modifiers that exclude each other: %s' % (name, key))
+            values = values if isinstance(values, list) else [values]
+            need(values and all(type(v) in (str, int) and str(v).strip() for v in values), '%s has an empty value, or one that is not text or a number, for %s' % (name, key))
+            need(not any(c in str(v) for v in values for c in '*?'), '%s has a wildcard for %s: this tester reads * and ? as plain characters' % (name, key))
+    words = re.sub(r'\b(?:all|1) of (?:them\b|[\w*]+)', lambda m: ' ' if m[0].endswith('them') or fnmatch.filter(names, m[0].split()[-1]) else ' no_match ', d['condition'])
+    for w in re.findall(r'\(|\)|[^\s()]+', words):
+        need(w in names or w in ('and', 'or', 'not', '(', ')'), 'the condition names something that is not a selection, or uses a form this tester does not know: %s' % w)
+    try:
+        matches(d, {})
+    except Exception:
+        need(False, 'the condition is not complete')
+    return d
+
+def further(rnd):
+    """(group, must alert, event): events of other shapes than the samples."""
+    labs, others = ['lab-01', 'lab-02', 'lab-03', 'lab-04'], ['ws%02d' % rnd.randint(10, 99), 'portal01', 'LT-12']
+    users = ['tgray', 'mpatel', 'svc-backup2', 'kokafor']
+    shells = ['POWERSHELL.EXE', 'pwsh.exe', r'C:\Program Files\PowerShell\7\pwsh.exe', r'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe']
+    good = r'-NoProfile -File \\files02\it$\inventory\collect.ps1'
+    def ev(host, user, command, args, every, event=4698):
+        limit = rnd.choice(['PT5M', 'PT10M', 'PT15M', 'PT30M', 'P3D'])
+        gap = rnd.choice(['', '\n', '\r\n      '])
+        repeat = '<Repetition>%s<Interval>%s</Interval>%s</Repetition>' % (gap, every, gap) if every else ''
+        xml = gap.join(['<Task version="1.%d">' % rnd.randint(2, 4), '<Triggers><TimeTrigger>', repeat, '<RandomDelay>%s</RandomDelay>' % limit,
+                        '</TimeTrigger></Triggers>', '<Settings><ExecutionTimeLimit>%s</ExecutionTimeLimit></Settings>' % limit, '<Actions><Exec>',
+                        '<Command>%s</Command>' % command, '<Arguments>%s</Arguments>' % args, '</Exec></Actions>', '</Task>'])
+        name = rnd.choice([r'\Northstar\InvSync', r'\Updater%d' % rnd.randint(1, 99), r'\PortalSync'])
+        return {'EventID': event, 'Computer': host, 'SubjectUserName': user, 'TaskName': name, 'TaskContent': xml}
+    script = lambda: r'-File C:\ProgramData\job%d.ps1' % rnd.randint(1, 999)
+    near = [(host, 'jdoe', 'powershell.exe', good) for host in others + ['lab-05', 'lab-014']]
+    near += [(rnd.choice(labs), user, 'powershell.exe', good) for user in users + ['jdoe2', 'adm-jdoe']]
+    near += [(host, 'jdoe', r'C:\Users\Public\powershell.exe', good) for host in labs]
+    near += [(rnd.choice(labs), 'jdoe', 'powershell.exe', args) for args in (good + ' -Force', '-WindowStyle Hidden ' + good, good.replace('collect', 'collect2'))]
+    silent = [('jdoe', 'powershell.exe', script(), every) for every in (None, 'PT1M', 'PT20M', 'PT1H', 'P1D')]
+    silent += [('SYSTEM', path, '--log powershell.exe', 'PT15M') for path in (r'C:\Tools\sync.exe', r'C:\Tools\install.exe', r'C:\Program Files\Git\bin\bash.exe')]
+    silent += [('tgray', 'powershell.exe', script(), 'PT30M', 4699)]
+    for n in range(40):
+        yield 'PowerShell in another spelling', True, ev(rnd.choice(labs + others), rnd.choice(users), rnd.choice(shells), script(), 'PT30M')
+        yield 'another short interval', True, ev(rnd.choice(others), rnd.choice(users), 'powershell.exe', script(), rnd.choice(['PT5M', 'PT10M', 'PT15M']))
+        yield 'close to the approved task, but not approved', True, ev(*near[n % len(near)], 'PT30M')
+        yield 'the approved task', False, ev(rnd.choice(labs), 'jdoe', 'powershell.exe', good, 'PT30M')
+        yield 'ordinary tasks and other events', False, ev(rnd.choice(others), *silent[n % len(silent)])
+
+def main():
+    d = read_rule()
+    print('PASS  the rule has the form the specification asks for')
+    passed = total = 1
+    for path, want in (('positives.jsonl', True), ('negatives.jsonl', False)):
+        try:
+            with open(path, encoding='utf-8') as f:
+                events = [json.loads(line) for line in f]
+        except (OSError, ValueError):
+            sys.exit('FAIL  %s is missing or damaged: run the block that writes the samples again' % path)
+        for e in events:
+            ok = matches(d, e) == want
+            total, passed = total + 1, passed + ok
+            print('%s  sample that must %s: %s %s %s %s' % ('PASS' if ok else 'FAIL', 'alert' if want else 'stay silent', e['EventID'], e['Computer'], e['SubjectUserName'], e['TaskName']))
+    groups = {}
+    for group, want, e in further(random.Random(1904)):
+        g = groups.setdefault(group, [want, 0, 0])
+        g[1], g[2] = g[1] + (matches(d, e) != want), g[2] + 1
+    for group, (want, wrong, count) in groups.items():
+        total, passed = total + 1, passed + (not wrong)
+        print('%s  further events, %s: %d of %d %s' % ('FAIL' if wrong else 'PASS', group, wrong if wrong else count, count,
+              ('were missed' if want else 'alerted and must not') if wrong else 'right'))
+    print('%d of %d passed' % (passed, total))
+    sys.exit(0 if passed == total else 1)
+
+main()
+PY
+```
+
+Run it once before you have written a line, then write `task-created.yml` and run it until everything passes:
+
+**Linux**
+
+```bash
+# Go to this part's folder
+cd ~/m19own
+# Test your rule
+python3 ruletest.py
+```
+
+Expected: the first run prints `FAIL  task-created.yml: there is no such file in this folder yet`. When your rule is right, the last line is `15 of 15 passed`. Note which line held out longest, because that is what to practice. Write exact values the way `rule-v2.yml` does, with each backslash once: this tester compares text literally too.
+
+If it differs: a `FAIL` about the form names the kind of problem, and nothing is tested until it's gone. "Not valid YAML" near a line with a path often means double quotes, in which YAML reads a backslash as a special sign: use single quotes. "The key stands twice" means you wrote two lines for the same field in one selection: put them in selections of their own, or in one list. If `DiskReport` or `ServiceWatch` alerts, a value is found in a part of the XML you didn't mean: include the tags around it. If the approved task on lab-02 alerts although the values look right, check whether one value runs across two XML elements, because line breaks may stand between them. If tasks close to the approved one are missed, one of the exception's conditions isn't exact, or is missing.
+
 ## Summary
 
 - A hunt query becomes a detection when its positives and negatives come from the hunt, its exceptions are exact and documented, and it has been backtested.
@@ -703,13 +980,82 @@ If it differs: if the block shows old text, the file already exists from an earl
 3. The real run printed `Detection strategy DET0455: Abuse of PowerShell for Arbitrary Execution`, with PowerShell log events 4103 to 4106 and 400 and 403 beside Sysmon events 1 and 7. **PowerShell's own logs matter more for T1059.001.** Script block logging (event 4104, [Windows logging and Sysmon](lesson:windows-logging)) records the text of the code PowerShell runs, which would have shown what VendorUpdaterSvc's encoded command did. Northstar's tested rule uses none of those events, so that's the next gap to check.
 4. A model record: change record CHG-2026-311; owner `jdoe`; hosts lab-01, lab-02, lab-03 and lab-04 only; parent process the Task Scheduler service (`svchost.exe -k netsvcs -p -s Schedule`); exact command line `powershell.exe -NoProfile -File \\files02\it$\inventory\collect.ps1`, deployed in the doubled form of `rule-v2-backend.yml`; review date 2027-02-10. **Say what it doesn't cover.** The same command on any other host still alerts (ws14 in the samples), any other script or argument still alerts (`collect2.ps1` in Part 1), and the exception depends on Sysmon event 1 from those laptops, so it says nothing about hosts without Sysmon.
 
+5. This rule passes all 15 lines. **Each condition names one element of the task's XML, tags included.** The file `task-created.yml`:
+
+```text
+title: Scheduled task created that runs PowerShell at a short interval
+id: 0b6a5c0e-7f43-4d0c-8a53-5b1f5e0c9d27
+status: experimental
+description: Hunt H-2026-019 (Lesson 19.3), first query. Sees the task when it is created, also on hosts without Sysmon.
+author: jlee
+date: 2026-11-10
+tags:
+  - attack.execution
+  - attack.persistence
+  - attack.t1053.005
+logsource:
+  product: windows
+  service: security
+detection:
+  selection_event:
+    EventID: 4698
+  selection_command:
+    TaskContent|contains:
+      - 'powershell.exe</Command>'
+      - 'pwsh.exe</Command>'
+  selection_interval:
+    TaskContent|contains:
+      - '<Interval>PT5M</Interval>'
+      - '<Interval>PT10M</Interval>'
+      - '<Interval>PT15M</Interval>'
+      - '<Interval>PT30M</Interval>'
+  filter_chg_2026_311:
+    Computer:
+      - lab-01
+      - lab-02
+      - lab-03
+      - lab-04
+    SubjectUserName: jdoe
+    TaskContent|contains|all:
+      - '<Command>powershell.exe</Command>'
+      - '<Arguments>-NoProfile -File \\files02\it$\inventory\collect.ps1</Arguments>'
+  condition: all of selection_* and not filter_chg_2026_311
+falsepositives:
+  - Approved IT automation. Add each one as an exact filter naming its change record, owner and review date (CHG-2026-311, jdoe, review 2027-02-10).
+  - A PowerShell task without a short repeat that restarts after a failure every 5, 10, 15 or 30 minutes.
+level: medium
+```
+
+`powershell.exe</Command>` matches the program with or without a path, and not `watch.exe` with `powershell.exe` in its arguments. `<Interval>PT30M</Interval>` matches the repeat, and not a time limit of the same length. It also matches the restart interval of a task that is set to start again after a failure, because this text match can't see which element the `Interval` stands in. The exception needs `|all`, because a plain list means "any one of these", and then the approved command on the lab laptops would hide any script that `jdoe` schedules there. Another good solution drops `|all` and uses two filter selections, one per element, joined with `and` in brackets after `not`. The common wrong one leaves out the account: then anyone who can create a task on a lab laptop, and who copies Joe's command, is invisible.
+
+Like `rule-v2.yml`, this is the teaching form. To deploy it, double the backslashes and read the converted search. Run with sigma-cli 4.0.1, pySigma 2.1.0 and the Splunk backend 3.3.0:
+
+**Linux**
+
+```bash
+# Work in this part's folder
+cd ~/m19own
+# Copy the rule with the backslashes on the Arguments line doubled, the form a real backend needs
+sed '/<Arguments>/s/\\/\\\\/g' task-created.yml > task-created-backend.yml
+# Convert the copy to a Splunk search (-t backend, --without-pipeline: the field names stay as they are)
+~/sigma-venv/bin/sigma convert -t splunk --without-pipeline task-created-backend.yml 2>/dev/null
+```
+```text
+EventID=4698 (TaskContent IN ("*powershell.exe</Command>*", "*pwsh.exe</Command>*")) (TaskContent IN ("*<Interval>PT5M</Interval>*", "*<Interval>PT10M</Interval>*", "*<Interval>PT15M</Interval>*", "*<Interval>PT30M</Interval>*")) NOT ((Computer IN ("lab-01", "lab-02", "lab-03", "lab-04")) SubjectUserName="jdoe" TaskContent="*<Command>powershell.exe</Command>*" TaskContent="*<Arguments>-NoProfile -File \\\\files02\\it$\\inventory\\collect.ps1</Arguments>*")
+```
+
+Say what it can't see, too. It's blind on db01, which doesn't audit 4698. It misses a task that is changed after it was created (event 4702), an interval such as `PT20M`, the same 30 minutes in another spelling such as `PT1800S`, and a batch file that starts PowerShell. An approved task with a second, hostile action would also match the exception, because the rule can't count actions.
+
 ## Sources and further reading
 
 Sources and facts checked as of November 6, 2026.
 
 - Mandiant (FireEye), [Unauthorized Access of FireEye Red Team Tools](https://cloud.google.com/blog/topics/threat-intelligence/unauthorized-access-of-fireeye-red-team-tools) (December 8, 2020): the theft, hundreds of countermeasures in OpenIOC, YARA, Snort and ClamAV, the CVE list, and no zero-day exploits in the tools.
 - Mandiant, [red_team_tool_countermeasures](https://github.com/mandiant/red_team_tool_countermeasures) (archived May 8, 2025): production rules expected to need minimal tuning, and supplemental rules that need environment-specific tuning and are often used for hunting.
-- SigmaHQ, [Sigma rules specification](https://github.com/SigmaHQ/sigma-specification/blob/main/specification/sigma-rules-specification.md) and [tags specification](https://github.com/SigmaHQ/sigma-specification/blob/main/Tags_specification.md) (accessed November 6, 2026): status values, `falsepositives`, levels, and the `attack.` tag namespace. Rechecked November 8, 2026 (version 2.1.0, August 2, 2025): a plain backslash not followed by a wildcard can be written as `\` or `\\`.
+- SigmaHQ, [Sigma rules specification](https://github.com/SigmaHQ/sigma-specification/blob/main/specification/sigma-rules-specification.md) and [tags specification](https://github.com/SigmaHQ/sigma-specification/blob/main/specification/sigma-appendix-tags.md) (accessed November 6, 2026): status values, `falsepositives`, levels, and the `attack.` tag namespace. Rechecked November 8, 2026 (version 2.1.0, August 2, 2025): a plain backslash not followed by a wildcard can be written as `\` or `\\`.
+- SigmaHQ, [Suspicious Scheduled Task Creation](https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_susp_scheduled_task_creation.yml) (read January 1, 2027): a public rule on event 4698 with `product: windows`, `service: security` and `TaskContent|contains`. It looks for suspicious paths and commands, not for a repeat interval.
+- Microsoft Learn, [4698(S): A scheduled task was created](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4698) and [4699(S): A scheduled task was deleted](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4699) (read January 1, 2027, as stored copies of December 19 and November 13, 2026): both hold `SubjectUserName`, `TaskName` and `TaskContent`, the task's XML.
+- Microsoft, [Interval (repetitionType) Element](https://github.com/MicrosoftDocs/win32/blob/docs/desktop-src/TaskSchd/taskschedulerschema-interval-repetitiontype-element.md) (read January 1, 2027): how a task's repeat interval is written, such as `PT20M` for 20 minutes, with 1 minute as the shortest. [Interval (restartType) Element](https://github.com/MicrosoftDocs/win32/blob/docs/desktop-src/TaskSchd/taskschedulerschema-interval-restarttype-element.md) (read January 2, 2027): the element of the same name under `RestartOnFailure`.
 - SigmaHQ, [sigma-cli](https://github.com/SigmaHQ/sigma-cli): `sigma convert -t splunk -p sysmon`. The conversions in this lesson came from sigma-cli 4.0.0 with the Splunk backend and the Sysmon pipeline 3.0.0.
 - SigmaHQ, [pySigma-backend-sqlite](https://github.com/SigmaHQ/pySigma-backend-sqlite): converts Sigma rules into SQLite queries. The real-backend backtest ran version 2.1.1 with sigma-cli 4.0.1 and pySigma 2.1.0 on November 14, 2026.
 - SQLite, [Core Functions: coalesce()](https://www.sqlite.org/lang_corefunc.html#coalesce): returns its first argument that isn't NULL.

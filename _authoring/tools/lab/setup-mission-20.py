@@ -3,7 +3,7 @@
 Made-up, seed-generated training case. Standard library only.
   python3 mission20.py make --seed N --out state
   python3 mission20.py check state submission"""
-import argparse, base64, datetime, gzip, hashlib, io, json, random, subprocess, sys, tarfile
+import argparse, base64, datetime, gzip, hashlib, io, json, os, random, subprocess, sys, tarfile
 from pathlib import Path
 
 TRUSTED = 'https://build.northstar.example/hosted-runner'
@@ -210,6 +210,83 @@ def build(seed):
             'bug': seed % 4}
 
 
+def audit_log(c):
+    """audit.json: seven days of two logs. Its own random object, so no other file of the case changes."""
+    rnd = random.Random('audit-%d' % c['seed'])
+    days = ['2026-11-%02d' % d for d in range(8, 15)]
+    bad, good = rebuilt_and_release(c)
+    tested = c['envs']['staging']['artifact']
+    states = {x['item']: x['state'] for x in c['inv']}
+    job_on = states['nightly-export-v1 job'] == 'active'
+    scopes = lambda: ['read exports'] + rnd.choice([[], ['change export settings']])
+    tokens = {'portal-export': {'sha256': hashlib.sha256(c['token'].encode()).hexdigest(), 'allows': scopes()},
+              'export-v1': {'sha256': hexid(rnd, 64), 'allows': scopes()}}
+    api, pulls = [], []
+    clock = lambda lo, hi: '%02d:%02d:%02d' % (rnd.randint(lo, hi), rnd.randint(0, 59), rnd.randint(0, 59))
+
+    def call(day, hours, token, client, what, result='accepted'):
+        api.append({'time': '%sT%sZ' % (day, clock(*hours)), 'token': token, 'client': client, 'call': what, 'result': result})
+
+    def pull(day, hours, client, asked, digest):
+        pulls.append({'time': '%sT%sZ' % (day, clock(*hours)), 'client': client, 'asked': asked, 'delivered': digest})
+    # The leaked token: used by a stranger, not used, or no record for a day that matters. Some lost days don't matter.
+    story = rnd.choice(['used', 'not used', 'no record'])
+    lost_api = {'used': rnd.choice([None, '2026-11-09', '2026-11-11']), 'not used': rnd.choice([None, '2026-11-08', '2026-11-10']),
+                'no record': rnd.choice(days[3:6])}[story]
+    addresses = ['192.0.2.%d' % n for n in rnd.sample(range(20, 230), 3)]
+    for day in days:
+        call(day, (7, 11), 'portal-export', rnd.choice(['portal', 'portal', 'staging']), 'read exports')
+        if job_on:
+            call(day, (2, 2), 'export-v1', 'job-runner', 'read exports',
+                 'accepted' if states['export-v1 API token'] == 'active' else 'refused')
+    call(rnd.choice([d for d in days[2:6] if d != lost_api]), (12, 20), 'portal-export', 'portal', 'make download link')
+    call(rnd.choice([d for d in days[1:6] if d != lost_api]), (1, 5), 'not recognized', addresses[0], 'read exports', 'refused')
+    if story == 'used':
+        for what in ['read exports'] + rnd.choice([[], ['make download link']]):
+            call(rnd.choice([d for d in days[4:6] if d != lost_api]), (13, 22), 'portal-export', addresses[1], what)
+    if states['export-v1 API token'] == 'active' and rnd.random() < 0.5:
+        for what in ['read exports'] + rnd.choice([[], ['make download link']]):
+            call(rnd.choice([d for d in days[1:6] if d != lost_api]), (13, 22), 'export-v1', addresses[2], what)
+    # The build whose bytes don't match. No 1.4.0 build is older than the last commit, November 13.
+    staged = tested == bad
+    story = 'pulled' if staged else rnd.choice(['pulled', 'not pulled', 'no record'])
+    lost_pulls = {'pulled': rnd.choice([None, '2026-11-09', '2026-11-12']), 'not pulled': rnd.choice([None, '2026-11-08', '2026-11-11']),
+                  'no record': rnd.choice(days[5:])}[story]
+    moved = c['tags']['1.4.0'] == bad
+    late = '2026-11-14' if lost_pulls != '2026-11-14' else '2026-11-13'
+    for day in rnd.sample(days[:5], 2):
+        pull(day, (6, 9), 'production', c['releases'][-1]['digest'], c['releases'][-1]['digest'])
+    first = '2026-11-13' if lost_pulls != '2026-11-13' else '2026-11-14'
+    pull(first, (9, 9), 'staging', '1.4.0' if staged and moved else tested, tested)
+    pull(first, (8, 8), 'build-check', good, good)
+    if story == 'pulled':
+        for client in rnd.sample(['demo-host', 'training-host'], rnd.choice([0, 1] if staged else [1, 1, 2])):
+            pull(late, (10, 11), client, '1.4.0' if moved else bad, bad)
+    out = {'note': 'Made-up log of two services. An entry holds the name of a token, never the token. Times are UTC.',
+           'kept': 'seven days; the oldest day is deleted every night', 'download_links': 'work for 7 days without any token',
+           'own_clients': ['portal', 'staging', 'job-runner', 'build-check', 'production', 'demo-host', 'training-host'],
+           'tokens': tokens, 'export_v1_retired': '2026-10-01',
+           'logs': {'export-api': {'first_day': days[0], 'last_day': days[-1], 'no_record_for': [lost_api] if lost_api else []},
+                    'registry-pulls': {'first_day': days[0], 'last_day': days[-1], 'no_record_for': [lost_pulls] if lost_pulls else []}}}
+    for key, label, rows, lost in (('export_api', 'API', api, lost_api), ('registry_pulls', 'PULL', pulls, lost_pulls)):
+        rows = sorted((r for r in rows if r['time'][:10] != lost), key=lambda r: r['time'])
+        out[key] = [dict({'id': '%s-%02d' % (label, i)}, **r) for i, r in enumerate(rows, 1)]
+    return out
+
+
+def rebuilt_and_release(c):
+    """The digests of the build that doesn't match its statement and of the build to release."""
+    found = {}
+    for name, data in c['blobs'].items():
+        s = c['prov'][name.replace('.tar.gz', '.provenance.json')]
+        if 'sha256:' + s['subject'][0]['digest']['sha256'] != sha(data):
+            found['bad'] = sha(data)
+        elif s['predicate']['runDetails']['builder']['id'] == TRUSTED and \
+                s['predicate']['buildDefinition']['externalParameters']['ref'].startswith('refs/tags/v'):
+            found['good'] = sha(data)
+    return found['bad'], found['good']
+
+
 def make(seed, out):
     c = build(seed)
     out = Path(out)
@@ -220,7 +297,7 @@ def make(seed, out):
              'commits.json': c['commits'], 'registry.json': {'tags': c['tags']}, 'releases.json': c['releases'],
              'config-1.3.0.json': {'log_fields': c['old_log']}, 'config-1.4.0.json': {'log_fields': c['new_log']},
              'detections.json': c['detections'], 'change-draft.json': c['draft'], 'inventory.json': c['inv'],
-             'case.json': {'seed': seed}}
+             'case.json': {'seed': seed}, 'audit.json': audit_log(c)}
     for name, data in files.items():
         (out / name).write_text(json.dumps(data, indent=1) + '\n')
     for name, statement in c['prov'].items():
@@ -306,6 +383,151 @@ def expected(state, c):
             'destructive': destructive, 'decommission': decom}
 
 
+# --- after you close it: start ---
+AFTER_KEYS = ('used', 'exposed', 'replace', 'not_known')
+
+def after_read(path):
+    """Read after.json. Returns (the object, None) or (None, what is wrong with the file)."""
+    if not os.path.isfile(path):
+        return None, 'after.json is missing: the four answers of "After you close it" are not there yet'
+    try:
+        with open(path, encoding='utf-8') as f:
+            got = json.load(f)
+    except (OSError, ValueError, RecursionError) as e:
+        return None, 'after.json cannot be read as JSON: %s' % e
+    if not isinstance(got, dict):
+        return None, 'after.json must hold one JSON object with an entry for each case'
+    return got, None
+
+def after_grade(want, got):
+    """want: {case: {'used': word, 'shown': [groups], 'known': names that exist, 'exposed': (must, may),
+    'replace': (must, may), 'order': [groups], 'not_known': (must, may)}}. Returns one line for each problem."""
+    bad = []
+    def texts(x):
+        return isinstance(x, list) and all(isinstance(v, (str, int)) and not isinstance(v, bool) for v in x)
+    for case in sorted(got):
+        if case not in want:
+            bad.append('%s: this case does not need the four answers' % case)
+    for case, w in want.items():
+        g = got.get(case)
+        if not isinstance(g, dict):
+            bad.append('%s: the four answers are missing' % case)
+            continue
+        for key in AFTER_KEYS:
+            if key not in g:
+                bad.append('%s, %s: no answer' % (case, key))
+        if 'used' in g:
+            u = g['used'] if isinstance(g['used'], dict) else {}
+            shown = u.get('shown_by')
+            if u.get('answer') != w['used']:
+                bad.append('%s, used: "%s" is not what the case shows (yes, no or not-known)' % (case, u.get('answer')))
+            elif not texts(shown) or not shown or len(shown) > 8:
+                bad.append('%s, used: shown_by must be a list of 1 to 8 entries' % case)
+            elif [x for x in shown if x not in w['known']]:
+                bad.append('%s, used: shown_by names something that does not exist here, or that holds no record of a use' % case)
+            elif not all(set(shown) & set(group) for group in w['shown']):
+                bad.append('%s, used: shown_by does not name everything that shows it' % case)
+        for key, what in (('exposed', 'something was exposed that you do not name'), ('replace', 'an action is missing')):
+            if key not in g:
+                continue
+            must, may = w[key]
+            if not texts(g[key]) or len(set(g[key])) != len(g[key]):
+                bad.append('%s, %s: must be a list of codes, each once' % (case, key))
+                continue
+            if set(must) - set(g[key]):
+                bad.append('%s, %s: %s' % (case, key, what))
+            extra = [x for x in g[key] if x not in must and x not in may]
+            if extra:
+                bad.append('%s, %s: nothing in the case supports %s' % (case, key, ', '.join(map(str, extra))))
+            if key == 'replace' and not extra:
+                place = [next(i for i, group in enumerate(w['order']) if x in group) for x in g[key]]
+                if place != sorted(place):
+                    bad.append('%s, replace: the order lets the attacker back in or loses evidence' % case)
+        if 'not_known' in g:
+            must, may = w['not_known']
+            rows = g['not_known'] if isinstance(g['not_known'], list) else []
+            if not rows or not all(isinstance(r, dict) and len(str(r.get('question', '')).split()) >= 4 and r.get('ask') for r in rows):
+                bad.append('%s, not_known: must be a list of {"question": a whole question, "ask": a code}' % case)
+            else:
+                ask = [str(r['ask']) for r in rows]
+                if set(must) - set(ask):
+                    bad.append('%s, not_known: a question these files cannot answer is missing' % case)
+                if [x for x in ask if x not in must and x not in may]:
+                    bad.append('%s, not_known: %s cannot answer it, or you already have it' % (
+                        case, ', '.join(x for x in ask if x not in must and x not in may)))
+    return bad
+
+def after_report(want, path):
+    """Grade the file at path, print the result, and return True when all four questions are answered for every case."""
+    got, wrong = after_read(path)
+    bad = [wrong] if wrong else after_grade(want, got)
+    for line in bad:
+        print('FAIL after: ' + line)
+    print('After you close it: %s' % ('the four answers hold for %d case%s' % (len(want), '' if len(want) == 1 else 's')
+                                     if not bad else 'not finished'))
+    return not bad
+# --- after you close it: end ---
+
+
+AFTER_ORDER = [('save-logs',), ('revoke-leaked-token', 'revoke-v1-token', 'stop-job', 'withdraw-build', 'move-tag'),
+               ('cancel-links', 'redeploy'), ('remove-dns', 'block-address'), ('search-logs',)]
+
+
+def after_want(c):
+    """The four answers for each case, worked out from audit.json, the inventory and the registry tags."""
+    log = audit_log(c)
+    bad = rebuilt_and_release(c)[0]
+    states = {x['item']: x['state'] for x in c['inv']}
+    known = set(log['logs']) | {r['id'] for r in log['export_api'] + log['registry_pulls']}
+    lost = {name: log['logs'][name]['no_record_for'] for name in log['logs']}
+    want = {}
+
+    def token_case(name, since):
+        hits = [r for r in log['export_api'] if r['token'] == name and r['result'] == 'accepted'
+                and r['client'] not in log['own_clients'] and r['time'][:10] >= since]
+        gap = since < log['logs']['export-api']['first_day'] or any(d >= since for d in lost['export-api'])
+        links = any(r['call'] == 'make download link' for r in hits)
+        allows = log['tokens'][name]['allows']
+        return {'used': 'yes' if hits else 'not-known' if gap else 'no',
+                'shown': [(r['id'],) for r in hits] or [('export-api',)], 'known': known, 'order': AFTER_ORDER,
+                'exposed': ([code for code, what in (('export-data', 'read exports'), ('export-settings', 'change export settings'))
+                             if what in allows], []),
+                'replace': (['save-logs', 'search-logs'] + ['cancel-links'] * links,
+                            ['block-address'] * bool(hits) + ['cancel-links'] * (gap and not links)),
+                'not_known': (['export-api-admin'] * gap, ['data-owner'] + ['export-api-admin'] * (not gap and bool(hits)))}
+    w = want['leaked-token'] = token_case('portal-export', min(x['date'] for x in c['commits'] if any(
+        c['token'] in line for lines in x['added'].values() for line in lines)))
+    w['replace'][0].append('revoke-leaked-token')
+    w['not_known'][0].append('git-admin')
+    w['not_known'][1].append('build-admin')
+    # No build of 1.4.0 is older than its last commit.
+    since = max(x['date'] for x in c['commits'])
+    hits = [r for r in log['registry_pulls'] if r['delivered'] == bad]
+    gap, moved = any(d >= since for d in lost['registry-pulls']), c['tags']['1.4.0'] == bad
+    want['wrong-build'] = {
+        'used': 'yes' if hits else 'not-known' if gap else 'no',
+        'shown': [(r['id'],) for r in hits] or [('registry-pulls',)], 'known': known, 'order': AFTER_ORDER,
+        'exposed': ([r['client'] for r in hits], ['export-data'] * any(r['client'] == 'staging' for r in hits)),
+        'replace': (['save-logs', 'withdraw-build', 'search-logs'] + ['move-tag'] * moved + ['redeploy'] * bool(hits),
+                    ['redeploy'] * (gap and not hits)),
+        'not_known': (['build-admin'] + ['registry-admin'] * (moved or gap), ['registry-admin'] + ['system-owner'] * (gap or bool(hits))
+                      + ['data-owner'] * any(r['client'] == 'staging' for r in hits))}
+    if states['export-v1 API token'] == 'active':
+        w = want['v1-token'] = token_case('export-v1', log['export_v1_retired'])
+        w['replace'][0].extend(['revoke-v1-token', 'remove-dns'] + ['stop-job'] * (states['nightly-export-v1 job'] == 'active'))
+    return want
+
+
+def after_check(c, state, sub):
+    """The second half of the check: after.json. Returns True when it is done."""
+    if not (state / 'audit.json').is_file():
+        print('FAIL after: this case has no audit.json, because an earlier mission20.py made it: make the same seed again '
+              'in a new folder and check against that one; your other files stay as they are')
+        print('After you close it: not finished')
+        return False
+    return after_report(after_want(c), str(sub / 'after.json'))
+
+
 def test_counts(path, seed):
     rnd = random.Random(seed * 7919)
     cases = ['1', '100', '0', '101', '-1', '1.5', '', ' 1', '1 ', '\u0661', '\u0967\u0966', '007', '0100',
@@ -385,10 +607,14 @@ def check(state, sub):
     fails += test_counts(sub / 'counts.py', c['seed'])
     if fails:
         print('FAIL: ' + '; '.join(fails))
+    else:
+        print('PASS: pipeline, environments, secret commits, artifact verdicts, release, change record, '
+              'decommissioning, export_count on %d hidden cases' % 19)
+        print('Manual review still required: review.md, release notes, your tests, and the rotation and decommissioning plan')
+    after = after_check(c, state, sub)
+    if fails or not after:
+        print('Still open: ' + ' and '.join(['answer.json or counts.py'] * bool(fails) + ['after.json'] * (not after)))
         return 1
-    print('PASS: pipeline, environments, secret commits, artifact verdicts, release, change record, '
-          'decommissioning, export_count on %d hidden cases' % 19)
-    print('Manual review still required: review.md, release notes, your tests, and the rotation and decommissioning plan')
     return 0
 
 
@@ -412,7 +638,7 @@ def main():
         # A missing folder or file, or an answer.json of the wrong shape, gives one FAIL line, not a traceback.
         try:
             status = check(args.state, args.submission)
-        except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError) as e:
             print('FAIL: could not check (%s: %s); both folders must exist, the case must be unchanged, '
                   'and answer.json must be one JSON object shaped like the schema' % (type(e).__name__, e))
             status = 1

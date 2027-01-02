@@ -233,6 +233,38 @@
         "expected": "Change record CHG-2026-311; owner `jdoe`; hosts lab-01, lab-02, lab-03 and lab-04 only; parent process the Task Scheduler service (svchost.exe -k netsvcs -p -s Schedule); exact command line powershell.exe -NoProfile -File \\\\files02\\it$\\inventory\\collect.ps1, deployed in the doubled form of rule-v2-backend.yml; review date 2027-02-10. Not covered: the same command on any other host still alerts (ws14 in the samples); any other script or argument still alerts (collect2.ps1 in Part 1); the exception depends on Sysmon event 1 from those laptops, so it says nothing about hosts without Sysmon.",
         "explanation": "Use only facts from this lesson."
       }
+    ],
+    "Part 5: Write it from blank: a rule for the moment the task is created": [
+      {
+        "type": "choice",
+        "prompt": "What is the last line when your rule is right?",
+        "options": [
+          "0 failed",
+          "9 of 9 passed",
+          "15 of 15 passed",
+          "200 of 200 right"
+        ],
+        "answer": 2,
+        "explanation": "One line for the form, nine for the samples and five for the further events."
+      },
+      {
+        "type": "choice",
+        "prompt": "A rule looks for PT30M anywhere in TaskContent. Why does the daily DiskReport task alert?",
+        "options": [
+          "Its time limit is also PT30M",
+          "Its task name holds the same text",
+          "It was created on a lab laptop",
+          "The tester reads intervals as minutes"
+        ],
+        "answer": 0,
+        "explanation": "Include the tags: the same kind of value means something else in another element."
+      },
+      {
+        "type": "self",
+        "prompt": "Your exception names the four hosts and the approved command, but not the account. Say what it hides.",
+        "expected": "A task with the approved command that someone other than `jdoe` creates on a lab laptop. The change approved Joe's task, so a copy made by another account must still alert.",
+        "explanation": "Each condition of an exception stands for one fact in the change record."
+      }
     ]
   }
 }
